@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0" />
+		<title>Site Web Interactif</title>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<div class="container">
+			<h1>Site Web Interactif</h1>
+
+			<div class="interactive-section">
+				<h2>Changement de Couleur</h2>
+				<div id="colorBox"></div>
+				<button onclick="changeColor()">
+					Changer la Couleur
+				</button>
+			</div>
+
+			<div class="interactive-section">
+				<h2>Liste de Tâches</h2>
+				<div>
+					<input
+						type="text"
+						id="todoInput"
+						placeholder="Ajouter une tâche" />
+					<button onclick="addTodo()">
+						Ajouter
+					</button>
+				</div>
+				<ul id="todoList"></ul>
+			</div>
+
+			<div class="interactive-section">
+				<h2>Compteur</h2>
+				<p>
+					Nombre de clics :
+					<span id="counter">0</span>
+				</p>
+				<button onclick="incrementCounter()">
+					Incrémenter
+				</button>
+			</div>
+		</div>
+
+		<script src="script.js"></script>
+	</body>
+</html>
