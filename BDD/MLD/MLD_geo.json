@@ -1,0 +1,24 @@
+{
+  "width": 517,
+  "height": 526,
+  "cx": [
+    [ "PRESTATAIRES", 61 ],
+    [ "ACTION", 207 ],
+    [ "PRESTATION", 346 ],
+    [ "FACTURE", 207 ],
+    [ "NOTES", 346 ],
+    [ "ANNONCES", 468 ],
+    [ "CLIENTS", 346 ]
+  ],
+  "cy": [
+    [ "PRESTATAIRES", 85 ],
+    [ "ACTION", 85 ],
+    [ "PRESTATION", 85 ],
+    [ "FACTURE", 263 ],
+    [ "NOTES", 263 ],
+    [ "ANNONCES", 263 ],
+    [ "CLIENTS", 432 ]
+  ],
+  "shift": [],
+  "ratio": []
+}

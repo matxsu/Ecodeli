@@ -1,0 +1,14 @@
+PRESTATAIRES:id_prestataire,nom,prenom,pseudo,age,ville,autres_infos
+ACTION:id_action,#id_prestataire>PRESTATAIRES>id_prestataire,#id_prestation>PRESTATION>id_prestation,date_heure_début,durée_ou_D_H_fin,itinéraire
+PRESTATION:id_prestation,matériel,service,autres_infos,#id_annonce>ANNONCES>id_annonce
+:
+
+:
+FACTURE:id_facture,autres_infos,#id_client>CLIENTS>id_client,date_paiement,autres_infos,#id_prestation>PRESTATION>id_prestation,#id_prestataire>PRESTATAIRES>id_prestataire,montant
+NOTES:id_notes,#id_client>CLIENTS>id_client,#id_prestation>PRESTATION>id_prestation,note,commentaires
+ANNONCES:id_annonce,titre,depart,destination,description,prix,#id_client>CLIENTS>id_client
+
+:
+:
+CLIENTS:id_client,nom,prenom,pseudo,age,ville,role,autres_infos
+:
