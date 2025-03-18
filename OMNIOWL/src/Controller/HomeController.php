@@ -11,7 +11,6 @@ class HomeController extends AbstractController
 	#[Route(path: "/", name: "home")]
 	function index(): Response
 	{
-		return $this->redirectToRoute('home'); /*Exemple de fonction utilisable par AbstractController*/
-		return new Response('Bonjour tout le monde');
+		return new Response('CECI EST LA BRANCHE MAIN :)');
 	}
 }
