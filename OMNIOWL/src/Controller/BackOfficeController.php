@@ -9,9 +9,17 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class BackOfficeController extends AbstractController
 {
-    #[Route('/back/office', name: 'app_back_office')]
+    #[Route('/backoffice', name: 'backoffice.index')]
     public function index(Request $request): Response
     {
-	    dd($request);
+        return new Response('BackOffice Accueil');
+    }
+
+    #[Route('/backoffice/{slug}-{id}', name: 'user.show', requirements: ['id' => '\d+', 'slug' => '[a-z0-9-]+'])]
+    public function show(Request $request, string $slug, int $id): Response
+    {
+        //Ces deux lignes font la même chose, mais sont différentes (this->json fait des trucs en plus)
+        //return new JsonResponse(['slug' => $slug]);
+        return $this->json(['slug' => $slug]);
     }
 }
