@@ -21,25 +21,23 @@ class BackOfficeUserController extends AbstractController
 	}
 	 */
 	
-	#[Route('/backoffice' , name: 'user.index')]
-	public fonction index(Request $request): Response
+	#[Route('/backoffice/' , name: 'user.index')]
+	public function index(Request $request): Response
 	{
-		return new Response('Users');
+		return new Response('BackOffice Accueil');
 	}
 
-/*
+
 	//Alternative à la première fonction
 	#[Route('/backoffice/{slug}-{id}', name: 'user.show',requirements: ['id' => '\d+','slug'=>'[a-z0-9-]+'])]
 	public function show(Request $request, string $slug, int $id): Response
 	{
 		//Ces deux lignes font la même chose, mais sont différentes (this->json fait des trucs en plus)
-		return new JsonResponse([
-			'slug' => $slug
-		]);
+		//return new JsonResponse(['slug' => $slug]);
 		return $this->json(['slug' => $slug]);
 
 		//Return classique et basique
-		return new Response('User : ' . $slug);
+		//return new Response('User : ' . $slug);
 	}
- */
+
 }

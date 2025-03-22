@@ -15,6 +15,7 @@ return [
         '/_profiler/xdebug' => [[['_route' => '_profiler_xdebug', '_controller' => 'web_profiler.controller.profiler::xdebugAction'], null, null, null, false, false, null]],
         '/_profiler/open' => [[['_route' => '_profiler_open_file', '_controller' => 'web_profiler.controller.profiler::openAction'], null, null, null, false, false, null]],
         '/back/office' => [[['_route' => 'app_back_office', '_controller' => 'App\\Controller\\BackOfficeController::index'], null, null, null, false, false, null]],
+        '/backoffice' => [[['_route' => 'user.index', '_controller' => 'App\\Controller\\BackOfficeUserController::index'], null, null, null, true, false, null]],
         '/' => [[['_route' => 'home', '_controller' => 'App\\Controller\\HomeController::index'], null, null, null, false, false, null]],
     ],
     [ // $regexpList
@@ -50,7 +51,7 @@ return [
         181 => [[['_route' => '_profiler_exception_css', '_controller' => 'web_profiler.controller.exception_panel::stylesheet'], ['token'], null, null, false, false, null]],
         191 => [[['_route' => '_profiler', '_controller' => 'web_profiler.controller.profiler::panelAction'], ['token'], null, null, false, true, null]],
         233 => [
-            [['_route' => 'user.show', '_controller' => 'App\\Controller\\BackOfficeUserController::index'], ['slug', 'id'], null, null, false, true, null],
+            [['_route' => 'user.show', '_controller' => 'App\\Controller\\BackOfficeUserController::show'], ['slug', 'id'], null, null, false, true, null],
             [null, null, null, null, false, false, 0],
         ],
     ],
