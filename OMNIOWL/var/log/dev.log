@@ -66,3 +66,7 @@
 [2025-03-22T09:37:08.235191+00:00] security.DEBUG: Checking for authenticator support. {"firewall_name":"main","authenticators":0} []
 [2025-03-22T09:38:53.355514+00:00] request.INFO: Matched route "user.show". {"route":"user.show","route_parameters":{"_route":"user.show","_controller":"App\\Controller\\BackOfficeUserController::index","slug":"user","id":"5"},"request_uri":"http://localhost:8000/backoffice/user-5","method":"GET"} []
 [2025-03-22T09:38:53.357060+00:00] security.DEBUG: Checking for authenticator support. {"firewall_name":"main","authenticators":0} []
+[2025-03-22T09:47:24.206265+00:00] request.INFO: Matched route "user.show". {"route":"user.show","route_parameters":{"_route":"user.show","_controller":"App\\Controller\\BackOfficeUserController::index","slug":"user","id":"5"},"request_uri":"http://localhost:8000/backoffice/user-5","method":"GET"} []
+[2025-03-22T09:47:24.207363+00:00] security.DEBUG: Checking for authenticator support. {"firewall_name":"main","authenticators":0} []
+[2025-03-22T09:47:46.676268+00:00] request.INFO: Matched route "user.show". {"route":"user.show","route_parameters":{"_route":"user.show","_controller":"App\\Controller\\BackOfficeUserController::index","slug":"user-machine","id":"5"},"request_uri":"http://localhost:8000/backoffice/user-machine-5","method":"GET"} []
+[2025-03-22T09:47:46.677564+00:00] security.DEBUG: Checking for authenticator support. {"firewall_name":"main","authenticators":0} []
