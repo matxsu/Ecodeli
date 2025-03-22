@@ -12,8 +12,8 @@ class HomeController extends AbstractController
 	#[Route('/', name: 'home')]
 	function index(Request $request): Response
 	{
-		dump($request);
-		dd($request);
+		/*dump($request); //Permets d'analyser les données liés avec la requêtes.
+		dd($request);*/ //Permets la même chose mais fait un "Die" derrière -> N'execute pas la suite du code
 		$name = $request->query->get('name', 'World');
 		return new Response('Hello ' . $name);
 	}
