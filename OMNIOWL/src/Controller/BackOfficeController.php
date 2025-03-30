@@ -13,7 +13,9 @@ final class BackOfficeController extends AbstractController
     public function index(Request $request): Response
     {
         // return new Response('BackOffice Accueil');
-        return $this->render('backoffice/index.html.twig');
+        return $this->render('back_office/index.html.twig', [
+            'controller_name' => 'BackOffice'
+        ]);
     }
 
     #[Route('/backoffice/{slug}-{id}', name: 'user.show', requirements: ['id' => '\d+', 'slug' => '[a-z0-9-]+'])]
