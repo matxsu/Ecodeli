@@ -4,29 +4,39 @@ namespace PHPStan\PhpDocParser\Parser;
 
 use LogicException;
 use PHPStan\PhpDocParser\Ast;
-use PHPStan\PhpDocParser\Ast\PhpDoc\TemplateTagValueNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
-use PHPStan\PhpDocParser\ParserConfig;
 use function in_array;
-use function str_replace;
-use function strlen;
 use function strpos;
-use function substr_compare;
+use function trim;
 
 class TypeParser
 {
 
-	private ParserConfig $config;
+	/** @var ConstExprParser|null */
+	private $constExprParser;
 
-	private ConstExprParser $constExprParser;
+	/** @var bool */
+	private $quoteAwareConstExprString;
 
+	/** @var bool */
+	private $useLinesAttributes;
+
+	/** @var bool */
+	private $useIndexAttributes;
+
+	/**
+	 * @param array{lines?: bool, indexes?: bool} $usedAttributes
+	 */
 	public function __construct(
-		ParserConfig $config,
-		ConstExprParser $constExprParser
+		?ConstExprParser $constExprParser = null,
+		bool $quoteAwareConstExprString = false,
+		array $usedAttributes = []
 	)
 	{
-		$this->config = $config;
 		$this->constExprParser = $constExprParser;
+		$this->quoteAwareConstExprString = $quoteAwareConstExprString;
+		$this->useLinesAttributes = $usedAttributes['lines'] ?? false;
+		$this->useIndexAttributes = $usedAttributes['indexes'] ?? false;
 	}
 
 	/** @phpstan-impure */
@@ -40,65 +50,30 @@ class TypeParser
 		} else {
 			$type = $this->parseAtomic($tokens);
 
-			$tokens->pushSavePoint();
-			$tokens->skipNewLineTokensAndConsumeComments();
+			if ($tokens->isCurrentTokenType(Lexer::TOKEN_UNION)) {
+				$type = $this->parseUnion($tokens, $type);
 
-			try {
-				$enrichedType = $this->enrichTypeOnUnionOrIntersection($tokens, $type);
-
-			} catch (ParserException $parserException) {
-				$enrichedType = null;
-			}
-
-			if ($enrichedType !== null) {
-				$type = $enrichedType;
-				$tokens->dropSavePoint();
-
-			} else {
-				$tokens->rollback();
-				$type = $this->enrichTypeOnUnionOrIntersection($tokens, $type) ?? $type;
+			} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_INTERSECTION)) {
+				$type = $this->parseIntersection($tokens, $type);
 			}
 		}
 
 		return $this->enrichWithAttributes($tokens, $type, $startLine, $startIndex);
 	}
 
-	/** @phpstan-impure */
-	private function enrichTypeOnUnionOrIntersection(TokenIterator $tokens, Ast\Type\TypeNode $type): ?Ast\Type\TypeNode
+	private function enrichWithAttributes(TokenIterator $tokens, Ast\Type\TypeNode $type, int $startLine, int $startIndex): Ast\Type\TypeNode
 	{
-		if ($tokens->isCurrentTokenType(Lexer::TOKEN_UNION)) {
-			return $this->parseUnion($tokens, $type);
+		$endLine = $tokens->currentTokenLine();
+		$endIndex = $tokens->currentTokenIndex();
 
-		}
-
-		if ($tokens->isCurrentTokenType(Lexer::TOKEN_INTERSECTION)) {
-			return $this->parseIntersection($tokens, $type);
-		}
-
-		return null;
-	}
-
-	/**
-	 * @internal
-	 * @template T of Ast\Node
-	 * @param T $type
-	 * @return T
-	 */
-	public function enrichWithAttributes(TokenIterator $tokens, Ast\Node $type, int $startLine, int $startIndex): Ast\Node
-	{
-		if ($this->config->useLinesAttributes) {
+		if ($this->useLinesAttributes) {
 			$type->setAttribute(Ast\Attribute::START_LINE, $startLine);
-			$type->setAttribute(Ast\Attribute::END_LINE, $tokens->currentTokenLine());
+			$type->setAttribute(Ast\Attribute::END_LINE, $endLine);
 		}
 
-		$comments = $tokens->flushComments();
-		if ($this->config->useCommentsAttributes) {
-			$type->setAttribute(Ast\Attribute::COMMENTS, $comments);
-		}
-
-		if ($this->config->useIndexAttributes) {
+		if ($this->useIndexAttributes) {
 			$type->setAttribute(Ast\Attribute::START_INDEX, $startIndex);
-			$type->setAttribute(Ast\Attribute::END_INDEX, $tokens->endIndexOfLastRelevantToken());
+			$type->setAttribute(Ast\Attribute::END_INDEX, $endIndex);
 		}
 
 		return $type;
@@ -122,7 +97,7 @@ class TypeParser
 			if ($tokens->isCurrentTokenValue('is')) {
 				$type = $this->parseConditional($tokens, $type);
 			} else {
-				$tokens->skipNewLineTokensAndConsumeComments();
+				$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 				if ($tokens->isCurrentTokenType(Lexer::TOKEN_UNION)) {
 					$type = $this->subParseUnion($tokens, $type);
@@ -144,9 +119,9 @@ class TypeParser
 		$startIndex = $tokens->currentTokenIndex();
 
 		if ($tokens->tryConsumeTokenType(Lexer::TOKEN_OPEN_PARENTHESES)) {
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 			$type = $this->subParse($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 			$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_PARENTHESES);
 
@@ -158,7 +133,7 @@ class TypeParser
 		}
 
 		if ($tokens->tryConsumeTokenType(Lexer::TOKEN_THIS_VARIABLE)) {
-			$type = $this->enrichWithAttributes($tokens, new Ast\Type\ThisTypeNode(), $startLine, $startIndex);
+			$type = new Ast\Type\ThisTypeNode();
 
 			if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
 				$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
@@ -170,7 +145,7 @@ class TypeParser
 		$currentTokenValue = $tokens->currentTokenValue();
 		$tokens->pushSavePoint(); // because of ConstFetchNode
 		if ($tokens->tryConsumeTokenType(Lexer::TOKEN_IDENTIFIER)) {
-			$type = $this->enrichWithAttributes($tokens, new Ast\Type\IdentifierTypeNode($currentTokenValue), $startLine, $startIndex);
+			$type = new Ast\Type\IdentifierTypeNode($currentTokenValue);
 
 			if (!$tokens->isCurrentTokenType(Lexer::TOKEN_DOUBLE_COLON)) {
 				$tokens->dropSavePoint(); // because of ConstFetchNode
@@ -180,31 +155,21 @@ class TypeParser
 					$isHtml = $this->isHtml($tokens);
 					$tokens->rollback();
 					if ($isHtml) {
-						return $type;
+						return $this->enrichWithAttributes($tokens, $type, $startLine, $startIndex);
 					}
 
-					$origType = $type;
-					$type = $this->tryParseCallable($tokens, $type, true);
-					if ($type === $origType) {
-						$type = $this->parseGeneric($tokens, $type);
+					$type = $this->parseGeneric($tokens, $type);
 
-						if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-							$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
-						}
+					if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
+						$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
 					}
 				} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_PARENTHESES)) {
-					$type = $this->tryParseCallable($tokens, $type, false);
+					$type = $this->tryParseCallable($tokens, $type);
 
 				} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
 					$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
 
-				} elseif (in_array($type->name, [
-					Ast\Type\ArrayShapeNode::KIND_ARRAY,
-					Ast\Type\ArrayShapeNode::KIND_LIST,
-					Ast\Type\ArrayShapeNode::KIND_NON_EMPTY_ARRAY,
-					Ast\Type\ArrayShapeNode::KIND_NON_EMPTY_LIST,
-					'object',
-				], true) && $tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_CURLY_BRACKET) && !$tokens->isPrecededByHorizontalWhitespace()) {
+				} elseif (in_array($type->name, ['array', 'list', 'object'], true) && $tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_CURLY_BRACKET) && !$tokens->isPrecededByHorizontalWhitespace()) {
 					if ($type->name === 'object') {
 						$type = $this->parseObjectShape($tokens);
 					} else {
@@ -212,10 +177,7 @@ class TypeParser
 					}
 
 					if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-						$type = $this->tryParseArrayOrOffsetAccess(
-							$tokens,
-							$this->enrichWithAttributes($tokens, $type, $startLine, $startIndex),
-						);
+						$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
 					}
 				}
 
@@ -227,44 +189,28 @@ class TypeParser
 			$tokens->dropSavePoint(); // because of ConstFetchNode
 		}
 
-		$currentTokenValue = $tokens->currentTokenValue();
-		$currentTokenType = $tokens->currentTokenType();
-		$currentTokenOffset = $tokens->currentTokenOffset();
-		$currentTokenLine = $tokens->currentTokenLine();
+		$exception = new ParserException(
+			$tokens->currentTokenValue(),
+			$tokens->currentTokenType(),
+			$tokens->currentTokenOffset(),
+			Lexer::TOKEN_IDENTIFIER,
+			null,
+			$tokens->currentTokenLine()
+		);
+
+		if ($this->constExprParser === null) {
+			throw $exception;
+		}
 
 		try {
-			$constExpr = $this->constExprParser->parse($tokens);
+			$constExpr = $this->constExprParser->parse($tokens, true);
 			if ($constExpr instanceof Ast\ConstExpr\ConstExprArrayNode) {
-				throw new ParserException(
-					$currentTokenValue,
-					$currentTokenType,
-					$currentTokenOffset,
-					Lexer::TOKEN_IDENTIFIER,
-					null,
-					$currentTokenLine,
-				);
+				throw $exception;
 			}
 
-			$type = $this->enrichWithAttributes(
-				$tokens,
-				new Ast\Type\ConstTypeNode($constExpr),
-				$startLine,
-				$startIndex,
-			);
-			if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-				$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
-			}
-
-			return $type;
+			return $this->enrichWithAttributes($tokens, new Ast\Type\ConstTypeNode($constExpr), $startLine, $startIndex);
 		} catch (LogicException $e) {
-			throw new ParserException(
-				$currentTokenValue,
-				$currentTokenType,
-				$currentTokenOffset,
-				Lexer::TOKEN_IDENTIFIER,
-				null,
-				$currentTokenLine,
-			);
+			throw $exception;
 		}
 	}
 
@@ -276,14 +222,6 @@ class TypeParser
 
 		while ($tokens->tryConsumeTokenType(Lexer::TOKEN_UNION)) {
 			$types[] = $this->parseAtomic($tokens);
-			$tokens->pushSavePoint();
-			$tokens->skipNewLineTokensAndConsumeComments();
-			if (!$tokens->isCurrentTokenType(Lexer::TOKEN_UNION)) {
-				$tokens->rollback();
-				break;
-			}
-
-			$tokens->dropSavePoint();
 		}
 
 		return new Ast\Type\UnionTypeNode($types);
@@ -296,9 +234,9 @@ class TypeParser
 		$types = [$type];
 
 		while ($tokens->tryConsumeTokenType(Lexer::TOKEN_UNION)) {
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 			$types[] = $this->parseAtomic($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		}
 
 		return new Ast\Type\UnionTypeNode($types);
@@ -312,14 +250,6 @@ class TypeParser
 
 		while ($tokens->tryConsumeTokenType(Lexer::TOKEN_INTERSECTION)) {
 			$types[] = $this->parseAtomic($tokens);
-			$tokens->pushSavePoint();
-			$tokens->skipNewLineTokensAndConsumeComments();
-			if (!$tokens->isCurrentTokenType(Lexer::TOKEN_INTERSECTION)) {
-				$tokens->rollback();
-				break;
-			}
-
-			$tokens->dropSavePoint();
 		}
 
 		return new Ast\Type\IntersectionTypeNode($types);
@@ -332,9 +262,9 @@ class TypeParser
 		$types = [$type];
 
 		while ($tokens->tryConsumeTokenType(Lexer::TOKEN_INTERSECTION)) {
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 			$types[] = $this->parseAtomic($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		}
 
 		return new Ast\Type\IntersectionTypeNode($types);
@@ -354,15 +284,15 @@ class TypeParser
 
 		$targetType = $this->parse($tokens);
 
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_NULLABLE);
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 		$ifType = $this->parse($tokens);
 
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_COLON);
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 		$elseType = $this->subParse($tokens);
 
@@ -383,15 +313,15 @@ class TypeParser
 
 		$targetType = $this->parse($tokens);
 
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_NULLABLE);
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 		$ifType = $this->parse($tokens);
 
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_COLON);
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 		$elseType = $this->subParse($tokens);
 
@@ -426,16 +356,10 @@ class TypeParser
 			return false;
 		}
 
-		$endTag = '</' . $htmlTagName . '>';
-		$endTagSearchOffset = - strlen($endTag);
-
 		while (!$tokens->isCurrentTokenType(Lexer::TOKEN_END)) {
 			if (
-				(
-					$tokens->tryConsumeTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET)
-					&& strpos($tokens->currentTokenValue(), '/' . $htmlTagName . '>') !== false
-				)
-				|| substr_compare($tokens->currentTokenValue(), $endTag, $endTagSearchOffset) === 0
+				$tokens->tryConsumeTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET)
+				&& strpos($tokens->currentTokenValue(), '/' . $htmlTagName . '>') !== false
 			) {
 				return true;
 			}
@@ -450,38 +374,29 @@ class TypeParser
 	public function parseGeneric(TokenIterator $tokens, Ast\Type\IdentifierTypeNode $baseType): Ast\Type\GenericTypeNode
 	{
 		$tokens->consumeTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET);
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
-		$startLine = $baseType->getAttribute(Ast\Attribute::START_LINE);
-		$startIndex = $baseType->getAttribute(Ast\Attribute::START_INDEX);
 		$genericTypes = [];
 		$variances = [];
 
-		$isFirst = true;
-		while (
-			$isFirst
-			|| $tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA)
-		) {
-			$tokens->skipNewLineTokensAndConsumeComments();
+		[$genericTypes[], $variances[]] = $this->parseGenericTypeArgument($tokens);
 
-			// trailing comma case
-			if (!$isFirst && $tokens->isCurrentTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET)) {
-				break;
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
+
+		while ($tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA)) {
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
+			if ($tokens->tryConsumeTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET)) {
+				// trailing comma case
+				return new Ast\Type\GenericTypeNode($baseType, $genericTypes, $variances);
 			}
-			$isFirst = false;
-
 			[$genericTypes[], $variances[]] = $this->parseGenericTypeArgument($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		}
 
-		$type = new Ast\Type\GenericTypeNode($baseType, $genericTypes, $variances);
-		if ($startLine !== null && $startIndex !== null) {
-			$type = $this->enrichWithAttributes($tokens, $type, $startLine, $startIndex);
-		}
-
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET);
 
-		return $type;
+		return new Ast\Type\GenericTypeNode($baseType, $genericTypes, $variances);
 	}
 
 
@@ -491,11 +406,9 @@ class TypeParser
 	 */
 	public function parseGenericTypeArgument(TokenIterator $tokens): array
 	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
 		if ($tokens->tryConsumeTokenType(Lexer::TOKEN_WILDCARD)) {
 			return [
-				$this->enrichWithAttributes($tokens, new Ast\Type\IdentifierTypeNode('mixed'), $startLine, $startIndex),
+				new Ast\Type\IdentifierTypeNode('mixed'),
 				Ast\Type\GenericTypeNode::VARIANCE_BIVARIANT,
 			];
 		}
@@ -512,133 +425,38 @@ class TypeParser
 		return [$type, $variance];
 	}
 
-	/**
-	 * @throws ParserException
-	 * @param ?callable(TokenIterator): string $parseDescription
-	 */
-	public function parseTemplateTagValue(
-		TokenIterator $tokens,
-		?callable $parseDescription = null
-	): TemplateTagValueNode
-	{
-		$name = $tokens->currentTokenValue();
-		$tokens->consumeTokenType(Lexer::TOKEN_IDENTIFIER);
-
-		$upperBound = $lowerBound = null;
-
-		if ($tokens->tryConsumeTokenValue('of') || $tokens->tryConsumeTokenValue('as')) {
-			$upperBound = $this->parse($tokens);
-		}
-
-		if ($tokens->tryConsumeTokenValue('super')) {
-			$lowerBound = $this->parse($tokens);
-		}
-
-		if ($tokens->tryConsumeTokenValue('=')) {
-			$default = $this->parse($tokens);
-		} else {
-			$default = null;
-		}
-
-		if ($parseDescription !== null) {
-			$description = $parseDescription($tokens);
-		} else {
-			$description = '';
-		}
-
-		if ($name === '') {
-			throw new LogicException('Template tag name cannot be empty.');
-		}
-
-		return new Ast\PhpDoc\TemplateTagValueNode($name, $upperBound, $description, $default, $lowerBound);
-	}
-
 
 	/** @phpstan-impure */
-	private function parseCallable(TokenIterator $tokens, Ast\Type\IdentifierTypeNode $identifier, bool $hasTemplate): Ast\Type\TypeNode
+	private function parseCallable(TokenIterator $tokens, Ast\Type\IdentifierTypeNode $identifier): Ast\Type\TypeNode
 	{
-		$templates = $hasTemplate
-			? $this->parseCallableTemplates($tokens)
-			: [];
-
 		$tokens->consumeTokenType(Lexer::TOKEN_OPEN_PARENTHESES);
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 		$parameters = [];
 		if (!$tokens->isCurrentTokenType(Lexer::TOKEN_CLOSE_PARENTHESES)) {
 			$parameters[] = $this->parseCallableParameter($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 			while ($tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA)) {
-				$tokens->skipNewLineTokensAndConsumeComments();
+				$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 				if ($tokens->isCurrentTokenType(Lexer::TOKEN_CLOSE_PARENTHESES)) {
 					break;
 				}
 				$parameters[] = $this->parseCallableParameter($tokens);
-				$tokens->skipNewLineTokensAndConsumeComments();
+				$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 			}
 		}
 
 		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_PARENTHESES);
 		$tokens->consumeTokenType(Lexer::TOKEN_COLON);
+		$returnType = $this->parseCallableReturnType($tokens);
 
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-		$returnType = $this->enrichWithAttributes($tokens, $this->parseCallableReturnType($tokens), $startLine, $startIndex);
-
-		return new Ast\Type\CallableTypeNode($identifier, $parameters, $returnType, $templates);
-	}
-
-
-	/**
-	 * @return Ast\PhpDoc\TemplateTagValueNode[]
-	 *
-	 * @phpstan-impure
-	 */
-	private function parseCallableTemplates(TokenIterator $tokens): array
-	{
-		$tokens->consumeTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET);
-
-		$templates = [];
-
-		$isFirst = true;
-		while ($isFirst || $tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA)) {
-			$tokens->skipNewLineTokensAndConsumeComments();
-
-			// trailing comma case
-			if (!$isFirst && $tokens->isCurrentTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET)) {
-				break;
-			}
-			$isFirst = false;
-
-			$templates[] = $this->parseCallableTemplateArgument($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
-		}
-
-		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET);
-
-		return $templates;
-	}
-
-
-	private function parseCallableTemplateArgument(TokenIterator $tokens): Ast\PhpDoc\TemplateTagValueNode
-	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-
-		return $this->enrichWithAttributes(
-			$tokens,
-			$this->parseTemplateTagValue($tokens),
-			$startLine,
-			$startIndex,
-		);
+		return new Ast\Type\CallableTypeNode($identifier, $parameters, $returnType);
 	}
 
 
 	/** @phpstan-impure */
 	private function parseCallableParameter(TokenIterator $tokens): Ast\Type\CallableTypeParameterNode
 	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
 		$type = $this->parse($tokens);
 		$isReference = $tokens->tryConsumeTokenType(Lexer::TOKEN_REFERENCE);
 		$isVariadic = $tokens->tryConsumeTokenType(Lexer::TOKEN_VARIADIC);
@@ -652,162 +470,46 @@ class TypeParser
 		}
 
 		$isOptional = $tokens->tryConsumeTokenType(Lexer::TOKEN_EQUAL);
-		return $this->enrichWithAttributes(
-			$tokens,
-			new Ast\Type\CallableTypeParameterNode($type, $isReference, $isVariadic, $parameterName, $isOptional),
-			$startLine,
-			$startIndex,
-		);
+		return new Ast\Type\CallableTypeParameterNode($type, $isReference, $isVariadic, $parameterName, $isOptional);
 	}
 
 
 	/** @phpstan-impure */
 	private function parseCallableReturnType(TokenIterator $tokens): Ast\Type\TypeNode
 	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
 		if ($tokens->isCurrentTokenType(Lexer::TOKEN_NULLABLE)) {
-			return $this->parseNullable($tokens);
+			$type = $this->parseNullable($tokens);
 
 		} elseif ($tokens->tryConsumeTokenType(Lexer::TOKEN_OPEN_PARENTHESES)) {
-			$type = $this->subParse($tokens);
+			$type = $this->parse($tokens);
 			$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_PARENTHESES);
-			if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-				$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
-			}
 
-			return $type;
-		} elseif ($tokens->tryConsumeTokenType(Lexer::TOKEN_THIS_VARIABLE)) {
-			$type = new Ast\Type\ThisTypeNode();
-			if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-				$type = $this->tryParseArrayOrOffsetAccess($tokens, $this->enrichWithAttributes(
-					$tokens,
-					$type,
-					$startLine,
-					$startIndex,
-				));
-			}
-
-			return $type;
 		} else {
-			$currentTokenValue = $tokens->currentTokenValue();
-			$tokens->pushSavePoint(); // because of ConstFetchNode
-			if ($tokens->tryConsumeTokenType(Lexer::TOKEN_IDENTIFIER)) {
-				$type = new Ast\Type\IdentifierTypeNode($currentTokenValue);
+			$type = new Ast\Type\IdentifierTypeNode($tokens->currentTokenValue());
+			$tokens->consumeTokenType(Lexer::TOKEN_IDENTIFIER);
 
-				if (!$tokens->isCurrentTokenType(Lexer::TOKEN_DOUBLE_COLON)) {
-					if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET)) {
-						$type = $this->parseGeneric(
-							$tokens,
-							$this->enrichWithAttributes(
-								$tokens,
-								$type,
-								$startLine,
-								$startIndex,
-							),
-						);
-						if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-							$type = $this->tryParseArrayOrOffsetAccess($tokens, $this->enrichWithAttributes(
-								$tokens,
-								$type,
-								$startLine,
-								$startIndex,
-							));
-						}
+			if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET)) {
+				$type = $this->parseGeneric($tokens, $type);
 
-					} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-						$type = $this->tryParseArrayOrOffsetAccess($tokens, $this->enrichWithAttributes(
-							$tokens,
-							$type,
-							$startLine,
-							$startIndex,
-						));
-
-					} elseif (in_array($type->name, [
-						Ast\Type\ArrayShapeNode::KIND_ARRAY,
-						Ast\Type\ArrayShapeNode::KIND_LIST,
-						Ast\Type\ArrayShapeNode::KIND_NON_EMPTY_ARRAY,
-						Ast\Type\ArrayShapeNode::KIND_NON_EMPTY_LIST,
-						'object',
-					], true) && $tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_CURLY_BRACKET) && !$tokens->isPrecededByHorizontalWhitespace()) {
-						if ($type->name === 'object') {
-							$type = $this->parseObjectShape($tokens);
-						} else {
-							$type = $this->parseArrayShape($tokens, $this->enrichWithAttributes(
-								$tokens,
-								$type,
-								$startLine,
-								$startIndex,
-							), $type->name);
-						}
-
-						if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-							$type = $this->tryParseArrayOrOffsetAccess($tokens, $this->enrichWithAttributes(
-								$tokens,
-								$type,
-								$startLine,
-								$startIndex,
-							));
-						}
-					}
-
-					return $type;
-				} else {
-					$tokens->rollback(); // because of ConstFetchNode
-				}
-			} else {
-				$tokens->dropSavePoint(); // because of ConstFetchNode
+			} elseif (in_array($type->name, ['array', 'list'], true) && $tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_CURLY_BRACKET) && !$tokens->isPrecededByHorizontalWhitespace()) {
+				$type = $this->parseArrayShape($tokens, $type, $type->name);
 			}
 		}
 
-		$currentTokenValue = $tokens->currentTokenValue();
-		$currentTokenType = $tokens->currentTokenType();
-		$currentTokenOffset = $tokens->currentTokenOffset();
-		$currentTokenLine = $tokens->currentTokenLine();
-
-		try {
-			$constExpr = $this->constExprParser->parse($tokens);
-			if ($constExpr instanceof Ast\ConstExpr\ConstExprArrayNode) {
-				throw new ParserException(
-					$currentTokenValue,
-					$currentTokenType,
-					$currentTokenOffset,
-					Lexer::TOKEN_IDENTIFIER,
-					null,
-					$currentTokenLine,
-				);
-			}
-
-			$type = $this->enrichWithAttributes(
-				$tokens,
-				new Ast\Type\ConstTypeNode($constExpr),
-				$startLine,
-				$startIndex,
-			);
-			if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
-				$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
-			}
-
-			return $type;
-		} catch (LogicException $e) {
-			throw new ParserException(
-				$currentTokenValue,
-				$currentTokenType,
-				$currentTokenOffset,
-				Lexer::TOKEN_IDENTIFIER,
-				null,
-				$currentTokenLine,
-			);
+		if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
+			$type = $this->tryParseArrayOrOffsetAccess($tokens, $type);
 		}
+
+		return $type;
 	}
 
 
 	/** @phpstan-impure */
-	private function tryParseCallable(TokenIterator $tokens, Ast\Type\IdentifierTypeNode $identifier, bool $hasTemplate): Ast\Type\TypeNode
+	private function tryParseCallable(TokenIterator $tokens, Ast\Type\IdentifierTypeNode $identifier): Ast\Type\TypeNode
 	{
 		try {
 			$tokens->pushSavePoint();
-			$type = $this->parseCallable($tokens, $identifier, $hasTemplate);
+			$type = $this->parseCallable($tokens, $identifier);
 			$tokens->dropSavePoint();
 
 		} catch (ParserException $e) {
@@ -822,8 +524,6 @@ class TypeParser
 	/** @phpstan-impure */
 	private function tryParseArrayOrOffsetAccess(TokenIterator $tokens, Ast\Type\TypeNode $type): Ast\Type\TypeNode
 	{
-		$startLine = $type->getAttribute(Ast\Attribute::START_LINE);
-		$startIndex = $type->getAttribute(Ast\Attribute::START_INDEX);
 		try {
 			while ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_SQUARE_BRACKET)) {
 				$tokens->pushSavePoint();
@@ -836,28 +536,10 @@ class TypeParser
 					$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_SQUARE_BRACKET);
 					$tokens->dropSavePoint();
 					$type = new Ast\Type\OffsetAccessTypeNode($type, $offset);
-
-					if ($startLine !== null && $startIndex !== null) {
-						$type = $this->enrichWithAttributes(
-							$tokens,
-							$type,
-							$startLine,
-							$startIndex,
-						);
-					}
 				} else {
 					$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_SQUARE_BRACKET);
 					$tokens->dropSavePoint();
 					$type = new Ast\Type\ArrayTypeNode($type);
-
-					if ($startLine !== null && $startIndex !== null) {
-						$type = $this->enrichWithAttributes(
-							$tokens,
-							$type,
-							$startLine,
-							$startIndex,
-						);
-					}
 				}
 			}
 
@@ -879,92 +561,49 @@ class TypeParser
 
 		$items = [];
 		$sealed = true;
-		$unsealedType = null;
-
-		$done = false;
 
 		do {
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 			if ($tokens->tryConsumeTokenType(Lexer::TOKEN_CLOSE_CURLY_BRACKET)) {
-				return Ast\Type\ArrayShapeNode::createSealed($items, $kind);
+				return new Ast\Type\ArrayShapeNode($items, true, $kind);
 			}
 
 			if ($tokens->tryConsumeTokenType(Lexer::TOKEN_VARIADIC)) {
 				$sealed = false;
-
-				$tokens->skipNewLineTokensAndConsumeComments();
-				if ($tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET)) {
-					if ($kind === Ast\Type\ArrayShapeNode::KIND_ARRAY) {
-						$unsealedType = $this->parseArrayShapeUnsealedType($tokens);
-					} else {
-						$unsealedType = $this->parseListShapeUnsealedType($tokens);
-					}
-					$tokens->skipNewLineTokensAndConsumeComments();
-				}
-
 				$tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA);
 				break;
 			}
 
 			$items[] = $this->parseArrayShapeItem($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
-			if (!$tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA)) {
-				$done = true;
-			}
-			if ($tokens->currentTokenType() !== Lexer::TOKEN_COMMENT) {
-				continue;
-			}
 
-			$tokens->next();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
+		} while ($tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA));
 
-		} while (!$done);
-
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_CURLY_BRACKET);
 
-		if ($sealed) {
-			return Ast\Type\ArrayShapeNode::createSealed($items, $kind);
-		}
-
-		return Ast\Type\ArrayShapeNode::createUnsealed($items, $unsealedType, $kind);
+		return new Ast\Type\ArrayShapeNode($items, $sealed, $kind);
 	}
 
 
 	/** @phpstan-impure */
 	private function parseArrayShapeItem(TokenIterator $tokens): Ast\Type\ArrayShapeItemNode
 	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-
-		// parse any comments above the item
-		$tokens->skipNewLineTokensAndConsumeComments();
-
 		try {
 			$tokens->pushSavePoint();
 			$key = $this->parseArrayShapeKey($tokens);
 			$optional = $tokens->tryConsumeTokenType(Lexer::TOKEN_NULLABLE);
 			$tokens->consumeTokenType(Lexer::TOKEN_COLON);
 			$value = $this->parse($tokens);
-
 			$tokens->dropSavePoint();
 
-			return $this->enrichWithAttributes(
-				$tokens,
-				new Ast\Type\ArrayShapeItemNode($key, $optional, $value),
-				$startLine,
-				$startIndex,
-			);
+			return new Ast\Type\ArrayShapeItemNode($key, $optional, $value);
 		} catch (ParserException $e) {
 			$tokens->rollback();
 			$value = $this->parse($tokens);
 
-			return $this->enrichWithAttributes(
-				$tokens,
-				new Ast\Type\ArrayShapeItemNode(null, false, $value),
-				$startLine,
-				$startIndex,
-			);
+			return new Ast\Type\ArrayShapeItemNode(null, false, $value);
 		}
 	}
 
@@ -974,19 +613,24 @@ class TypeParser
 	 */
 	private function parseArrayShapeKey(TokenIterator $tokens)
 	{
-		$startIndex = $tokens->currentTokenIndex();
-		$startLine = $tokens->currentTokenLine();
-
 		if ($tokens->isCurrentTokenType(Lexer::TOKEN_INTEGER)) {
-			$key = new Ast\ConstExpr\ConstExprIntegerNode(str_replace('_', '', $tokens->currentTokenValue()));
+			$key = new Ast\ConstExpr\ConstExprIntegerNode($tokens->currentTokenValue());
 			$tokens->next();
 
 		} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_SINGLE_QUOTED_STRING)) {
-			$key = new Ast\ConstExpr\ConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\ConstExprStringNode::SINGLE_QUOTED);
+			if ($this->quoteAwareConstExprString) {
+				$key = new Ast\ConstExpr\QuoteAwareConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\QuoteAwareConstExprStringNode::SINGLE_QUOTED);
+			} else {
+				$key = new Ast\ConstExpr\ConstExprStringNode(trim($tokens->currentTokenValue(), "'"));
+			}
 			$tokens->next();
 
 		} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_DOUBLE_QUOTED_STRING)) {
-			$key = new Ast\ConstExpr\ConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\ConstExprStringNode::DOUBLE_QUOTED);
+			if ($this->quoteAwareConstExprString) {
+				$key = new Ast\ConstExpr\QuoteAwareConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\QuoteAwareConstExprStringNode::DOUBLE_QUOTED);
+			} else {
+				$key = new Ast\ConstExpr\ConstExprStringNode(trim($tokens->currentTokenValue(), '"'));
+			}
 
 			$tokens->next();
 
@@ -995,69 +639,7 @@ class TypeParser
 			$tokens->consumeTokenType(Lexer::TOKEN_IDENTIFIER);
 		}
 
-		return $this->enrichWithAttributes(
-			$tokens,
-			$key,
-			$startLine,
-			$startIndex,
-		);
-	}
-
-	/**
-	 * @phpstan-impure
-	 */
-	private function parseArrayShapeUnsealedType(TokenIterator $tokens): Ast\Type\ArrayShapeUnsealedTypeNode
-	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-
-		$tokens->consumeTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET);
-		$tokens->skipNewLineTokensAndConsumeComments();
-
-		$valueType = $this->parse($tokens);
-		$tokens->skipNewLineTokensAndConsumeComments();
-
-		$keyType = null;
-		if ($tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA)) {
-			$tokens->skipNewLineTokensAndConsumeComments();
-
-			$keyType = $valueType;
-			$valueType = $this->parse($tokens);
-			$tokens->skipNewLineTokensAndConsumeComments();
-		}
-
-		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET);
-
-		return $this->enrichWithAttributes(
-			$tokens,
-			new Ast\Type\ArrayShapeUnsealedTypeNode($valueType, $keyType),
-			$startLine,
-			$startIndex,
-		);
-	}
-
-	/**
-	 * @phpstan-impure
-	 */
-	private function parseListShapeUnsealedType(TokenIterator $tokens): Ast\Type\ArrayShapeUnsealedTypeNode
-	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-
-		$tokens->consumeTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET);
-		$tokens->skipNewLineTokensAndConsumeComments();
-
-		$valueType = $this->parse($tokens);
-		$tokens->skipNewLineTokensAndConsumeComments();
-
-		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_ANGLE_BRACKET);
-
-		return $this->enrichWithAttributes(
-			$tokens,
-			new Ast\Type\ArrayShapeUnsealedTypeNode($valueType, null),
-			$startLine,
-			$startIndex,
-		);
+		return $key;
 	}
 
 	/**
@@ -1070,7 +652,7 @@ class TypeParser
 		$items = [];
 
 		do {
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 
 			if ($tokens->tryConsumeTokenType(Lexer::TOKEN_CLOSE_CURLY_BRACKET)) {
 				return new Ast\Type\ObjectShapeNode($items);
@@ -1078,10 +660,10 @@ class TypeParser
 
 			$items[] = $this->parseObjectShapeItem($tokens);
 
-			$tokens->skipNewLineTokensAndConsumeComments();
+			$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		} while ($tokens->tryConsumeTokenType(Lexer::TOKEN_COMMA));
 
-		$tokens->skipNewLineTokensAndConsumeComments();
+		$tokens->tryConsumeTokenType(Lexer::TOKEN_PHPDOC_EOL);
 		$tokens->consumeTokenType(Lexer::TOKEN_CLOSE_CURLY_BRACKET);
 
 		return new Ast\Type\ObjectShapeNode($items);
@@ -1090,22 +672,12 @@ class TypeParser
 	/** @phpstan-impure */
 	private function parseObjectShapeItem(TokenIterator $tokens): Ast\Type\ObjectShapeItemNode
 	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-
-		$tokens->skipNewLineTokensAndConsumeComments();
-
 		$key = $this->parseObjectShapeKey($tokens);
 		$optional = $tokens->tryConsumeTokenType(Lexer::TOKEN_NULLABLE);
 		$tokens->consumeTokenType(Lexer::TOKEN_COLON);
 		$value = $this->parse($tokens);
 
-		return $this->enrichWithAttributes(
-			$tokens,
-			new Ast\Type\ObjectShapeItemNode($key, $optional, $value),
-			$startLine,
-			$startIndex,
-		);
+		return new Ast\Type\ObjectShapeItemNode($key, $optional, $value);
 	}
 
 	/**
@@ -1114,15 +686,20 @@ class TypeParser
 	 */
 	private function parseObjectShapeKey(TokenIterator $tokens)
 	{
-		$startLine = $tokens->currentTokenLine();
-		$startIndex = $tokens->currentTokenIndex();
-
 		if ($tokens->isCurrentTokenType(Lexer::TOKEN_SINGLE_QUOTED_STRING)) {
-			$key = new Ast\ConstExpr\ConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\ConstExprStringNode::SINGLE_QUOTED);
+			if ($this->quoteAwareConstExprString) {
+				$key = new Ast\ConstExpr\QuoteAwareConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\QuoteAwareConstExprStringNode::SINGLE_QUOTED);
+			} else {
+				$key = new Ast\ConstExpr\ConstExprStringNode(trim($tokens->currentTokenValue(), "'"));
+			}
 			$tokens->next();
 
 		} elseif ($tokens->isCurrentTokenType(Lexer::TOKEN_DOUBLE_QUOTED_STRING)) {
-			$key = new Ast\ConstExpr\ConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\ConstExprStringNode::DOUBLE_QUOTED);
+			if ($this->quoteAwareConstExprString) {
+				$key = new Ast\ConstExpr\QuoteAwareConstExprStringNode(StringUnescaper::unescapeString($tokens->currentTokenValue()), Ast\ConstExpr\QuoteAwareConstExprStringNode::DOUBLE_QUOTED);
+			} else {
+				$key = new Ast\ConstExpr\ConstExprStringNode(trim($tokens->currentTokenValue(), '"'));
+			}
 			$tokens->next();
 
 		} else {
@@ -1130,7 +707,7 @@ class TypeParser
 			$tokens->consumeTokenType(Lexer::TOKEN_IDENTIFIER);
 		}
 
-		return $this->enrichWithAttributes($tokens, $key, $startLine, $startIndex);
+		return $key;
 	}
 
 }
