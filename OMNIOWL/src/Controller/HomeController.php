@@ -15,6 +15,9 @@ class HomeController extends AbstractController
 		/*dump($request); //Permets d'analyser les données liés avec la requêtes.
 		dd($request);*/ //Permets la même chose mais fait un "Die" derrière -> N'execute pas la suite du code
 		$name = stripslashes(htmlspecialchars($request->query->get('name', 'World')));
-		return new Response('Hello ' . $name);
+		echo new Response('Hello ' . $name);
+		return $this->render('home/index.html.twig', [
+			'controller_name' => 'HomeController',
+		]);
 	}
 }
