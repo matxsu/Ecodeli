@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit99860a593ef13cb63212b3246ae018e0
+class ComposerStaticInit028b9cd72ec270b8163b1817de2e2392
 {
     public static $files = array (
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
@@ -169,9 +169,9 @@ class ComposerStaticInit99860a593ef13cb63212b3246ae018e0
     public static $prefixDirsPsr4 = array (
         'phpDocumentor\\Reflection\\' => 
         array (
-            0 => __DIR__ . '/..' . '/phpdocumentor/reflection-docblock/src',
-            1 => __DIR__ . '/..' . '/phpdocumentor/type-resolver/src',
-            2 => __DIR__ . '/..' . '/phpdocumentor/reflection-common/src',
+            0 => __DIR__ . '/..' . '/phpdocumentor/reflection-common/src',
+            1 => __DIR__ . '/..' . '/phpdocumentor/reflection-docblock/src',
+            2 => __DIR__ . '/..' . '/phpdocumentor/type-resolver/src',
         ),
         'Webmozart\\Assert\\' => 
         array (
@@ -1245,9 +1245,9 @@ class ComposerStaticInit99860a593ef13cb63212b3246ae018e0
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit99860a593ef13cb63212b3246ae018e0::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit99860a593ef13cb63212b3246ae018e0::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit99860a593ef13cb63212b3246ae018e0::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit028b9cd72ec270b8163b1817de2e2392::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit028b9cd72ec270b8163b1817de2e2392::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit028b9cd72ec270b8163b1817de2e2392::$classMap;
 
         }, null, ClassLoader::class);
     }
