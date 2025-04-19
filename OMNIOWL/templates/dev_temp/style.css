@@ -1,15 +1,11 @@
+/* Règles générales */
 body {
 	background-color: #f0f0f0;
-	font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-	padding: 100px;
+	font-family: "Montserrat", sans-serif;
+	padding: 100px 0;
 	justify-content: center;
 	align-items: center;
 	text-align: center;
-}
-
-h1 {
-	padding: 0 50px;
-	color: #333;
 }
 
 header {
@@ -27,30 +23,60 @@ header {
 	background-color: #fff;
 }
 
-header a {
-	text-decoration: none;
-	color: #4b0082;
+/* Header partie gauche*/
+.gauche {
+	/* À remplir, pour l'instant on a que l'image. Il faudra le modifier quand on aura d'autre éléments à gauche du header */
+	padding: 0 60px;
+	text-align: center;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
 }
 
-header img {
+#ECODELI_title {
+	font-family: "Montserrat", sans-serif;
+	text-decoration: none;
+	font-weight: 900;
+	font-style: italic;
+	font-size: 36px;
+	color: #4b0082;
+	text-transform: uppercase;
+	display: flex;
+	align-items: center;
+	padding: 20px 0;
+}
+
+element {
+	margin-left: 20px;
+}
+
+#ECODELI_Logo {
 	height: 60px;
 }
 
-.links a {
-	padding: 5px 30px;
+/* Header partie droite */
+.droite {
+	text-align: center;
+	margin-right: 10px;
+	margin-left: 100px;
+}
+
+.droite a {
+	text-decoration: none;
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	text-transform: uppercase;
+	padding: 10px 30px;
 	margin: 10px;
-	border-radius: 10px;
+	border-radius: 20px;
 	color: #fff;
 	background-color: #4b0082;
 }
 
-header a:hover {
-	background-color: #fff;
-	color: #4b0082;
+.droite a:hover {
+	background-color: #9b30ff;
+	color: #000;
 	transition: all 0.3s ease-in-out;
-}
-
-.links {
-	text-align: center;
-	margin: 0 10px 0 100px;
 }
