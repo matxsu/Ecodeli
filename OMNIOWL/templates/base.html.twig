@@ -7,7 +7,7 @@
 			{% endblock %}
 		</title>
 		{% block stylesheets %}{% endblock %}
-		{% include 'dev_temp/resources.html.twig' %}
+		{% include 'includes/resources.html.twig' %}
 
 		{% block javascripts %}
 			{% block importmap %}
@@ -16,7 +16,7 @@
 		{% endblock %}
 	</head>
 	<body>
-		{% include 'dev_temp/header.html.twig' %}
+		{% include 'includes/header.html.twig' %}
 		{% block body %}{% endblock %}
 	</body>
 </html>
