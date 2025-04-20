@@ -7,21 +7,23 @@
 		</a>
 	</div>
 	<div class="droite">
-		{% include 'includes/button.html.twig' with {
+		{% include 'includes/buttons.html.twig' with {
             'href': '#',
             'text': 'Connexion'
         } %}
-		{% include 'includes/button.html.twig' with {
+		{% include 'includes/buttons.html.twig' with {
             'href': '#',
             'text': 'Inscription'
         } %}
-		{% include 'includes/button.html.twig' with {
+		{% include 'includes/buttons.html.twig' with {
             'href': '#',
             'text': 'Contact'
         } %}
-		{% include 'includes/button.html.twig' with {
+		{% include 'includes/buttons.html.twig' with {
             'href': asset('assets/pages/Sananes.html'),
             'text': 'Aide'
         } %}
 	</div>
 </header>
+
+<link rel="stylesheet" href="{{ asset('assets/styles/button.css') }}">
