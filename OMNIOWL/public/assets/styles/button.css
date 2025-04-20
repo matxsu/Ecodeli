@@ -1,0 +1,17 @@
+.button {
+	text-decoration: none;
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	text-transform: uppercase;
+	padding: 10px 30px;
+	margin: 10px;
+	border-radius: 20px;
+	color: #fff;
+	background-color: #4b0082;
+}
+
+.button:hover {
+	background-color: #9b30ff;
+	color: #000;
+	transition: all 0.3s ease-in-out;
+}
