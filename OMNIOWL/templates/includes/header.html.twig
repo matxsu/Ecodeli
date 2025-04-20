@@ -1,17 +1,27 @@
+{% include 'includes/resources.html.twig' %}
 <header>
-	<nav>
-		<ul style="display: flex; justify-content: space-around; align-items: center; width: 100%; flex-direction: row;">
-			<h1 style="padding: 0 100px;">
-				<a href="{{ path('home') }}">{{ title }}</a>
-			</h1>
-			<div style="display: flex; justify-content: space-around; align-items: center; width: 100%; flex-direction: row; margin-left: 100px; padding: 0 100px;">
-				<li>
-					<a href="/" style="text-decoration: none; color: black; font-size: 20px; font-weight: bold; margin: 0 20px;">Login</a>
-				</li>
-				<li>
-					<a href="/" style="text-decoration: none; color: black; font-size: 20px; font-weight: bold; margin: 0 20px;">Register</a>
-				</li>
-			</div>
-		</ul>
-	</nav>
+	<div class="gauche">
+		<a href="" id="ECODELI_title">
+			<img src="{{ asset('assets/images/EcoDeli.png') }}" alt="ECODELI" id="ECODELI_Logo"/>
+			<element>ECODELI</element>
+		</a>
+	</div>
+	<div class="droite">
+		{% include 'includes/buttons.html.twig' with {
+            'href': '#',
+            'text': 'Connexion'
+        } %}
+		{% include 'includes/buttons.html.twig' with {
+            'href': '#',
+            'text': 'Inscription'
+        } %}
+		{% include 'includes/buttons.html.twig' with {
+            'href': '#',
+            'text': 'Contact'
+        } %}
+		{% include 'includes/buttons.html.twig' with {
+            'href': 'assets/pages/Sananes.html',
+            'text': 'Aide'
+        } %}
+	</div>
 </header>

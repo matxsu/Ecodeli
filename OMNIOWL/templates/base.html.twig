@@ -7,6 +7,7 @@
 			{% endblock %}
 		</title>
 		{% block stylesheets %}{% endblock %}
+		{% include 'dev_temp/resources.html.twig' %}
 
 		{% block javascripts %}
 			{% block importmap %}
@@ -15,7 +16,7 @@
 		{% endblock %}
 	</head>
 	<body>
-		{% include 'includes/header.html.twig' with { title: 'OMNIOWL' } %}
+		{% include 'dev_temp/header.html.twig' %}
 		{% block body %}{% endblock %}
 	</body>
 </html>
