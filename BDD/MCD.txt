@@ -1,0 +1,9 @@
+COLIS: id, nom, hauteur, longeur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp
+PARTICULIERS: id, nom, prenom, lieu, date_de_naissance, carte_bleu(hashed)
+COMMERÇANT: id, nom_société, IBAN, chemin_vers_documents, 
+LIVREURS: id, nom, prénom, N°_Permis, IBAN
+ANNONCES_COMMERÇANTS: id, titre, description, chemin_images, auteur, prix, société_vendeuse
+ANNONCES_PARTICULIERS: id, titre, description, chemin_images, départ, arrivée, auteur, prix
+LIEUX: id, pays, région, ville, rue, n°rue, code_postal, description, longeur, largeur, hauteur, prix_moyen_location
+LIVRAISONS: id, id_annonce, date_heure_début, durée, note, commentaire
+STATUT_LIVRAISON: id, timestamp, id_livraison, statut, message, id_lieu_actuel, id_livreur_actuel
