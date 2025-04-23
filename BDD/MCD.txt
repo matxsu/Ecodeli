@@ -1,9 +1,24 @@
 COLIS: id, nom, hauteur, longeur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp
-PARTICULIERS: id, nom, prenom, lieu, date_de_naissance, carte_bleu(hashed)
-COMMERÇANT: id, nom_société, IBAN, chemin_vers_documents, 
-LIVREURS: id, nom, prénom, N°_Permis, IBAN
-ANNONCES_COMMERÇANTS: id, titre, description, chemin_images, auteur, prix, société_vendeuse
-ANNONCES_PARTICULIERS: id, titre, description, chemin_images, départ, arrivée, auteur, prix
-LIEUX: id, pays, région, ville, rue, n°rue, code_postal, description, longeur, largeur, hauteur, prix_moyen_location
-LIVRAISONS: id, id_annonce, date_heure_début, durée, note, commentaire
-STATUT_LIVRAISON: id, timestamp, id_livraison, statut, message, id_lieu_actuel, id_livreur_actuel
+ANNONCES_LIVRAISON: id, titre, description, chemin_images, départ, arrivée, heure_départ, heure_arrivée, auteur, prix, timestamp
+LIEUX_CONNUS: id, pays, région, ville, rue, n°rue, code_postal, description, longeur, largeur, hauteur, stockage_bool, prix_moyen_location, id_compte_submit
+LIVRAISONS: id, id_annonce, date_heure_début, durée_totale, note, commentaire, lieu_depart, lieu_arrivée
+STATUT_LIVRAISON: id, timestamp, id_livraison, id_statut_précédent, statut, message, id_prochain_lieu, id_livreur_actuel
+PRESTATIONS: id, titre, description, note, commentaire
+ANNONCES_PRESTATION: id, titre, description, lieu_départ, lieu_arrivée, heure, durée, auteur, prix, timestamp
+ANNONCES_TRAJETS: id, id_livreur, depart, destination, heure_depart_prévu, durée_prévu, timestamp
+PAIEMENTS: id, timestamp, email_initiateur, email_destinataire, montant, methode
+MOYENS_PAIEMENTS: id, num_carte(hashed), jsp pour le reste en sah
+BANISSEMENT: id, timestamp, email, commentaire, motif
+
+COMPTE: email, nom, prenom, mot_de_passe(hash), ville_habituelle, date_de_naissance, date_création_compte
+PARTICULIER: id, id_compte
+COMMERÇANT: id, id_compte, nom_société, IBAN
+LIVREURS: id, nom, prénom, N°_Permis, id_validateur
+PRESTATAIRE: id, id_particulier, note_moyenne, id_calendrier
+
+ADMIN: id, email, role
+COMMERCIAUX: 
+MARKETING: 
+IT: 
+RH: 
+GOURPES: id, 
