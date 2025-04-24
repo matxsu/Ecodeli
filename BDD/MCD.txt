@@ -8,6 +8,7 @@ ANNONCES_PRESTATION: id, titre, description, lieu_départ, lieu_arrivée, heure,
 ANNONCES_TRAJETS: id, id_livreur, depart, destination, heure_depart_prévu, durée_prévu, timestamp
 PAIEMENTS: id, timestamp, email_initiateur, email_destinataire, montant, methode
 BANISSEMENT: id, timestamp, email, commentaire, motif
+RDV: id, timestamp_début, durée, id_compte
 
 COMPTE: email, nom, prenom, mot_de_passe(hash), ville_habituelle, date_de_naissance, date_création_compte, id_stripe
 PARTICULIER: id, id_compte
