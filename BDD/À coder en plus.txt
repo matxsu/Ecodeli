@@ -1,8 +1,7 @@
 Solution de suivi dynamique des colis
 Une solution d'assurance pour les livraisons et les prestations
-Automatisation des annonces de livraisons
+Automatisation des annonces de livraisons pour les commerçants qui font du laché de chariot
 Système de location de box / points relais pour des livraisons
 Préparer un script de déploiement du site
 Créer des espaces différents entre les différents types de comptes et prévoir des fonctionnalités différentes pour chaques
-Pour le banissement d'utilisateurs, il vaut mieux sortir les données de la BDD et les écrire dans un fichier SQL qui nous permettrait de les récupérer ou alors de lire les informations.
-Lors d'un banissement, il faut qu'il y ait un endroit où ce script SQL sera stocké. On donnera à celui-ci comme nom de fichier '{ID_BANISSEMENT}.sql'
+Réfléchire à comment gérer les banissements d'utilisateurs
