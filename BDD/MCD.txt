@@ -1,28 +1,32 @@
-COLIS: id, nom, hauteur, longeur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp
-ANNONCES_LIVRAISON: id, titre, description, chemin_images, départ, arrivée, heure_départ, heure_arrivée, auteur, prix, timestamp
-LIEUX_CONNUS: id, pays, région, ville, rue, n°rue, code_postal, description, longeur, largeur, hauteur, stockage_bool, prix_moyen_location, id_compte_submit
-LIVRAISONS: id, id_annonce, date_heure_début, durée_totale, note, commentaire
-STATUT_LIVRAISON: id, timestamp, id_livraison, id_statut_précédent, statut, message, id_prochain_lieu, id_livreur_actuel
-PRESTATIONS: id, id_type_prestation, id_annonce_prestation, note, commentaire
-TYPE_PRESTATION: id, titre, description
-ANNONCES_PRESTATION: id, titre, description, lieu_départ, lieu_arrivée, heure_départ, durée, auteur, prix, timestamp
-ANNONCES_TRAJETS: id, id_livreur, depart, destination, heure_depart_prévu, durée_prévu, timestamp
-PAIEMENTS: id, timestamp, id_compte_émetteur, id_compte_destinataire, montant
-BANISSEMENT: id, timestamp, id_compte_bannissement, commentaire, id_motif
-MOTIFS_BANISSEMENT: id, titre, description_générale
-RDV: id, timestamp_début, durée, id_compte
-CONTRAT: id, id_commerçant, date_debut, date_fin, prix_total, chemin_vers_contract
+COMPTE: email, nom, prenom, mot_de_passe(hash), date_création_compte, banni_bool
+MOTIFS_BANISSEMENT: id_motif, titre, description_générale
+LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, longeur, largeur, hauteur, stockage_bool, prix_moyen_location, #id_compte_submit>COMPTE>email
+COLIS: id_colis, nom, hauteur, longeur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp
 
+PARTICULIER: id_particulier,  ville_habituelle, date_de_naissance, id_stripe, #email>COMPTE>email
+COMMERÇANT: id_commerçant, nom_société, SIREN, id_stripe, #email>COMPTE>email
+LIVREURS: id_livreur, note_moyenne, N°_Permis, id_stripe, #email>COMPTE>email
+PRESTATAIRE: id_prestataire, note_moyenne, id_stripe, #email>COMPTE>email
+ADMIN: id_admin, #email>COMPTE>email
 
-COMPTE: email, nom, prenom, mot_de_passe(hash), ville_habituelle, date_de_naissance, date_création_compte, id_stripe
-PARTICULIER: id, id_compte
-COMMERÇANT: id, id_compte, nom_société, IBAN
-LIVREURS: id, nom, prénom, N°_Permis, id_validateur
-PRESTATAIRE: id, id_particulier, note_moyenne, id_calendrier
+ANNONCES: id_annonce, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #lieu_depart>LIEUX_CONNUS>id_lieu
+ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
+ANNONCES_PRESTATION: id_annonce_prestation, #type_prestation>TYPE_PRESTATION>id_type_prestation, #annonce>ANNONCES>id_annonce
+ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
 
-ADMIN: id, email, role
-COMMERCIAUX: 
-MARKETING: 
-IT: 
-RH: 
-GOURPES: id, 
+LIVRAISONS: id_livraison, heure_départ_réel, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
+STATUT_LIVRAISON: id_statut, timestamp, statut, message, #livraison>LIVRAISONS>id_livraison, #next_hop>LIEUX_CONNUS>id_lieu
+
+PRESTATIONS: id_prestation, note, commentaire, date_heure_rdv, durée_prévu, #annonce_prestation>ANNONCES_PRESTATION>id_annonce_prestation
+TYPE_PRESTATION: id_type_prestation, nom, description
+
+TRAJETS: id_trajet, date_heure_début, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
+
+PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>email, #destinataire>COMPTE>email
+CONTRATS: id_contrat, date_debut, date_fin, type_contract, #email>COMPTE>email
+
+EVENEMENT: id_evenement, timestamp_début, durée, #email>COMPTE>email
+
+BANISSEMENT: id_bannissement, timestamp, #compte_banni>COMPTE>email, commentaire, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
+LOGS: timestamp, description_action, #email>COMPTE>email
+VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #email>COMPTE>email, #admin>ADMIN>id_admin
