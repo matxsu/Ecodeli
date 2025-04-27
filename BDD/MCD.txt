@@ -1,32 +1,33 @@
-COMPTE: email, nom, prenom, mot_de_passe(hash), date_création_compte, banni_bool
+COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
 MOTIFS_BANISSEMENT: id_motif, titre, description_générale
-LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, longeur, largeur, hauteur, stockage_bool, prix_moyen_location, #id_compte_submit>COMPTE>email
-COLIS: id_colis, nom, hauteur, longeur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp
+LIEUX_STOCKAGE: id_lieu_stockage, longueur, largeur, hauteur, prix_moyen_location, #lieu>LIEUX_CONNUS>id_lieu
+LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
+COLIS: id_colis, nom, hauteur, longueur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp, #compte_submit>COMPTE>id_compte
 
-PARTICULIER: id_particulier,  ville_habituelle, date_de_naissance, id_stripe, #email>COMPTE>email
-COMMERÇANT: id_commerçant, nom_société, SIREN, id_stripe, #email>COMPTE>email
-LIVREURS: id_livreur, note_moyenne, N°_Permis, id_stripe, #email>COMPTE>email
-PRESTATAIRE: id_prestataire, note_moyenne, id_stripe, #email>COMPTE>email
-ADMIN: id_admin, #email>COMPTE>email
+PARTICULIER: id_particulier, ville_habituelle, #compte>COMPTE>id_compte
+COMMERÇANT: id_commerçant, nom_société, SIREN, #compte>COMPTE>id_compte
+LIVREURS: id_livreur, note_moyenne, N°_Permis, #compte>COMPTE>id_compte
+PRESTATAIRE: id_prestataire, note_moyenne, #compte>COMPTE>id_compte
+ADMIN: id_admin, #compte>COMPTE>id_compte
 
 ANNONCES: id_annonce, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #lieu_depart>LIEUX_CONNUS>id_lieu
 ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
 ANNONCES_PRESTATION: id_annonce_prestation, #type_prestation>TYPE_PRESTATION>id_type_prestation, #annonce>ANNONCES>id_annonce
 ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
 
-LIVRAISONS: id_livraison, heure_départ_réel, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
+LIVRAISONS: id_livraison, heure_départ_réel, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
 STATUT_LIVRAISON: id_statut, timestamp, statut, message, #livraison>LIVRAISONS>id_livraison, #next_hop>LIEUX_CONNUS>id_lieu
 
 PRESTATIONS: id_prestation, note, commentaire, date_heure_rdv, durée_prévu, #annonce_prestation>ANNONCES_PRESTATION>id_annonce_prestation
 TYPE_PRESTATION: id_type_prestation, nom, description
 
-TRAJETS: id_trajet, date_heure_début, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
+TRAJETS: id_trajet, date_heure_début, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
 
-PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>email, #destinataire>COMPTE>email
-CONTRATS: id_contrat, date_debut, date_fin, type_contract, #email>COMPTE>email
+PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>id_compte, #destinataire>COMPTE>id_compte
+CONTRATS: id_contrat, date_debut, date_fin, type_contract, #compte>COMPTE>id_compte
 
-EVENEMENT: id_evenement, timestamp_début, durée, #email>COMPTE>email
+EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
 
-BANISSEMENT: id_bannissement, timestamp, #compte_banni>COMPTE>email, commentaire, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
-LOGS: timestamp, description_action, #email>COMPTE>email
-VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #email>COMPTE>email, #admin>ADMIN>id_admin
+BANISSEMENT: id_bannissement, timestamp, #compte>COMPTE>id_compte, commentaire, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
+LOGS: id_log, timestamp, description_action, #compte>COMPTE>id_compte
+VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #compte>COMPTE>id_compte, #admin>ADMIN>id_admin
