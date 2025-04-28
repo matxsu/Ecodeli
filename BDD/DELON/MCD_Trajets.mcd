@@ -1,0 +1,23 @@
+:
+EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
+:
+COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
+:
+:
+:
+
+:
+ANNONCES: id_annonce, #auteur>COMPTE>id_compte, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #lieu_depart>LIEUX_CONNUS>id_lieu
+:
+LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
+:
+LIVREURS: id_livreur, note_moyenne, N°_Permis, #compte>COMPTE>id_compte
+:
+
+:
+ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
+:
+TRAJETS: id_trajet, date_heure_début, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
+:
+:
+:

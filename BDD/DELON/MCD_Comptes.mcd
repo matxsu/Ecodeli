@@ -1,0 +1,47 @@
+:
+:
+:
+LIVREURS: id_livreur, note_moyenne, N°_Permis, #compte>COMPTE>id_compte
+:
+:
+:
+:
+:
+:
+:
+
+:
+:
+:
+PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>id_compte, #destinataire>COMPTE>id_compte
+:
+CONTRATS: id_contrat, date_debut, date_fin, type_contract, #compte>COMPTE>id_compte
+:
+LOGS: id_log, timestamp, description_action, #compte>COMPTE>id_compte
+:
+:
+:
+
+:
+MOTIFS_BANISSEMENT: id_motif, titre, description_générale
+:
+BANISSEMENT: id_bannissement, timestamp, #compte>COMPTE>id_compte, commentaire, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
+:
+COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
+:
+COMMERÇANT: id_commerçant, nom_société, SIREN, #compte>COMPTE>id_compte
+:
+:
+:
+
+:
+:
+:
+ADMIN: id_admin, #compte>COMPTE>id_compte
+:
+VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #compte>COMPTE>id_compte, #admin>ADMIN>id_admin
+:
+PARTICULIER: id_particulier, ville_habituelle, #compte>COMPTE>id_compte
+:
+PRESTATAIRE: id_prestataire, note_moyenne, #compte>COMPTE>id_compte
+:

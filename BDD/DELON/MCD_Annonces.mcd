@@ -1,0 +1,47 @@
+:
+:
+:
+:
+:
+ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
+:
+:
+:
+:
+:
+
+:
+:
+:
+:
+:
+ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
+:
+LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
+:
+COLIS: id_colis, nom, hauteur, longueur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp, #compte_submit>COMPTE>id_compte
+:
+
+:
+ANNONCES_PRESTATION: id_annonce_prestation, #type_prestation>TYPE_PRESTATION>id_type_prestation, #annonce>ANNONCES>id_annonce
+:
+ANNONCES: id_annonce, #auteur>COMPTE>id_compte, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #lieu_depart>LIEUX_CONNUS>id_lieu
+:
+:
+:
+COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
+:
+:
+:
+
+:
+TYPE_PRESTATION: id_type_prestation, nom, description
+:
+:
+:
+:
+:
+:
+:
+:
+:

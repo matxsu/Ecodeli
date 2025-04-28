@@ -1,0 +1,47 @@
+:
+:
+:
+:
+:
+COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
+:
+:
+:
+:
+:
+
+:
+LIVREURS: id_livreur, note_moyenne, N°_Permis, #compte>COMPTE>id_compte
+:
+COLIS: id_colis, nom, hauteur, longueur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp, #compte_submit>COMPTE>id_compte
+:
+EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
+:
+ANNONCES: id_annonce, #auteur>COMPTE>id_compte, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #lieu_depart>LIEUX_CONNUS>id_lieu
+:
+LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
+:
+
+:
+:
+:
+:
+:
+LIVRAISONS: id_livraison, heure_départ_réel, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
+:
+ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
+:
+:
+:
+
+:
+:
+:
+:
+:
+:
+:
+STATUT_LIVRAISON: id_statut, timestamp, statut, message, #livraison>LIVRAISONS>id_livraison, #next_hop>LIEUX_CONNUS>id_lieu
+:
+:
+:
