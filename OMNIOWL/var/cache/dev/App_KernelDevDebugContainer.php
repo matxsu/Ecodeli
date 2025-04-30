@@ -16,7 +16,7 @@ if (!\class_exists(App_KernelDevDebugContainer::class, false)) {
 
 return new \ContainerCbbrQLj\App_KernelDevDebugContainer([
     'container.build_hash' => 'CbbrQLj',
-    'container.build_id' => '13dbafa0',
-    'container.build_time' => 1744364952,
+    'container.build_id' => '1a169acb',
+    'container.build_time' => 1746049628,
     'container.runtime_mode' => \in_array(\PHP_SAPI, ['cli', 'phpdbg', 'embed'], true) ? 'web=0' : 'web=1',
 ], __DIR__.\DIRECTORY_SEPARATOR.'ContainerCbbrQLj');
