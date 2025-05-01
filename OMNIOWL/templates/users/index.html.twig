@@ -21,20 +21,28 @@
 		<h1>Hello
 			{{ controller_name }}! ✅</h1>
 
-		This friendly message is coming from:
-		<ul>
+		<h2>Theese are the users</h2>
+		<table>
+			<tr>
+				<th>ID</th>
+				<th>Nom</th>
+				<th>Prenom</th>
+				<th>Email</th>
+				<th>Date de naissance</th>
+				<th>Date d'inscription</th>
+			</tr>
 			{% for user in users %}
-				<li>
-					<a href="{{ path('users.show', {id: user.id}) }}">{{ user.id }}
-						-
-						{{ user.nom }}
-						{{ user.prenom }}</a>
-				</li>
+				<tr>
+					<td>
+						<a href="{{ path('users.show', {id: user.id}) }}">{{ user.id }}</a>
+					</td>
+					<td>{{ user.nom }}</td>
+					<td>{{ user.prenom }}</td>
+					<td>{{ user.email }}</td>
+					<td>{{ user.date_naissance }}</td>
+					<td>{{ user.date_inscription }}</td>
+				</tr>
 			{% endfor %}
-
-			<li>Your template at
-				<code>/var/www/GIT/Projet-Annuel-ESGI2/OMNIOWL/templates/users/index.html.twig</code>
-			</li>
-		</ul>
+		</table>
 	</div>
 {% endblock %}
