@@ -39,8 +39,8 @@
 					<td>{{ user.nom }}</td>
 					<td>{{ user.prenom }}</td>
 					<td>{{ user.email }}</td>
-					<td>{{ user.getDateNaissance|date('d/m/Y') }}</td>
-					<td>{{ user.getDateInscription|date('d/m/Y') }}</td>
+					<td>{{ user.date_naissance|date('d/m/Y') }}</td>
+					<td>{{ user.date_inscription|date('d/m/Y') }}</td>
 				</tr>
 			{% endfor %}
 		</table>
