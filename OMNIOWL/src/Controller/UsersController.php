@@ -29,11 +29,13 @@ final class UsersController extends AbstractController
     //     ]);
     // }
 
-    // #[Route('/users/{id}', name: 'users.show')]
-    // public function show(int $id): Response
-    // {
-    //     return $this->render('users/show.html.twig', [
-    //         'controller_name' => 'UsersController on the show page',
-    //     ]);
-    // }
+    #[Route('/users/{id}', name: 'users.show')]
+    public function show(int $id, COMPTERepository $compteRepository): Response
+    {
+        $user = $compteRepository->find($id);
+        return $this->render('users/show.html.twig', [
+            'controller_name' => 'UsersController on the show page',
+            'user' => $user,
+        ]);
+    }
 }
