@@ -36,11 +36,11 @@
 					<td>
 						<a href="{{ path('users.show', {id: user.id}) }}">{{ user.id }}</a>
 					</td>
-					<td>{{ user.nom }}</td>
-					<td>{{ user.prenom }}</td>
-					<td>{{ user.email }}</td>
-					<td>{{ user.getDateNaissance|date('d/m/Y') }}</td>
-					<td>{{ user.getDateCreationCompte|date('d/m/Y') }}</td>
+					<td>{{ user.getNom() }}</td>
+					<td>{{ user.getPrenom() }}</td>
+					<td>{{ user.getEmail() }}</td>
+					<td>{{ user.getDateNaissance()|date('d/m/Y') }}</td>
+					<td>{{ user.getDateCreationCompte()|date('d/m/Y') }}</td>
 				</tr>
 			{% endfor %}
 		</table>
