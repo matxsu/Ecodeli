@@ -18,7 +18,7 @@ class COMPTERepository extends ServiceEntityRepository
 
     public function findAll(): array
     {
-        return $this->findBy([], ['id' => 'ASC']);
+        return $this->findAll();
     }
 
     //    /**
