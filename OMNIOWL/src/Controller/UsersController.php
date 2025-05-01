@@ -14,7 +14,7 @@ final class UsersController extends AbstractController
     public function index(COMPTERepository $compteRepository): Response
     {
         $users = $compteRepository->findAll();
-        dd($users);
+        dump($users);
         return $this->render('users/index.html.twig', [
             'controller_name' => 'UsersController on the index page',
             'users' => $users,
