@@ -28,7 +28,7 @@
 				<th>Nom</th>
 				<th>Prenom</th>
 				<th>Email</th>
-				{# <th>Date de naissance</th> #}
+				<th>Date de naissance</th>
 				<th>Date d'inscription</th>
 			</tr>
 			{% for user in users %}
@@ -39,8 +39,8 @@
 					<td>{{ user.nom }}</td>
 					<td>{{ user.prenom }}</td>
 					<td>{{ user.email }}</td>
-					{# <td>{{ user.date_naissance|date('d/m/Y') }}</td> #}
-					<td>{{ user.date_creation_compte|date('d/m/Y') }}</td>
+					<td>{{ user.getDateNaissance|date('d/m/Y') }}</td>
+					<td>{{ user.getDateCreationCompte|date('d/m/Y') }}</td>
 				</tr>
 			{% endfor %}
 		</table>
