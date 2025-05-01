@@ -16,6 +16,11 @@ class COMPTERepository extends ServiceEntityRepository
         parent::__construct($registry, COMPTE::class);
     }
 
+    public function findAll(): array
+    {
+        return $this->findBy([], ['id' => 'ASC']);
+    }
+
     //    /**
     //     * @return COMPTE[] Returns an array of COMPTE objects
     //     */
