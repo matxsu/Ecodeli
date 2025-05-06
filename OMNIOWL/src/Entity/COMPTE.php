@@ -35,6 +35,21 @@ class COMPTE
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $id_stripe = null;
 
+    #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    private ?PARTICULIER $particulier = null;
+
+    #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    private ?LIVREUR $livreur = null;
+
+    #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    private ?PRESTATAIRE $prestataire = null;
+
+    #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    private ?COMMERCANT $commercant = null;
+
+    #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    private ?ADMIN $admin = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -120,6 +135,91 @@ class COMPTE
     public function setIdStripe(?string $id_stripe): static
     {
         $this->id_stripe = $id_stripe;
+
+        return $this;
+    }
+
+    public function getParticulier(): ?PARTICULIER
+    {
+        return $this->particulier;
+    }
+
+    public function setParticulier(PARTICULIER $particulier): static
+    {
+        // set the owning side of the relation if necessary
+        if ($particulier->getCompte() !== $this) {
+            $particulier->setCompte($this);
+        }
+
+        $this->particulier = $particulier;
+
+        return $this;
+    }
+
+    public function getLivreur(): ?LIVREUR
+    {
+        return $this->livreur;
+    }
+
+    public function setLivreur(LIVREUR $livreur): static
+    {
+        // set the owning side of the relation if necessary
+        if ($livreur->getCompte() !== $this) {
+            $livreur->setCompte($this);
+        }
+
+        $this->livreur = $livreur;
+
+        return $this;
+    }
+
+    public function getPrestataire(): ?PRESTATAIRE
+    {
+        return $this->prestataire;
+    }
+
+    public function setPrestataire(PRESTATAIRE $prestataire): static
+    {
+        // set the owning side of the relation if necessary
+        if ($prestataire->getCompte() !== $this) {
+            $prestataire->setCompte($this);
+        }
+
+        $this->prestataire = $prestataire;
+
+        return $this;
+    }
+
+    public function getCommercant(): ?COMMERCANT
+    {
+        return $this->commercant;
+    }
+
+    public function setCommercant(COMMERCANT $commercant): static
+    {
+        // set the owning side of the relation if necessary
+        if ($commercant->getCompte() !== $this) {
+            $commercant->setCompte($this);
+        }
+
+        $this->commercant = $commercant;
+
+        return $this;
+    }
+
+    public function getAdmin(): ?ADMIN
+    {
+        return $this->admin;
+    }
+
+    public function setAdmin(ADMIN $admin): static
+    {
+        // set the owning side of the relation if necessary
+        if ($admin->getCompte() !== $this) {
+            $admin->setCompte($this);
+        }
+
+        $this->admin = $admin;
 
         return $this;
     }
