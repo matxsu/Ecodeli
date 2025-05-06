@@ -43,7 +43,7 @@ class COLIS
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?COMPTE $compte = null;
+    private ?COMPTE $compte_submit = null;
 
     public function getId(): ?int
     {
@@ -158,14 +158,14 @@ class COLIS
         return $this;
     }
 
-    public function getCompte(): ?COMPTE
+    public function getCompteSubmit(): ?COMPTE
     {
-        return $this->compte;
+        return $this->compte_submit;
     }
 
-    public function setCompte(?COMPTE $compte): static
+    public function setCompteSubmit(?COMPTE $compte_submit): static
     {
-        $this->compte = $compte;
+        $this->compte_submit = $compte_submit;
 
         return $this;
     }
