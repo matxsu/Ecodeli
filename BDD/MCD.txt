@@ -29,5 +29,5 @@
 # EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
 
 # BANISSEMENT: id_bannissement, timestamp, commentaire, #compte>COMPTE>id_compte, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
-LOGS: id_log, timestamp, description_action, #compte>COMPTE>id_compte
-VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #compte>COMPTE>id_compte, #admin>ADMIN>id_admin
+# LOGS: id_log, timestamp, description_action, #compte>COMPTE>id_compte
+# VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #compte>COMPTE>id_compte, #admin>ADMIN>id_admin

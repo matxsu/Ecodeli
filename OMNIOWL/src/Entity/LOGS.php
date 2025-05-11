@@ -17,7 +17,7 @@ class LOGS
     private ?\DateTimeImmutable $timestamp = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $commentaire = null;
+    private ?string $description_action = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -40,14 +40,14 @@ class LOGS
         return $this;
     }
 
-    public function getCommentaire(): ?string
+    public function getDescriptionAction(): ?string
     {
-        return $this->commentaire;
+        return $this->description_action;
     }
 
-    public function setCommentaire(string $commentaire): static
+    public function setDescriptionAction(string $description_action): static
     {
-        $this->commentaire = $commentaire;
+        $this->description_action = $description_action;
 
         return $this;
     }
