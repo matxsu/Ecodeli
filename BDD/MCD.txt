@@ -11,19 +11,19 @@
 # ADMIN: id_admin, #compte>COMPTE>id_compte
 
 # ANNONCES: id_annonce, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #auteur>COMPTE>id_compte, #lieu_depart>LIEUX_CONNUS>id_lieu
-ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
-ANNONCES_PRESTATION: id_annonce_prestation, #type_prestation>TYPE_PRESTATION>id_type_prestation, #annonce>ANNONCES>id_annonce
-ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
+# ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
+# ANNONCES_PRESTATION: id_annonce_prestation, #type_prestation>TYPE_PRESTATION>id_type_prestation, #annonce>ANNONCES>id_annonce
+# ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
 
-LIVRAISONS: id_livraison, heure_départ_réel, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
-STATUT_LIVRAISON: id_statut, timestamp, statut, message, #livraison>LIVRAISONS>id_livraison, #next_hop>LIEUX_CONNUS>id_lieu
+# LIVRAISONS: id_livraison, heure_départ_réel, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
+# STATUT_LIVRAISON: id_statut, timestamp, statut, message, #livraison>LIVRAISONS>id_livraison, #next_hop>LIEUX_CONNUS>id_lieu
 
-PRESTATIONS: id_prestation, note, commentaire, date_heure_rdv, durée_prévu, #annonce_prestation>ANNONCES_PRESTATION>id_annonce_prestation
-TYPE_PRESTATION: id_type_prestation, nom, description
+# PRESTATIONS: id_prestation, note, commentaire, date_heure_rdv, durée_prévu, #annonce_prestation>ANNONCES_PRESTATION>id_annonce_prestation
+# TYPE_PRESTATION: id_type_prestation, nom, description
 
-TRAJETS: id_trajet, date_heure_début, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
+# TRAJETS: id_trajet, date_heure_début, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
 
-PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>id_compte, #destinataire>COMPTE>id_compte
+# PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>id_compte, #destinataire>COMPTE>id_compte
 CONTRATS: id_contrat, date_debut, date_fin, type_contract, #compte>COMPTE>id_compte
 
 EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce

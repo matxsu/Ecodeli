@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\TypeContrat;
 use App\Repository\CONTRATSRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -23,6 +24,9 @@ class CONTRATS
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?COMPTE $compte = null;
+
+    #[ORM\Column(type: Types::STRING, enumType: TypeContrat::class)]
+    private ?TypeContrat $type_contrat = null;
 
     public function getId(): ?int
     {
@@ -61,6 +65,18 @@ class CONTRATS
     public function setCompte(?COMPTE $compte): static
     {
         $this->compte = $compte;
+
+        return $this;
+    }
+
+    public function getTypeContrat(): ?TypeContrat
+    {
+        return $this->type_contrat;
+    }
+
+    public function setTypeContrat(TypeContrat $type_contrat): self
+    {
+        $this->type_contrat = $type_contrat;
 
         return $this;
     }
