@@ -413,10 +413,6 @@
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
     </service>
-    <service id="App\Repository\STATUTANNONCERepository" class="App\Repository\STATUTANNONCERepository" autowire="true" autoconfigure="true">
-      <tag name="doctrine.repository_service"/>
-      <argument type="service" id="doctrine"/>
-    </service>
     <service id="argument_metadata_factory" class="Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadataFactory"/>
     <service id="argument_resolver.backed_enum_resolver" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\BackedEnumValueResolver">
       <tag priority="100" name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\BackedEnumValueResolver">controller.argument_value_resolver</tag>
@@ -5042,7 +5038,7 @@
     <service id="doctrine.orm.configuration" class="Doctrine\ORM\Configuration" abstract="true"/>
     <service id="doctrine.orm.entity_manager.abstract" class="Doctrine\ORM\EntityManager" lazy="true" abstract="true"/>
     <service id="doctrine.orm.container_repository_factory" class="Doctrine\Bundle\DoctrineBundle\Repository\ContainerRepositoryFactory">
-      <argument type="service" id=".service_locator.ckvdjOR"/>
+      <argument type="service" id=".service_locator.qV1pEfH"/>
     </service>
     <service id="doctrine.orm.manager_configurator.abstract" class="Doctrine\Bundle\DoctrineBundle\ManagerConfigurator" abstract="true">
       <argument type="collection"/>
@@ -7058,8 +7054,6 @@
     <service id=".abstract.instanceof.App\Repository\PARTICULIERRepository" class="App\Repository\PARTICULIERRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\PRESTATAIRERepository" class="App\Repository\PRESTATAIRERepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\PRESTATAIRERepository" class="App\Repository\PRESTATAIRERepository" autowire="true" autoconfigure="true" abstract="true"/>
-    <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\STATUTANNONCERepository" class="App\Repository\STATUTANNONCERepository" autowire="true" abstract="true"/>
-    <service id=".abstract.instanceof.App\Repository\STATUTANNONCERepository" class="App\Repository\STATUTANNONCERepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".service_locator.w7.f4fT" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
@@ -7789,7 +7783,7 @@
         <argument key="turbo.doctrine.event_listener" type="service_closure" id="turbo.doctrine.event_listener"/>
       </argument>
     </service>
-    <service id=".service_locator.ckvdjOR" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.qV1pEfH" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="App\Repository\ADMINRepository" type="service_closure" id="App\Repository\ADMINRepository"/>
@@ -7804,7 +7798,6 @@
         <argument key="App\Repository\MOTIFBANRepository" type="service_closure" id="App\Repository\MOTIFBANRepository"/>
         <argument key="App\Repository\PARTICULIERRepository" type="service_closure" id="App\Repository\PARTICULIERRepository"/>
         <argument key="App\Repository\PRESTATAIRERepository" type="service_closure" id="App\Repository\PRESTATAIRERepository"/>
-        <argument key="App\Repository\STATUTANNONCERepository" type="service_closure" id="App\Repository\STATUTANNONCERepository"/>
       </argument>
     </service>
     <service id=".service_locator.KLVvNIq" class="Symfony\Component\DependencyInjection\ServiceLocator">
