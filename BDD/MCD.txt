@@ -1,16 +1,16 @@
-#COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
-#MOTIFS_BANISSEMENT: id_motif, titre, description_générale
-LIEUX_STOCKAGE: id_lieu_stockage, longueur, largeur, hauteur, prix_moyen_location, #lieu>LIEUX_CONNUS>id_lieu
-#LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
-#COLIS: id_colis, nom, hauteur, longueur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp, #compte_submit>COMPTE>id_compte
+# COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
+# MOTIFS_BANISSEMENT: id_motif, titre, description_générale
+# LIEUX_STOCKAGE: id_lieu_stockage, longueur, largeur, hauteur, prix_moyen_location, #lieu>LIEUX_CONNUS>id_lieu
+# LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
+# COLIS: id_colis, nom, hauteur, longueur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp, #compte_submit>COMPTE>id_compte
 
-#PARTICULIER: id_particulier, ville_habituelle, code_postal, #compte>COMPTE>id_compte
-#COMMERÇANT: id_commerçant, nom_société, SIREN, #compte>COMPTE>id_compte
-#LIVREURS: id_livreur, note_moyenne, N°_Permis, #compte>COMPTE>id_compte
-#PRESTATAIRE: id_prestataire, note_moyenne, #compte>COMPTE>id_compte
-#ADMIN: id_admin, #compte>COMPTE>id_compte
+# PARTICULIER: id_particulier, ville_habituelle, code_postal, #compte>COMPTE>id_compte
+# COMMERÇANT: id_commerçant, nom_société, SIREN, #compte>COMPTE>id_compte
+# LIVREURS: id_livreur, note_moyenne, N°_Permis, #compte>COMPTE>id_compte
+# PRESTATAIRE: id_prestataire, note_moyenne, #compte>COMPTE>id_compte
+# ADMIN: id_admin, #compte>COMPTE>id_compte
 
-ANNONCES: id_annonce, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #auteur>COMPTE>id_compte, #lieu_depart>LIEUX_CONNUS>id_lieu
+# ANNONCES: id_annonce, titre, description, prix, timestamp, date_heure_départ_intervalle, date_heure_fin_intervalle, statut, #auteur>COMPTE>id_compte, #lieu_depart>LIEUX_CONNUS>id_lieu
 ANNONCES_LIVRAISON: id_annonce_livraison, #lieu_arrivée>LIEUX_CONNUS>id_lieu, #colis>COLIS>id_colis, #annonce>ANNONCES>id_annonce
 ANNONCES_PRESTATION: id_annonce_prestation, #type_prestation>TYPE_PRESTATION>id_type_prestation, #annonce>ANNONCES>id_annonce
 ANNONCES_TRAJETS: id_annonce_trajet, nombre_passager, #lieu_destination>LIEUX_CONNUS>id_lieu, #annonce>ANNONCES>id_annonce
@@ -28,6 +28,6 @@ CONTRATS: id_contrat, date_debut, date_fin, type_contract, #compte>COMPTE>id_com
 
 EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
 
-#BANISSEMENT: id_bannissement, timestamp, commentaire, #compte>COMPTE>id_compte, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
+# BANISSEMENT: id_bannissement, timestamp, commentaire, #compte>COMPTE>id_compte, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
 LOGS: id_log, timestamp, description_action, #compte>COMPTE>id_compte
 VALIDATIONS: id_validation, timestamp, commentaire, bool_active, #compte>COMPTE>id_compte, #admin>ADMIN>id_admin
