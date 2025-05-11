@@ -36,6 +36,14 @@ class ANNONCES
     #[ORM\Column(type: Types::STRING, enumType: StatutAnnonce::class)]
     private ?StatutAnnonce $statut = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?COMPTE $auteur = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?LIEUXCONNU $lieu_depart_connu = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -121,6 +129,30 @@ class ANNONCES
     public function setStatut(StatutAnnonce $statut): self
     {
         $this->statut = $statut;
+
+        return $this;
+    }
+
+    public function getAuteur(): ?COMPTE
+    {
+        return $this->auteur;
+    }
+
+    public function setAuteur(?COMPTE $auteur): static
+    {
+        $this->auteur = $auteur;
+
+        return $this;
+    }
+
+    public function getLieuDepartConnu(): ?LIEUXCONNU
+    {
+        return $this->lieu_depart_connu;
+    }
+
+    public function setLieuDepartConnu(?LIEUXCONNU $lieu_depart_connu): static
+    {
+        $this->lieu_depart_connu = $lieu_depart_connu;
 
         return $this;
     }
