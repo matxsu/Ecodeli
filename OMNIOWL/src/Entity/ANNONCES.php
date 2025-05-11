@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutAnnonce;
 use App\Repository\ANNONCESRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -31,6 +32,9 @@ class ANNONCES
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $date_heure_fin_intervalle = null;
+
+    #[ORM\Column(type: Types::STRING, enumType: StatutAnnonce::class)]
+    private ?StatutAnnonce $statut = null;
 
     public function getId(): ?int
     {
@@ -105,6 +109,18 @@ class ANNONCES
     public function setDateHeureFinIntervalle(?\DateTimeInterface $date_heure_fin_intervalle): static
     {
         $this->date_heure_fin_intervalle = $date_heure_fin_intervalle;
+
+        return $this;
+    }
+
+    public function getStatut(): ?StatutAnnonce
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(StatutAnnonce $statut): self
+    {
+        $this->statut = $statut;
 
         return $this;
     }
