@@ -405,6 +405,10 @@
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
     </service>
+    <service id="App\Repository\EVENEMENTRepository" class="App\Repository\EVENEMENTRepository" autowire="true" autoconfigure="true">
+      <tag name="doctrine.repository_service"/>
+      <argument type="service" id="doctrine"/>
+    </service>
     <service id="App\Repository\LIEUSTOCKAGERepository" class="App\Repository\LIEUSTOCKAGERepository" autowire="true" autoconfigure="true">
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
@@ -418,6 +422,10 @@
       <argument type="service" id="doctrine"/>
     </service>
     <service id="App\Repository\LIVREURRepository" class="App\Repository\LIVREURRepository" autowire="true" autoconfigure="true">
+      <tag name="doctrine.repository_service"/>
+      <argument type="service" id="doctrine"/>
+    </service>
+    <service id="App\Repository\LOGSRepository" class="App\Repository\LOGSRepository" autowire="true" autoconfigure="true">
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
     </service>
@@ -5078,7 +5086,7 @@
     <service id="doctrine.orm.configuration" class="Doctrine\ORM\Configuration" abstract="true"/>
     <service id="doctrine.orm.entity_manager.abstract" class="Doctrine\ORM\EntityManager" lazy="true" abstract="true"/>
     <service id="doctrine.orm.container_repository_factory" class="Doctrine\Bundle\DoctrineBundle\Repository\ContainerRepositoryFactory">
-      <argument type="service" id=".service_locator.cHeYd3h"/>
+      <argument type="service" id=".service_locator.QYngzbb"/>
     </service>
     <service id="doctrine.orm.manager_configurator.abstract" class="Doctrine\Bundle\DoctrineBundle\ManagerConfigurator" abstract="true">
       <argument type="collection"/>
@@ -7090,6 +7098,8 @@
     <service id=".abstract.instanceof.App\Repository\COMPTERepository" class="App\Repository\COMPTERepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\CONTRATSRepository" class="App\Repository\CONTRATSRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\CONTRATSRepository" class="App\Repository\CONTRATSRepository" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\EVENEMENTRepository" class="App\Repository\EVENEMENTRepository" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Repository\EVENEMENTRepository" class="App\Repository\EVENEMENTRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\LIEUSTOCKAGERepository" class="App\Repository\LIEUSTOCKAGERepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\LIEUSTOCKAGERepository" class="App\Repository\LIEUSTOCKAGERepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\LIEUXCONNURepository" class="App\Repository\LIEUXCONNURepository" autowire="true" abstract="true"/>
@@ -7098,6 +7108,8 @@
     <service id=".abstract.instanceof.App\Repository\LIVRAISONSRepository" class="App\Repository\LIVRAISONSRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\LIVREURRepository" class="App\Repository\LIVREURRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\LIVREURRepository" class="App\Repository\LIVREURRepository" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\LOGSRepository" class="App\Repository\LOGSRepository" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Repository\LOGSRepository" class="App\Repository\LOGSRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\MOTIFBANRepository" class="App\Repository\MOTIFBANRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\MOTIFBANRepository" class="App\Repository\MOTIFBANRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\PAIEMENTSRepository" class="App\Repository\PAIEMENTSRepository" autowire="true" abstract="true"/>
@@ -7843,7 +7855,7 @@
         <argument key="turbo.doctrine.event_listener" type="service_closure" id="turbo.doctrine.event_listener"/>
       </argument>
     </service>
-    <service id=".service_locator.cHeYd3h" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.QYngzbb" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="App\Repository\ADMINRepository" type="service_closure" id="App\Repository\ADMINRepository"/>
@@ -7856,10 +7868,12 @@
         <argument key="App\Repository\COMMERCANTRepository" type="service_closure" id="App\Repository\COMMERCANTRepository"/>
         <argument key="App\Repository\COMPTERepository" type="service_closure" id="App\Repository\COMPTERepository"/>
         <argument key="App\Repository\CONTRATSRepository" type="service_closure" id="App\Repository\CONTRATSRepository"/>
+        <argument key="App\Repository\EVENEMENTRepository" type="service_closure" id="App\Repository\EVENEMENTRepository"/>
         <argument key="App\Repository\LIEUSTOCKAGERepository" type="service_closure" id="App\Repository\LIEUSTOCKAGERepository"/>
         <argument key="App\Repository\LIEUXCONNURepository" type="service_closure" id="App\Repository\LIEUXCONNURepository"/>
         <argument key="App\Repository\LIVRAISONSRepository" type="service_closure" id="App\Repository\LIVRAISONSRepository"/>
         <argument key="App\Repository\LIVREURRepository" type="service_closure" id="App\Repository\LIVREURRepository"/>
+        <argument key="App\Repository\LOGSRepository" type="service_closure" id="App\Repository\LOGSRepository"/>
         <argument key="App\Repository\MOTIFBANRepository" type="service_closure" id="App\Repository\MOTIFBANRepository"/>
         <argument key="App\Repository\PAIEMENTSRepository" type="service_closure" id="App\Repository\PAIEMENTSRepository"/>
         <argument key="App\Repository\PARTICULIERRepository" type="service_closure" id="App\Repository\PARTICULIERRepository"/>
