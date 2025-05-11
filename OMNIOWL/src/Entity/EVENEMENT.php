@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\TypeEvenement;
 use App\Repository\EVENEMENTRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -27,6 +28,9 @@ class EVENEMENT
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?ANNONCES $annonce = null;
+
+    #[ORM\Column(type: Types::STRING, enumType: TypeEvenement::class)]
+    private ?TypeEvenement $type_evenement = null;
 
     public function getId(): ?int
     {
@@ -77,6 +81,18 @@ class EVENEMENT
     public function setAnnonce(?ANNONCES $annonce): static
     {
         $this->annonce = $annonce;
+
+        return $this;
+    }
+
+    public function getTypeEvenement(): ?TypeEvenement
+    {
+        return $this->type_evenement;
+    }
+
+    public function setTypeEvenement(TypeEvenement $type_evenement): self
+    {
+        $this->type_evenement = $type_evenement;
 
         return $this;
     }

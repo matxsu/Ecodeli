@@ -24,9 +24,9 @@
 # TRAJETS: id_trajet, date_heure_début, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce_trajet>ANNONCES_TRAJETS>id_annonce_trajet
 
 # PAIEMENTS: id_paiement, timestamp, montant, raison, #émetteur>COMPTE>id_compte, #destinataire>COMPTE>id_compte
-CONTRATS: id_contrat, date_debut, date_fin, type_contract, #compte>COMPTE>id_compte
+# CONTRATS: id_contrat, date_debut, date_fin, type_contract, #compte>COMPTE>id_compte
 
-EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
+# EVENEMENT: id_evenement, timestamp_début, durée, type_evenement, #compte>COMPTE>id_compte, #id_annonce>ANNONCES>id_annonce
 
 # BANISSEMENT: id_bannissement, timestamp, commentaire, #compte>COMPTE>id_compte, #motif_ban>MOTIFS_BANISSEMENT>id_motif, #admin>ADMIN>id_admin
 LOGS: id_log, timestamp, description_action, #compte>COMPTE>id_compte
