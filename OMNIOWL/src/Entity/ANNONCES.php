@@ -44,6 +44,15 @@ class ANNONCES
     #[ORM\JoinColumn(nullable: false)]
     private ?LIEUXCONNU $lieu_depart_connu = null;
 
+    #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
+    private ?ANNONCESLIVRAISONS $AnnonceLivraison = null;
+
+    #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
+    private ?ANNONCESPRESTATAIRE $AnnoncePrestataire = null;
+
+    #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
+    private ?ANNONCESTRAJETS $AnnonceTrajet = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -153,6 +162,57 @@ class ANNONCES
     public function setLieuDepartConnu(?LIEUXCONNU $lieu_depart_connu): static
     {
         $this->lieu_depart_connu = $lieu_depart_connu;
+
+        return $this;
+    }
+
+    public function getAnnonceLivraison(): ?ANNONCESLIVRAISONS
+    {
+        return $this->AnnonceLivraison;
+    }
+
+    public function setAnnonceLivraison(ANNONCESLIVRAISONS $AnnonceLivraison): static
+    {
+        // set the owning side of the relation if necessary
+        if ($AnnonceLivraison->getAnnonceParent() !== $this) {
+            $AnnonceLivraison->setAnnonceParent($this);
+        }
+
+        $this->AnnonceLivraison = $AnnonceLivraison;
+
+        return $this;
+    }
+
+    public function getAnnoncePrestataire(): ?ANNONCESPRESTATAIRE
+    {
+        return $this->AnnoncePrestataire;
+    }
+
+    public function setAnnoncePrestataire(ANNONCESPRESTATAIRE $AnnoncePrestataire): static
+    {
+        // set the owning side of the relation if necessary
+        if ($AnnoncePrestataire->getAnnonceParent() !== $this) {
+            $AnnoncePrestataire->setAnnonceParent($this);
+        }
+
+        $this->AnnoncePrestataire = $AnnoncePrestataire;
+
+        return $this;
+    }
+
+    public function getAnnonceTrajet(): ?ANNONCESTRAJETS
+    {
+        return $this->AnnonceTrajet;
+    }
+
+    public function setAnnonceTrajet(ANNONCESTRAJETS $AnnonceTrajet): static
+    {
+        // set the owning side of the relation if necessary
+        if ($AnnonceTrajet->getAnnonceParent() !== $this) {
+            $AnnonceTrajet->setAnnonceParent($this);
+        }
+
+        $this->AnnonceTrajet = $AnnonceTrajet;
 
         return $this;
     }
