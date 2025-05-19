@@ -3,14 +3,14 @@
 	font-family: "Roboto", sans-serif;
 	font-weight: 900;
 	padding: 10px 30px;
-	margin: 10px;
+	margin: 2em;
 	border-radius: 20px;
 	color: #fff;
-	background-color: #7a1db1;
+	background-color: #1f1db1;
 }
 
 .button:hover {
-	background-color: #8000f2;
+	background-color: #3a37f1;
 	color: #000;
 	transition: all 0.3s ease-in-out;
 }
