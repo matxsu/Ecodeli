@@ -1,2 +1,30 @@
-<a href="{{ href }}" class="button {{ additional_classes|default('') }}">{{ text }}</a>
-<link rel="stylesheet" href="{{ asset('assets/styles/' ~ type|default('button') ~ '.css') }}"/>
+<a href="{{ href }}" class="button {{ type|default('') }}">{{ text }}</a>
+<style>
+	.button {
+		text-decoration: none;
+		font-family: "Montserrat", sans-serif;
+		font-weight: 900;
+		text-transform: uppercase;
+		padding: 10px 30px;
+		margin: 10px;
+		border-radius: 20px;
+		color: #fff;
+		background-color: #4b0082;
+
+	}
+	.button.links {
+		margin: 2em;
+		background-color: #1f1db1;
+		text-transform: none;
+	}
+
+	.button:hover {
+		background-color: #9b30ff;
+		color: #000;
+		transition: all 0.3s ease-in-out;
+	}
+
+	.button.links:hover {
+		background-color: #3a37f1;
+	}
+</style>

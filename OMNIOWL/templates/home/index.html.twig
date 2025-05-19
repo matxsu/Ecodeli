@@ -24,11 +24,9 @@
 					<h2>Bienvenue sur EcoDeli</h2>
 					<h4>Voici les 3 pages de présentation pour notre Directeur pédagogique préféré :</h4>
 					<text style="font-size: 3px;">(En même temps c'est le seul qu'on a donc difficile de choisir quelqu'un d'autre et puis si on dit le contraire on va se prendre un -5 d'office comme l'année dernière #TraumatiséÀVie)</text>
-					<ul>
-						<li>{% include 'includes/button.html.twig' with {'href': '/annonces','text': 'Annonces', 'type': 'links'} %}</li>
-						<li>{% include 'includes/button.html.twig' with {'href': '/commandes','text': 'Commandes', 'type': 'links'} %}</li>
-						<li>{% include 'includes/button.html.twig' with {'href': '/livraisons','text': 'Livraisons', 'type': 'links'} %}</li>
-					</div>
+					{% include 'includes/button.html.twig' with {'href': '/annonces','text': 'Annonces', 'type': 'links'} %}
+					{% include 'includes/button.html.twig' with {'href': '/commandes','text': 'Commandes', 'type': 'links'} %}
+					{% include 'includes/button.html.twig' with {'href': '/livraisons','text': 'Livraisons', 'type': 'links'} %}
 				</div>
 			</div>
 		</div>
