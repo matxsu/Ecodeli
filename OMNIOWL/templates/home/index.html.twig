@@ -17,17 +17,19 @@
 	</style>
 
 	<div class="example-wrapper">
-		<h1>Hello
-			{{ controller_name }}! ✅</h1>
-
-		This friendly message is coming from:
-		<ul>
-			<li>Your controller at
-				<code>/var/www/GIT/Projet-Annuel-ESGI2/OMNIOWL/src/Controller/HomeController.php</code>
-			</li>
-			<li>Your template at
-				<code>/var/www/GIT/Projet-Annuel-ESGI2/OMNIOWL/templates/home/index.html.twig</code>
-			</li>
-		</ul>
-	</div>
-{% endblock %}
+		<h1>EcoDeli !</h1>
+		<div class="container">
+			<div class="row">
+				<div class="col-md-6">
+					<h2>Bienvenue sur EcoDeli</h2>
+					<h4>Voici les 3 pages de présentation pour notre Directeur pédagogique préféré :</h4>
+					<text style="font-size: 3px;">(En même temps c'est le seul qu'on a donc difficile de choisir quelqu'un d'autre et puis si on dit le contraire on va se prendre un -5 d'office comme l'année dernière #TraumatiséÀVie)</text>
+					<ul>
+						<li>{% include 'includes/links.html.twig' with {'href': '/annonces','text': 'Annonces'} %}</li>
+						<li>{% include 'includes/links.html.twig' with {'href': '/commandes','text': 'Commandes'} %}</li>
+						<li>{% include 'includes/links.html.twig' with {'href': '/livraisons','text': 'Livraisons'} %}</li>
+					</div>
+				</div>
+			</div>
+		</div>
+	{% endblock %}
