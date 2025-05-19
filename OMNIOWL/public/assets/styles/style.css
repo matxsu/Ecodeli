@@ -63,6 +63,10 @@ element {
 	margin-left: 100px;
 }
 
+.droite a {
+	margin: 10px;
+}
+
 /* .button {
 	text-decoration: none;
 	font-family: "Montserrat", sans-serif;
