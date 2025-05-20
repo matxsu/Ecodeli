@@ -6,6 +6,7 @@ use App\Enum\StatutAnnonce;
 use App\Repository\ANNONCESRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: ANNONCESRepository::class)]
 class ANNONCES
@@ -13,44 +14,57 @@ class ANNONCES
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['annonce:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?string $titre = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?string $description = null;
 
     #[ORM\Column]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?float $prix = null;
 
     #[ORM\Column]
+    #[Groups(['annonce:read'])]
     private ?\DateTimeImmutable $timestamp_upload = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?\DateTimeInterface $date_heure_debut_intervalle = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?\DateTimeInterface $date_heure_fin_intervalle = null;
 
     #[ORM\Column(type: Types::STRING, enumType: StatutAnnonce::class)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?StatutAnnonce $statut = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?COMPTE $auteur = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?LIEUXCONNU $lieu_depart_connu = null;
 
     #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
+    #[Groups(['annonce:read'])]
     private ?ANNONCESLIVRAISONS $AnnonceLivraison = null;
 
     #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
+    #[Groups(['annonce:read'])]
     private ?ANNONCESPRESTATAIRE $AnnoncePrestataire = null;
 
     #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
+    #[Groups(['annonce:read'])]
     private ?ANNONCESTRAJETS $AnnonceTrajet = null;
 
     public function getId(): ?int

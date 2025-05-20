@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\COMPTERepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: COMPTERepository::class)]
 class COMPTE
@@ -12,42 +13,54 @@ class COMPTE
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $prenom = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Groups(['user:read', 'user:write'])]
     private ?\DateTimeInterface $date_naissance = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['user:write'])]
     private ?string $passwd_hash = null;
 
     #[ORM\Column]
+    #[Groups(['user:read'])]
     private ?\DateTimeImmutable $date_creation_compte = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $id_stripe = null;
 
     #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    #[Groups(['user:read'])]
     private ?PARTICULIER $particulier = null;
 
     #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    #[Groups(['user:read'])]
     private ?LIVREUR $livreur = null;
 
     #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    #[Groups(['user:read'])]
     private ?PRESTATAIRE $prestataire = null;
 
     #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    #[Groups(['user:read'])]
     private ?COMMERCANT $commercant = null;
 
     #[ORM\OneToOne(mappedBy: 'compte', cascade: ['persist', 'remove'])]
+    #[Groups(['user:read'])]
     private ?ADMIN $admin = null;
 
     public function getId(): ?int

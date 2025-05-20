@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\LIVRAISONSRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: LIVRAISONSRepository::class)]
 class LIVRAISONS
@@ -12,29 +13,37 @@ class LIVRAISONS
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['livraison:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?\DateTimeInterface $heure_depart_reel = null;
 
     #[ORM\Column(type: Types::TIME_MUTABLE, nullable: true)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?\DateTimeInterface $duree_prevu = null;
 
     #[ORM\Column(type: Types::TIME_MUTABLE)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?\DateTimeInterface $duree_totale = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?float $note = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?string $commentaire = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?LIVREUR $livreur = null;
 
     #[ORM\OneToOne(inversedBy: 'Livraison', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['livraison:read', 'livraison:write'])]
     private ?ANNONCESLIVRAISONS $annonce_livraison = null;
 
     public function getId(): ?int

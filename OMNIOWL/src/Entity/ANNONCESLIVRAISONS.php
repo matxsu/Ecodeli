@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\ANNONCESLIVRAISONSRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: ANNONCESLIVRAISONSRepository::class)]
 class ANNONCESLIVRAISONS
@@ -11,21 +12,26 @@ class ANNONCESLIVRAISONS
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['annonce:read'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?LIEUXCONNU $lieu_arrivee = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['annonce:read', 'annonce:write'])]
     private ?COLIS $colis = null;
 
     #[ORM\OneToOne(inversedBy: 'AnnonceLivraison', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['annonce:read'])]
     private ?ANNONCES $annonce_parent = null;
 
     #[ORM\OneToOne(mappedBy: 'annonce_livraison', cascade: ['persist', 'remove'])]
+    #[Groups(['annonce:read'])]
     private ?LIVRAISONS $Livraison = null;
 
     public function getId(): ?int
