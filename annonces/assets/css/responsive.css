@@ -1,0 +1,113 @@
+/* Tablettes et petits écrans */
+@media screen and (max-width: 1024px) {
+    .main-content {
+        grid-template-columns: 200px 1fr;
+    }
+
+    .announcements-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+}
+
+/* Tablettes */
+@media screen and (max-width: 768px) {
+    .header-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .search-container {
+        margin: 1rem 0;
+        width: 100%;
+    }
+
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+
+    .filters-sidebar {
+        margin-bottom: 1rem;
+    }
+
+    .announcements-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+}
+
+/* Mobiles */
+@media screen and (max-width: 480px) {
+    .search-form {
+        flex-direction: column;
+    }
+
+    .user-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .post-ad-btn, .login-btn, .register-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .announcements-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .app-links {
+        align-items: center;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+    }
+
+    .pagination a {
+        flex: 1;
+        text-align: center;
+        min-width: 40px;
+    }
+}
+
+/* Ajustements pour les grands écrans */
+@media screen and (min-width: 1400px) {
+    .header-container,
+    .main-content,
+    .footer-container {
+        max-width: 1400px;
+    }
+
+    .announcements-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+}
+
+/* Ajustements pour l'impression */
+@media print {
+    .site-header,
+    .filters-sidebar,
+    .user-actions,
+    .site-footer {
+        display: none;
+    }
+
+    .main-content {
+        grid-template-columns: 1fr;
+        margin: 0;
+        padding: 0;
+    }
+
+    .announcements-container {
+        box-shadow: none;
+    }
+
+    .announcement-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+} 
