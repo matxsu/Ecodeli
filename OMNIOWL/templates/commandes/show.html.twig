@@ -1,0 +1,163 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la Commande - OMNIOWL{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .order-details {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .order-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .order-section h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            width: 200px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #333;
+        }
+
+        .actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .btn-back {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            color: white;
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .order-details {
+                margin: 1rem;
+                padding: 1rem;
+            }
+
+            .detail-row {
+                flex-direction: column;
+            }
+
+            .detail-label {
+                width: 100%;
+                margin-bottom: 0.25rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="order-details">
+        <h1 class="mb-4">Commande #{{ order.id }}</h1>
+
+        <div class="order-section">
+            <h2>Informations Client</h2>
+            <div class="detail-row">
+                <div class="detail-label">Nom</div>
+                <div class="detail-value">{{ order.nom }} {{ order.prenom }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Téléphone</div>
+                <div class="detail-value">{{ order.telephone }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Adresse de livraison</div>
+                <div class="detail-value">{{ order.adresseLivraison ?: 'Non spécifié' }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Point Relais</div>
+                <div class="detail-value">{{ order.pointRelais ?: 'Non spécifié' }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Instructions</div>
+                <div class="detail-value">{{ order.instructionsClient ?: 'Aucune instruction' }}</div>
+            </div>
+        </div>
+
+        <div class="order-section">
+            <h2>Informations Colis</h2>
+            <div class="detail-row">
+                <div class="detail-label">Type</div>
+                <div class="detail-value">{{ order.typeColis }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Poids</div>
+                <div class="detail-value">{{ order.poidsColis }}</div>
+            </div>
+        </div>
+
+        <div class="order-section">
+            <h2>Informations Expéditeur</h2>
+            <div class="detail-row">
+                <div class="detail-label">Nom</div>
+                <div class="detail-value">{{ order.nomExpediteur }} {{ order.prenomExpediteur }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Téléphone</div>
+                <div class="detail-value">{{ order.telephoneExpediteur }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Adresse</div>
+                <div class="detail-value">{{ order.adresseExpediteur }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Instructions</div>
+                <div class="detail-value">{{ order.instructionsExpediteur ?: 'Aucune instruction' }}</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="{{ path('app_commande_index') }}" class="btn btn-back">Retour à la liste</a>
+            <a href="{{ path('app_commande_edit', {'id': order.id}) }}" class="btn btn-edit">Modifier</a>
+        </div>
+    </div>
+{% endblock %} 
