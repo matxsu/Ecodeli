@@ -1,20 +1,189 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello LivraisonsController!{% endblock %}
+{% block title %}Liste des Livraisons - OMNIOWL{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .livraisons-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            color: white;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .livraisons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .livraison-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .livraison-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .livraison-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .livraison-title {
+            color: #a855f7;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .livraison-date {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        .livraison-info {
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .livraison-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        .livraison-value {
+            color: white;
+        }
+
+        .actions {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-view {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #a855f7;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .new-livraison-btn {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.75rem 1.5rem;
+            background: #a855f7;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .new-livraison-btn:hover {
+            background: #9333ea;
+            color: white;
+            text-decoration: none;
+        }
+
+        .flash-messages {
+            margin-bottom: 2rem;
+        }
+
+        .flash-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .livraisons-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <div class="livraisons-container">
+        <h1 class="page-title">Liste des Livraisons</h1>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+        {% for message in app.flashes('success') %}
+            <div class="flash-messages">
+                <div class="flash-success">
+                    {{ message }}
+                </div>
+            </div>
+        {% endfor %}
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/var/www/GIT/Projet-Annuel-ESGI2/OMNIOWL/src/Controller/LivraisonsController.php</code></li>
-        <li>Your template at <code>/var/www/GIT/Projet-Annuel-ESGI2/OMNIOWL/templates/livraisons/index.html.twig</code></li>
-    </ul>
-</div>
-{% endblock %}
+        <a href="{{ path('app_livraison_new') }}" class="new-livraison-btn">
+            Nouvelle Demande de Livraison
+        </a>
+
+        <div class="livraisons-grid">
+            {% for livraison in livraisons %}
+                <div class="livraison-card">
+                    <div class="livraison-header">
+                        <h2 class="livraison-title">Livraison #{{ livraison.id }}</h2>
+                        <div class="livraison-date">{{ livraison.createdAt|date('d/m/Y H:i') }}</div>
+                    </div>
+
+                    <div class="livraison-info">
+                        <span class="livraison-label">Client :</span>
+                        <span class="livraison-value">{{ livraison.nom }} {{ livraison.prenom }}</span>
+                    </div>
+
+                    <div class="livraison-info">
+                        <span class="livraison-label">Type de colis :</span>
+                        <span class="livraison-value">{{ livraison.typeColis }}</span>
+                    </div>
+
+                    <div class="livraison-info">
+                        <span class="livraison-label">Poids :</span>
+                        <span class="livraison-value">{{ livraison.poidsColis }} kg</span>
+                    </div>
+
+                    <div class="actions">
+                        <a href="{{ path('app_livraison_show', {'id': livraison.id}) }}" class="btn btn-view">
+                            Voir les détails
+                        </a>
+                        <a href="{{ path('app_livraison_edit', {'id': livraison.id}) }}" class="btn btn-edit">
+                            Modifier
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <p style="color: white; text-align: center; grid-column: 1/-1;">
+                    Aucune livraison n'a été trouvée.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %} 

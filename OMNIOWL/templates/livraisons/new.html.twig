@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Demande de Livraison - OMNIOWL{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .delivery-form-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a;
+            padding: 2rem;
+        }
+
+        .delivery-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .form-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .form-section-title {
+            color: #a855f7;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #e5e5e5;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #a855f7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #9333ea;
+        }
+
+        @media (max-width: 768px) {
+            .delivery-form {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="delivery-form-container">
+        <form class="delivery-form" method="POST" action="{{ path('app_livraison_new') }}">
+            <h1 class="form-title">Nouvelle Demande de Livraison</h1>
+
+            <div class="form-section">
+                <h2 class="form-section-title">Informations Client</h2>
+                <div class="form-group">
+                    <label class="form-label" for="nom">Nom</label>
+                    <input type="text" id="nom" name="nom" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prenom">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="telephone">Téléphone</label>
+                    <input type="tel" id="telephone" name="telephone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adresseLivraison">Adresse de livraison</label>
+                    <input type="text" id="adresseLivraison" name="adresseLivraison" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="pointRelais">Point Relais</label>
+                    <input type="text" id="pointRelais" name="pointRelais" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="instructionsClient">Instructions spéciales</label>
+                    <textarea id="instructionsClient" name="instructionsClient" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">Informations Colis</h2>
+                <div class="form-group">
+                    <label class="form-label" for="typeColis">Type de colis</label>
+                    <select id="typeColis" name="typeColis" class="form-control" required>
+                        <option value="">Sélectionnez un type</option>
+                        <option value="petit">Petit</option>
+                        <option value="moyen">Moyen</option>
+                        <option value="grand">Grand</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="poidsColis">Poids (kg)</label>
+                    <input type="number" id="poidsColis" name="poidsColis" class="form-control" step="0.1" required>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">Informations Expéditeur</h2>
+                <div class="form-group">
+                    <label class="form-label" for="nomExpediteur">Nom</label>
+                    <input type="text" id="nomExpediteur" name="nomExpediteur" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prenomExpediteur">Prénom</label>
+                    <input type="text" id="prenomExpediteur" name="prenomExpediteur" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="telephoneExpediteur">Téléphone</label>
+                    <input type="tel" id="telephoneExpediteur" name="telephoneExpediteur" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adresseExpediteur">Adresse</label>
+                    <input type="text" id="adresseExpediteur" name="adresseExpediteur" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="instructionsExpediteur">Instructions spéciales</label>
+                    <textarea id="instructionsExpediteur" name="instructionsExpediteur" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Envoyer la demande</button>
+        </form>
+    </div>
+{% endblock %} 
