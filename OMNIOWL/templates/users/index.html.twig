@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello UsersController!
+{% block title %}Liste des utilisateurs
 {% endblock %}
 
 {% block body %}
@@ -15,34 +15,95 @@
 			background: #F5F5F5;
 			padding: 2px 6px;
 		}
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 20px;
+		}
+		th,
+		td {
+			padding: 8px;
+			text-align: left;
+			border-bottom: 1px solid #ddd;
+		}
+		th {
+			background-color: #f2f2f2;
+		}
+		tr:hover {
+			background-color: #f5f5f5;
+		}
+		.action-button {
+			display: inline-block;
+			padding: 8px 15px;
+			background: #2c3e50;
+			color: white;
+			text-decoration: none;
+			border-radius: 4px;
+			margin-bottom: 20px;
+		}
+		.action-button:hover {
+			background: #34495e;
+		}
+		.alert {
+			padding: 15px;
+			margin-bottom: 20px;
+			border-radius: 4px;
+		}
+		.alert-success {
+			background-color: #dff0d8;
+			border-color: #d0e9c6;
+			color: #3c763d;
+		}
+		.alert-error {
+			background-color: #f2dede;
+			border-color: #ebcccc;
+			color: #a94442;
+		}
 	</style>
 
 	<div class="example-wrapper">
-		<h1>Hello
-			{{ controller_name }}! ✅</h1>
+		<h1>{{ controller_name }}</h1>
 
-		<h2>Theese are the users</h2>
-		<table>
-			<tr>
-				<th>ID</th>
-				<th>Nom</th>
-				<th>Prenom</th>
-				<th>Email</th>
-				<th>Date de naissance</th>
-				<th>Date d'inscription</th>
-			</tr>
-			{% for user in users %}
+		{% for message in app.flashes('success') %}
+			<div class="alert alert-success">
+				{{ message }}
+			</div>
+		{% endfor %}
+
+		{% for message in app.flashes('error') %}
+			<div class="alert alert-error">
+				{{ message }}
+			</div>
+		{% endfor %}
+
+		<a href="{{ path('users.create') }}" class="action-button">Créer un utilisateur</a>
+
+		<h2>Liste des utilisateurs</h2>
+		{% if users|length > 0 %}
+			<table>
 				<tr>
-					<td>
-						<a href="{{ path('users.show', {id: user.id}) }}">{{ user.id }}</a>
-					</td>
-					<td>{{ user.getNom() }}</td>
-					<td>{{ user.getPrenom() }}</td>
-					<td>{{ user.getEmail() }}</td>
-					<td>{{ user.getDateNaissance()|date('d/m/Y') }}</td>
-					<td>{{ user.getDateCreationCompte()|date('d/m/Y') }}</td>
+					<th>ID</th>
+					<th>Nom</th>
+					<th>Prénom</th>
+					<th>Email</th>
+					<th>Date de naissance</th>
+					<th>Date d'inscription</th>
 				</tr>
-			{% endfor %}
-		</table>
+				{% for user in users %}
+					<tr>
+						<td>
+							<a href="{{ path('users.show', {id: user.id}) }}">{{ user.id }}</a>
+						</td>
+						<td>{{ user.nom }}</td>
+						<td>{{ user.prenom }}</td>
+						<td>{{ user.email }}</td>
+						<td>{{ user.date_naissance|date('d/m/Y') }}</td>
+						<td>{{ user.date_creation_compte|date('d/m/Y') }}</td>
+					</tr>
+				{% endfor %}
+			</table>
+		{% else %}
+			<p>Aucun utilisateur trouvé.</p>
+		{% endif %}
 	</div>
 {% endblock %}

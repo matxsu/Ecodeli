@@ -1,10 +1,115 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello UsersController!
+{% block title %}Détails de l'utilisateur
 {% endblock %}
 
 {% block body %}
-	<h1>Hello
-		{{ user.nom }}
-		{{ user.prenom }}! ✅</h1>
+	<style>
+		.example-wrapper {
+			margin: 1em auto;
+			max-width: 800px;
+			width: 95%;
+			font: 18px / 1.5 sans-serif;
+		}
+		.example-wrapper code {
+			background: #F5F5F5;
+			padding: 2px 6px;
+		}
+		.user-details {
+			margin-top: 20px;
+			padding: 20px;
+			background: #f9f9f9;
+			border-radius: 5px;
+			box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+		}
+		.user-details h3 {
+			margin-top: 0;
+			color: #2c3e50;
+		}
+		.user-property {
+			margin-bottom: 10px;
+		}
+		.user-property strong {
+			display: inline-block;
+			width: 200px;
+		}
+		.back-link {
+			display: inline-block;
+			margin-top: 20px;
+			padding: 8px 15px;
+			background: #2c3e50;
+			color: white;
+			text-decoration: none;
+			border-radius: 4px;
+		}
+		.back-link:hover {
+			background: #34495e;
+		}
+	</style>
+
+	<div class="example-wrapper">
+		<h1>{{ controller_name }}</h1>
+
+		<div class="user-details">
+			<h3>{{ user.prenom }}
+				{{ user.nom }}</h3>
+
+			<div class="user-property">
+				<strong>ID:</strong>
+				{{ user.id }}
+			</div>
+
+			<div class="user-property">
+				<strong>Email:</strong>
+				{{ user.email }}
+			</div>
+
+			<div class="user-property">
+				<strong>Date de naissance:</strong>
+				{{ user.date_naissance|date('d/m/Y') }}
+			</div>
+
+			<div class="user-property">
+				<strong>Date d'inscription:</strong>
+				{{ user.date_creation_compte|date('d/m/Y') }}
+			</div>
+
+			{% if user.particulier is defined and user.particulier %}
+				<div class="user-property">
+					<strong>Type:</strong>
+					Particulier
+				</div>
+			{% endif %}
+
+			{% if user.livreur is defined and user.livreur %}
+				<div class="user-property">
+					<strong>Type:</strong>
+					Livreur
+				</div>
+			{% endif %}
+
+			{% if user.prestataire is defined and user.prestataire %}
+				<div class="user-property">
+					<strong>Type:</strong>
+					Prestataire
+				</div>
+			{% endif %}
+
+			{% if user.commercant is defined and user.commercant %}
+				<div class="user-property">
+					<strong>Type:</strong>
+					Commerçant
+				</div>
+			{% endif %}
+
+			{% if user.admin is defined and user.admin %}
+				<div class="user-property">
+					<strong>Type:</strong>
+					Administrateur
+				</div>
+			{% endif %}
+		</div>
+
+		<a href="{{ path('users.index') }}" class="back-link">Retour à la liste</a>
+	</div>
 {% endblock %}
