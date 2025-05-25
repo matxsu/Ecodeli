@@ -33,22 +33,60 @@
 			display: inline-block;
 			width: 200px;
 		}
-		.back-link {
-			display: inline-block;
+		.action-links {
 			margin-top: 20px;
+		}
+		.btn {
+			display: inline-block;
 			padding: 8px 15px;
+			margin-right: 10px;
 			background: #2c3e50;
 			color: white;
 			text-decoration: none;
 			border-radius: 4px;
+			border: none;
+			cursor: pointer;
 		}
-		.back-link:hover {
+		.btn:hover {
 			background: #34495e;
+		}
+		.btn-danger {
+			background: #c0392b;
+		}
+		.btn-danger:hover {
+			background: #e74c3c;
+		}
+		.alert {
+			padding: 15px;
+			margin-bottom: 20px;
+			border-radius: 4px;
+		}
+		.alert-success {
+			background-color: #dff0d8;
+			border-color: #d0e9c6;
+			color: #3c763d;
+		}
+		.alert-error {
+			background-color: #f2dede;
+			border-color: #ebcccc;
+			color: #a94442;
 		}
 	</style>
 
 	<div class="example-wrapper">
 		<h1>{{ controller_name }}</h1>
+
+		{% for message in app.flashes('success') %}
+			<div class="alert alert-success">
+				{{ message }}
+			</div>
+		{% endfor %}
+
+		{% for message in app.flashes('error') %}
+			<div class="alert alert-error">
+				{{ message }}
+			</div>
+		{% endfor %}
 
 		<div class="user-details">
 			<h3>{{ user.prenom }}
@@ -110,6 +148,12 @@
 			{% endif %}
 		</div>
 
-		<a href="{{ path('users.index') }}" class="back-link">Retour à la liste</a>
+		<div class="action-links">
+			<a href="{{ path('users.index') }}" class="btn">Retour à la liste</a>
+			<a href="{{ path('users.edit', {id: user.id}) }}" class="btn">Modifier</a>
+			<form method="post" action="{{ path('users.delete', {id: user.id}) }}" style="display: inline;">
+				<button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">Supprimer</button>
+			</form>
+		</div>
 	</div>
 {% endblock %}

@@ -59,6 +59,29 @@
 			border-color: #ebcccc;
 			color: #a94442;
 		}
+		.btn {
+			display: inline-block;
+			padding: 5px 10px;
+			margin-right: 5px;
+			background: #2c3e50;
+			color: white;
+			text-decoration: none;
+			border-radius: 4px;
+			font-size: 12px;
+		}
+		.btn:hover {
+			background: #34495e;
+		}
+		.btn-danger {
+			background: #c0392b;
+		}
+		.btn-danger:hover {
+			background: #e74c3c;
+		}
+		.btn-sm {
+			padding: 3px 6px;
+			font-size: 11px;
+		}
 	</style>
 
 	<div class="example-wrapper">
@@ -88,17 +111,23 @@
 					<th>Email</th>
 					<th>Date de naissance</th>
 					<th>Date d'inscription</th>
+					<th>Actions</th>
 				</tr>
 				{% for user in users %}
 					<tr>
-						<td>
-							<a href="{{ path('users.show', {id: user.id}) }}">{{ user.id }}</a>
-						</td>
+						<td>{{ user.id }}</td>
 						<td>{{ user.nom }}</td>
 						<td>{{ user.prenom }}</td>
 						<td>{{ user.email }}</td>
 						<td>{{ user.date_naissance|date('d/m/Y') }}</td>
 						<td>{{ user.date_creation_compte|date('d/m/Y') }}</td>
+						<td>
+							<a href="{{ path('users.show', {id: user.id}) }}" class="btn btn-sm">Voir</a>
+							<a href="{{ path('users.edit', {id: user.id}) }}" class="btn btn-sm">Modifier</a>
+							<form method="post" action="{{ path('users.delete', {id: user.id}) }}" style="display: inline;">
+								<button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">Supprimer</button>
+							</form>
+						</td>
 					</tr>
 				{% endfor %}
 			</table>
