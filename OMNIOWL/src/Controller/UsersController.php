@@ -21,7 +21,7 @@ final class UsersController extends AbstractController
     public function index(): Response
     {
         // Appel à l'API interne pour récupérer tous les utilisateurs
-        $response = $this->httpClient->request('GET', 'http://localhost:8000/api/users');
+        $response = $this->httpClient->request('GET', 'http://localhost:727/api/users');
         $data = json_decode($response->getContent(), true);
 
         $users = $data['data'] ?? [];
@@ -46,7 +46,7 @@ final class UsersController extends AbstractController
             ];
 
             // Appel à l'API pour créer un utilisateur
-            $response = $this->httpClient->request('POST', 'http://localhost:8000/api/users', [
+            $response = $this->httpClient->request('POST', 'http://localhost:727/api/users', [
                 'json' => $userData
             ]);
 
@@ -71,7 +71,7 @@ final class UsersController extends AbstractController
     {
         // Appel à l'API pour récupérer un utilisateur spécifique
         try {
-            $response = $this->httpClient->request('GET', "http://localhost:8000/api/users/{$id}");
+            $response = $this->httpClient->request('GET', "http://localhost:727/api/users/{$id}");
             $data = json_decode($response->getContent(), true);
 
             if ($response->getStatusCode() !== 200 || $data['status'] === 'error') {
