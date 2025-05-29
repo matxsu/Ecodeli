@@ -20,6 +20,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\COMPTE;
 use App\Entity\LIEUXCONNU;
 use App\Entity\COLIS;
+use Symfony\Component\Serializer\Context\Normalizer\ObjectNormalizerContextBuilder;
 
 #[Route('/api/annonces')]
 class AnnoncesApiController extends AbstractController
@@ -52,28 +53,19 @@ class AnnoncesApiController extends AbstractController
 	{
 		$annonces = $this->annoncesRepository->findAll();
 
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
 		return $this->json([
 			'status' => 'success',
 			'data' => $annonces,
-		], Response::HTTP_OK, [], ['groups' => 'annonce:read']);
-	}
-
-	#[Route('/{id}', name: 'api_annonces_show', methods: ['GET'])]
-	public function show(int $id): JsonResponse
-	{
-		$annonce = $this->annoncesRepository->find($id);
-
-		if (!$annonce) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Annonce not found',
-			], Response::HTTP_NOT_FOUND);
-		}
-
-		return $this->json([
-			'status' => 'success',
-			'data' => $annonce,
-		], Response::HTTP_OK, [], ['groups' => 'annonce:read']);
+		], Response::HTTP_OK, [], $context);
 	}
 
 	#[Route('/livraisons', name: 'api_annonces_livraisons_index', methods: ['GET'])]
@@ -81,10 +73,19 @@ class AnnoncesApiController extends AbstractController
 	{
 		$annoncesLivraisons = $this->annoncesLivraisonsRepository->findAll();
 
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
 		return $this->json([
 			'status' => 'success',
 			'data' => $annoncesLivraisons,
-		], Response::HTTP_OK, [], ['groups' => 'annonce:read']);
+		], Response::HTTP_OK, [], $context);
 	}
 
 	#[Route('/prestataires', name: 'api_annonces_prestataires_index', methods: ['GET'])]
@@ -92,10 +93,19 @@ class AnnoncesApiController extends AbstractController
 	{
 		$annoncesPrestataires = $this->annoncesPrestataireRepository->findAll();
 
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
 		return $this->json([
 			'status' => 'success',
 			'data' => $annoncesPrestataires,
-		], Response::HTTP_OK, [], ['groups' => 'annonce:read']);
+		], Response::HTTP_OK, [], $context);
 	}
 
 	#[Route('/trajets', name: 'api_annonces_trajets_index', methods: ['GET'])]
@@ -103,10 +113,19 @@ class AnnoncesApiController extends AbstractController
 	{
 		$annoncesTrajets = $this->annoncesTrajetsRepository->findAll();
 
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
 		return $this->json([
 			'status' => 'success',
 			'data' => $annoncesTrajets,
-		], Response::HTTP_OK, [], ['groups' => 'annonce:read']);
+		], Response::HTTP_OK, [], $context);
 	}
 
 	#[Route('/livraisons', name: 'api_annonces_livraisons_create', methods: ['POST'])]
@@ -193,11 +212,20 @@ class AnnoncesApiController extends AbstractController
 			$entityManager->persist($annonceLivraison);
 			$entityManager->flush();
 
+			// Configuration du contexte pour éviter les références circulaires
+			$context = [
+				'groups' => ['annonce:read'],
+				'circular_reference_handler' => function ($object) {
+					return $object->getId();
+				},
+				'enable_max_depth' => true
+			];
+
 			return $this->json([
 				'status' => 'success',
 				'message' => 'Annonce de livraison created successfully',
 				'data' => $annonceLivraison,
-			], Response::HTTP_CREATED, [], ['groups' => 'annonce:read']);
+			], Response::HTTP_CREATED, [], $context);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
@@ -218,11 +246,20 @@ class AnnoncesApiController extends AbstractController
 		$this->entityManager->persist($annoncePrestataire);
 		$this->entityManager->flush();
 
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
 		return $this->json([
 			'status' => 'success',
 			'message' => 'Annonce de prestataire created successfully',
 			'data' => $annoncePrestataire,
-		], Response::HTTP_CREATED, [], ['groups' => 'annonce:read']);
+		], Response::HTTP_CREATED, [], $context);
 	}
 
 	#[Route('/trajets', name: 'api_annonces_trajets_create', methods: ['POST'])]
@@ -237,11 +274,47 @@ class AnnoncesApiController extends AbstractController
 		$this->entityManager->persist($annonceTrajet);
 		$this->entityManager->flush();
 
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
 		return $this->json([
 			'status' => 'success',
 			'message' => 'Annonce de trajet created successfully',
 			'data' => $annonceTrajet,
-		], Response::HTTP_CREATED, [], ['groups' => 'annonce:read']);
+		], Response::HTTP_CREATED, [], $context);
+	}
+
+	#[Route('/{id}', name: 'api_annonces_show', methods: ['GET'])]
+	public function show(int $id): JsonResponse
+	{
+		$annonce = $this->annoncesRepository->find($id);
+
+		if (!$annonce) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Configuration du contexte pour éviter les références circulaires
+		$context = [
+			'groups' => ['annonce:read'],
+			'circular_reference_handler' => function ($object) {
+				return $object->getId();
+			},
+			'enable_max_depth' => true
+		];
+
+		return $this->json([
+			'status' => 'success',
+			'data' => $annonce,
+		], Response::HTTP_OK, [], $context);
 	}
 
 	#[Route('/{id}', name: 'api_annonces_delete', methods: ['DELETE'])]
