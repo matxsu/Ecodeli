@@ -1,4 +1,97 @@
 {% include 'includes/resources.html.twig' %}
+
+{% block stylesheets %}
+	<style>
+		/* Ensure header stays on top of other elements */
+		header {
+			z-index: 1000; /* High z-index to stay above other elements */
+		}
+		body {
+			background-color: #f0f0f0;
+			font-family: "Montserrat", sans-serif;
+			padding: 100px 0;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+		}
+
+		header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			text-align: center;
+			flex-direction: row;
+			width: 100%;
+			border-bottom: 1px solid #333;
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			background-color: #fff;
+		}
+
+		/* Header partie gauche*/
+		.gauche {
+			padding: 0 60px;
+			text-align: center;
+			margin: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			height: 100%;
+		}
+
+		#ECODELI_title {
+			font-family: "Montserrat", sans-serif;
+			text-decoration: none;
+			font-weight: 900;
+			font-style: italic;
+			font-size: 36px;
+			color: #4b0082;
+			text-transform: uppercase;
+			display: flex;
+			align-items: center;
+			padding: 20px 0;
+		}
+
+		element {
+			margin-left: 20px;
+		}
+
+		#ECODELI_Logo {
+			height: 60px;
+		}
+
+		/* Header partie droite */
+		.droite {
+			text-align: center;
+			margin-right: 10px;
+			margin-left: 100px;
+		}
+
+		.droite a {
+			margin: 10px;
+		}
+
+		/* .button {
+				text-decoration: none;
+				font-family: "Montserrat", sans-serif;
+				font-weight: 900;
+				text-transform: uppercase;
+				padding: 10px 30px;
+				margin: 10px;
+				border-radius: 20px;
+				color: #fff;
+				background-color: #4b0082;
+			}
+			
+			.button:hover {
+				background-color: #9b30ff;
+				color: #000;
+				transition: all 0.3s ease-in-out;
+			} */
+	</style>
+{% endblock %}
 <header>
 	<div class="gauche">
 		<a href="{{ path('home') }}" id="ECODELI_title">
@@ -8,21 +101,21 @@
 	</div>
 	<div class="droite">
 		{% include 'includes/button.html.twig' with {
-            'href': path('login'),
-            'text': 'Connexion'
-        } %}
+	            'href': path('login'),
+	            'text': 'Connexion'
+	        } %}
 		{% include 'includes/button.html.twig' with {
-            'href': path('register'),
-            'text': 'Inscription'
-        } %}
+	            'href': path('register'),
+	            'text': 'Inscription'
+	        } %}
 		{% include 'includes/button.html.twig' with {
-            'href': '#',
-            'text': 'Contact'
-        } %}
+	            'href': '#',
+	            'text': 'Contact'
+	        } %}
 		{% include 'includes/button.html.twig' with {
-            'href': '/assets/pages/Sananes.html',
-            'text': 'Aide'
-        } %}
+	            'href': '/assets/pages/Sananes.html',
+	            'text': 'Aide'
+	        } %}
 	</div>
 </header>
 
