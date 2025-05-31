@@ -1,44 +1,139 @@
 {% extends 'base.html.twig' %}
 
-{# {% block title %}Hello HomeController!{% endblock %} #}
+{% block title %}EcoDeli - La livraison collaborative
+{% endblock %}
 
-{% block body %}
+{% block stylesheets %}
 	<style>
-		.example-wrapper {
-			margin: 1em auto;
+		.hero-section {
+			background: linear-gradient(135deg, #4b0082, #9b30ff);
+			color: white;
+			padding: 100px 0 80px;
+			text-align: center;
+			margin-bottom: 50px;
+			border-radius: 0 0 50px 50px;
+		}
+
+		.hero-title {
+			font-size: 3.5rem;
+			font-weight: 900;
+			margin-bottom: 20px;
+		}
+
+		.hero-subtitle {
+			font-size: 1.5rem;
+			font-weight: 300;
+			margin-bottom: 40px;
 			max-width: 800px;
-			width: 95%;
-			font: 18px / 1.5 sans-serif;
+			margin-left: auto;
+			margin-right: auto;
 		}
-		.example-wrapper code {
-			background: #F5F5F5;
-			padding: 2px 6px;
+
+		.features-section {
+			padding: 50px 20px;
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 30px;
+			max-width: 1200px;
+			margin: 0 auto;
 		}
-		.button-container {
+
+		.feature-card {
+			background: white;
+			border-radius: 15px;
+			padding: 30px;
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+			width: 300px;
+			text-align: center;
+			transition: transform 0.3s ease, box-shadow 0.3s ease;
+		}
+
+		.feature-card:hover {
+			transform: translateY(-10px);
+			box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+		}
+
+		.feature-icon {
+			font-size: 2.5rem;
+			color: #4b0082;
+			margin-bottom: 20px;
+		}
+
+		.feature-title {
+			font-size: 1.5rem;
+			font-weight: 700;
+			margin-bottom: 15px;
+		}
+
+		.cta-section {
+			background-color: #f5f0ff;
+			padding: 80px 20px;
+			text-align: center;
+			border-radius: 50px;
+			margin: 50px auto;
+			max-width: 1000px;
+		}
+
+		.cta-title {
+			font-size: 2.5rem;
+			font-weight: 800;
+			color: #4b0082;
+			margin-bottom: 30px;
+		}
+
+		.cta-buttons {
 			display: flex;
 			justify-content: center;
-			gap: 10px;
+			gap: 20px;
+			flex-wrap: wrap;
 		}
-		.button-container a {
-			margin: 2em;
+
+		.btn-large {
+			padding: 15px 40px;
+			font-size: 1.2rem;
 		}
 	</style>
+{% endblock %}
 
-	<div class="example-wrapper">
-		<h1>EcoDeli !</h1>
-		<div class="container">
-			<div class="row">
-				<div class="col-md-6">
-					<h2>Bienvenue sur EcoDeli</h2>
-					<h4>Voici les 3 pages de présentation pour notre Directeur pédagogique préféré :</h4>
-					<text style="font-size: 3px;">(En même temps c'est le seul qu'on a donc difficile de choisir quelqu'un d'autre et puis si on dit le contraire on va se prendre un -5 d'office comme l'année dernière #TraumatiséÀVie)</text>
-					<br>
-					<div class="button-container">
-						{% include 'includes/button.html.twig' with {'href': '/annonces','text': 'Annonces', 'type': 'links'} %}
-						{% include 'includes/button.html.twig' with {'href': '/commandes','text': 'Commandes', 'type': 'links'} %}
-						{% include 'includes/button.html.twig' with {'href': '/livraisons','text': 'Livraisons', 'type': 'links'} %}
-					</div>
-				</div>
-			</div>
+{% block body %}
+	<!-- Hero Section -->
+	<section class="hero-section">
+		<h1 class="hero-title">La livraison collaborative à portée de main</h1>
+		<p class="hero-subtitle">Rejoignez la communauté EcoDeli et participez à une nouvelle façon de livrer : écologique, économique et solidaire</p>
+		<div class="cta-buttons">
+			{% include 'includes/button.html.twig' with {'href': path('login'), 'text': 'Connexion', 'type': 'btn-large'} %}
+			{% include 'includes/button.html.twig' with {'href': path('register'), 'text': 'Inscription', 'type': 'btn-large'} %}
 		</div>
-	{% endblock %}
+	</section>
+
+	<!-- Features Section -->
+	<section class="features-section">
+		<div class="feature-card">
+			<div class="feature-icon">📦</div>
+			<h3 class="feature-title">Livraisons</h3>
+			<p>Faites livrer vos colis par des particuliers à proximité et réduisez votre empreinte carbone.</p>
+		</div>
+
+		<div class="feature-card">
+			<div class="feature-icon">🚗</div>
+			<h3 class="feature-title">Trajets</h3>
+			<p>Partagez vos trajets quotidiens et contribuez à une mobilité plus durable et économique.</p>
+		</div>
+
+		<div class="feature-card">
+			<div class="feature-icon">🧰</div>
+			<h3 class="feature-title">Services</h3>
+			<p>Découvrez une variété de services proposés par des prestataires dans votre quartier.</p>
+		</div>
+	</section>
+
+	<!-- CTA Section -->
+	<section class="cta-section">
+		<h2 class="cta-title">Prêt à rejoindre l'aventure ?</h2>
+		<p>Créez votre compte dès maintenant et commencez à utiliser nos services de crowdshipping</p>
+		<div class="cta-buttons">
+			{% include 'includes/button.html.twig' with {'href': path('register'), 'text': 'Créer un compte', 'type': 'btn-large'} %}
+		</div>
+	</section>
+{% endblock %}

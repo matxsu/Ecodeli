@@ -1,0 +1,573 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>
+		.register-container {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 80vh;
+			padding: 0 20px;
+			margin: 30px 0;
+		}
+
+		.register-card {
+			background: white;
+			border-radius: 20px;
+			box-shadow: 0 15px 30px rgba(75, 0, 130, 0.2);
+			width: 100%;
+			max-width: 550px;
+			padding: 40px;
+			text-align: center;
+			position: relative;
+			overflow: hidden;
+			animation: fadeIn 0.8s ease-out;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(20px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.register-header {
+			margin-bottom: 30px;
+		}
+
+		.register-title {
+			color: #4b0082;
+			font-size: 2rem;
+			font-weight: 800;
+			margin-bottom: 10px;
+		}
+
+		.register-subtitle {
+			color: #666;
+			font-size: 1rem;
+		}
+
+		.form-group {
+			margin-bottom: 25px;
+			position: relative;
+		}
+
+		.form-row {
+			display: flex;
+			gap: 15px;
+		}
+
+		.form-row .form-group {
+			flex: 1;
+		}
+
+		.form-input {
+			width: 100%;
+			padding: 15px 20px;
+			border: 2px solid #e0e0e0;
+			border-radius: 10px;
+			font-size: 1rem;
+			transition: all 0.3s ease;
+			background: #f9f9f9;
+		}
+
+		.form-input:focus {
+			border-color: #9b30ff;
+			box-shadow: 0 0 0 3px rgba(155, 48, 255, 0.2);
+			outline: none;
+		}
+
+		.form-label {
+			position: absolute;
+			left: 20px;
+			top: 15px;
+			color: #999;
+			pointer-events: none;
+			transition: all 0.3s ease;
+		}
+
+		.form-input:focus + .form-label,
+		.form-input:not(:placeholder-shown) + .form-label {
+			transform: translateY(-25px) scale(0.8);
+			color: #4b0082;
+			background: white;
+			padding: 0 5px;
+		}
+
+		.register-button {
+			width: 100%;
+			padding: 15px;
+			background: linear-gradient(135deg, #4b0082, #9b30ff);
+			border: none;
+			border-radius: 10px;
+			color: white;
+			font-size: 1rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			margin-top: 10px;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.register-button:hover {
+			background: linear-gradient(135deg, #5c0099, #b347ff);
+			transform: translateY(-3px);
+			box-shadow: 0 5px 15px rgba(155, 48, 255, 0.4);
+		}
+
+		.register-footer {
+			margin-top: 30px;
+			font-size: 0.9rem;
+			color: #666;
+		}
+
+		.register-footer a {
+			color: #4b0082;
+			text-decoration: none;
+			font-weight: 600;
+			transition: color 0.3s ease;
+		}
+
+		.register-footer a:hover {
+			color: #9b30ff;
+			text-decoration: underline;
+		}
+
+		.form-icon {
+			position: absolute;
+			right: 15px;
+			top: 15px;
+			color: #999;
+		}
+
+		.ripple {
+			position: absolute;
+			border-radius: 50%;
+			background: rgba(155, 48, 255, 0.4);
+			transform: scale(0);
+			animation: ripple 0.6s linear;
+		}
+
+		@keyframes ripple {
+			to {
+				transform: scale(4);
+				opacity: 0;
+			}
+		}
+
+		.form-steps {
+			display: flex;
+			justify-content: center;
+			margin-bottom: 30px;
+		}
+
+		.step {
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			background: #e0e0e0;
+			color: #999;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin: 0 10px;
+			font-weight: bold;
+			position: relative;
+		}
+
+		.step.active {
+			background: #4b0082;
+			color: white;
+		}
+
+		.step::after {
+			content: "";
+			position: absolute;
+			width: 100%;
+			height: 3px;
+			background: #e0e0e0;
+			top: 50%;
+			left: 100%;
+			transform: translateY(-50%);
+		}
+
+		.step:last-child::after {
+			display: none;
+		}
+
+		.step.completed::after {
+			background: #4b0082;
+		}
+
+		.step.completed {
+			background: #9b30ff;
+			color: white;
+		}
+
+		.form-section {
+			display: none;
+		}
+
+		.form-section.active {
+			display: block;
+			animation: fadeIn 0.5s ease;
+		}
+
+		.form-nav {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 20px;
+		}
+
+		.form-nav button {
+			padding: 10px 20px;
+			background: #f0f0f0;
+			border: none;
+			border-radius: 10px;
+			cursor: pointer;
+			font-weight: 600;
+			transition: all 0.3s ease;
+		}
+
+		.form-nav button.next {
+			background: #4b0082;
+			color: white;
+		}
+
+		.form-nav button:hover {
+			background: #9b30ff;
+			color: white;
+		}
+
+		.password-strength {
+			height: 5px;
+			background: #e0e0e0;
+			margin-top: 10px;
+			border-radius: 5px;
+			overflow: hidden;
+		}
+
+		.password-strength-meter {
+			height: 100%;
+			width: 0;
+			transition: width 0.3s ease, background 0.3s ease;
+		}
+
+		.password-strength-text {
+			font-size: 0.8rem;
+			text-align: right;
+			color: #999;
+			margin-top: 5px;
+		}
+	</style>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+		document.addEventListener('DOMContentLoaded', function () { // Ripple effect on button
+const buttons = document.querySelectorAll('.register-button, .form-nav button');
+
+buttons.forEach(button => {
+button.addEventListener('click', function (e) {
+if (e.target.classList.contains('prev') || e.target.classList.contains('next')) {
+e.preventDefault();
+}
+
+const x = e.clientX - e.target.getBoundingClientRect().left;
+const y = e.clientY - e.target.getBoundingClientRect().top;
+
+const ripple = document.createElement('span');
+ripple.classList.add('ripple');
+ripple.style.left = x + 'px';
+ripple.style.top = y + 'px';
+
+this.appendChild(ripple);
+
+setTimeout(() => {
+ripple.remove();
+}, 600);
+});
+});
+
+// Form animation
+const formInputs = document.querySelectorAll('.form-input');
+
+formInputs.forEach(input => {
+input.addEventListener('focus', () => {
+input.parentElement.classList.add('focused');
+});
+
+input.addEventListener('blur', () => {
+if (input.value === '') {
+input.parentElement.classList.remove('focused');
+}
+});
+
+// Check initial state (for autofill)
+if (input.value !== '') {
+input.parentElement.classList.add('focused');
+}
+});
+
+// Multi-step form
+const sections = document.querySelectorAll('.form-section');
+const steps = document.querySelectorAll('.step');
+let currentStep = 0;
+
+// Show the current section
+function showSection(n) {
+sections.forEach(section => section.classList.remove('active'));
+sections[n].classList.add('active');
+
+// Update steps
+steps.forEach((step, index) => {
+step.classList.remove('active');
+if (index < n) {
+step.classList.add('completed');
+} else if (index === n) {
+step.classList.add('active');
+}
+});
+
+// Show/hide prev/next buttons
+const prevBtn = document.querySelector('.prev');
+const nextBtn = document.querySelector('.next');
+const submitBtn = document.querySelector('.register-button');
+
+if (n === 0) {
+prevBtn.style.display = 'none';
+} else {
+prevBtn.style.display = 'block';
+}
+
+if (n === sections.length - 1) {
+nextBtn.style.display = 'none';
+submitBtn.style.display = 'block';
+} else {
+nextBtn.style.display = 'block';
+submitBtn.style.display = 'none';
+}
+}
+
+// Initialize
+showSection(currentStep);
+
+// Next/Prev buttons
+document.querySelector('.next').addEventListener('click', () => {
+if (currentStep < sections.length - 1) {
+currentStep++;
+showSection(currentStep);
+}
+});
+
+document.querySelector('.prev').addEventListener('click', () => {
+if (currentStep > 0) {
+currentStep--;
+showSection(currentStep);
+}
+});
+
+// Password strength meter
+const passwordInput = document.getElementById('password');
+const strengthMeter = document.querySelector('.password-strength-meter');
+const strengthText = document.querySelector('.password-strength-text');
+
+passwordInput.addEventListener('input', updateStrength);
+
+function updateStrength() {
+const val = passwordInput.value;
+const result = calculateStrength(val);
+
+// Update the UI
+let strength = 0;
+let text = '';
+
+if (val.length === 0) {
+text = '';
+} else if (val.length < 6) {
+text = 'Très faible';
+strength = 20;
+strengthMeter.style.background = '#ff4d4d';
+} else if (result.score < 2) {
+text = 'Faible';
+strength = 40;
+strengthMeter.style.background = '#ffa64d';
+} else if (result.score < 3) {
+text = 'Moyen';
+strength = 60;
+strengthMeter.style.background = '#ffff4d';
+} else if (result.score < 4) {
+text = 'Fort';
+strength = 80;
+strengthMeter.style.background = '#4dff4d';
+} else {
+text = 'Très fort';
+strength = 100;
+strengthMeter.style.background = '#4d4dff';
+} strengthMeter.style.width = strength + '%';
+strengthText.textContent = text;
+}
+
+function calculateStrength(password) { // Simple password strength calculation
+let score = 0;
+
+// Length
+if (password.length >= 8) 
+score++;
+
+
+if (password.length >= 12) 
+score++;
+
+
+
+// Complexity
+if (/[A-Z]/.test(password)) 
+score++;
+
+// Has uppercase
+if (/[a-z]/.test(password)) 
+score++;
+
+// Has lowercase
+if (/[0-9]/.test(password)) 
+score++;
+
+// Has number
+if (/[^A-Za-z0-9]/.test(password)) 
+score++;
+
+// Has special char
+
+return {
+score: Math.min(score, 4)
+};
+}
+});
+	</script>
+{% endblock %}
+
+{% block body %}
+	<div class="register-container">
+		<div class="register-card">
+			<div class="register-header">
+				<h1 class="register-title">Créer un compte</h1>
+				<p class="register-subtitle">Rejoignez la communauté EcoDeli</p>
+			</div>
+
+			<div class="form-steps">
+				<div class="step active">1</div>
+				<div class="step">2</div>
+				<div class="step">3</div>
+			</div>
+
+			<form
+				action="#" method="POST" id="register-form">
+				<!-- Step 1: Basic Info -->
+				<div class="form-section active">
+					<div class="form-row">
+						<div class="form-group">
+							<input type="text" class="form-input" id="prenom" name="prenom" placeholder=" " required>
+							<label for="prenom" class="form-label">Prénom</label>
+						</div>
+
+						<div class="form-group">
+							<input type="text" class="form-input" id="nom" name="nom" placeholder=" " required>
+							<label for="nom" class="form-label">Nom</label>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<input type="email" class="form-input" id="email" name="email" placeholder=" " required>
+						<label for="email" class="form-label">Adresse e-mail</label>
+						<span class="form-icon">✉️</span>
+					</div>
+
+					<div class="form-group">
+						<input type="date" class="form-input" id="date_naissance" name="date_naissance" required>
+						<label for="date_naissance" class="form-label">Date de naissance</label>
+						<span class="form-icon">🗓️</span>
+					</div>
+				</div>
+
+				<!-- Step 2: Password -->
+				<div class="form-section">
+					<div class="form-group">
+						<input type="password" class="form-input" id="password" name="password" placeholder=" " required>
+						<label for="password" class="form-label">Mot de passe</label>
+						<span class="form-icon">🔒</span>
+
+						<div class="password-strength">
+							<div class="password-strength-meter"></div>
+						</div>
+						<div class="password-strength-text"></div>
+					</div>
+
+					<div class="form-group">
+						<input type="password" class="form-input" id="confirm_password" name="confirm_password" placeholder=" " required>
+						<label for="confirm_password" class="form-label">Confirmer le mot de passe</label>
+						<span class="form-icon">🔒</span>
+					</div>
+				</div>
+
+				<!-- Step 3: Account Type -->
+				<div class="form-section">
+					<div class="form-group">
+						<p style="text-align: left; margin-bottom: 15px; color: #333;">Je souhaite m'inscrire en tant que :</p>
+
+						<div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+							<label style="display: flex; align-items: center; cursor: pointer;">
+								<input type="radio" name="account_type" value="particulier" checked style="margin-right: 10px;">
+								<span>Particulier</span>
+							</label>
+
+							<label style="display: flex; align-items: center; cursor: pointer;">
+								<input type="radio" name="account_type" value="commercant" style="margin-right: 10px;">
+								<span>Commerçant</span>
+							</label>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<input type="tel" class="form-input" id="telephone" name="telephone" placeholder=" " required>
+						<label for="telephone" class="form-label">Numéro de téléphone</label>
+						<span class="form-icon">📱</span>
+					</div>
+
+					<div class="form-group">
+						<label style="display: flex; align-items: center; cursor: pointer; text-align: left; font-size: 0.9rem; color: #666;">
+							<input type="checkbox" name="terms" required style="margin-right: 10px;">
+							<span>J'accepte les
+								<a href="#" style="color: #4b0082;">conditions d'utilisation</a>
+								et la
+								<a href="#" style="color: #4b0082;">politique de confidentialité</a>
+							</span>
+						</label>
+					</div>
+
+					<button type="submit" class="register-button">Créer mon compte</button>
+				</div>
+
+				<div class="form-nav">
+					<button type="button" class="prev" style="display: none;">Précédent</button>
+					<button type="button" class="next">Suivant</button>
+				</div>
+			</form>
+
+			<div class="register-footer">
+				<p>Vous avez déjà un compte ?
+					<a href="{{ path('login') }}">Se connecter</a>
+				</p>
+			</div>
+		</div>
+	</div>
+{% endblock %}

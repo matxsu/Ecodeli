@@ -16,4 +16,20 @@ class HomeController extends AbstractController
 			'controller_name' => 'HomeController',
 		]);
 	}
+
+	#[Route('/login', name: 'login')]
+	function login(): Response
+	{
+		return $this->render('home/login.html.twig', [
+			'controller_name' => 'HomeController',
+		]);
+	}
+
+	#[Route('/register', name: 'register')]
+	function register(): Response
+	{
+		return $this->render('home/register.html.twig', [
+			'controller_name' => 'HomeController',
+		]);
+	}
 }
