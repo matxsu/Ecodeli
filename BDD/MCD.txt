@@ -1,5 +1,6 @@
 # COMPTE: id_compte, email, nom, prenom, date_de_naissance, mot_de_passe(hash), date_création_compte, banni_bool, id_stripe
 # MOTIFS_BANISSEMENT: id_motif, titre, description_générale
+# CASIER : id_casier, hauteur, longeur, largeur, disponible_bool, #lieu>LIEUX_STOCKAGE>id_lieu_stockage
 # LIEUX_STOCKAGE: id_lieu_stockage, longueur, largeur, hauteur, prix_moyen_location, #lieu>LIEUX_CONNUS>id_lieu
 # LIEUX_CONNUS: id_lieu, pays, région, ville, rue, n°rue, code_postal, description, #compte_submit>COMPTE>id_compte
 # COLIS: id_colis, nom, hauteur, longueur, largeur, poids, couleur_majoritaire, matériaux_majoritaire, fragile_bool, infos_supp, #compte_submit>COMPTE>id_compte
@@ -17,6 +18,7 @@
 
 # LIVRAISONS: id_livraison, heure_départ_réel, durée_prévu, durée_totale, note, commentaire, #livreur>LIVREURS>id_livreur, #annonce>ANNONCES_LIVRAISON>id_annonce_livraison
 # STATUT_LIVRAISON: id_statut, timestamp, statut, message, #livraison>LIVRAISONS>id_livraison, #next_hop>LIEUX_CONNUS>id_lieu
+# CODE_CASIER : id_code, code_client, code_livreur, code_admin, #casier>CASIER>id_casier, #statut>STATUT_LIVRAISON>id_statut
 
 # PRESTATIONS: id_prestation, note, commentaire, date_heure_rdv, durée_prévu, #annonce_prestation>ANNONCES_PRESTATION>id_annonce_prestation
 # TYPE_PRESTATION: id_type_prestation, nom, description
