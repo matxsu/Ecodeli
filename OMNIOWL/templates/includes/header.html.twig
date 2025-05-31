@@ -67,29 +67,154 @@
 			text-align: center;
 			margin-right: 10px;
 			margin-left: 100px;
+			display: flex;
+			align-items: center;
 		}
 
 		.droite a {
 			margin: 10px;
 		}
 
-		/* .button {
-				text-decoration: none;
-				font-family: "Montserrat", sans-serif;
-				font-weight: 900;
-				text-transform: uppercase;
-				padding: 10px 30px;
-				margin: 10px;
-				border-radius: 20px;
-				color: #fff;
-				background-color: #4b0082;
+		/* User info in header */
+		.header-user {
+			display: flex;
+			align-items: center;
+			margin-right: 15px;
+		}
+
+		.user-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background: #4b0082;
+			color: white;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			margin-right: 10px;
+			font-size: 14px;
+		}
+
+		.user-info {
+			text-align: left;
+		}
+
+		.user-name {
+			font-weight: bold;
+			font-size: 14px;
+			color: #333;
+		}
+
+		.user-role {
+			font-size: 12px;
+			color: #666;
+		}
+
+		/* Dropdown menus */
+		.dropdown {
+			position: relative;
+			display: inline-block;
+		}
+
+		.dropdown-content {
+			display: none;
+			position: absolute;
+			background-color: #fff;
+			min-width: 200px;
+			box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+			border-radius: 8px;
+			z-index: 1001;
+			right: 0;
+			top: 100%;
+			text-align: left;
+			padding: 10px 0;
+			margin-top: 5px;
+		}
+
+		.dropdown:hover .dropdown-content {
+			display: block;
+		}
+
+		.dropdown-item {
+			color: #333;
+			padding: 10px 20px;
+			text-decoration: none;
+			display: flex;
+			align-items: center;
+			transition: background-color 0.3s;
+		}
+
+		.dropdown-item:hover {
+			background-color: #f5f5f5;
+		}
+
+		.dropdown-item i {
+			margin-right: 10px;
+			font-size: 16px;
+			color: #4b0082;
+		}
+
+		.dropdown-divider {
+			height: 1px;
+			background-color: #e0e0e0;
+			margin: 5px 0;
+		}
+
+		.role-badges {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 5px;
+			margin-top: 5px;
+		}
+
+		.role-badge {
+			font-size: 10px;
+			padding: 2px 6px;
+			border-radius: 10px;
+			color: white;
+		}
+
+		.role-badge.admin {
+			background-color: #ff4d4d;
+		}
+
+		.role-badge.particulier {
+			background-color: #4d94ff;
+		}
+
+		.role-badge.commercant {
+			background-color: #4dff4d;
+			color: #333;
+		}
+
+		.role-badge.livreur {
+			background-color: #ffa64d;
+			color: #333;
+		}
+
+		.role-badge.prestataire {
+			background-color: #9b30ff;
+		}
+
+		/* Responsive styles */
+		@media(max-width: 768px) {
+			.gauche {
+				padding: 0 20px;
 			}
-			
-			.button:hover {
-				background-color: #9b30ff;
-				color: #000;
-				transition: all 0.3s ease-in-out;
-			} */
+
+			.droite {
+				margin-left: 10px;
+			}
+
+			#ECODELI_title element {
+				display: none;
+			}
+
+			.header-user .user-info {
+				display: none;
+			}
+		}
 	</style>
 {% endblock %}
 <header>
@@ -100,23 +225,209 @@
 		</a>
 	</div>
 	<div class="droite">
-		{% include 'includes/button.html.twig' with {
-	            'href': path('login'),
-	            'text': 'Connexion'
-	        } %}
-		{% include 'includes/button.html.twig' with {
-	            'href': path('register'),
-	            'text': 'Inscription'
-	        } %}
-		{% include 'includes/button.html.twig' with {
-	            'href': '#',
-	            'text': 'Contact'
-	        } %}
-		{% include 'includes/button.html.twig' with {
-	            'href': '/assets/pages/Sananes.html',
-	            'text': 'Aide'
-	        } %}
+		{% if app.session.has('user') %}
+			{# Pour les utilisateurs connectés #}
+			<div class="header-user">
+				<div class="user-avatar">
+					{{ app.session.get('user').prenom|slice(0, 1) }}{{ app.session.get('user').nom|slice(0, 1) }}
+				</div>
+				<div class="user-info">
+					<div class="user-name">{{ app.session.get('user').prenom }}
+						{{ app.session.get('user').nom }}</div>
+					<div class="role-badges">
+						{% if app.session.get('user').isAdmin %}
+							<span class="role-badge admin">Admin</span>
+						{% endif %}
+						{% if app.session.get('user').isParticulier %}
+							<span class="role-badge particulier">Particulier</span>
+						{% endif %}
+						{% if app.session.get('user').isCommercant %}
+							<span class="role-badge commercant">Commerçant</span>
+						{% endif %}
+						{% if app.session.get('user').isLivreur %}
+							<span class="role-badge livreur">Livreur</span>
+						{% endif %}
+						{% if app.session.get('user').isPrestataire %}
+							<span class="role-badge prestataire">Prestataire</span>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			{# Menu Tableau de bord #}
+			<div class="dropdown">
+				{% include 'includes/button.html.twig' with {
+					'href': '#',
+					'text': 'Tableau de bord'
+				} %}
+				<div class="dropdown-content">
+					{% if app.session.get('user').isAdmin %}
+						<a href="{{ path('admin_dashboard') }}" class="dropdown-item">
+							<i>📋</i>
+							Tableau de bord Admin
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isParticulier %}
+						<a href="{{ path('particulier_dashboard') }}" class="dropdown-item">
+							<i>📋</i>
+							Tableau de bord Particulier
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isCommercant %}
+						<a href="{{ path('commercant_dashboard') }}" class="dropdown-item">
+							<i>📋</i>
+							Tableau de bord Commerçant
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isLivreur %}
+						<a href="{{ path('livreur_dashboard') }}" class="dropdown-item">
+							<i>📋</i>
+							Tableau de bord Livreur
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isPrestataire %}
+						<a href="{{ path('prestataire_dashboard') }}" class="dropdown-item">
+							<i>📋</i>
+							Tableau de bord Prestataire
+						</a>
+					{% endif %}
+				</div>
+			</div>
+
+			{# Menu Services #}
+			<div class="dropdown">
+				{% include 'includes/button.html.twig' with {
+					'href': '#',
+					'text': 'Services'
+				} %}
+				<div class="dropdown-content">
+					{% if app.session.get('user').isParticulier %}
+						<a href="#" class="dropdown-item">
+							<i>📦</i>
+							Mes annonces
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isCommercant %}
+						<a href="#" class="dropdown-item">
+							<i>🏪</i>
+							Mes produits
+						</a>
+						<a href="#" class="dropdown-item">
+							<i>🛒</i>
+							Commandes en cours
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isLivreur %}
+						<a href="#" class="dropdown-item">
+							<i>🚚</i>
+							Livraisons disponibles
+						</a>
+						<a href="#" class="dropdown-item">
+							<i>🗺️</i>
+							Trajets disponibles
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isPrestataire %}
+						<a href="#" class="dropdown-item">
+							<i>🛠️</i>
+							Prestations disponibles
+						</a>
+					{% endif %}
+					{% if app.session.get('user').isAdmin %}
+						<a href="#" class="dropdown-item">
+							<i>👥</i>
+							Gestion des utilisateurs
+						</a>
+						<a href="#" class="dropdown-item">
+							<i>📊</i>
+							Statistiques
+						</a>
+					{% endif %}
+				</div>
+			</div>
+
+			{# Menu Compte #}
+			<div class="dropdown">
+				{% include 'includes/button.html.twig' with {
+					'href': '#',
+					'text': 'Compte'
+				} %}
+				<div class="dropdown-content">
+					<a href="{{ path('user_profile') }}" class="dropdown-item">
+						<i>👤</i>
+						Mon profil
+					</a>
+					{% if app.session.get('user').isParticulier and (not app.session.get('user').isPrestataire or not app.session.get('user').isLivreur) %}
+						<div class="dropdown-divider"></div>
+						{% if not app.session.get('user').isPrestataire %}
+							<a href="{{ path('request_role') }}?role=prestataire" class="dropdown-item">
+								<i>🛠️</i>
+								Devenir prestataire
+							</a>
+						{% endif %}
+						{% if not app.session.get('user').isLivreur %}
+							<a href="{{ path('request_role') }}?role=livreur" class="dropdown-item">
+								<i>🚚</i>
+								Devenir livreur
+							</a>
+						{% endif %}
+					{% endif %}
+					<div class="dropdown-divider"></div>
+					<a href="{{ path('logout') }}" class="dropdown-item">
+						<i>🚪</i>
+						Déconnexion
+					</a>
+				</div>
+			</div>
+
+			{% include 'includes/button.html.twig' with {
+				'href': '#',
+				'text': 'Aide'
+			} %}
+		{% else %}
+			{# Pour les utilisateurs non connectés #}
+			{% include 'includes/button.html.twig' with {
+				'href': path('login'),
+				'text': 'Connexion'
+			} %}
+			{% include 'includes/button.html.twig' with {
+				'href': path('register'),
+				'text': 'Inscription'
+			} %}
+			{% include 'includes/button.html.twig' with {
+				'href': '#',
+				'text': 'Contact'
+			} %}
+			{% include 'includes/button.html.twig' with {
+				'href': '/assets/pages/Sananes.html',
+				'text': 'Aide'
+			} %}
+		{% endif %}
 	</div>
 </header>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function () { // Fermeture des dropdown au clic en dehors
+document.addEventListener('click', function (e) {
+const dropdowns = document.querySelectorAll('.dropdown-content');
+dropdowns.forEach(dropdown => {
+if (!dropdown.parentElement.contains(e.target)) {
+dropdown.style.display = 'none';
+}
+});
+});
+
+// Réafficher le dropdown après fermeture au hover
+const dropdownMenus = document.querySelectorAll('.dropdown');
+dropdownMenus.forEach(menu => {
+menu.addEventListener('mouseenter', function () {
+this.querySelector('.dropdown-content').style.display = 'block';
+});
+menu.addEventListener('mouseleave', function () {
+this.querySelector('.dropdown-content').style.display = 'none';
+});
+});
+});
+</script>
 
 {# <link rel="stylesheet" href="{{ asset('assets/styles/button.css') }}"> #}
