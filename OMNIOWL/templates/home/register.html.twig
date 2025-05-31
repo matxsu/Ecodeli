@@ -267,6 +267,24 @@
 			color: #999;
 			margin-top: 5px;
 		}
+
+		.error-message {
+			color: #ff4d4d;
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+			background-color: rgba(255, 77, 77, 0.1);
+			display: none;
+		}
+
+		.success-message {
+			color: #4dff4d;
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+			background-color: rgba(77, 255, 77, 0.1);
+			display: none;
+		}
 	</style>
 {% endblock %}
 
@@ -362,10 +380,12 @@ submitBtn.style.display = 'none';
 showSection(currentStep);
 
 // Next/Prev buttons
-document.querySelector('.next').addEventListener('click', () => {
+document.querySelector('.next').addEventListener('click', () => { // Validate current section before moving to the next
+if (validateSection(currentStep)) {
 if (currentStep < sections.length - 1) {
 currentStep++;
 showSection(currentStep);
+}
 }
 });
 
@@ -375,6 +395,36 @@ currentStep--;
 showSection(currentStep);
 }
 });
+
+// Validate each section
+function validateSection(sectionIndex) {
+const section = sections[sectionIndex];
+const inputs = section.querySelectorAll('input[required]');
+let isValid = true;
+
+inputs.forEach(input => {
+if (!input.value.trim()) {
+isValid = false;
+input.classList.add('error');
+} else {
+input.classList.remove('error');
+}
+});
+
+// Section specific validations
+if (sectionIndex === 1) { // Password validation
+const password = document.getElementById('password').value;
+const confirmPassword = document.getElementById('confirm_password').value;
+
+if (password !== confirmPassword) {
+isValid = false;
+document.getElementById('confirm_password').classList.add('error');
+alert('Les mots de passe ne correspondent pas');
+}
+}
+
+return isValid;
+}
 
 // Password strength meter
 const passwordInput = document.getElementById('password');
@@ -425,6 +475,7 @@ if (password.length >= 8)
 score++;
 
 
+
 if (password.length >= 12) 
 score++;
 
@@ -434,17 +485,25 @@ score++;
 if (/[A-Z]/.test(password)) 
 score++;
 
+
+
 // Has uppercase
 if (/[a-z]/.test(password)) 
 score++;
+
+
 
 // Has lowercase
 if (/[0-9]/.test(password)) 
 score++;
 
+
+
 // Has number
 if (/[^A-Za-z0-9]/.test(password)) 
 score++;
+
+
 
 // Has special char
 
@@ -452,6 +511,73 @@ return {
 score: Math.min(score, 4)
 };
 }
+
+// Form submission
+const registerForm = document.getElementById('register-form');
+const errorMessage = document.getElementById('error-message');
+const successMessage = document.getElementById('success-message');
+
+registerForm.addEventListener('submit', function (e) {
+e.preventDefault();
+
+// Valider une dernière fois
+if (! validateSection(currentStep)) {
+return;
+}
+
+// Récupérer toutes les valeurs du formulaire
+const formData = {
+email: document.getElementById('email').value,
+password: document.getElementById('password').value,
+nom: document.getElementById('nom').value,
+prenom: document.getElementById('prenom').value,
+date_naissance: document.getElementById('date_naissance').value,
+account_type: document.querySelector('input[name="account_type"]:checked').value,
+telephone: document.getElementById('telephone').value
+};
+
+// Ajouter les champs optionnels s'ils existent
+const villeInput = document.getElementById('ville_habituelle');
+const codePostalInput = document.getElementById('code_postal');
+
+if (villeInput && villeInput.value) {
+formData.ville_habituelle = villeInput.value;
+}
+
+if (codePostalInput && codePostalInput.value) {
+formData.code_postal = codePostalInput.value;
+}
+
+// Masquer les messages précédents
+errorMessage.style.display = 'none';
+successMessage.style.display = 'none';
+
+// Appel à l'API d'inscription
+fetch('/api/auth/register', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(formData)
+}).then(response => response.json()).then(data => {
+if (data.message === 'Compte créé avec succès') { // Afficher le message de succès
+successMessage.textContent = 'Inscription réussie ! Redirection vers la page de connexion...';
+successMessage.style.display = 'block';
+
+// Rediriger vers la page de connexion après un court délai
+setTimeout(() => {
+window.location.href = '{{ path('login') }}';
+}, 2000);
+} else { // Afficher le message d'erreur
+errorMessage.textContent = data.message || 'Erreur lors de l\'inscription';
+errorMessage.style.display = 'block';
+}
+}).catch(error => {
+console.error('Erreur:', error);
+errorMessage.textContent = 'Erreur lors de l\'inscription. Veuillez réessayer.';
+errorMessage.style.display = 'block';
+});
+});
 });
 	</script>
 {% endblock %}
@@ -471,7 +597,7 @@ score: Math.min(score, 4)
 			</div>
 
 			<form
-				action="#" method="POST" id="register-form">
+				id="register-form">
 				<!-- Step 1: Basic Info -->
 				<div class="form-section active">
 					<div class="form-row">
@@ -496,6 +622,18 @@ score: Math.min(score, 4)
 						<input type="date" class="form-input" id="date_naissance" name="date_naissance" required>
 						<label for="date_naissance" class="form-label">Date de naissance</label>
 						<span class="form-icon">🗓️</span>
+					</div>
+
+					<div class="form-row">
+						<div class="form-group">
+							<input type="text" class="form-input" id="ville_habituelle" name="ville_habituelle" placeholder=" ">
+							<label for="ville_habituelle" class="form-label">Ville</label>
+						</div>
+
+						<div class="form-group">
+							<input type="text" class="form-input" id="code_postal" name="code_postal" placeholder=" " pattern="[0-9]{5}">
+							<label for="code_postal" class="form-label">Code postal</label>
+						</div>
 					</div>
 				</div>
 
@@ -553,6 +691,9 @@ score: Math.min(score, 4)
 							</span>
 						</label>
 					</div>
+
+					<div id="error-message" class="error-message"></div>
+					<div id="success-message" class="success-message"></div>
 
 					<button type="submit" class="register-button">Créer mon compte</button>
 				</div>

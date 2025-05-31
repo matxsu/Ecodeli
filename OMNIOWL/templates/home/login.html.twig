@@ -170,6 +170,24 @@
 			color: #999;
 			font-size: 0.9rem;
 		}
+
+		.error-message {
+			color: #ff4d4d;
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+			background-color: rgba(255, 77, 77, 0.1);
+			display: none;
+		}
+
+		.success-message {
+			color: #4dff4d;
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+			background-color: rgba(77, 255, 77, 0.1);
+			display: none;
+		}
 	</style>
 {% endblock %}
 
@@ -214,6 +232,50 @@ if (input.value !== '') {
 input.parentElement.classList.add('focused');
 }
 });
+
+// Handle form submission with API
+const loginForm = document.getElementById('login-form');
+const errorMessage = document.getElementById('error-message');
+const successMessage = document.getElementById('success-message');
+
+loginForm.addEventListener('submit', function (e) {
+e.preventDefault();
+
+const email = document.getElementById('email').value;
+const password = document.getElementById('password').value;
+
+// Masquer les messages précédents
+errorMessage.style.display = 'none';
+successMessage.style.display = 'none';
+
+// Appel à l'API de connexion
+fetch('/api/auth/login', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(
+{email: email, password: password}
+)
+}).then(response => response.json()).then(data => {
+if (data.message === 'Connexion réussie') { // Afficher le message de succès
+successMessage.textContent = 'Connexion réussie ! Redirection...';
+successMessage.style.display = 'block';
+
+// Rediriger vers la page d'accueil après un court délai
+setTimeout(() => {
+window.location.href = '/';
+}, 1000);
+} else { // Afficher le message d'erreur
+errorMessage.textContent = data.message || 'Erreur de connexion';
+errorMessage.style.display = 'block';
+}
+}).catch(error => {
+console.error('Erreur:', error);
+errorMessage.textContent = 'Erreur de connexion. Veuillez réessayer.';
+errorMessage.style.display = 'block';
+});
+});
 });
 	</script>
 {% endblock %}
@@ -226,7 +288,7 @@ input.parentElement.classList.add('focused');
 				<p class="login-subtitle">Heureux de vous revoir !</p>
 			</div>
 
-			<form action="#" method="POST" id="login-form">
+			<form id="login-form">
 				<div class="form-group">
 					<input type="email" class="form-input" id="email" name="email" placeholder=" " required>
 					<label for="email" class="form-label">Adresse e-mail</label>
@@ -238,6 +300,9 @@ input.parentElement.classList.add('focused');
 					<label for="password" class="form-label">Mot de passe</label>
 					<span class="form-icon">🔒</span>
 				</div>
+
+				<div id="error-message" class="error-message"></div>
+				<div id="success-message" class="success-message"></div>
 
 				<button type="submit" class="login-button">Se connecter</button>
 			</form>

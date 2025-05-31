@@ -1,0 +1,181 @@
+{% extends 'dashboard/dashboard_base.html.twig' %}
+
+{% block dashboard_title %}Tableau de bord Livreur
+{% endblock %}
+
+{% block dashboard_content %}
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Livraisons en cours</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Vous n'avez pas de livraisons en cours.</p>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Annonces de livraison disponibles</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Aucune annonce de livraison disponible pour le moment.</p>
+			<div class="action-buttons">
+				<a href="#" class="button">Rechercher des livraisons</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Annonces de trajet disponibles</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Aucune annonce de trajet disponible pour le moment.</p>
+			<div class="action-buttons">
+				<a href="#" class="button">Rechercher des trajets</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Calendrier des livraisons</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<div id="calendar" class="mini-calendar">
+				<div class="calendar-header">
+					<span>Février 2024</span>
+				</div>
+				<div class="calendar-days">
+					<div class="day-header">Lun</div>
+					<div class="day-header">Mar</div>
+					<div class="day-header">Mer</div>
+					<div class="day-header">Jeu</div>
+					<div class="day-header">Ven</div>
+					<div class="day-header">Sam</div>
+					<div class="day-header">Dim</div>
+
+					<div class="day empty"></div>
+					<div class="day empty"></div>
+					<div class="day empty"></div>
+					<div class="day">1</div>
+					<div class="day">2</div>
+					<div class="day">3</div>
+					<div class="day">4</div>
+					<div class="day">5</div>
+					<div class="day">6</div>
+					<div class="day">7</div>
+					<div class="day">8</div>
+					<div class="day">9</div>
+					<div class="day">10</div>
+					<div class="day">11</div>
+					<div class="day">12</div>
+					<div class="day">13</div>
+					<div class="day">14</div>
+					<div class="day">15</div>
+					<div class="day">16</div>
+					<div class="day">17</div>
+					<div class="day">18</div>
+					<div class="day current">19</div>
+					<div class="day">20</div>
+					<div class="day">21</div>
+					<div class="day">22</div>
+					<div class="day">23</div>
+					<div class="day">24</div>
+					<div class="day">25</div>
+					<div class="day">26</div>
+					<div class="day">27</div>
+					<div class="day">28</div>
+					<div class="day">29</div>
+				</div>
+			</div>
+			<p class="calendar-note">Aucune livraison planifiée pour ce mois-ci.</p>
+		</div>
+	</div>
+
+	<style>
+		.action-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 15px;
+		}
+
+		.mini-calendar {
+			border: 1px solid #e0e0e0;
+			border-radius: 10px;
+			overflow: hidden;
+			background: white;
+			margin-top: 15px;
+		}
+
+		.calendar-header {
+			background: #4b0082;
+			color: white;
+			padding: 10px;
+			text-align: center;
+			font-weight: bold;
+		}
+
+		.calendar-days {
+			display: grid;
+			grid-template-columns: repeat(7, 1fr);
+			gap: 1px;
+			background: #f0f0f0;
+		}
+
+		.day-header {
+			background: white;
+			padding: 5px;
+			text-align: center;
+			font-weight: bold;
+			font-size: 12px;
+			border-bottom: 1px solid #e0e0e0;
+		}
+
+		.day {
+			background: white;
+			padding: 10px;
+			text-align: center;
+			height: 40px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.day.empty {
+			background: #f9f9f9;
+		}
+
+		.day.current {
+			background: #9b30ff;
+			color: white;
+			font-weight: bold;
+		}
+
+		.day.event {
+			background: #e9d5ff;
+			font-weight: bold;
+			position: relative;
+		}
+
+		.day.event::after {
+			content: '';
+			position: absolute;
+			bottom: 5px;
+			left: 50%;
+			transform: translateX(-50%);
+			width: 6px;
+			height: 6px;
+			background: #4b0082;
+			border-radius: 50%;
+		}
+
+		.calendar-note {
+			text-align: center;
+			margin-top: 15px;
+			color: #666;
+			font-style: italic;
+		}
+	</style>
+{% endblock %}

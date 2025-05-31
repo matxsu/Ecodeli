@@ -18,6 +18,14 @@
      - `ANNONCESLIVRAISONS.php` - Added annonce:read and annonce:write groups
      - `LIVRAISONS.php` - Added livraison:read and livraison:write groups
 - Created API documentation in `docs/api_documentation.md`
+- Created comprehensive JWT implementation plan in `changements.md`:
+     - Detailed steps for migrating from session-based to JWT-based authentication
+     - Configuration examples for LexikJWTAuthenticationBundle
+     - Entity updates needed to implement UserInterface
+     - New JWT authentication controller structure
+     - Front-end adaptation guidelines
+     - Security considerations and best practices
+     - Phased transition approach
 
 ### Fixed
 

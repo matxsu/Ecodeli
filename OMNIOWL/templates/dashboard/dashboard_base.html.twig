@@ -1,0 +1,417 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+	<style>
+		.dashboard-container {
+			display: flex;
+			min-height: calc(100vh - 100px);
+			margin-top: 0;
+			padding-top: 0;
+		}
+
+		/* Sidebar */
+		.sidebar {
+			width: 250px;
+			background: #4b0082;
+			color: white;
+			padding: 20px 0;
+			position: fixed;
+			height: 100vh;
+			overflow-y: auto;
+			transition: all 0.3s ease;
+			z-index: 100;
+			box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+		}
+
+		.sidebar-header {
+			padding: 0 20px 20px;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+			margin-bottom: 20px;
+		}
+
+		.sidebar-user {
+			display: flex;
+			align-items: center;
+		}
+
+		.user-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			background: #9b30ff;
+			color: white;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			margin-right: 10px;
+		}
+
+		.user-info {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.user-name {
+			font-weight: bold;
+			font-size: 16px;
+		}
+
+		.user-role {
+			font-size: 12px;
+			opacity: 0.7;
+		}
+
+		.sidebar-menu {
+			padding: 0;
+			list-style: none;
+		}
+
+		.sidebar-menu li {
+			margin-bottom: 5px;
+		}
+
+		.sidebar-menu a {
+			display: flex;
+			align-items: center;
+			padding: 12px 20px;
+			color: white;
+			text-decoration: none;
+			transition: all 0.3s ease;
+		}
+
+		.sidebar-menu a:hover {
+			background: rgba(255, 255, 255, 0.1);
+		}
+
+		.sidebar-menu a.active {
+			background: #9b30ff;
+		}
+
+		.sidebar-menu i {
+			margin-right: 10px;
+			font-size: 18px;
+		}
+
+		/* Main content */
+		.main-content {
+			flex: 1;
+			margin-left: 250px;
+			padding: 30px;
+			transition: all 0.3s ease;
+		}
+
+		.page-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+
+		.page-title {
+			font-size: 24px;
+			font-weight: bold;
+			color: #4b0082;
+		}
+
+		.dashboard-card {
+			background: white;
+			border-radius: 10px;
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+			padding: 20px;
+			margin-bottom: 20px;
+		}
+
+		.dashboard-card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 15px;
+		}
+
+		.dashboard-card-title {
+			font-size: 18px;
+			font-weight: bold;
+			color: #4b0082;
+		}
+
+		.role-badge {
+			display: inline-block;
+			padding: 5px 10px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: bold;
+			margin-right: 5px;
+		}
+
+		.role-badge.admin {
+			background-color: #ff4d4d;
+			color: white;
+		}
+
+		.role-badge.particulier {
+			background-color: #4d94ff;
+			color: white;
+		}
+
+		.role-badge.commercant {
+			background-color: #4dff4d;
+			color: #333;
+		}
+
+		.role-badge.livreur {
+			background-color: #ffa64d;
+			color: #333;
+		}
+
+		.role-badge.prestataire {
+			background-color: #9b30ff;
+			color: white;
+		}
+
+		/* Toggle button for responsive sidebar */
+		.sidebar-toggle {
+			display: none;
+			position: fixed;
+			top: 10px;
+			left: 10px;
+			z-index: 101;
+			background: #4b0082;
+			color: white;
+			border: none;
+			width: 40px;
+			height: 40px;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+
+		/* Responsive */
+		@media(max-width: 768px) {
+			.sidebar {
+				left: -250px;
+			}
+
+			.sidebar.active {
+				left: 0;
+			}
+
+			.main-content {
+				margin-left: 0;
+			}
+
+			.sidebar-toggle {
+				display: block;
+			}
+		}
+	</style>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+		document.addEventListener('DOMContentLoaded', function () { // Toggle sidebar on mobile
+const sidebarToggle = document.querySelector('.sidebar-toggle');
+const sidebar = document.querySelector('.sidebar');
+
+if (sidebarToggle && sidebar) {
+sidebarToggle.addEventListener('click', function () {
+sidebar.classList.toggle('active');
+});
+}
+
+// Activate current menu item
+const currentPath = window.location.pathname;
+const menuItems = document.querySelectorAll('.sidebar-menu a');
+
+menuItems.forEach(item => {
+const href = item.getAttribute('href');
+if (currentPath === href || currentPath.startsWith(href) && href !== '/') {
+item.classList.add('active');
+}
+});
+});
+	</script>
+{% endblock %}
+
+{% block body %}
+	<button class="sidebar-toggle">☰</button>
+
+	<div
+		class="dashboard-container">
+		<!-- Sidebar -->
+		<div class="sidebar">
+			<div class="sidebar-header">
+				<div class="sidebar-user">
+					<div class="user-avatar">
+						{{ user.prenom|slice(0, 1) }}{{ user.nom|slice(0, 1) }}
+					</div>
+					<div class="user-info">
+						<div class="user-name">{{ user.prenom }}
+							{{ user.nom }}</div>
+						<div class="user-role">
+							{% if user.isAdmin %}
+								<span class="role-badge admin">Admin</span>
+							{% endif %}
+							{% if user.isParticulier %}
+								<span class="role-badge particulier">Particulier</span>
+							{% endif %}
+							{% if user.isCommercant %}
+								<span class="role-badge commercant">Commerçant</span>
+							{% endif %}
+							{% if user.isLivreur %}
+								<span class="role-badge livreur">Livreur</span>
+							{% endif %}
+							{% if user.isPrestataire %}
+								<span class="role-badge prestataire">Prestataire</span>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<ul class="sidebar-menu">
+				<li>
+					<a href="/">
+						<i>🏠</i>
+						Accueil
+					</a>
+				</li>
+
+				<li>
+					<a href="{{ path('user_profile') }}">
+						<i>👤</i>
+						Mon profil
+					</a>
+				</li>
+
+				{% if user.isParticulier %}
+					<li>
+						<a href="{{ path('particulier_dashboard') }}">
+							<i>📋</i>
+							Tableau de bord
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>📦</i>
+							Mes annonces
+						</a>
+					</li>
+					{% if not user.isPrestataire %}
+						<li>
+							<a href="{{ path('request_role') }}?role=prestataire">
+								<i>🛠️</i>
+								Devenir prestataire
+							</a>
+						</li>
+					{% endif %}
+					{% if not user.isLivreur %}
+						<li>
+							<a href="{{ path('request_role') }}?role=livreur">
+								<i>🚚</i>
+								Devenir livreur
+							</a>
+						</li>
+					{% endif %}
+				{% endif %}
+
+				{% if user.isPrestataire %}
+					<li>
+						<a href="{{ path('prestataire_dashboard') }}">
+							<i>📋</i>
+							Tableau de bord prestataire
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>🛠️</i>
+							Prestations disponibles
+						</a>
+					</li>
+				{% endif %}
+
+				{% if user.isLivreur %}
+					<li>
+						<a href="{{ path('livreur_dashboard') }}">
+							<i>📋</i>
+							Tableau de bord livreur
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>🚚</i>
+							Livraisons disponibles
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>🗺️</i>
+							Trajets disponibles
+						</a>
+					</li>
+				{% endif %}
+
+				{% if user.isCommercant %}
+					<li>
+						<a href="{{ path('commercant_dashboard') }}">
+							<i>📋</i>
+							Tableau de bord commerçant
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>🏪</i>
+							Mes produits
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>🛒</i>
+							Commandes en cours
+						</a>
+					</li>
+				{% endif %}
+
+				{% if user.isAdmin %}
+					<li>
+						<a href="{{ path('admin_dashboard') }}">
+							<i>📋</i>
+							Tableau de bord admin
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>👥</i>
+							Gestion des utilisateurs
+						</a>
+					</li>
+					<li>
+						<a href="#">
+							<i>📊</i>
+							Statistiques
+						</a>
+					</li>
+				{% endif %}
+
+				<li>
+					<a href="{{ path('logout') }}">
+						<i>🚪</i>
+						Déconnexion
+					</a>
+				</li>
+			</ul>
+		</div>
+
+		<!-- Main content -->
+		<div class="main-content">
+			<div class="page-header">
+				<h1 class="page-title">
+					{% block dashboard_title %}Tableau de bord
+					{% endblock %}
+				</h1>
+			</div>
+
+			{% block dashboard_content %}{% endblock %}
+		</div>
+	</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'dashboard/dashboard_base.html.twig' %}
+
+{% block dashboard_title %}Tableau de bord Commerçant
+{% endblock %}
+
+{% block dashboard_content %}
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Commandes en cours</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Vous n'avez pas de commandes en cours.</p>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Mes produits</h2>
+			<a href="#" class="button">Ajouter un produit</a>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Vous n'avez pas encore ajouté de produits à votre catalogue.</p>
+			<div class="products-list empty">
+				<div class="empty-state">
+					<div class="empty-icon">🏪</div>
+					<p>Ajoutez des produits à votre catalogue pour permettre aux utilisateurs de commander chez vous.</p>
+					<a href="#" class="button">Ajouter mon premier produit</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Statistiques de vente</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<div class="stats-grid">
+				<div class="stat-card">
+					<div class="stat-value">0</div>
+					<div class="stat-label">Commandes ce mois</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-value">0 €</div>
+					<div class="stat-label">Chiffre d'affaires</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-value">0</div>
+					<div class="stat-label">Produits vendus</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-value">0</div>
+					<div class="stat-label">Clients</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Laissé de chariots</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Le service "Laissé de chariots" permet à vos clients d'acheter en magasin et de se faire livrer plus tard.</p>
+			<div class="empty-state">
+				<div class="empty-icon">🛒</div>
+				<p>Vous n'avez aucun "Laissé de chariots" en attente de livraison.</p>
+				<a href="#" class="button">Créer un laissé de chariot</a>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.action-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 15px;
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 30px;
+			background: #f9f9f9;
+			border-radius: 10px;
+			margin-top: 15px;
+		}
+
+		.empty-icon {
+			font-size: 40px;
+			margin-bottom: 15px;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+			gap: 15px;
+			margin-top: 15px;
+		}
+
+		.stat-card {
+			background: #f9f9f9;
+			border-radius: 10px;
+			padding: 20px;
+			text-align: center;
+			border-bottom: 3px solid #4b0082;
+		}
+
+		.stat-value {
+			font-size: 30px;
+			font-weight: bold;
+			color: #4b0082;
+			margin-bottom: 5px;
+		}
+
+		.stat-label {
+			color: #666;
+			font-size: 14px;
+		}
+	</style>
+{% endblock %}
