@@ -54,3 +54,8 @@
      - Added protection against multiple declarations of EcoDeliConsole and EcoDeliNotifications
      - Added checks to prevent duplicate initialization of DOM elements
      - Implemented graceful handling of script being loaded twice
+- Fixed login functionality:
+     - Enhanced JavaScript for form submission with better error handling
+     - Added console logging for authentication process debugging
+     - Integrated notifications system for improved user feedback during login
+     - Fixed API path usage and response processing

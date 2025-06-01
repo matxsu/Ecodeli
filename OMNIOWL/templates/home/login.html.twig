@@ -248,7 +248,14 @@ const password = document.getElementById('password').value;
 errorMessage.style.display = 'none';
 successMessage.style.display = 'none';
 
-// Appel à l'API de connexion
+// Log dans la console EcoDeli
+if (window.EcoDeliConsole) {
+EcoDeliConsole.info("Tentative de connexion", {email: email});
+
+// Notification de chargement
+const notifId = window.EcoDeliNotifications.loading("Connexion en cours...");
+
+// Appel à l'API de connexion (chemin corrigé)
 fetch('/api/auth/login', {
 method: 'POST',
 headers: {
@@ -257,7 +264,62 @@ headers: {
 body: JSON.stringify(
 {email: email, password: password}
 )
-}).then(response => response.json()).then(data => {
+}).then(response => {
+if (!response.ok) {
+EcoDeliConsole.error("Réponse du serveur non valide", {
+status: response.status,
+statusText: response.statusText
+});
+throw new Error('Erreur serveur: ' + response.status);
+}
+return response.json();
+}).then(data => {
+if (data.message === 'Connexion réussie') { // Succès
+EcoDeliConsole.success("Connexion réussie", {user: data.user});
+EcoDeliNotifications.update(notifId, "Connexion réussie ! Redirection...", "success");
+
+// Afficher le message de succès
+successMessage.textContent = 'Connexion réussie ! Redirection...';
+successMessage.style.display = 'block';
+
+// Rediriger vers la page d'accueil après un court délai
+setTimeout(() => {
+window.location.href = '/';
+}, 1000);
+} else { // Erreur
+EcoDeliConsole.error("Échec de connexion", {message: data.message});
+EcoDeliNotifications.update(notifId, data.message || "Échec de connexion", "error");
+
+// Afficher le message d'erreur
+errorMessage.textContent = data.message || 'Erreur de connexion';
+errorMessage.style.display = 'block';
+}
+}).catch(error => {
+console.error('Erreur:', error);
+EcoDeliConsole.error("Exception lors de la connexion", {error: error.message});
+EcoDeliNotifications.update(notifId, "Erreur de connexion. Veuillez réessayer.", "error");
+
+errorMessage.textContent = 'Erreur de connexion. Veuillez réessayer.';
+errorMessage.style.display = 'block';
+});
+} else { // Fallback si EcoDeliConsole n'est pas disponible
+console.log("Tentative de connexion", {email: email});
+
+// Appel à l'API de connexion (chemin corrigé)
+fetch('/api/auth/login', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(
+{email: email, password: password}
+)
+}).then(response => {
+if (!response.ok) {
+throw new Error('Erreur serveur: ' + response.status);
+}
+return response.json();
+}).then(data => {
 if (data.message === 'Connexion réussie') { // Afficher le message de succès
 successMessage.textContent = 'Connexion réussie ! Redirection...';
 successMessage.style.display = 'block';
@@ -275,6 +337,7 @@ console.error('Erreur:', error);
 errorMessage.textContent = 'Erreur de connexion. Veuillez réessayer.';
 errorMessage.style.display = 'block';
 });
+}
 });
 });
 	</script>
