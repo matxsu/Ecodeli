@@ -64,6 +64,9 @@ class HomeController extends AbstractController
 
 		// Vérification des champs requis
 		if (!$email || !$password) {
+			// Ajouter un message flash d'erreur
+			$this->addFlash('error', 'Email et mot de passe requis');
+
 			return $this->render('home/login.html.twig', [
 				'error' => 'Email et mot de passe requis',
 			]);
@@ -73,6 +76,9 @@ class HomeController extends AbstractController
 		$compte = $compteRepository->findOneBy(['email' => $email]);
 
 		if (!$compte) {
+			// Ajouter un message flash d'erreur
+			$this->addFlash('error', 'Email ou mot de passe incorrect');
+
 			return $this->render('home/login.html.twig', [
 				'error' => 'Email ou mot de passe incorrect',
 			]);
@@ -80,6 +86,9 @@ class HomeController extends AbstractController
 
 		// Vérifier le mot de passe
 		if (!password_verify($password, $compte->getPasswdHash())) {
+			// Ajouter un message flash d'erreur
+			$this->addFlash('error', 'Email ou mot de passe incorrect');
+
 			return $this->render('home/login.html.twig', [
 				'error' => 'Email ou mot de passe incorrect',
 			]);
@@ -100,6 +109,9 @@ class HomeController extends AbstractController
 		];
 
 		$session->set('user', $userData);
+
+		// Ajouter un message flash de succès
+		$this->addFlash('success', 'Connexion réussie! Bienvenue ' . $compte->getPrenom() . ' ' . $compte->getNom());
 
 		// Rediriger vers la page d'accueil
 		return $this->redirectToRoute('home');

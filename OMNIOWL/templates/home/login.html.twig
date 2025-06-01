@@ -202,6 +202,7 @@ EcoDeliConsole.info("Navigation depuis", {referrer: referrer});
 
 // Ripple effect sur le bouton
 const loginButton = document.querySelector('.login-button');
+const loginForm = document.getElementById('login-form');
 
 loginButton.addEventListener('click', function (e) { // Ne pas interférer avec la soumission du formulaire, uniquement ajouter l'effet visuel
 const x = e.clientX - e.target.getBoundingClientRect().left;
@@ -217,10 +218,15 @@ this.appendChild(ripple);
 setTimeout(() => {
 ripple.remove();
 }, 600);
+});
 
-// Log de la tentative
+// Afficher une notification lors de la soumission du formulaire
+loginForm.addEventListener('submit', function () {
 if (window.EcoDeliConsole) {
-EcoDeliConsole.info("Tentative de connexion");
+const email = document.getElementById('email').value;
+EcoDeliConsole.info("Tentative de connexion", {email: email});
+
+// Notification de chargement - l'utilisateur verra cette notification avant la redirection
 window.EcoDeliNotifications.loading("Connexion en cours...");
 }
 });

@@ -72,3 +72,8 @@
      - Added dedicated login_process route in HomeController
      - Integrated form validation and error handling on server side
      - Maintained visual feedback using EcoDeliNotifications system
+- Enhanced notification system with flash messages:
+     - Integrated Symfony flash messages with EcoDeliNotifications
+     - Added global message handler in base.html.twig
+     - Added notifications for authentication success/failure
+     - Preserved notification experience during page transitions
