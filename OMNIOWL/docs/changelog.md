@@ -59,3 +59,11 @@
      - Added console logging for authentication process debugging
      - Integrated notifications system for improved user feedback during login
      - Fixed API path usage and response processing
+- Fixed session handling in login flow:
+     - Added detection of page origin (referrer) for login page
+     - Implemented session refresh mechanism when coming from another page
+     - Used sessionStorage to prevent infinite refresh loops
+- Improved API documentation:
+     - Added complete documentation for authentication endpoints
+     - Included request/response examples for all authentication operations
+     - Updated descriptions for role request functionality

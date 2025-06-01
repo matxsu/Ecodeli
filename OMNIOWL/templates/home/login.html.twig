@@ -194,7 +194,31 @@
 {% block javascripts %}
 	{{ parent() }}
 	<script>
-		document.addEventListener('DOMContentLoaded', function () { // Ripple effect on button
+		document.addEventListener('DOMContentLoaded', function () { // Récupérer l'origine de navigation (referer)
+const referrer = document.referrer;
+if (window.EcoDeliConsole) {
+EcoDeliConsole.info("Navigation depuis", {referrer: referrer});
+}
+
+// Vérifier s'il y a eu une redirection/navigation depuis une autre page
+const comesFromAnotherPage = referrer && referrer.includes(window.location.hostname);
+
+// Si besoin, forcer un rafraîchissement de la session
+if (comesFromAnotherPage) { // Créer un cookie temporaire pour éviter une boucle infinie
+const hasReloaded = sessionStorage.getItem('login_refreshed');
+
+if (! hasReloaded) {
+if (window.EcoDeliConsole) {
+EcoDeliConsole.info("Rafraîchissement de la page pour assurer une session propre");
+}
+sessionStorage.setItem('login_refreshed', 'true');
+// Rafraîchir la page une seule fois pour garantir une session propre
+window.location.reload();
+return; // Arrêter l'exécution du reste du script
+}
+}
+
+// Code existant pour le ripple effect sur le bouton
 const loginButton = document.querySelector('.login-button');
 
 loginButton.addEventListener('click', function (e) {
@@ -240,6 +264,9 @@ const successMessage = document.getElementById('success-message');
 
 loginForm.addEventListener('submit', function (e) {
 e.preventDefault();
+
+// Effacer le marqueur de rafraîchissement à chaque tentative de connexion
+sessionStorage.removeItem('login_refreshed');
 
 const email = document.getElementById('email').value;
 const password = document.getElementById('password').value;
