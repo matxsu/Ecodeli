@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\COMPTERepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,6 +50,61 @@ class HomeController extends AbstractController
 		]);
 	}
 
+	#[Route('/login-process', name: 'login_process', methods: ['POST'])]
+	function loginProcess(Request $request, SessionInterface $session, COMPTERepository $compteRepository): Response
+	{
+		// Si l'utilisateur est déjà connecté, le rediriger
+		if ($session->has('user')) {
+			return $this->redirectToRoute('home');
+		}
+
+		// Récupérer les données du formulaire
+		$email = $request->request->get('email');
+		$password = $request->request->get('password');
+
+		// Vérification des champs requis
+		if (!$email || !$password) {
+			return $this->render('home/login.html.twig', [
+				'error' => 'Email et mot de passe requis',
+			]);
+		}
+
+		// Rechercher l'utilisateur
+		$compte = $compteRepository->findOneBy(['email' => $email]);
+
+		if (!$compte) {
+			return $this->render('home/login.html.twig', [
+				'error' => 'Email ou mot de passe incorrect',
+			]);
+		}
+
+		// Vérifier le mot de passe
+		if (!password_verify($password, $compte->getPasswdHash())) {
+			return $this->render('home/login.html.twig', [
+				'error' => 'Email ou mot de passe incorrect',
+			]);
+		}
+
+		// Création de la session utilisateur
+		$userData = [
+			'id' => $compte->getId(),
+			'email' => $compte->getEmail(),
+			'nom' => $compte->getNom(),
+			'prenom' => $compte->getPrenom(),
+			'isAdmin' => $compte->getAdmin() !== null,
+			'isCommercant' => $compte->getCommercant() !== null,
+			'isLivreur' => $compte->getLivreur() !== null,
+			'isPrestataire' => $compte->getPrestataire() !== null,
+			'isParticulier' => $compte->getParticulier() !== null,
+			'roles' => $this->getUserRoles($compte)
+		];
+
+		$session->set('user', $userData);
+
+		// Rediriger vers la page d'accueil
+		return $this->redirectToRoute('home');
+	}
+
 	#[Route('/register', name: 'register')]
 	function register(SessionInterface $session): Response
 	{
@@ -69,5 +125,33 @@ class HomeController extends AbstractController
 		$session->remove('user');
 
 		return $this->redirectToRoute('home');
+	}
+
+	// Récupérer les rôles d'un utilisateur
+	private function getUserRoles($compte): array
+	{
+		$roles = ['ROLE_USER'];
+
+		if ($compte->getAdmin() !== null) {
+			$roles[] = 'ROLE_ADMIN';
+		}
+
+		if ($compte->getCommercant() !== null) {
+			$roles[] = 'ROLE_COMMERCANT';
+		}
+
+		if ($compte->getLivreur() !== null) {
+			$roles[] = 'ROLE_LIVREUR';
+		}
+
+		if ($compte->getPrestataire() !== null) {
+			$roles[] = 'ROLE_PRESTATAIRE';
+		}
+
+		if ($compte->getParticulier() !== null) {
+			$roles[] = 'ROLE_PARTICULIER';
+		}
+
+		return $roles;
 	}
 }

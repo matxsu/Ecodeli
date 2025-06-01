@@ -67,3 +67,8 @@
      - Added complete documentation for authentication endpoints
      - Included request/response examples for all authentication operations
      - Updated descriptions for role request functionality
+- Revamped login system for improved reliability:
+     - Changed from AJAX-based login to traditional form submission
+     - Added dedicated login_process route in HomeController
+     - Integrated form validation and error handling on server side
+     - Maintained visual feedback using EcoDeliNotifications system

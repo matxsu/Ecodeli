@@ -194,34 +194,16 @@
 {% block javascripts %}
 	{{ parent() }}
 	<script>
-		document.addEventListener('DOMContentLoaded', function () { // Récupérer l'origine de navigation (referer)
+		document.addEventListener('DOMContentLoaded', function () { // Conservons la détection de navigation pour le log
 const referrer = document.referrer;
 if (window.EcoDeliConsole) {
 EcoDeliConsole.info("Navigation depuis", {referrer: referrer});
 }
 
-// Vérifier s'il y a eu une redirection/navigation depuis une autre page
-const comesFromAnotherPage = referrer && referrer.includes(window.location.hostname);
-
-// Si besoin, forcer un rafraîchissement de la session
-if (comesFromAnotherPage) { // Créer un cookie temporaire pour éviter une boucle infinie
-const hasReloaded = sessionStorage.getItem('login_refreshed');
-
-if (! hasReloaded) {
-if (window.EcoDeliConsole) {
-EcoDeliConsole.info("Rafraîchissement de la page pour assurer une session propre");
-}
-sessionStorage.setItem('login_refreshed', 'true');
-// Rafraîchir la page une seule fois pour garantir une session propre
-window.location.reload();
-return; // Arrêter l'exécution du reste du script
-}
-}
-
-// Code existant pour le ripple effect sur le bouton
+// Ripple effect sur le bouton
 const loginButton = document.querySelector('.login-button');
 
-loginButton.addEventListener('click', function (e) {
+loginButton.addEventListener('click', function (e) { // Ne pas interférer avec la soumission du formulaire, uniquement ajouter l'effet visuel
 const x = e.clientX - e.target.getBoundingClientRect().left;
 const y = e.clientY - e.target.getBoundingClientRect().top;
 
@@ -235,9 +217,15 @@ this.appendChild(ripple);
 setTimeout(() => {
 ripple.remove();
 }, 600);
+
+// Log de la tentative
+if (window.EcoDeliConsole) {
+EcoDeliConsole.info("Tentative de connexion");
+window.EcoDeliNotifications.loading("Connexion en cours...");
+}
 });
 
-// Form animation
+// Form animation (conserver cette partie)
 const formInputs = document.querySelectorAll('.form-input');
 
 formInputs.forEach(input => {
@@ -257,115 +245,17 @@ input.parentElement.classList.add('focused');
 }
 });
 
-// Handle form submission with API
-const loginForm = document.getElementById('login-form');
+// Afficher les messages d'erreur/succès s'ils existent
 const errorMessage = document.getElementById('error-message');
 const successMessage = document.getElementById('success-message');
 
-loginForm.addEventListener('submit', function (e) {
-e.preventDefault();
-
-// Effacer le marqueur de rafraîchissement à chaque tentative de connexion
-sessionStorage.removeItem('login_refreshed');
-
-const email = document.getElementById('email').value;
-const password = document.getElementById('password').value;
-
-// Masquer les messages précédents
-errorMessage.style.display = 'none';
-successMessage.style.display = 'none';
-
-// Log dans la console EcoDeli
-if (window.EcoDeliConsole) {
-EcoDeliConsole.info("Tentative de connexion", {email: email});
-
-// Notification de chargement
-const notifId = window.EcoDeliNotifications.loading("Connexion en cours...");
-
-// Appel à l'API de connexion (chemin corrigé)
-fetch('/api/auth/login', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(
-{email: email, password: password}
-)
-}).then(response => {
-if (!response.ok) {
-EcoDeliConsole.error("Réponse du serveur non valide", {
-status: response.status,
-statusText: response.statusText
-});
-throw new Error('Erreur serveur: ' + response.status);
+if (errorMessage && errorMessage.textContent && window.EcoDeliNotifications) {
+window.EcoDeliNotifications.error(errorMessage.textContent);
 }
-return response.json();
-}).then(data => {
-if (data.message === 'Connexion réussie') { // Succès
-EcoDeliConsole.success("Connexion réussie", {user: data.user});
-EcoDeliNotifications.update(notifId, "Connexion réussie ! Redirection...", "success");
 
-// Afficher le message de succès
-successMessage.textContent = 'Connexion réussie ! Redirection...';
-successMessage.style.display = 'block';
-
-// Rediriger vers la page d'accueil après un court délai
-setTimeout(() => {
-window.location.href = '/';
-}, 1000);
-} else { // Erreur
-EcoDeliConsole.error("Échec de connexion", {message: data.message});
-EcoDeliNotifications.update(notifId, data.message || "Échec de connexion", "error");
-
-// Afficher le message d'erreur
-errorMessage.textContent = data.message || 'Erreur de connexion';
-errorMessage.style.display = 'block';
+if (successMessage && successMessage.textContent && window.EcoDeliNotifications) {
+window.EcoDeliNotifications.success(successMessage.textContent);
 }
-}).catch(error => {
-console.error('Erreur:', error);
-EcoDeliConsole.error("Exception lors de la connexion", {error: error.message});
-EcoDeliNotifications.update(notifId, "Erreur de connexion. Veuillez réessayer.", "error");
-
-errorMessage.textContent = 'Erreur de connexion. Veuillez réessayer.';
-errorMessage.style.display = 'block';
-});
-} else { // Fallback si EcoDeliConsole n'est pas disponible
-console.log("Tentative de connexion", {email: email});
-
-// Appel à l'API de connexion (chemin corrigé)
-fetch('/api/auth/login', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(
-{email: email, password: password}
-)
-}).then(response => {
-if (!response.ok) {
-throw new Error('Erreur serveur: ' + response.status);
-}
-return response.json();
-}).then(data => {
-if (data.message === 'Connexion réussie') { // Afficher le message de succès
-successMessage.textContent = 'Connexion réussie ! Redirection...';
-successMessage.style.display = 'block';
-
-// Rediriger vers la page d'accueil après un court délai
-setTimeout(() => {
-window.location.href = '/';
-}, 1000);
-} else { // Afficher le message d'erreur
-errorMessage.textContent = data.message || 'Erreur de connexion';
-errorMessage.style.display = 'block';
-}
-}).catch(error => {
-console.error('Erreur:', error);
-errorMessage.textContent = 'Erreur de connexion. Veuillez réessayer.';
-errorMessage.style.display = 'block';
-});
-}
-});
 });
 	</script>
 {% endblock %}
@@ -378,7 +268,7 @@ errorMessage.style.display = 'block';
 				<p class="login-subtitle">Heureux de vous revoir !</p>
 			</div>
 
-			<form id="login-form">
+			<form id="login-form" action="{{ path('login_process') }}" method="post">
 				<div class="form-group">
 					<input type="email" class="form-input" id="email" name="email" placeholder=" " required>
 					<label for="email" class="form-label">Adresse e-mail</label>
@@ -391,8 +281,17 @@ errorMessage.style.display = 'block';
 					<span class="form-icon">🔒</span>
 				</div>
 
-				<div id="error-message" class="error-message"></div>
-				<div id="success-message" class="success-message"></div>
+				{% if error is defined and error %}
+					<div id="error-message" class="error-message" style="display: block;">{{ error }}</div>
+				{% else %}
+					<div id="error-message" class="error-message"></div>
+				{% endif %}
+
+				{% if success is defined and success %}
+					<div id="success-message" class="success-message" style="display: block;">{{ success }}</div>
+				{% else %}
+					<div id="success-message" class="success-message"></div>
+				{% endif %}
 
 				<button type="submit" class="login-button">Se connecter</button>
 			</form>
