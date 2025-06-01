@@ -2,19 +2,24 @@
  * ECODELI System - Console & Notifications
  */
 
-// Console system
-const EcoDeliConsole = {
-	container: null,
-	isVisible: false,
-	logs: [],
-	maxLogs: 100,
+// Prevent multiple declaration
+if (
+	typeof window.EcoDeliConsole === "undefined" &&
+	typeof window.EcoDeliNotifications === "undefined"
+) {
+	// Console system
+	const EcoDeliConsole = {
+		container: null,
+		isVisible: false,
+		logs: [],
+		maxLogs: 100,
 
-	init() {
-		// Create console container if not exists
-		if (!this.container) {
-			this.container = document.createElement("div");
-			this.container.id = "ecodeli-console";
-			this.container.innerHTML = `
+		init() {
+			// Create console container if not exists
+			if (!this.container) {
+				this.container = document.createElement("div");
+				this.container.id = "ecodeli-console";
+				this.container.innerHTML = `
                 <div class="console-header">
                     <h3>EcoDeli Console</h3>
                     <div class="console-actions">
@@ -24,30 +29,32 @@ const EcoDeliConsole = {
                 </div>
                 <div class="console-body"></div>
             `;
-			document.body.appendChild(this.container);
+				document.body.appendChild(this.container);
 
-			// Set up event listeners
-			document.getElementById(
-				"console-clear"
-			).addEventListener("click", () => this.clear());
-			document.getElementById(
-				"console-toggle"
-			).addEventListener("click", () => this.toggle());
+				// Set up event listeners
+				document.getElementById(
+					"console-clear"
+				).addEventListener("click", () => this.clear());
+				document.getElementById(
+					"console-toggle"
+				).addEventListener("click", () =>
+					this.toggle()
+				);
 
-			// Set initial styling
-			this.applyStyles();
-		}
+				// Set initial styling
+				this.applyStyles();
+			}
 
-		// Log initialization
-		this.log("Console initialized", "info");
-		console.log("EcoDeli Console initialized");
+			// Log initialization
+			this.log("Console initialized", "info");
+			console.log("EcoDeli Console initialized");
 
-		return this;
-	},
+			return this;
+		},
 
-	applyStyles() {
-		const style = document.createElement("style");
-		style.textContent = `
+		applyStyles() {
+			const style = document.createElement("style");
+			style.textContent = `
             #ecodeli-console {
                 position: fixed;
                 bottom: 0;
@@ -146,67 +153,67 @@ const EcoDeliConsole = {
                 color: #e74c3c;
             }
         `;
-		document.head.appendChild(style);
-	},
+			document.head.appendChild(style);
+		},
 
-	log(message, type = "info", data = null) {
-		const timestamp = new Date().toLocaleTimeString();
-		const entry = {
-			timestamp,
-			type,
-			message,
-			data
-		};
+		log(message, type = "info", data = null) {
+			const timestamp = new Date().toLocaleTimeString();
+			const entry = {
+				timestamp,
+				type,
+				message,
+				data
+			};
 
-		// Add to logs array
-		this.logs.push(entry);
+			// Add to logs array
+			this.logs.push(entry);
 
-		// Trim logs if exceeding max
-		if (this.logs.length > this.maxLogs) {
-			this.logs.shift();
-		}
+			// Trim logs if exceeding max
+			if (this.logs.length > this.maxLogs) {
+				this.logs.shift();
+			}
 
-		// Display in console container
-		this.renderLog(entry);
+			// Display in console container
+			this.renderLog(entry);
 
-		// Also log to browser console
-		console.log(
-			`[EcoDeli ${type.toUpperCase()}]`,
-			message,
-			data || ""
-		);
+			// Also log to browser console
+			console.log(
+				`[EcoDeli ${type.toUpperCase()}]`,
+				message,
+				data || ""
+			);
 
-		return this;
-	},
+			return this;
+		},
 
-	info(message, data = null) {
-		return this.log(message, "info", data);
-	},
+		info(message, data = null) {
+			return this.log(message, "info", data);
+		},
 
-	success(message, data = null) {
-		return this.log(message, "success", data);
-	},
+		success(message, data = null) {
+			return this.log(message, "success", data);
+		},
 
-	warning(message, data = null) {
-		return this.log(message, "warning", data);
-	},
+		warning(message, data = null) {
+			return this.log(message, "warning", data);
+		},
 
-	error(message, data = null) {
-		return this.log(message, "error", data);
+		error(message, data = null) {
+			return this.log(message, "error", data);
 
-		// Automatically show notification for errors
-		EcoDeliNotifications.error(message);
-	},
+			// Automatically show notification for errors
+			EcoDeliNotifications.error(message);
+		},
 
-	renderLog(entry) {
-		if (!this.container) return;
+		renderLog(entry) {
+			if (!this.container) return;
 
-		const consoleBody =
-			this.container.querySelector(".console-body");
-		const logEl = document.createElement("div");
-		logEl.className = `console-entry ${entry.type}`;
+			const consoleBody =
+				this.container.querySelector(".console-body");
+			const logEl = document.createElement("div");
+			logEl.className = `console-entry ${entry.type}`;
 
-		logEl.innerHTML = `
+			logEl.innerHTML = `
             <span class="log-timestamp">[${entry.timestamp}]</span>
             <span class="log-type ${
 			entry.type
@@ -223,72 +230,76 @@ const EcoDeliConsole = {
 		}
         `;
 
-		consoleBody.appendChild(logEl);
-		consoleBody.scrollTop = consoleBody.scrollHeight;
-	},
+			consoleBody.appendChild(logEl);
+			consoleBody.scrollTop = consoleBody.scrollHeight;
+		},
 
-	clear() {
-		this.logs = [];
-		if (this.container) {
-			this.container.querySelector(
-				".console-body"
-			).innerHTML = "";
+		clear() {
+			this.logs = [];
+			if (this.container) {
+				this.container.querySelector(
+					".console-body"
+				).innerHTML = "";
+			}
+			this.log("Console cleared", "info");
+			return this;
+		},
+
+		toggle() {
+			this.isVisible = !this.isVisible;
+			this.container.classList.toggle(
+				"hidden",
+				!this.isVisible
+			);
+
+			const toggleBtn =
+				document.getElementById("console-toggle");
+			if (toggleBtn) {
+				toggleBtn.textContent = this.isVisible
+					? "Hide"
+					: "Show";
+			}
+
+			return this;
+		},
+
+		show() {
+			this.isVisible = true;
+			this.container.classList.remove("hidden");
+			return this;
+		},
+
+		hide() {
+			this.isVisible = false;
+			this.container.classList.add("hidden");
+			return this;
 		}
-		this.log("Console cleared", "info");
-		return this;
-	},
+	};
 
-	toggle() {
-		this.isVisible = !this.isVisible;
-		this.container.classList.toggle("hidden", !this.isVisible);
+	// Notification system
+	const EcoDeliNotifications = {
+		container: null,
+		queue: [],
+		maxVisible: 3,
+		visibleCount: 0,
+		autoDisappearTime: 5000, // 5 seconds
 
-		const toggleBtn = document.getElementById("console-toggle");
-		if (toggleBtn) {
-			toggleBtn.textContent = this.isVisible
-				? "Hide"
-				: "Show";
-		}
+		init() {
+			if (!this.container) {
+				this.container = document.createElement("div");
+				this.container.id = "ecodeli-notifications";
+				document.body.appendChild(this.container);
 
-		return this;
-	},
+				this.applyStyles();
+			}
 
-	show() {
-		this.isVisible = true;
-		this.container.classList.remove("hidden");
-		return this;
-	},
+			EcoDeliConsole.info("Notification system initialized");
+			return this;
+		},
 
-	hide() {
-		this.isVisible = false;
-		this.container.classList.add("hidden");
-		return this;
-	}
-};
-
-// Notification system
-const EcoDeliNotifications = {
-	container: null,
-	queue: [],
-	maxVisible: 3,
-	visibleCount: 0,
-	autoDisappearTime: 5000, // 5 seconds
-
-	init() {
-		if (!this.container) {
-			this.container = document.createElement("div");
-			this.container.id = "ecodeli-notifications";
-			document.body.appendChild(this.container);
-
-			this.applyStyles();
-		}
-
-		EcoDeliConsole.info("Notification system initialized");
-		return this;
-	},
-
-	applyStyles() {
-		const style = document.createElement("style");
-		style.textContent = `
+		applyStyles() {
+			const style = document.createElement("style");
+			style.textContent = `
             #ecodeli-notifications {
                 position: fixed;
                 top: 20px;
@@ -392,57 +403,57 @@ const EcoDeliNotifications = {
                 display: inline-block;
             }
         `;
-		document.head.appendChild(style);
-	},
+			document.head.appendChild(style);
+		},
 
-	show(message, type = "info", title = null) {
-		// Add to queue
-		const notification = {
-			id: Date.now() + Math.random(),
-			message,
-			type,
-			title: title || this.getDefaultTitle(type)
-		};
+		show(message, type = "info", title = null) {
+			// Add to queue
+			const notification = {
+				id: Date.now() + Math.random(),
+				message,
+				type,
+				title: title || this.getDefaultTitle(type)
+			};
 
-		this.queue.push(notification);
-		this.processQueue();
+			this.queue.push(notification);
+			this.processQueue();
 
-		// Log to console
-		EcoDeliConsole.log(`Notification: ${message}`, type);
+			// Log to console
+			EcoDeliConsole.log(`Notification: ${message}`, type);
 
-		return notification.id;
-	},
+			return notification.id;
+		},
 
-	getDefaultTitle(type) {
-		switch (type) {
-			case "loading":
-				return "Chargement en cours...";
-			case "success":
-				return "Succès";
-			case "error":
-				return "Erreur";
-			case "info":
-				return "Information";
-			default:
-				return "Notification";
-		}
-	},
+		getDefaultTitle(type) {
+			switch (type) {
+				case "loading":
+					return "Chargement en cours...";
+				case "success":
+					return "Succès";
+				case "error":
+					return "Erreur";
+				case "info":
+					return "Information";
+				default:
+					return "Notification";
+			}
+		},
 
-	processQueue() {
-		if (
-			this.queue.length === 0 ||
-			this.visibleCount >= this.maxVisible
-		)
-			return;
+		processQueue() {
+			if (
+				this.queue.length === 0 ||
+				this.visibleCount >= this.maxVisible
+			)
+				return;
 
-		const notification = this.queue.shift();
-		this.visibleCount++;
+			const notification = this.queue.shift();
+			this.visibleCount++;
 
-		const notifEl = document.createElement("div");
-		notifEl.className = `ecodeli-notification ${notification.type}`;
-		notifEl.dataset.id = notification.id;
+			const notifEl = document.createElement("div");
+			notifEl.className = `ecodeli-notification ${notification.type}`;
+			notifEl.dataset.id = notification.id;
 
-		notifEl.innerHTML = `
+			notifEl.innerHTML = `
             <div class="notification-icon ${notification.type}"></div>
             <div class="notification-content">
                 <div class="notification-title">${notification.title}</div>
@@ -451,143 +462,161 @@ const EcoDeliNotifications = {
             <button class="notification-close">×</button>
         `;
 
-		this.container.appendChild(notifEl);
+			this.container.appendChild(notifEl);
 
-		// Add close event
-		notifEl.querySelector(".notification-close").addEventListener(
-			"click",
-			() => {
+			// Add close event
+			notifEl.querySelector(
+				".notification-close"
+			).addEventListener("click", () => {
 				this.dismiss(notification.id);
-			}
-		);
+			});
 
-		// Show with animation (need to wait a tick for the DOM to update)
-		setTimeout(() => {
-			notifEl.classList.add("visible");
-		}, 10);
-
-		// Auto-dismiss after timeout (except loading)
-		if (notification.type !== "loading") {
+			// Show with animation (need to wait a tick for the DOM to update)
 			setTimeout(() => {
-				this.dismiss(notification.id);
-			}, this.autoDisappearTime);
-		}
+				notifEl.classList.add("visible");
+			}, 10);
 
-		// Process next in queue
-		this.processQueue();
-
-		return this;
-	},
-
-	dismiss(id) {
-		const notifEl = this.container.querySelector(
-			`.ecodeli-notification[data-id="${id}"]`
-		);
-		if (!notifEl) return this;
-
-		notifEl.classList.remove("visible");
-
-		// Remove after animation
-		setTimeout(() => {
-			if (notifEl.parentNode) {
-				notifEl.parentNode.removeChild(notifEl);
-				this.visibleCount--;
-				this.processQueue();
-			}
-		}, 300);
-
-		return this;
-	},
-
-	update(id, message, type = null) {
-		const notifEl = this.container.querySelector(
-			`.ecodeli-notification[data-id="${id}"]`
-		);
-		if (!notifEl) return this;
-
-		notifEl.querySelector(".notification-message").textContent =
-			message;
-
-		if (type) {
-			// Update type and icon
-			const oldType = notifEl.className.match(
-				/ecodeli-notification\s+(\w+)/
-			)[1];
-			notifEl.classList.remove(oldType);
-			notifEl.classList.add(type);
-
-			const iconEl =
-				notifEl.querySelector(".notification-icon");
-			iconEl.classList.remove(oldType);
-			iconEl.classList.add(type);
-
-			// Update title if it was the default
-			const titleEl = notifEl.querySelector(
-				".notification-title"
-			);
-			if (
-				titleEl.textContent ===
-				this.getDefaultTitle(oldType)
-			) {
-				titleEl.textContent =
-					this.getDefaultTitle(type);
-			}
-
-			// Auto-dismiss if changed to success/error
-			if (type !== "loading") {
+			// Auto-dismiss after timeout (except loading)
+			if (notification.type !== "loading") {
 				setTimeout(() => {
-					this.dismiss(id);
+					this.dismiss(notification.id);
 				}, this.autoDisappearTime);
 			}
+
+			// Process next in queue
+			this.processQueue();
+
+			return this;
+		},
+
+		dismiss(id) {
+			const notifEl = this.container.querySelector(
+				`.ecodeli-notification[data-id="${id}"]`
+			);
+			if (!notifEl) return this;
+
+			notifEl.classList.remove("visible");
+
+			// Remove after animation
+			setTimeout(() => {
+				if (notifEl.parentNode) {
+					notifEl.parentNode.removeChild(notifEl);
+					this.visibleCount--;
+					this.processQueue();
+				}
+			}, 300);
+
+			return this;
+		},
+
+		update(id, message, type = null) {
+			const notifEl = this.container.querySelector(
+				`.ecodeli-notification[data-id="${id}"]`
+			);
+			if (!notifEl) return this;
+
+			notifEl.querySelector(
+				".notification-message"
+			).textContent = message;
+
+			if (type) {
+				// Update type and icon
+				const oldType = notifEl.className.match(
+					/ecodeli-notification\s+(\w+)/
+				)[1];
+				notifEl.classList.remove(oldType);
+				notifEl.classList.add(type);
+
+				const iconEl =
+					notifEl.querySelector(
+						".notification-icon"
+					);
+				iconEl.classList.remove(oldType);
+				iconEl.classList.add(type);
+
+				// Update title if it was the default
+				const titleEl = notifEl.querySelector(
+					".notification-title"
+				);
+				if (
+					titleEl.textContent ===
+					this.getDefaultTitle(oldType)
+				) {
+					titleEl.textContent =
+						this.getDefaultTitle(type);
+				}
+
+				// Auto-dismiss if changed to success/error
+				if (type !== "loading") {
+					setTimeout(() => {
+						this.dismiss(id);
+					}, this.autoDisappearTime);
+				}
+			}
+
+			return this;
+		},
+
+		loading(message, title = null) {
+			return this.show(message, "loading", title);
+		},
+
+		success(message, title = null) {
+			return this.show(message, "success", title);
+		},
+
+		error(message, title = null) {
+			return this.show(message, "error", title);
+		},
+
+		info(message, title = null) {
+			return this.show(message, "info", title);
+		},
+
+		clear() {
+			this.container.innerHTML = "";
+			this.visibleCount = 0;
+			this.queue = [];
+			return this;
+		}
+	};
+
+	// Initialize both systems
+	document.addEventListener("DOMContentLoaded", function () {
+		// Check if already initialized
+		if (
+			!window.EcoDeliConsole ||
+			!window.EcoDeliConsole.container
+		) {
+			// Initialize console (hidden by default)
+			EcoDeliConsole.init().hide();
 		}
 
-		return this;
-	},
-
-	loading(message, title = null) {
-		return this.show(message, "loading", title);
-	},
-
-	success(message, title = null) {
-		return this.show(message, "success", title);
-	},
-
-	error(message, title = null) {
-		return this.show(message, "error", title);
-	},
-
-	info(message, title = null) {
-		return this.show(message, "info", title);
-	},
-
-	clear() {
-		this.container.innerHTML = "";
-		this.visibleCount = 0;
-		this.queue = [];
-		return this;
-	}
-};
-
-// Initialize both systems
-document.addEventListener("DOMContentLoaded", function () {
-	// Initialize console (hidden by default)
-	EcoDeliConsole.init().hide();
-
-	// Initialize notifications
-	EcoDeliNotifications.init();
-
-	// Add keyboard shortcut to toggle console (Ctrl+`)
-	document.addEventListener("keydown", function (e) {
-		if (e.ctrlKey && e.key === "`") {
-			EcoDeliConsole.toggle();
-			e.preventDefault();
+		if (
+			!window.EcoDeliNotifications ||
+			!window.EcoDeliNotifications.container
+		) {
+			// Initialize notifications
+			EcoDeliNotifications.init();
 		}
+
+		// Add keyboard shortcut to toggle console (Ctrl+`)
+		document.addEventListener("keydown", function (e) {
+			if (e.ctrlKey && e.key === "`") {
+				EcoDeliConsole.toggle();
+				e.preventDefault();
+			}
+		});
+
+		// Log page load
+		EcoDeliConsole.success("Page chargée avec succès");
 	});
 
-	// Log page load
-	EcoDeliConsole.success("Page chargée avec succès");
-});
+	// Export for global use
+	window.EcoDeliConsole = EcoDeliConsole;
+	window.EcoDeliNotifications = EcoDeliNotifications;
 
-// Export for global use
-window.EcoDeliConsole = EcoDeliConsole;
-window.EcoDeliNotifications = EcoDeliNotifications;
+	// End of prevention block
+} else {
+	console.log("EcoDeli System already loaded, skipping initialization");
+}
