@@ -16,6 +16,52 @@
 	</head>
 	<body>
 		{% include 'includes/header.html.twig' %}
+
+		{# Affichage des messages flash #}
+		{% for type, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="flash-message flash-{{ type }}" style="display: none;" data-type="{{ type }}" data-message="{{ message }}"></div>
+			{% endfor %}
+		{% endfor %}
+
 		{% block body %}{% endblock %}
+
+		{# Script pour afficher les messages flash via EcoDeliNotifications #}
+		<script>
+			document.addEventListener('DOMContentLoaded', function () { // Vérifier si le système de notifications est disponible
+if (window.EcoDeliNotifications) { // Récupérer tous les messages flash
+const flashMessages = document.querySelectorAll('.flash-message');
+
+// Afficher chaque message via le système de notifications
+flashMessages.forEach(function (flashMessage) {
+const type = flashMessage.dataset.type;
+const message = flashMessage.dataset.message;
+
+// Convertir le type de message flash en type de notification
+let notificationType = 'info';
+if (type === 'success') 
+notificationType = 'success';
+
+
+if (type === 'error') 
+notificationType = 'error';
+
+
+if (type === 'warning') 
+notificationType = 'warning';
+
+
+
+// Afficher la notification
+window.EcoDeliNotifications[notificationType](message);
+
+// Log dans la console
+if (window.EcoDeliConsole) {
+window.EcoDeliConsole.log(message, type);
+}
+});
+}
+});
+		</script>
 	</body>
 </html>

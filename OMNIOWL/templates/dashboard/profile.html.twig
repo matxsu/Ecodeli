@@ -1,0 +1,373 @@
+{% extends 'dashboard/dashboard_base.html.twig' %}
+
+{% block dashboard_title %}Mon profil
+{% endblock %}
+
+{% block dashboard_content %}
+	<div class="profile-container">
+		<div class="profile-header">
+			<div class="profile-avatar">
+				{{ user.prenom|slice(0, 1) }}{{ user.nom|slice(0, 1) }}
+			</div>
+			<div class="profile-info">
+				<h2 class="profile-name">{{ user.prenom }}
+					{{ user.nom }}</h2>
+				<div class="profile-roles">
+					{% if user.isAdmin %}
+						<span class="role-badge admin">Admin</span>
+					{% endif %}
+					{% if user.isParticulier %}
+						<span class="role-badge particulier">Particulier</span>
+					{% endif %}
+					{% if user.isCommercant %}
+						<span class="role-badge commercant">Commerçant</span>
+					{% endif %}
+					{% if user.isLivreur %}
+						<span class="role-badge livreur">Livreur</span>
+					{% endif %}
+					{% if user.isPrestataire %}
+						<span class="role-badge prestataire">Prestataire</span>
+					{% endif %}
+				</div>
+				<div class="profile-email">{{ user.email }}</div>
+			</div>
+		</div>
+
+		<div class="dashboard-card">
+			<div class="dashboard-card-header">
+				<h2 class="dashboard-card-title">Informations personnelles</h2>
+				<button class="button edit-button">Modifier</button>
+			</div>
+			<div class="dashboard-card-content">
+				<div class="profile-form">
+					<div class="form-group">
+						<label>Prénom</label>
+						<input type="text" value="{{ user.prenom }}" disabled>
+					</div>
+
+					<div class="form-group">
+						<label>Nom</label>
+						<input type="text" value="{{ user.nom }}" disabled>
+					</div>
+
+					<div class="form-group">
+						<label>Email</label>
+						<input type="email" value="{{ user.email }}" disabled>
+					</div>
+
+					<div class="form-group">
+						<label>Téléphone</label>
+						<input type="tel" value="Non renseigné" disabled>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{% if user.isParticulier and (not user.isPrestataire or not user.isLivreur) %}
+			<div class="dashboard-card">
+				<div class="dashboard-card-header">
+					<h2 class="dashboard-card-title">Demander un rôle supplémentaire</h2>
+				</div>
+				<div class="dashboard-card-content">
+					<p class="note">En tant que particulier, vous pouvez demander des rôles supplémentaires pour accéder à plus de fonctionnalités.</p>
+
+					<div class="roles-grid">
+						{% if not user.isPrestataire %}
+							<div class="role-card">
+								<div class="role-card-header">
+									<div class="role-icon">🛠️</div>
+									<h3>Prestataire</h3>
+								</div>
+								<div class="role-card-content">
+									<p>Devenez prestataire pour proposer vos services et répondre aux annonces de prestations.</p>
+									<button class="button request-role-button" data-role="prestataire">Devenir prestataire</button>
+								</div>
+							</div>
+						{% endif %}
+
+						{% if not user.isLivreur %}
+							<div class="role-card">
+								<div class="role-card-header">
+									<div class="role-icon">🚚</div>
+									<h3>Livreur</h3>
+								</div>
+								<div class="role-card-content">
+									<p>Devenez livreur pour effectuer des livraisons et des trajets.</p>
+									<div class="form-group">
+										<label>Numéro de permis de conduire</label>
+										<input type="text" id="numero_permis" placeholder="Obligatoire pour devenir livreur">
+									</div>
+									<button class="button request-role-button" data-role="livreur">Devenir livreur</button>
+								</div>
+							</div>
+						{% endif %}
+					</div>
+
+					<div id="request-role-message" class="message" style="display: none;"></div>
+				</div>
+			</div>
+		{% endif %}
+
+		<div class="dashboard-card">
+			<div class="dashboard-card-header">
+				<h2 class="dashboard-card-title">Sécurité</h2>
+			</div>
+			<div class="dashboard-card-content">
+				<div class="password-form">
+					<div class="form-group">
+						<label>Mot de passe actuel</label>
+						<input type="password" id="current_password">
+					</div>
+
+					<div class="form-group">
+						<label>Nouveau mot de passe</label>
+						<input type="password" id="new_password">
+					</div>
+
+					<div class="form-group">
+						<label>Confirmer le nouveau mot de passe</label>
+						<input type="password" id="confirm_password">
+					</div>
+
+					<button class="button change-password-button">Changer le mot de passe</button>
+					<div id="password-message" class="message" style="display: none;"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.profile-container {
+			max-width: 800px;
+			margin: 0 auto;
+		}
+
+		.profile-header {
+			display: flex;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+
+		.profile-avatar {
+			width: 100px;
+			height: 100px;
+			border-radius: 50%;
+			background: #4b0082;
+			color: white;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 36px;
+			font-weight: bold;
+			margin-right: 20px;
+		}
+
+		.profile-info {
+			flex: 1;
+		}
+
+		.profile-name {
+			font-size: 24px;
+			margin: 0 0 10px;
+		}
+
+		.profile-email {
+			color: #666;
+			margin-top: 5px;
+		}
+
+		.profile-roles {
+			margin-bottom: 10px;
+		}
+
+		.profile-form {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+			gap: 20px;
+		}
+
+		.form-group {
+			margin-bottom: 15px;
+		}
+
+		.form-group label {
+			display: block;
+			margin-bottom: 5px;
+			font-weight: bold;
+			color: #4b0082;
+		}
+
+		.form-group input {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #e0e0e0;
+			border-radius: 5px;
+			font-size: 16px;
+		}
+
+		.form-group input:disabled {
+			background: #f9f9f9;
+			cursor: not-allowed;
+		}
+
+		.edit-button {
+			background: #f0f0f0;
+			color: #333;
+		}
+
+		.edit-button:hover {
+			background: #e0e0e0;
+		}
+
+		.roles-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+			gap: 20px;
+			margin-top: 20px;
+		}
+
+		.role-card {
+			border: 1px solid #e0e0e0;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+
+		.role-card-header {
+			background: #f9f9f9;
+			padding: 15px;
+			display: flex;
+			align-items: center;
+			border-bottom: 1px solid #e0e0e0;
+		}
+
+		.role-icon {
+			font-size: 24px;
+			margin-right: 10px;
+		}
+
+		.role-card-header h3 {
+			margin: 0;
+			color: #4b0082;
+		}
+
+		.role-card-content {
+			padding: 15px;
+		}
+
+		.note {
+			background: #f0f0f0;
+			padding: 10px;
+			border-radius: 5px;
+			color: #666;
+			font-style: italic;
+		}
+
+		.message {
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+		}
+
+		.message.success {
+			background-color: rgba(77, 255, 77, 0.1);
+			color: #00a800;
+		}
+
+		.message.error {
+			background-color: rgba(255, 77, 77, 0.1);
+			color: #a80000;
+		}
+	</style>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () { // Gérer la demande de rôle
+const requestRoleButtons = document.querySelectorAll('.request-role-button');
+const requestRoleMessage = document.getElementById('request-role-message');
+
+requestRoleButtons.forEach(button => {
+button.addEventListener('click', function () {
+const role = this.getAttribute('data-role');
+let data = {
+role: role
+};
+
+// Si c'est une demande de livreur, ajouter le numéro de permis
+if (role === 'livreur') {
+const numeroPermis = document.getElementById('numero_permis').value;
+
+if (! numeroPermis) {
+showMessage(requestRoleMessage, 'error', 'Le numéro de permis est obligatoire pour devenir livreur.');
+return;
+}
+
+data.numero_permis = numeroPermis;
+}
+
+// Appel à l'API pour demander un rôle
+fetch('/api/auth/request-role', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+}).then(response => response.json()).then(data => {
+if (data.message.includes('maintenant') || data.message.includes('enregistrée')) {
+showMessage(requestRoleMessage, 'success', data.message);
+
+// Recharger la page après un court délai
+setTimeout(() => {
+window.location.reload();
+}, 2000);
+} else {
+showMessage(requestRoleMessage, 'error', data.message);
+}
+}).catch(error => {
+console.error('Erreur:', error);
+showMessage(requestRoleMessage, 'error', 'Une erreur est survenue lors de la demande de rôle.');
+});
+});
+});
+
+// Gérer le changement de mot de passe
+const changePasswordButton = document.querySelector('.change-password-button');
+const passwordMessage = document.getElementById('password-message');
+
+if (changePasswordButton) {
+changePasswordButton.addEventListener('click', function () {
+const currentPassword = document.getElementById('current_password').value;
+const newPassword = document.getElementById('new_password').value;
+const confirmPassword = document.getElementById('confirm_password').value;
+
+// Validation simple
+if (! currentPassword || ! newPassword || ! confirmPassword) {
+showMessage(passwordMessage, 'error', 'Tous les champs sont obligatoires.');
+return;
+}
+
+if (newPassword !== confirmPassword) {
+showMessage(passwordMessage, 'error', 'Les nouveaux mots de passe ne correspondent pas.');
+return;
+}
+
+// Simuler une réponse réussie (à remplacer par un appel API réel)
+showMessage(passwordMessage, 'success', 'Mot de passe modifié avec succès.');
+
+// Réinitialiser les champs
+document.getElementById('current_password').value = '';
+document.getElementById('new_password').value = '';
+document.getElementById('confirm_password').value = '';
+});
+}
+
+// Fonction utilitaire pour afficher un message
+function showMessage(element, type, message) {
+element.textContent = message;
+element.className = 'message ' + type;
+element.style.display = 'block';
+
+// Faire défiler jusqu'au message
+element.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+});
+	</script>
+{% endblock %}

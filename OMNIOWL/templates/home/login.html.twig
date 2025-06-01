@@ -1,0 +1,319 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>
+		.login-container {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			min-height: 80vh;
+			padding: 0 20px;
+		}
+
+		.login-card {
+			background: white;
+			border-radius: 20px;
+			box-shadow: 0 15px 30px rgba(75, 0, 130, 0.2);
+			width: 100%;
+			max-width: 450px;
+			padding: 40px;
+			text-align: center;
+			position: relative;
+			overflow: hidden;
+			animation: fadeIn 0.8s ease-out;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(20px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.login-header {
+			margin-bottom: 30px;
+		}
+
+		.login-title {
+			color: #4b0082;
+			font-size: 2rem;
+			font-weight: 800;
+			margin-bottom: 10px;
+		}
+
+		.login-subtitle {
+			color: #666;
+			font-size: 1rem;
+		}
+
+		.form-group {
+			margin-bottom: 25px;
+			position: relative;
+		}
+
+		.form-input {
+			width: 100%;
+			padding: 15px 20px;
+			border: 2px solid #e0e0e0;
+			border-radius: 10px;
+			font-size: 1rem;
+			transition: all 0.3s ease;
+			background: #f9f9f9;
+		}
+
+		.form-input:focus {
+			border-color: #9b30ff;
+			box-shadow: 0 0 0 3px rgba(155, 48, 255, 0.2);
+			outline: none;
+		}
+
+		.form-label {
+			position: absolute;
+			left: 20px;
+			top: 15px;
+			color: #999;
+			pointer-events: none;
+			transition: all 0.3s ease;
+		}
+
+		.form-input:focus + .form-label,
+		.form-input:not(:placeholder-shown) + .form-label {
+			transform: translateY(-25px) scale(0.8);
+			color: #4b0082;
+			background: white;
+			padding: 0 5px;
+		}
+
+		.login-button {
+			width: 100%;
+			padding: 15px;
+			background: linear-gradient(135deg, #4b0082, #9b30ff);
+			border: none;
+			border-radius: 10px;
+			color: white;
+			font-size: 1rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			margin-top: 10px;
+		}
+
+		.login-button:hover {
+			background: linear-gradient(135deg, #5c0099, #b347ff);
+			transform: translateY(-3px);
+			box-shadow: 0 5px 15px rgba(155, 48, 255, 0.4);
+		}
+
+		.login-footer {
+			margin-top: 30px;
+			font-size: 0.9rem;
+			color: #666;
+		}
+
+		.login-footer a {
+			color: #4b0082;
+			text-decoration: none;
+			font-weight: 600;
+			transition: color 0.3s ease;
+		}
+
+		.login-footer a:hover {
+			color: #9b30ff;
+			text-decoration: underline;
+		}
+
+		.form-icon {
+			position: absolute;
+			right: 15px;
+			top: 15px;
+			color: #999;
+		}
+
+		.ripple {
+			position: absolute;
+			border-radius: 50%;
+			background: rgba(155, 48, 255, 0.4);
+			transform: scale(0);
+			animation: ripple 0.6s linear;
+		}
+
+		@keyframes ripple {
+			to {
+				transform: scale(4);
+				opacity: 0;
+			}
+		}
+
+		.login-divider {
+			display: flex;
+			align-items: center;
+			margin: 20px 0;
+		}
+
+		.login-divider::before,
+		.login-divider::after {
+			content: "";
+			flex: 1;
+			height: 1px;
+			background: #e0e0e0;
+		}
+
+		.login-divider span {
+			padding: 0 15px;
+			color: #999;
+			font-size: 0.9rem;
+		}
+
+		.error-message {
+			color: #ff4d4d;
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+			background-color: rgba(255, 77, 77, 0.1);
+			display: none;
+		}
+
+		.success-message {
+			color: #4dff4d;
+			margin-top: 15px;
+			padding: 10px;
+			border-radius: 5px;
+			background-color: rgba(77, 255, 77, 0.1);
+			display: none;
+		}
+	</style>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+		document.addEventListener('DOMContentLoaded', function () { // Conservons la détection de navigation pour le log
+const referrer = document.referrer;
+if (window.EcoDeliConsole) {
+EcoDeliConsole.info("Navigation depuis", {referrer: referrer});
+}
+
+// Ripple effect sur le bouton
+const loginButton = document.querySelector('.login-button');
+const loginForm = document.getElementById('login-form');
+
+loginButton.addEventListener('click', function (e) { // Ne pas interférer avec la soumission du formulaire, uniquement ajouter l'effet visuel
+const x = e.clientX - e.target.getBoundingClientRect().left;
+const y = e.clientY - e.target.getBoundingClientRect().top;
+
+const ripple = document.createElement('span');
+ripple.classList.add('ripple');
+ripple.style.left = x + 'px';
+ripple.style.top = y + 'px';
+
+this.appendChild(ripple);
+
+setTimeout(() => {
+ripple.remove();
+}, 600);
+});
+
+// Afficher une notification lors de la soumission du formulaire
+loginForm.addEventListener('submit', function () {
+if (window.EcoDeliConsole) {
+const email = document.getElementById('email').value;
+EcoDeliConsole.info("Tentative de connexion", {email: email});
+
+// Notification de chargement - l'utilisateur verra cette notification avant la redirection
+window.EcoDeliNotifications.loading("Connexion en cours...");
+}
+});
+
+// Form animation (conserver cette partie)
+const formInputs = document.querySelectorAll('.form-input');
+
+formInputs.forEach(input => {
+input.addEventListener('focus', () => {
+input.parentElement.classList.add('focused');
+});
+
+input.addEventListener('blur', () => {
+if (input.value === '') {
+input.parentElement.classList.remove('focused');
+}
+});
+
+// Check initial state (for autofill)
+if (input.value !== '') {
+input.parentElement.classList.add('focused');
+}
+});
+
+// Afficher les messages d'erreur/succès s'ils existent
+const errorMessage = document.getElementById('error-message');
+const successMessage = document.getElementById('success-message');
+
+if (errorMessage && errorMessage.textContent && window.EcoDeliNotifications) {
+window.EcoDeliNotifications.error(errorMessage.textContent);
+}
+
+if (successMessage && successMessage.textContent && window.EcoDeliNotifications) {
+window.EcoDeliNotifications.success(successMessage.textContent);
+}
+});
+	</script>
+{% endblock %}
+
+{% block body %}
+	<div class="login-container">
+		<div class="login-card">
+			<div class="login-header">
+				<h1 class="login-title">Connexion</h1>
+				<p class="login-subtitle">Heureux de vous revoir !</p>
+			</div>
+
+			<form id="login-form" action="{{ path('login_process') }}" method="post">
+				<div class="form-group">
+					<input type="email" class="form-input" id="email" name="email" placeholder=" " required>
+					<label for="email" class="form-label">Adresse e-mail</label>
+					<span class="form-icon">✉️</span>
+				</div>
+
+				<div class="form-group">
+					<input type="password" class="form-input" id="password" name="password" placeholder=" " required>
+					<label for="password" class="form-label">Mot de passe</label>
+					<span class="form-icon">🔒</span>
+				</div>
+
+				{% if error is defined and error %}
+					<div id="error-message" class="error-message" style="display: block;">{{ error }}</div>
+				{% else %}
+					<div id="error-message" class="error-message"></div>
+				{% endif %}
+
+				{% if success is defined and success %}
+					<div id="success-message" class="success-message" style="display: block;">{{ success }}</div>
+				{% else %}
+					<div id="success-message" class="success-message"></div>
+				{% endif %}
+
+				<button type="submit" class="login-button">Se connecter</button>
+			</form>
+
+			<div class="login-divider">
+				<span>ou</span>
+			</div>
+
+			<div class="login-footer">
+				<p>Vous n'avez pas de compte ?
+					<a href="{{ path('register') }}">S'inscrire</a>
+				</p>
+				<p>
+					<a href="#">Mot de passe oublié ?</a>
+				</p>
+			</div>
+		</div>
+	</div>
+{% endblock %}

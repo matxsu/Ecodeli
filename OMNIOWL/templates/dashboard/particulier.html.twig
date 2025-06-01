@@ -1,0 +1,86 @@
+{% extends 'dashboard/dashboard_base.html.twig' %}
+
+{% block dashboard_title %}Tableau de bord Particulier
+{% endblock %}
+
+{% block dashboard_content %}
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Mes annonces récentes</h2>
+			<a href="#" class="button">Créer une annonce</a>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Vous n'avez pas encore créé d'annonces.</p>
+			<div class="action-buttons">
+				<a href="#" class="button">Créer une annonce de livraison</a>
+				<a href="#" class="button">Créer une annonce de prestation</a>
+				<a href="#" class="button">Créer une annonce de trajet</a>
+			</div>
+		</div>
+	</div>
+
+	<div class="dashboard-card">
+		<div class="dashboard-card-header">
+			<h2 class="dashboard-card-title">Demandes en cours</h2>
+		</div>
+		<div class="dashboard-card-content">
+			<p>Vous n'avez pas de demandes en cours.</p>
+		</div>
+	</div>
+
+	{% if not user.isPrestataire or not user.isLivreur %}
+		<div class="dashboard-card">
+			<div class="dashboard-card-header">
+				<h2 class="dashboard-card-title">Opportunités</h2>
+			</div>
+			<div class="dashboard-card-content">
+				<p>En tant que particulier, vous pouvez devenir :</p>
+				<div class="opportunities">
+					{% if not user.isPrestataire %}
+						<div class="opportunity-card">
+							<h3>Prestataire</h3>
+							<p>Proposez vos services et gagnez de l'argent en réalisant des prestations pour d'autres utilisateurs.</p>
+							<a href="{{ path('request_role') }}?role=prestataire" class="button">Devenir prestataire</a>
+						</div>
+					{% endif %}
+
+					{% if not user.isLivreur %}
+						<div class="opportunity-card">
+							<h3>Livreur</h3>
+							<p>Effectuez des livraisons et trajets pour les autres utilisateurs et gagnez de l'argent pendant vos déplacements.</p>
+							<a href="{{ path('request_role') }}?role=livreur" class="button">Devenir livreur</a>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	{% endif %}
+
+	<style>
+		.action-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 15px;
+		}
+
+		.opportunity-card {
+			background: #f9f9f9;
+			border-radius: 10px;
+			padding: 20px;
+			margin-top: 15px;
+			border-left: 4px solid #4b0082;
+		}
+
+		.opportunity-card h3 {
+			color: #4b0082;
+			margin-top: 0;
+		}
+
+		.opportunities {
+			display: flex;
+			flex-direction: column;
+			gap: 15px;
+		}
+	</style>
+{% endblock %}
