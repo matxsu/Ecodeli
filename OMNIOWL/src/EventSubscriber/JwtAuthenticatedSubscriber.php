@@ -2,6 +2,7 @@
 
 namespace App\EventSubscriber;
 
+use App\Entity\COMPTE;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\AuthenticationSuccessEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTAuthenticatedEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Events;
@@ -27,7 +28,7 @@ class JwtAuthenticatedSubscriber implements EventSubscriberInterface
 		$user = $event->getUser();
 		$response = $event->getResponse();
 
-		if (!$user) {
+		if (!$user || !$user instanceof COMPTE) {
 			return;
 		}
 

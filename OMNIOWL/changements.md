@@ -10,6 +10,7 @@
 ### Configuration
 
 - Création du fichier `lexik_jwt_authentication.yaml` : Configuration du bundle JWT
+     - Suppression de l'option `user_identity_field` non supportée dans la version 3.1.1
 - Création du fichier `gesdinet_jwt_refresh_token.yaml` : Configuration du refresh token
 - Modification du fichier `security.yaml` : Mise à jour pour intégrer l'authentification JWT
 - Mise à jour du fichier `routes.yaml` : Ajout des routes pour l'authentification JWT
@@ -40,6 +41,32 @@
      - Explication du fonctionnement de JWT
      - Guide d'implémentation et d'utilisation
      - Recommandations de sécurité
+
+## Problèmes rencontrés et corrections
+
+### Problème de configuration
+
+Lors de l'installation du bundle avec la version 3.1.1, l'option `user_identity_field` n'est plus supportée dans la configuration.
+Message d'erreur obtenu :
+
+```
+Unrecognized option "user_identity_field" under "lexik_jwt_authentication".
+Available options are "access_token_issuance", "access_token_verification",
+"additional_public_keys", "allow_no_expiration", "api_platform", "blocklist_token",
+"clock_skew", "encoder", "pass_phrase", "public_key", "remove_token_from_body_when_cookies_used",
+"secret_key", "set_cookies", "token_extractors", "token_ttl", "user_id_claim".
+```
+
+Solution : Suppression de cette option du fichier `lexik_jwt_authentication.yaml`.
+
+### Problèmes potentiels avec les événements et interfaces
+
+Certaines interfaces et événements peuvent ne pas être disponibles dans la version 3.1.1 du bundle ou avoir des namespaces différents.
+
+Solutions potentielles:
+
+- Utiliser les interfaces et événements disponibles dans la version 3.1.1
+- Adapter le code des événements au nouveau format si nécessaire
 
 ## Instructions d'installation et de configuration
 

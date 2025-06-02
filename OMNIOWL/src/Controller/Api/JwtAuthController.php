@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[Route('/api/auth')]
 class JwtAuthController extends AbstractController
@@ -118,6 +119,7 @@ class JwtAuthController extends AbstractController
 	public function me(): JsonResponse
 	{
 		// Récupérer l'utilisateur connecté
+		/** @var COMPTE|null $user */
 		$user = $this->getUser();
 
 		if (!$user) {
