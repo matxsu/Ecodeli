@@ -5,10 +5,12 @@ namespace App\Entity;
 use App\Repository\COMPTERepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: COMPTERepository::class)]
-class COMPTE
+class COMPTE implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -16,7 +18,7 @@ class COMPTE
     #[Groups(['user:read'])]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 
@@ -233,6 +235,69 @@ class COMPTE
         }
 
         $this->admin = $admin;
+
+        return $this;
+    }
+
+    /**
+     * Retourne les rôles de l'utilisateur
+     *
+     * @return array<string>
+     */
+    public function getRoles(): array
+    {
+        $roles = ['ROLE_USER'];
+
+        if ($this->getAdmin() !== null) {
+            $roles[] = 'ROLE_ADMIN';
+        }
+
+        if ($this->getCommercant() !== null) {
+            $roles[] = 'ROLE_COMMERCANT';
+        }
+
+        if ($this->getLivreur() !== null) {
+            $roles[] = 'ROLE_LIVREUR';
+        }
+
+        if ($this->getPrestataire() !== null) {
+            $roles[] = 'ROLE_PRESTATAIRE';
+        }
+
+        if ($this->getParticulier() !== null) {
+            $roles[] = 'ROLE_PARTICULIER';
+        }
+
+        return array_unique($roles);
+    }
+
+    /**
+     * @see UserInterface
+     */
+    public function eraseCredentials(): void
+    {
+        // Si vous stockez des données temporaires sensibles, effacez-les ici
+    }
+
+    /**
+     * @see UserInterface
+     */
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @see PasswordAuthenticatedUserInterface
+     */
+    public function getPassword(): string
+    {
+        return $this->passwd_hash;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->passwd_hash = $password;
 
         return $this;
     }

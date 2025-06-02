@@ -18,17 +18,33 @@ class HomeController extends AbstractController
 		if ($session->has('user')) {
 			$user = $session->get('user');
 
-			// Rediriger selon le type de compte
+			// Récupérer les dashboards disponibles pour l'utilisateur
+			$availableDashboards = [];
 			if ($user['isAdmin']) {
-				return $this->redirectToRoute('admin_dashboard');
-			} elseif ($user['isCommercant']) {
-				return $this->redirectToRoute('commercant_dashboard');
-			} elseif ($user['isLivreur']) {
-				return $this->redirectToRoute('livreur_dashboard');
-			} elseif ($user['isPrestataire']) {
-				return $this->redirectToRoute('prestataire_dashboard');
-			} elseif ($user['isParticulier']) {
-				return $this->redirectToRoute('particulier_dashboard');
+				$availableDashboards[] = ['route' => 'admin_dashboard', 'name' => 'Administration'];
+			}
+			if ($user['isCommercant']) {
+				$availableDashboards[] = ['route' => 'commercant_dashboard', 'name' => 'Commerçant'];
+			}
+			if ($user['isLivreur']) {
+				$availableDashboards[] = ['route' => 'livreur_dashboard', 'name' => 'Livreur'];
+			}
+			if ($user['isPrestataire']) {
+				$availableDashboards[] = ['route' => 'prestataire_dashboard', 'name' => 'Prestataire'];
+			}
+			if ($user['isParticulier']) {
+				$availableDashboards[] = ['route' => 'particulier_dashboard', 'name' => 'Particulier'];
+			}
+
+			// Si un seul dashboard disponible, rediriger directement
+			if (count($availableDashboards) === 1) {
+				return $this->redirectToRoute($availableDashboards[0]['route']);
+			}
+			// Si plusieurs dashboards, afficher la page de sélection
+			elseif (count($availableDashboards) > 1) {
+				return $this->render('dashboard/select.html.twig', [
+					'dashboards' => $availableDashboards
+				]);
 			}
 		}
 

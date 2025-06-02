@@ -1,0 +1,15 @@
+gesdinet_jwt_refresh_token:
+        refresh_token_class: Gesdinet\JWTRefreshTokenBundle\Entity\RefreshToken
+        ttl: 2592000 # 30 jours en secondes
+        ttl_update: true # Mise à jour du TTL à chaque rafraîchissement
+        firewall: api # Le nom du firewall concerné
+        token_parameter_name: refresh_token # Le nom du paramètre pour le refresh token
+        single_use: false # Permettre l'utilisation multiple du refresh token
+        cookie:
+                enabled: true
+                same_site: lax
+                path: /
+                domain: null
+                http_only: true
+                secure: true
+                remove_token_from_body: true
