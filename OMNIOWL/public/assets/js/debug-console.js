@@ -64,7 +64,10 @@ class EcoDeliDebugConsole {
                     <div style="color: #2196F3; margin-top: 5px;">
                                                  📋 Commandes disponibles :<br/>
                          • testAPI() - Test connexion API<br/>
+                         • testAuthAPI() - Test Auth API spécifique<br/>
                          • diagnoseAPI() - Diagnostic complet API<br/>
+                         • checkUser(email) - Vérifier un utilisateur<br/>
+                         • testPasswordHash() - Test hash mot de passe<br/>
                          • testLogin(email, password) - Test login<br/>
                          • testUsers() - Liste des utilisateurs<br/>
                          • testAnnonces() - Liste des annonces<br/>
@@ -291,7 +294,10 @@ class EcoDeliDebugConsole {
 
  📋 COMMANDES DISPONIBLES:
  • testAPI() - Test la connexion à l'API
+ • testAuthAPI() - Test l'API Auth spécifique
  • diagnoseAPI() - Diagnostic complet de l'API (recommandé pour déboguer)
+ • checkUser(email) - Vérifier si un utilisateur existe (défaut: Ahmed)
+ • testPasswordHash() - Test spécifique du hash de mot de passe
  • testLogin(email, password) - Test la connexion avec des identifiants
  • testUsers() - Récupère la liste des utilisateurs
  • testAnnonces() - Récupère la liste des annonces  
@@ -391,6 +397,62 @@ class EcoDeliDebugConsole {
       }
 
       this.log("🎯 Diagnostic terminé!", "success");
+    };
+
+    window.testAuthAPI = async () => {
+      this.log("🔧 Test de l'API Auth...", "api");
+      try {
+        const response = await fetch(`${this.apiBaseUrl}/auth/test`);
+        const data = await response.json();
+        this.log(`✅ Auth API test: ${response.status}`, "success");
+        this.log(`📋 Réponse: ${JSON.stringify(data)}`, "info");
+        return data;
+      } catch (error) {
+        this.log(`❌ Erreur Auth API: ${error.message}`, "error");
+        return { error: error.message };
+      }
+    };
+
+    window.checkUser = async (email) => {
+      if (!email) email = "mr.elattar.hicham@gmail.com";
+      this.log(`🔍 Vérification utilisateur: ${email}`, "api");
+      try {
+        const response = await fetch(
+          `${this.apiBaseUrl}/auth/check-user/${encodeURIComponent(email)}`
+        );
+        const data = await response.json();
+        this.log(`✅ Check user: ${response.status}`, response.ok ? "success" : "warning");
+        this.log(`👤 Données: ${JSON.stringify(data, null, 2)}`, "info");
+        return data;
+      } catch (error) {
+        this.log(`❌ Erreur check user: ${error.message}`, "error");
+        return { error: error.message };
+      }
+    };
+
+    window.testPasswordHash = async () => {
+      this.log("🔐 Test du hash de mot de passe...", "api");
+      const email = "mr.elattar.hicham@gmail.com";
+      const password = "azerty";
+
+      try {
+        // D'abord récupérer les infos utilisateur
+        const userCheck = await checkUser(email);
+        if (userCheck.status === "error") {
+          this.log("❌ Impossible de récupérer l'utilisateur", "error");
+          return;
+        }
+
+        this.log(`🔑 Hash stocké: ${userCheck.user.hash_preview}`, "info");
+        this.log(`🔑 Mot de passe testé: ${password}`, "info");
+
+        // Maintenant tester le login
+        const loginResult = await testLogin(email, password);
+        return loginResult;
+      } catch (error) {
+        this.log(`❌ Erreur test hash: ${error.message}`, "error");
+        return { error: error.message };
+      }
     };
   }
 }
