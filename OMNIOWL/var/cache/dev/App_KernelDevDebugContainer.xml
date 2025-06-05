@@ -358,6 +358,54 @@
         <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\AnnoncesController"/>
       </call>
     </service>
+    <service id="App\Controller\Api\AnnoncesApiController" class="App\Controller\Api\AnnoncesApiController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <argument type="service" id="debug.serializer"/>
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+      <argument type="service" id="App\Repository\ANNONCESRepository"/>
+      <argument type="service" id="App\Repository\ANNONCESLIVRAISONSRepository"/>
+      <argument type="service" id="App\Repository\ANNONCESPRESTATAIRERepository"/>
+      <argument type="service" id="App\Repository\ANNONCESTRAJETSRepository"/>
+      <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\Api\AnnoncesApiController"/>
+      </call>
+    </service>
+    <service id="App\Controller\Api\ApiDocController" class="App\Controller\Api\ApiDocController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <argument type="service" id="router.default"/>
+      <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\Api\ApiDocController"/>
+      </call>
+    </service>
+    <service id="App\Controller\Api\LivraisonsApiController" class="App\Controller\Api\LivraisonsApiController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <argument type="service" id="debug.serializer"/>
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+      <argument type="service" id="App\Repository\LIVRAISONSRepository"/>
+      <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\Api\LivraisonsApiController"/>
+      </call>
+    </service>
+    <service id="App\Controller\Api\UserApiController" class="App\Controller\Api\UserApiController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <argument type="service" id="debug.serializer"/>
+      <argument type="service" id="doctrine.orm.default_entity_manager"/>
+      <argument type="service" id="App\Repository\COMPTERepository"/>
+      <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\Api\UserApiController"/>
+      </call>
+    </service>
+    <service id="App\Controller\CommandeController" class="App\Controller\CommandeController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\CommandeController"/>
+      </call>
+    </service>
     <service id="App\Controller\CommandesController" class="App\Controller\CommandesController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
       <tag name="container.service_subscriber"/>
@@ -372,12 +420,30 @@
         <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\HomeController"/>
       </call>
     </service>
-    <service id="App\Controller\UsersController" class="App\Controller\UsersController" public="true" autowire="true" autoconfigure="true">
+    <service id="App\Controller\LivraisonController" class="App\Controller\LivraisonController" public="true" autowire="true" autoconfigure="true">
       <tag name="controller.service_arguments"/>
       <tag name="container.service_subscriber"/>
       <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\LivraisonController"/>
+      </call>
+    </service>
+    <service id="App\Controller\LivraisonsController" class="App\Controller\LivraisonsController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <call method="setContainer">
+        <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\LivraisonsController"/>
+      </call>
+    </service>
+    <service id="App\Controller\UsersController" class="App\Controller\UsersController" public="true" autowire="true" autoconfigure="true">
+      <tag name="controller.service_arguments"/>
+      <tag name="container.service_subscriber"/>
+      <argument type="service" id=".debug.http_client"/>
+      <call method="setContainer">
         <argument type="service" id=".service_locator.O2p6Lk7.App\Controller\UsersController"/>
       </call>
+    </service>
+    <service id="App\Form\OrderType" class="App\Form\OrderType" autowire="true" autoconfigure="true">
+      <tag name="form.type"/>
     </service>
     <service id="App\Repository\ADMINRepository" class="App\Repository\ADMINRepository" autowire="true" autoconfigure="true">
       <tag name="doctrine.repository_service"/>
@@ -400,6 +466,10 @@
       <argument type="service" id="doctrine"/>
     </service>
     <service id="App\Repository\BANNISSEMENTRepository" class="App\Repository\BANNISSEMENTRepository" autowire="true" autoconfigure="true">
+      <tag name="doctrine.repository_service"/>
+      <argument type="service" id="doctrine"/>
+    </service>
+    <service id="App\Repository\CASIERRepository" class="App\Repository\CASIERRepository" autowire="true" autoconfigure="true">
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
     </service>
@@ -443,7 +513,15 @@
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
     </service>
+    <service id="App\Repository\LivraisonRepository" class="App\Repository\LivraisonRepository" autowire="true" autoconfigure="true">
+      <tag name="doctrine.repository_service"/>
+      <argument type="service" id="doctrine"/>
+    </service>
     <service id="App\Repository\MOTIFBANRepository" class="App\Repository\MOTIFBANRepository" autowire="true" autoconfigure="true">
+      <tag name="doctrine.repository_service"/>
+      <argument type="service" id="doctrine"/>
+    </service>
+    <service id="App\Repository\OrderRepository" class="App\Repository\OrderRepository" autowire="true" autoconfigure="true">
       <tag name="doctrine.repository_service"/>
       <argument type="service" id="doctrine"/>
     </service>
@@ -506,7 +584,7 @@
     </service>
     <service id="argument_resolver.service" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver">
       <tag priority="-50" name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\ServiceValueResolver">controller.argument_value_resolver</tag>
-      <argument type="service" id=".service_locator.foaTaho"/>
+      <argument type="service" id=".service_locator.reWVFxd"/>
     </service>
     <service id="argument_resolver.default" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\DefaultValueResolver">
       <tag priority="-100" name="Symfony\Component\HttpKernel\Controller\ArgumentResolver\DefaultValueResolver">controller.argument_value_resolver</tag>
@@ -1402,9 +1480,11 @@
       <argument type="service" id="form.registry"/>
       <argument type="collection">
         <argument>Symfony\Component\Form\Extension\Core\Type</argument>
+        <argument>App\Form</argument>
         <argument>Symfony\Bridge\Doctrine\Form\Type</argument>
       </argument>
       <argument type="collection">
+        <argument>App\Form\OrderType</argument>
         <argument>Symfony\Component\Form\Extension\Core\Type\FormType</argument>
         <argument>Symfony\Component\Form\Extension\Core\Type\ChoiceType</argument>
         <argument>Symfony\Component\Form\Extension\Core\Type\FileType</argument>
@@ -3379,7 +3459,7 @@
     </service>
     <service id="argument_resolver.not_tagged_controller" class="Symfony\Component\HttpKernel\Controller\ArgumentResolver\NotTaggedControllerValueResolver">
       <tag name="controller.argument_value_resolver" priority="-200"/>
-      <argument type="service" id=".service_locator.foaTaho"/>
+      <argument type="service" id=".service_locator.reWVFxd"/>
     </service>
     <service id="debug.log_processor" class="Symfony\Bridge\Monolog\Processor\DebugProcessor">
       <tag name="kernel.reset" method="reset"/>
@@ -3864,7 +3944,7 @@
       <argument type="service" id="form.registry"/>
     </service>
     <service id="form.extension" class="Symfony\Component\Form\Extension\DependencyInjection\DependencyInjectionExtension">
-      <argument type="service" id=".service_locator.y4dplYt"/>
+      <argument type="service" id=".service_locator.19JoRFG"/>
       <argument type="collection">
         <argument key="Symfony\Component\Form\Extension\Core\Type\FormType" type="iterator">
           <argument type="service" id="form.type_extension.form.transformation_failure_handling"/>
@@ -5104,7 +5184,7 @@
     <service id="doctrine.orm.configuration" class="Doctrine\ORM\Configuration" abstract="true"/>
     <service id="doctrine.orm.entity_manager.abstract" class="Doctrine\ORM\EntityManager" lazy="true" abstract="true"/>
     <service id="doctrine.orm.container_repository_factory" class="Doctrine\Bundle\DoctrineBundle\Repository\ContainerRepositoryFactory">
-      <argument type="service" id=".service_locator.EKSa3J0"/>
+      <argument type="service" id=".service_locator.dL_QcDq"/>
     </service>
     <service id="doctrine.orm.manager_configurator.abstract" class="Doctrine\Bundle\DoctrineBundle\ManagerConfigurator" abstract="true">
       <argument type="collection"/>
@@ -7093,15 +7173,38 @@
     <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\AnnoncesController" class="App\Controller\AnnoncesController" autowire="true" abstract="true"/>
     <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\AnnoncesController" class="App\Controller\AnnoncesController" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Controller\AnnoncesController" class="App\Controller\AnnoncesController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\Api\AnnoncesApiController" class="App\Controller\Api\AnnoncesApiController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\Api\AnnoncesApiController" class="App\Controller\Api\AnnoncesApiController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\Api\AnnoncesApiController" class="App\Controller\Api\AnnoncesApiController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\Api\ApiDocController" class="App\Controller\Api\ApiDocController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\Api\ApiDocController" class="App\Controller\Api\ApiDocController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\Api\ApiDocController" class="App\Controller\Api\ApiDocController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\Api\LivraisonsApiController" class="App\Controller\Api\LivraisonsApiController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\Api\LivraisonsApiController" class="App\Controller\Api\LivraisonsApiController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\Api\LivraisonsApiController" class="App\Controller\Api\LivraisonsApiController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\Api\UserApiController" class="App\Controller\Api\UserApiController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\Api\UserApiController" class="App\Controller\Api\UserApiController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\Api\UserApiController" class="App\Controller\Api\UserApiController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\CommandeController" class="App\Controller\CommandeController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\CommandeController" class="App\Controller\CommandeController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\CommandeController" class="App\Controller\CommandeController" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\CommandesController" class="App\Controller\CommandesController" autowire="true" abstract="true"/>
     <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\CommandesController" class="App\Controller\CommandesController" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Controller\CommandesController" class="App\Controller\CommandesController" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\HomeController" class="App\Controller\HomeController" autowire="true" abstract="true"/>
     <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\HomeController" class="App\Controller\HomeController" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Controller\HomeController" class="App\Controller\HomeController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\LivraisonController" class="App\Controller\LivraisonController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\LivraisonController" class="App\Controller\LivraisonController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\LivraisonController" class="App\Controller\LivraisonController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\LivraisonsController" class="App\Controller\LivraisonsController" autowire="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\LivraisonsController" class="App\Controller\LivraisonsController" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Controller\LivraisonsController" class="App\Controller\LivraisonsController" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Symfony\Contracts\Service\ServiceSubscriberInterface.0.App\Controller\UsersController" class="App\Controller\UsersController" autowire="true" abstract="true"/>
     <service id=".instanceof.Symfony\Bundle\FrameworkBundle\Controller\AbstractController.0.App\Controller\UsersController" class="App\Controller\UsersController" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Controller\UsersController" class="App\Controller\UsersController" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Symfony\Component\Form\FormTypeInterface.0.App\Form\OrderType" class="App\Form\OrderType" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Form\OrderType" class="App\Form\OrderType" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\ADMINRepository" class="App\Repository\ADMINRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\ADMINRepository" class="App\Repository\ADMINRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\ANNONCESLIVRAISONSRepository" class="App\Repository\ANNONCESLIVRAISONSRepository" autowire="true" abstract="true"/>
@@ -7114,6 +7217,8 @@
     <service id=".abstract.instanceof.App\Repository\ANNONCESTRAJETSRepository" class="App\Repository\ANNONCESTRAJETSRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\BANNISSEMENTRepository" class="App\Repository\BANNISSEMENTRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\BANNISSEMENTRepository" class="App\Repository\BANNISSEMENTRepository" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\CASIERRepository" class="App\Repository\CASIERRepository" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Repository\CASIERRepository" class="App\Repository\CASIERRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\COLISRepository" class="App\Repository\COLISRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\COLISRepository" class="App\Repository\COLISRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\COMMERCANTRepository" class="App\Repository\COMMERCANTRepository" autowire="true" abstract="true"/>
@@ -7134,8 +7239,12 @@
     <service id=".abstract.instanceof.App\Repository\LIVREURRepository" class="App\Repository\LIVREURRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\LOGSRepository" class="App\Repository\LOGSRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\LOGSRepository" class="App\Repository\LOGSRepository" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\LivraisonRepository" class="App\Repository\LivraisonRepository" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Repository\LivraisonRepository" class="App\Repository\LivraisonRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\MOTIFBANRepository" class="App\Repository\MOTIFBANRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\MOTIFBANRepository" class="App\Repository\MOTIFBANRepository" autowire="true" autoconfigure="true" abstract="true"/>
+    <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\OrderRepository" class="App\Repository\OrderRepository" autowire="true" abstract="true"/>
+    <service id=".abstract.instanceof.App\Repository\OrderRepository" class="App\Repository\OrderRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\PAIEMENTSRepository" class="App\Repository\PAIEMENTSRepository" autowire="true" abstract="true"/>
     <service id=".abstract.instanceof.App\Repository\PAIEMENTSRepository" class="App\Repository\PAIEMENTSRepository" autowire="true" autoconfigure="true" abstract="true"/>
     <service id=".instanceof.Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepositoryInterface.0.App\Repository\PARTICULIERRepository" class="App\Repository\PARTICULIERRepository" autowire="true" abstract="true"/>
@@ -7575,25 +7684,75 @@
         <argument key="loader" type="service_closure" id=".errored..service_locator.y4_Zrx..Symfony\Component\Config\Loader\LoaderInterface"/>
       </argument>
     </service>
-    <service id=".service_locator.wawk8pt" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.4n4ylFv" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
-        <argument key="compteRepository" type="service_closure" id="App\Repository\COMPTERepository"/>
+        <argument key="orderRepository" type="service_closure" id="App\Repository\OrderRepository"/>
       </argument>
     </service>
-    <service id=".service_locator.foaTaho" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.CsMkqUa" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator"/>
+      <argument type="collection">
+        <argument key="entityManager" type="service_closure" id="doctrine.orm.default_entity_manager"/>
+      </argument>
+    </service>
+    <service id=".service_locator.ruxHxcA" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator"/>
+      <argument type="collection">
+        <argument key="order" type="service_closure" id=".errored..service_locator.ruxHxcA.App\Entity\Order"/>
+      </argument>
+    </service>
+    <service id=".service_locator.EDFwMy7" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator"/>
+      <argument type="collection">
+        <argument key="order" type="service_closure" id=".errored..service_locator.EDFwMy7.App\Entity\Order"/>
+        <argument key="entityManager" type="service_closure" id="doctrine.orm.default_entity_manager"/>
+      </argument>
+    </service>
+    <service id=".service_locator.W.TDhCz" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator"/>
+      <argument type="collection">
+        <argument key="livraisonRepository" type="service_closure" id="App\Repository\LivraisonRepository"/>
+      </argument>
+    </service>
+    <service id=".service_locator.jaZM74n" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator"/>
+      <argument type="collection">
+        <argument key="livraison" type="service_closure" id=".errored..service_locator.jaZM74n.App\Entity\Livraison"/>
+      </argument>
+    </service>
+    <service id=".service_locator.XA7Hpe0" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator"/>
+      <argument type="collection">
+        <argument key="livraison" type="service_closure" id=".errored..service_locator.XA7Hpe0.App\Entity\Livraison"/>
+        <argument key="entityManager" type="service_closure" id="doctrine.orm.default_entity_manager"/>
+      </argument>
+    </service>
+    <service id=".service_locator.reWVFxd" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="kernel::registerContainerConfiguration" type="service_closure" id=".service_locator.y4_Zrx."/>
         <argument key="App\Kernel::registerContainerConfiguration" type="service_closure" id=".service_locator.y4_Zrx."/>
         <argument key="kernel::loadRoutes" type="service_closure" id=".service_locator.y4_Zrx."/>
         <argument key="App\Kernel::loadRoutes" type="service_closure" id=".service_locator.y4_Zrx."/>
-        <argument key="App\Controller\UsersController::index" type="service_closure" id=".service_locator.wawk8pt"/>
-        <argument key="App\Controller\UsersController::show" type="service_closure" id=".service_locator.wawk8pt"/>
+        <argument key="App\Controller\CommandeController::index" type="service_closure" id=".service_locator.4n4ylFv"/>
+        <argument key="App\Controller\CommandeController::new" type="service_closure" id=".service_locator.CsMkqUa"/>
+        <argument key="App\Controller\CommandeController::show" type="service_closure" id=".service_locator.ruxHxcA"/>
+        <argument key="App\Controller\CommandeController::edit" type="service_closure" id=".service_locator.EDFwMy7"/>
+        <argument key="App\Controller\LivraisonController::index" type="service_closure" id=".service_locator.W.TDhCz"/>
+        <argument key="App\Controller\LivraisonController::new" type="service_closure" id=".service_locator.CsMkqUa"/>
+        <argument key="App\Controller\LivraisonController::show" type="service_closure" id=".service_locator.jaZM74n"/>
+        <argument key="App\Controller\LivraisonController::edit" type="service_closure" id=".service_locator.XA7Hpe0"/>
         <argument key="kernel:registerContainerConfiguration" type="service_closure" id=".service_locator.y4_Zrx."/>
         <argument key="kernel:loadRoutes" type="service_closure" id=".service_locator.y4_Zrx."/>
-        <argument key="App\Controller\UsersController:index" type="service_closure" id=".service_locator.wawk8pt"/>
-        <argument key="App\Controller\UsersController:show" type="service_closure" id=".service_locator.wawk8pt"/>
+        <argument key="App\Controller\CommandeController:index" type="service_closure" id=".service_locator.4n4ylFv"/>
+        <argument key="App\Controller\CommandeController:new" type="service_closure" id=".service_locator.CsMkqUa"/>
+        <argument key="App\Controller\CommandeController:show" type="service_closure" id=".service_locator.ruxHxcA"/>
+        <argument key="App\Controller\CommandeController:edit" type="service_closure" id=".service_locator.EDFwMy7"/>
+        <argument key="App\Controller\LivraisonController:index" type="service_closure" id=".service_locator.W.TDhCz"/>
+        <argument key="App\Controller\LivraisonController:new" type="service_closure" id=".service_locator.CsMkqUa"/>
+        <argument key="App\Controller\LivraisonController:show" type="service_closure" id=".service_locator.jaZM74n"/>
+        <argument key="App\Controller\LivraisonController:edit" type="service_closure" id=".service_locator.XA7Hpe0"/>
       </argument>
     </service>
     <service id=".service_locator.F9PKc.7" class="Symfony\Component\DependencyInjection\ServiceLocator">
@@ -7753,9 +7912,10 @@
       <argument type="service" id="argument_resolver.query_parameter_value_resolver"/>
       <argument type="service" id="debug.stopwatch"/>
     </service>
-    <service id=".service_locator.y4dplYt" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.19JoRFG" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
+        <argument key="App\Form\OrderType" type="service_closure" id="App\Form\OrderType"/>
         <argument key="Symfony\Component\Form\Extension\Core\Type\FormType" type="service_closure" id="form.type.form"/>
         <argument key="Symfony\Component\Form\Extension\Core\Type\ChoiceType" type="service_closure" id="form.type.choice"/>
         <argument key="Symfony\Component\Form\Extension\Core\Type\FileType" type="service_closure" id="form.type.file"/>
@@ -7881,7 +8041,7 @@
         <argument key="turbo.doctrine.event_listener" type="service_closure" id="turbo.doctrine.event_listener"/>
       </argument>
     </service>
-    <service id=".service_locator.EKSa3J0" class="Symfony\Component\DependencyInjection\ServiceLocator">
+    <service id=".service_locator.dL_QcDq" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator"/>
       <argument type="collection">
         <argument key="App\Repository\ADMINRepository" type="service_closure" id="App\Repository\ADMINRepository"/>
@@ -7890,6 +8050,7 @@
         <argument key="App\Repository\ANNONCESRepository" type="service_closure" id="App\Repository\ANNONCESRepository"/>
         <argument key="App\Repository\ANNONCESTRAJETSRepository" type="service_closure" id="App\Repository\ANNONCESTRAJETSRepository"/>
         <argument key="App\Repository\BANNISSEMENTRepository" type="service_closure" id="App\Repository\BANNISSEMENTRepository"/>
+        <argument key="App\Repository\CASIERRepository" type="service_closure" id="App\Repository\CASIERRepository"/>
         <argument key="App\Repository\COLISRepository" type="service_closure" id="App\Repository\COLISRepository"/>
         <argument key="App\Repository\COMMERCANTRepository" type="service_closure" id="App\Repository\COMMERCANTRepository"/>
         <argument key="App\Repository\COMPTERepository" type="service_closure" id="App\Repository\COMPTERepository"/>
@@ -7900,7 +8061,9 @@
         <argument key="App\Repository\LIVRAISONSRepository" type="service_closure" id="App\Repository\LIVRAISONSRepository"/>
         <argument key="App\Repository\LIVREURRepository" type="service_closure" id="App\Repository\LIVREURRepository"/>
         <argument key="App\Repository\LOGSRepository" type="service_closure" id="App\Repository\LOGSRepository"/>
+        <argument key="App\Repository\LivraisonRepository" type="service_closure" id="App\Repository\LivraisonRepository"/>
         <argument key="App\Repository\MOTIFBANRepository" type="service_closure" id="App\Repository\MOTIFBANRepository"/>
+        <argument key="App\Repository\OrderRepository" type="service_closure" id="App\Repository\OrderRepository"/>
         <argument key="App\Repository\PAIEMENTSRepository" type="service_closure" id="App\Repository\PAIEMENTSRepository"/>
         <argument key="App\Repository\PARTICULIERRepository" type="service_closure" id="App\Repository\PARTICULIERRepository"/>
         <argument key="App\Repository\PRESTATAIRERepository" type="service_closure" id="App\Repository\PRESTATAIRERepository"/>
@@ -8232,6 +8395,36 @@
       <argument type="service" id="service_container"/>
       <factory service=".service_locator.O2p6Lk7" method="withContext"/>
     </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\Api\AnnoncesApiController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\Api\AnnoncesApiController"/>
+      <argument>App\Controller\Api\AnnoncesApiController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\Api\ApiDocController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\Api\ApiDocController"/>
+      <argument>App\Controller\Api\ApiDocController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\Api\LivraisonsApiController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\Api\LivraisonsApiController"/>
+      <argument>App\Controller\Api\LivraisonsApiController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\Api\UserApiController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\Api\UserApiController"/>
+      <argument>App\Controller\Api\UserApiController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\CommandeController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\CommandeController"/>
+      <argument>App\Controller\CommandeController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
     <service id=".service_locator.O2p6Lk7.App\Controller\CommandesController" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator_context" id="App\Controller\CommandesController"/>
       <argument>App\Controller\CommandesController</argument>
@@ -8241,6 +8434,18 @@
     <service id=".service_locator.O2p6Lk7.App\Controller\HomeController" class="Symfony\Component\DependencyInjection\ServiceLocator">
       <tag name="container.service_locator_context" id="App\Controller\HomeController"/>
       <argument>App\Controller\HomeController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\LivraisonController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\LivraisonController"/>
+      <argument>App\Controller\LivraisonController</argument>
+      <argument type="service" id="service_container"/>
+      <factory service=".service_locator.O2p6Lk7" method="withContext"/>
+    </service>
+    <service id=".service_locator.O2p6Lk7.App\Controller\LivraisonsController" class="Symfony\Component\DependencyInjection\ServiceLocator">
+      <tag name="container.service_locator_context" id="App\Controller\LivraisonsController"/>
+      <argument>App\Controller\LivraisonsController</argument>
       <argument type="service" id="service_container"/>
       <factory service=".service_locator.O2p6Lk7" method="withContext"/>
     </service>
@@ -8424,8 +8629,15 @@
         <argument type="collection">
           <argument>App\Kernel</argument>
           <argument>App\Controller\AnnoncesController</argument>
+          <argument>App\Controller\Api\AnnoncesApiController</argument>
+          <argument>App\Controller\Api\ApiDocController</argument>
+          <argument>App\Controller\Api\LivraisonsApiController</argument>
+          <argument>App\Controller\Api\UserApiController</argument>
+          <argument>App\Controller\CommandeController</argument>
           <argument>App\Controller\CommandesController</argument>
           <argument>App\Controller\HomeController</argument>
+          <argument>App\Controller\LivraisonController</argument>
+          <argument>App\Controller\LivraisonsController</argument>
           <argument>App\Controller\UsersController</argument>
           <argument>Doctrine\Bundle\DoctrineBundle\Controller\ProfilerController</argument>
         </argument>
@@ -8623,6 +8835,18 @@
     <service id="debug.security.event_dispatcher.main.inner" class="Symfony\Component\EventDispatcher\EventDispatcher"/>
     <service id=".errored..service_locator.y4_Zrx..Symfony\Component\Config\Loader\LoaderInterface" class="Symfony\Component\Config\Loader\LoaderInterface">
       <tag name="container.error" message="Cannot autowire service &quot;.service_locator.y4_Zrx.&quot;: it needs an instance of &quot;Symfony\Component\Config\Loader\LoaderInterface&quot; but this type has been excluded from autowiring."/>
+    </service>
+    <service id=".errored..service_locator.ruxHxcA.App\Entity\Order" class="App\Entity\Order">
+      <tag name="container.error" message="Cannot autowire service &quot;.service_locator.ruxHxcA&quot;: it needs an instance of &quot;App\Entity\Order&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
+    </service>
+    <service id=".errored..service_locator.EDFwMy7.App\Entity\Order" class="App\Entity\Order">
+      <tag name="container.error" message="Cannot autowire service &quot;.service_locator.EDFwMy7&quot;: it needs an instance of &quot;App\Entity\Order&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
+    </service>
+    <service id=".errored..service_locator.jaZM74n.App\Entity\Livraison" class="App\Entity\Livraison">
+      <tag name="container.error" message="Cannot autowire service &quot;.service_locator.jaZM74n&quot;: it needs an instance of &quot;App\Entity\Livraison&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
+    </service>
+    <service id=".errored..service_locator.XA7Hpe0.App\Entity\Livraison" class="App\Entity\Livraison">
+      <tag name="container.error" message="Cannot autowire service &quot;.service_locator.XA7Hpe0&quot;: it needs an instance of &quot;App\Entity\Livraison&quot; but this type has been excluded in &quot;config/services.yaml&quot;."/>
     </service>
     <service id=".console.command.about.lazy" class="Symfony\Component\Console\Command\LazyCommand">
       <argument>about</argument>
@@ -9771,7 +9995,7 @@
     <service id="Psr\Log\LoggerInterface" alias="monolog.logger"/>
     <service id="container.env_var_processors_locator" alias=".service_locator.w7.f4fT" public="true"/>
     <service id="twig.loader.filesystem" alias="twig.loader.native_filesystem"/>
-    <service id="argument_resolver.controller_locator" alias=".service_locator.foaTaho"/>
+    <service id="argument_resolver.controller_locator" alias=".service_locator.reWVFxd"/>
     <service id="doctrine.id_generator_locator" alias=".service_locator.KLVvNIq"/>
     <service id="twig.loader" alias="twig.loader.native_filesystem"/>
     <service id="Psr\Log\LoggerInterface $requestLogger" alias="monolog.logger.request"/>
@@ -9814,7 +10038,13 @@
     <service id="doctrine.orm.default_metadata_driver" alias=".doctrine.orm.default_metadata_driver"/>
     <service id="security.event_dispatcher.main" alias="debug.security.event_dispatcher.main"/>
     <service id=".service_locator.gFlme_s" alias=".service_locator.y4_Zrx."/>
-    <service id=".service_locator.0ybFEk9" alias=".service_locator.wawk8pt"/>
+    <service id=".service_locator.BvvBT9K" alias=".service_locator.4n4ylFv"/>
+    <service id=".service_locator.9e2t_lq" alias=".service_locator.CsMkqUa"/>
+    <service id=".service_locator.qDoK7Nx" alias=".service_locator.ruxHxcA"/>
+    <service id=".service_locator.t0icXf6" alias=".service_locator.EDFwMy7"/>
+    <service id=".service_locator..Id11mC" alias=".service_locator.W.TDhCz"/>
+    <service id=".service_locator.Za9s0hK" alias=".service_locator.jaZM74n"/>
+    <service id=".service_locator.S5GQmFK" alias=".service_locator.XA7Hpe0"/>
     <service id=".service_locator.Ro_IhCV" alias=".service_locator.O2p6Lk7"/>
   </services>
 </container>
