@@ -4,6 +4,13 @@
 
 ### Added
 
+- **Debug Console System**: Advanced debugging and testing tool
+  - Interactive JavaScript console for API testing and debugging
+  - Built-in commands: `testAPI()`, `testLogin()`, `testUsers()`, `testAnnonces()`
+  - Session management tools: `showSession()`, `clearSession()`
+  - Real-time error reporting with color-coded messages
+  - Keyboard shortcuts (Ctrl+Shift+D) and floating UI
+  - Comprehensive documentation and quick start guide
 - **Enhanced Navigation System**: Improved login page structure and navigation
   - Separated login functionality to dedicated page (`/connexion`)
   - Updated header navigation to link to dedicated login page
