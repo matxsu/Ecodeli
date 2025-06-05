@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Admin Dashboard - EcoDeli</title>
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+				background: #f5f7fa;
+				color: #333;
+			}
+
+			.admin-container {
+				display: flex;
+				min-height: 100vh;
+			}
+
+			/* Sidebar */
+			.sidebar {
+				width: 280px;
+				background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+				color: white;
+				padding: 30px 0;
+				box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+			}
+
+			.logo {
+				text-align: center;
+				margin-bottom: 40px;
+				font-size: 1.8rem;
+				font-weight: bold;
+			}
+
+			.nav-menu {
+				list-style: none;
+			}
+
+			.nav-item {
+				margin-bottom: 5px;
+			}
+
+			.nav-link {
+				display: flex;
+				align-items: center;
+				padding: 15px 30px;
+				color: white;
+				text-decoration: none;
+				transition: all 0.3s ease;
+			}
+
+			.nav-link:hover,
+			.nav-link.active {
+				background: rgba(255, 255, 255, 0.2);
+				border-right: 4px solid white;
+			}
+
+			.nav-icon {
+				font-size: 1.2rem;
+				margin-right: 15px;
+				width: 20px;
+			}
+
+			/* Main Content */
+			.main-content {
+				flex: 1;
+				padding: 30px;
+			}
+
+			.header {
+				background: white;
+				padding: 20px 30px;
+				border-radius: 15px;
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+				margin-bottom: 30px;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.header h1 {
+				color: #333;
+				font-size: 2rem;
+			}
+
+			.user-info {
+				display: flex;
+				align-items: center;
+				gap: 15px;
+			}
+
+			.avatar {
+				width: 40px;
+				height: 40px;
+				background: linear-gradient(135deg, #667eea, #764ba2);
+				border-radius: 50%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: white;
+				font-weight: bold;
+			}
+
+			/* Dashboard Cards */
+			.dashboard-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+				gap: 25px;
+				margin-bottom: 30px;
+			}
+
+			.dashboard-card {
+				background: white;
+				padding: 30px;
+				border-radius: 15px;
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+				transition: transform 0.3s ease;
+				cursor: pointer;
+			}
+
+			.dashboard-card:hover {
+				transform: translateY(-5px);
+			}
+
+			.card-icon {
+				font-size: 3rem;
+				margin-bottom: 15px;
+			}
+
+			.card-title {
+				font-size: 1.3rem;
+				font-weight: bold;
+				margin-bottom: 10px;
+				color: #333;
+			}
+
+			.card-description {
+				color: #666;
+				line-height: 1.5;
+			}
+
+			.card-users {
+				color: #667eea;
+			}
+			.card-orders {
+				color: #11998e;
+			}
+			.card-delivery {
+				color: #ff7b54;
+			}
+			.card-analytics {
+				color: #8e44ad;
+			}
+			.card-settings {
+				color: #e74c3c;
+			}
+			.card-logs {
+				color: #f39c12;
+			}
+
+			/* Responsive */
+			@media(max-width: 768px) {
+				.admin-container {
+					flex-direction: column;
+				}
+
+				.sidebar {
+					width: 100%;
+					order: 2;
+				}
+
+				.main-content {
+					order: 1;
+				}
+
+				.header {
+					flex-direction: column;
+					text-align: center;
+					gap: 15px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div
+			class="admin-container">
+			<!-- Sidebar -->
+			<nav class="sidebar">
+				<div class="logo">
+					🌱 EcoDeli Admin
+				</div>
+
+				<ul class="nav-menu">
+					<li class="nav-item">
+						<a href="/admin" class="nav-link active">
+							<span class="nav-icon">📊</span>
+							Dashboard
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/admin/users" class="nav-link">
+							<span class="nav-icon">👥</span>
+							Utilisateurs
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/admin/orders" class="nav-link">
+							<span class="nav-icon">📦</span>
+							Commandes
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/admin/delivery" class="nav-link">
+							<span class="nav-icon">🚚</span>
+							Livraisons
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/admin/analytics" class="nav-link">
+							<span class="nav-icon">📈</span>
+							Analytiques
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/admin/logs" class="nav-link">
+							<span class="nav-icon">📋</span>
+							Logs
+						</a>
+					</li>
+					<li class="nav-item">
+						<a href="/admin/settings" class="nav-link">
+							<span class="nav-icon">⚙️</span>
+							Paramètres
+						</a>
+					</li>
+				</ul>
+			</nav>
+
+			<!-- Main Content -->
+			<main class="main-content">
+				<div class="header">
+					<h1>Dashboard Administrateur</h1>
+					<div class="user-info">
+						<span>Admin</span>
+						<div class="avatar">A</div>
+					</div>
+				</div>
+
+				<div class="dashboard-grid">
+					<div class="dashboard-card" onclick="location.href='/admin/users'">
+						<div class="card-icon card-users">👥</div>
+						<div class="card-title">Gestion Utilisateurs</div>
+						<div class="card-description">
+							Créer, modifier et gérer tous les comptes utilisateurs de la plateforme
+						</div>
+					</div>
+
+					<div class="dashboard-card" onclick="location.href='/admin/orders'">
+						<div class="card-icon card-orders">📦</div>
+						<div class="card-title">Gestion Commandes</div>
+						<div class="card-description">
+							Superviser et gérer toutes les commandes et annonces
+						</div>
+					</div>
+
+					<div class="dashboard-card" onclick="location.href='/admin/delivery'">
+						<div class="card-icon card-delivery">🚚</div>
+						<div class="card-title">Gestion Livraisons</div>
+						<div class="card-description">
+							Suivre et coordonner toutes les livraisons en cours
+						</div>
+					</div>
+
+					<div class="dashboard-card" onclick="location.href='/admin/analytics'">
+						<div class="card-icon card-analytics">📈</div>
+						<div class="card-title">Analytiques</div>
+						<div class="card-description">
+							Visualiser les statistiques et performance de la plateforme
+						</div>
+					</div>
+
+					<div class="dashboard-card" onclick="location.href='/admin/logs'">
+						<div class="card-icon card-logs">📋</div>
+						<div class="card-title">Logs & Audit</div>
+						<div class="card-description">
+							Consulter l'historique des actions et modifications via API
+						</div>
+					</div>
+
+					<div class="dashboard-card" onclick="location.href='/admin/settings'">
+						<div class="card-icon card-settings">⚙️</div>
+						<div class="card-title">Paramètres</div>
+						<div class="card-description">
+							Configurer les paramètres système et préférences
+						</div>
+					</div>
+				</div>
+			</main>
+		</div>
+
+		<script>
+			// Debug console disponible aussi en admin
+document.addEventListener('keydown', function (e) {
+if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+e.preventDefault();
+if (window.DebugConsole) {
+window.DebugConsole.toggle();
+}
+}
+});
+		</script>
+	</body>
+</html>

@@ -64,6 +64,95 @@ testDashboardFlow()  # Console debug
 mysql OMNIOWL < test_user_entities.sql
 ```
 
+## [2024-12-19] - Système d'Administration et Logging API
+
+### 🚀 Nouvelle fonctionnalité majeure : Système Admin
+
+- **Contrôleur AdminController** complet pour la gestion des utilisateurs
+- **Interface admin moderne** avec dashboard et navigation sidebar
+- **CRUD complet** via API pour les utilisateurs (Create, Read, Update, Delete)
+- **Template responsive** optimisé pour la gestion administrative
+
+### 🔧 Système de Logging API Avancé
+
+#### Entité LOGS enrichie
+
+- **Nouveaux champs** pour traçabilité complète :
+  - `action_type` : CREATE, UPDATE, DELETE
+  - `entity_type` : Type d'entité modifiée (USERS, ANNONCES, etc.)
+  - `entity_id` : ID de l'entité concernée
+  - `old_data` / `new_data` : JSON des données avant/après modification
+  - `ip_address` / `user_agent` : Informations de la requête
+
+#### Service ApiLoggerService
+
+- **Logging automatique** des opérations CUD via API
+- **Masquage des données sensibles** (mots de passe, tokens)
+- **Méthodes spécialisées** : `logCreate()`, `logUpdate()`, `logDelete()`
+- **Récupération des logs** avec filtres par entité
+
+### 🎯 Interface d'Administration
+
+#### AdminController (/admin)
+
+- **Dashboard principal** avec navigation intuitive
+- **Gestion utilisateurs** : Liste, création, modification, suppression
+- **API endpoints** dédiés pour opérations admin
+- **Validation complète** des données et gestion d'erreurs
+- **Support multi-types** : Création automatique des entités liées
+
+#### Templates Admin
+
+- **Design moderne** avec sidebar et cartes interactives
+- **Tableau responsive** avec recherche en temps réel
+- **Modals** pour création/édition d'utilisateurs
+- **Alerts et feedback** utilisateur
+- **Interface mobile-friendly**
+
+### 🔧 Fonctionnalités techniques
+
+#### Gestion des Types Utilisateur
+
+- **Détection automatique** des entités liées (PARTICULIER, LIVREUR, etc.)
+- **Création conditionnelle** selon les types sélectionnés
+- **Affichage badges** avec codes couleurs
+- **Structure modulaire** pour extensions futures
+
+#### API Admin (/admin/api)
+
+- `GET /admin/api/users` : Liste complète des utilisateurs
+- `GET /admin/api/users/{id}` : Détails utilisateur avec entités
+- `POST /admin/api/users` : Création utilisateur + types
+- `PUT /admin/api/users/{id}` : Modification utilisateur
+- `DELETE /admin/api/users/{id}` : Suppression utilisateur
+
+### 🗄️ Améliorations Base de Données
+
+- **Migration automatique** des nouveaux champs LOGS
+- **Contraintes et index** optimisés pour performances
+- **Relations préservées** lors des opérations CRUD
+
+### ✅ Workflow Admin Complet
+
+1. **Accès** → `/admin` (dashboard principal)
+2. **Navigation** → Interface sidebar moderne
+3. **Gestion utilisateurs** → Tableau interactif avec recherche
+4. **Opérations CRUD** → Modals avec validation
+5. **Logging automatique** → Traçabilité complète via ApiLoggerService
+
+### 🔧 Instructions d'utilisation
+
+```bash
+# Accéder à l'interface admin
+http://192.168.1.212:727/admin
+
+# Tester les API admin
+http://192.168.1.212:727/admin/api/users
+
+# Debug console disponible (Ctrl+Shift+D)
+testUserAPI(1)  # Voir permissions utilisateur
+```
+
 ## [Unreleased]
 
 ### Added

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Gestion Utilisateurs - Admin EcoDeli</title>
+		<link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
+	</head>
+	<body>
+		<div class="admin-container">
+			{% include 'admin/partials/sidebar.html.twig' %}
+
+			<main class="main-content">
+				<div class="header">
+					<h1>👥 Gestion des Utilisateurs</h1>
+					<button class="btn btn-primary" onclick="showCreateModal()">
+						➕ Nouvel Utilisateur
+					</button>
+				</div>
+
+				<div id="alertContainer"></div>
+
+				<div class="table-container">
+					<div class="table-header">
+						<h3>Liste des Utilisateurs</h3>
+						<input type="text" class="search-box" id="searchInput" placeholder="🔍 Rechercher...">
+					</div>
+
+					<div id="loadingContainer" class="loading">
+						<div class="spinner"></div>
+						Chargement des utilisateurs...
+					</div>
+
+					<div id="tableContainer" style="display: none;">
+						<table id="usersTable">
+							<thead>
+								<tr>
+									<th>ID</th>
+									<th>Nom & Prénom</th>
+									<th>Email</th>
+									<th>Types de Compte</th>
+									<th>Date Création</th>
+									<th>Actions</th>
+								</tr>
+							</thead>
+							<tbody id="usersTableBody"></tbody>
+						</table>
+					</div>
+				</div>
+			</main>
+		</div>
+
+		{% include 'admin/partials/user-modal.html.twig' %}
+
+		<script src="{{ asset('assets/js/debug-console.js') }}"></script>
+		<script src="{{ asset('assets/js/admin/users.js') }}"></script>
+	</body>
+</html>
