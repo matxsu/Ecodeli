@@ -11,6 +11,15 @@
   - Real-time error reporting with color-coded messages
   - Keyboard shortcuts (Ctrl+Shift+D) and floating UI
   - Comprehensive documentation and quick start guide
+
+### Fixed
+
+- **Authentication API Issues**: Resolved 401 Unauthorized errors
+  - Fixed `AuthApiController` password verification logic
+  - Improved error handling for missing database relationships
+  - Added robust fallback for user type detection when relations are missing
+  - Fixed multi-type user support (particulier + livreur combinations)
+  - Cleaned up temporary debug code after successful resolution
 - **Enhanced Navigation System**: Improved login page structure and navigation
   - Separated login functionality to dedicated page (`/connexion`)
   - Updated header navigation to link to dedicated login page
