@@ -46,6 +46,7 @@ class HomeController extends AbstractController
 
 		try {
 			// Call our API to authenticate
+			// Il vaut mieux mettre l'IP du serveur où le projet est hébergé, car localhost ne fonctionne pas sur le réseau local.
 			$response = $this->httpClient->request('POST', ROOT_SERVER . '/api/auth/login', [
 				'json' => [
 					'email' => $email,
