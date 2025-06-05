@@ -27,6 +27,12 @@ class HomeController extends AbstractController
 		]);
 	}
 
+	#[Route('/connexion', name: 'login_page')]
+	function loginPage(): Response
+	{
+		return $this->render('auth/login.html.twig');
+	}
+
 	#[Route('/login', name: 'login_process', methods: ['POST'])]
 	function login(Request $request): Response
 	{
@@ -35,12 +41,12 @@ class HomeController extends AbstractController
 
 		if (!$email || !$password) {
 			$this->addFlash('error', 'Email et mot de passe requis');
-			return $this->redirectToRoute('home');
+			return $this->redirectToRoute('login_page');
 		}
 
 		try {
 			// Call our API to authenticate
-			$response = $this->httpClient->request('POST', ROOT_SERVER . '/api/auth/login', [
+			$response = $this->httpClient->request('POST', 'http://localhost:727/api/auth/login', [
 				'json' => [
 					'email' => $email,
 					'password' => $password,
@@ -66,11 +72,11 @@ class HomeController extends AbstractController
 				return $this->redirectToRoute('dashboard_redirect');
 			} else {
 				$this->addFlash('error', $data['message'] ?? 'Erreur de connexion');
-				return $this->redirectToRoute('home');
+				return $this->redirectToRoute('login_page');
 			}
 		} catch (\Exception $e) {
 			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
-			return $this->redirectToRoute('home');
+			return $this->redirectToRoute('login_page');
 		}
 	}
 
@@ -81,7 +87,7 @@ class HomeController extends AbstractController
 		$userDataJson = $session->get('user_data_json');
 
 		if (!$userDataJson) {
-			return $this->redirectToRoute('home');
+			return $this->redirectToRoute('login_page');
 		}
 
 		return $this->render('dashboard/redirect.html.twig', [

@@ -4,6 +4,11 @@
 
 ### Added
 
+- **Enhanced Navigation System**: Improved login page structure and navigation
+  - Separated login functionality to dedicated page (`/connexion`)
+  - Updated header navigation to link to dedicated login page
+  - Improved error handling with proper redirections to login page
+  - Enhanced user experience with clean URL structure
 - **Multi-Dashboard System**: Complete multi-dashboard system with type-specific interfaces
   - Support for multiple user types per account (particulier + livreur + prestataire, etc.)
   - Dashboard selection page (`/assets/pages/dashboard_selection.html`) with dynamic type detection
@@ -19,10 +24,12 @@
   - Login endpoint `/api/auth/login` supporting email/password authentication
   - Multi-type user detection (users can have multiple roles simultaneously)
   - Session management for storing user data after successful login
-- **Login Form on Homepage**: Modern, responsive login form on the home page
-  - Form styling with professional CSS design
+- **Dedicated Login Page**: Dedicated login page with modern design
+  - Route `/connexion` for clean URL structure
+  - Professional responsive design with gradient background
   - Flash message system for error/success notifications
   - Client-side and server-side validation
+  - Integration with header navigation button
 - **Login Processing**: Enhanced login workflow in `HomeController`
   - API communication for authentication
   - Session storage of user information with multiple types support

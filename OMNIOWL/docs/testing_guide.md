@@ -37,13 +37,15 @@ D'après les données du fichier `remplissage.sql`, voici les comptes disponible
 ### Test 1 : Connexion Utilisateur Multi-Rôles (Ahmed)
 
 1. **Accéder** à la page d'accueil : `http://localhost:727/`
-2. **Saisir** :
+2. **Cliquer** sur le bouton "Connexion" dans le header ou sur la page d'accueil
+3. **Vérifier** : Redirection vers `/connexion`
+4. **Saisir** :
    - Email : `mr.elattar.hicham@gmail.com`
    - Mot de passe : `azerty`
-3. **Cliquer** sur "Se connecter"
-4. **Vérifier** : Redirection vers page de sélection de dashboard
-5. **Observer** : 2 cartes disponibles (Particulier + Livreur)
-6. **Tester** : Clic sur chaque dashboard pour vérifier la navigation
+5. **Cliquer** sur "Se connecter"
+6. **Vérifier** : Redirection vers page de sélection de dashboard
+7. **Observer** : 2 cartes disponibles (Particulier + Livreur)
+8. **Tester** : Clic sur chaque dashboard pour vérifier la navigation
 
 **Résultat attendu** :
 
