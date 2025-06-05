@@ -62,14 +62,15 @@ class EcoDeliDebugConsole {
                 <div style="padding: 10px; flex: 1; overflow-y: auto;" id="eco-debug-output">
                     <div style="color: #4CAF50;">Console prête. Utilisez les commandes ci-dessous :</div>
                     <div style="color: #2196F3; margin-top: 5px;">
-                        📋 Commandes disponibles :<br/>
-                        • testAPI() - Test connexion API<br/>
-                        • testLogin(email, password) - Test login<br/>
-                        • testUsers() - Liste des utilisateurs<br/>
-                        • testAnnonces() - Liste des annonces<br/>
-                        • showSession() - Affiche les données de session<br/>
-                        • clearSession() - Vide la session<br/>
-                        • help() - Aide détaillée
+                                                 📋 Commandes disponibles :<br/>
+                         • testAPI() - Test connexion API<br/>
+                         • diagnoseAPI() - Diagnostic complet API<br/>
+                         • testLogin(email, password) - Test login<br/>
+                         • testUsers() - Liste des utilisateurs<br/>
+                         • testAnnonces() - Liste des annonces<br/>
+                         • showSession() - Affiche les données de session<br/>
+                         • clearSession() - Vide la session<br/>
+                         • help() - Aide détaillée
                     </div>
                 </div>
                 
@@ -288,13 +289,14 @@ class EcoDeliDebugConsole {
       const helpText = `
 🚚 EcoDeli Debug Console - Guide d'utilisation
 
-📋 COMMANDES DISPONIBLES:
-• testAPI() - Test la connexion à l'API
-• testLogin(email, password) - Test la connexion avec des identifiants
-• testUsers() - Récupère la liste des utilisateurs
-• testAnnonces() - Récupère la liste des annonces  
-• showSession() - Affiche toutes les données de session
-• clearSession() - Vide le sessionStorage et localStorage
+ 📋 COMMANDES DISPONIBLES:
+ • testAPI() - Test la connexion à l'API
+ • diagnoseAPI() - Diagnostic complet de l'API (recommandé pour déboguer)
+ • testLogin(email, password) - Test la connexion avec des identifiants
+ • testUsers() - Récupère la liste des utilisateurs
+ • testAnnonces() - Récupère la liste des annonces  
+ • showSession() - Affiche toutes les données de session
+ • clearSession() - Vide le sessionStorage et localStorage
 
 🔧 EXEMPLES D'UTILISATION:
 • testLogin('mr.elattar.hicham@gmail.com', 'azerty')
@@ -319,17 +321,99 @@ class EcoDeliDebugConsole {
       this.apiBaseUrl = url;
       this.log(`🔗 URL API mise à jour: ${url}`, "success");
     };
+
+    window.diagnoseAPI = async () => {
+      this.log("🔍 Diagnostic complet de l'API...", "api");
+
+      // Test 1: Ping du serveur
+      try {
+        this.log("📡 Test 1: Ping du serveur...", "info");
+        const pingResponse = await fetch(this.apiBaseUrl.replace("/api", ""));
+        this.log(`✅ Serveur accessible: ${pingResponse.status}`, "success");
+      } catch (error) {
+        this.log(`❌ Serveur inaccessible: ${error.message}`, "error");
+        return;
+      }
+
+      // Test 2: Endpoint API racine
+      try {
+        this.log("🔌 Test 2: Endpoint API racine...", "info");
+        const apiResponse = await fetch(this.apiBaseUrl);
+        this.log(`✅ API accessible: ${apiResponse.status}`, "success");
+      } catch (error) {
+        this.log(`❌ API inaccessible: ${error.message}`, "error");
+      }
+
+      // Test 3: Endpoint auth/login avec GET (pour voir l'erreur Method Not Allowed)
+      try {
+        this.log("🔐 Test 3: Endpoint auth/login (GET)...", "info");
+        const loginResponse = await fetch(`${this.apiBaseUrl}/auth/login`);
+        this.log(
+          `🔍 Réponse GET: ${loginResponse.status} - ${loginResponse.statusText}`,
+          "warning"
+        );
+      } catch (error) {
+        this.log(`❌ Erreur GET login: ${error.message}`, "error");
+      }
+
+      // Test 4: Endpoint auth/login avec POST vide
+      try {
+        this.log("📤 Test 4: POST vide sur auth/login...", "info");
+        const postResponse = await fetch(`${this.apiBaseUrl}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        const postData = await postResponse.json();
+        this.log(
+          `📋 Réponse POST vide: ${postResponse.status}`,
+          postResponse.ok ? "success" : "warning"
+        );
+        this.log(`📋 Message: ${postData.message || "Aucun message"}`, "info");
+      } catch (error) {
+        this.log(`❌ Erreur POST vide: ${error.message}`, "error");
+      }
+
+      // Test 5: Liste des routes disponibles
+      try {
+        this.log("📋 Test 5: Routes disponibles...", "info");
+        const routesEndpoints = ["/users", "/annonces", "/livraisons"];
+        for (const endpoint of routesEndpoints) {
+          try {
+            const routeResponse = await fetch(`${this.apiBaseUrl}${endpoint}`);
+            this.log(`✅ ${endpoint}: ${routeResponse.status}`, "success");
+          } catch (err) {
+            this.log(`❌ ${endpoint}: ${err.message}`, "error");
+          }
+        }
+      } catch (error) {
+        this.log(`❌ Erreur test routes: ${error.message}`, "error");
+      }
+
+      this.log("🎯 Diagnostic terminé!", "success");
+    };
   }
 }
 
-// Initialiser la console au chargement de la page
-document.addEventListener("DOMContentLoaded", () => {
-  new EcoDeliDebugConsole();
-});
+// Initialiser la console une seule fois
+(function () {
+  // Éviter la double initialisation
+  if (window.ecoDeliDebugConsoleInitialized) {
+    return;
+  }
+  window.ecoDeliDebugConsoleInitialized = true;
 
-// Initialiser immédiatement si le DOM est déjà chargé
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => new EcoDeliDebugConsole());
-} else {
-  new EcoDeliDebugConsole();
-}
+  function initConsole() {
+    // Vérifier qu'elle n'existe pas déjà
+    if (document.getElementById("eco-debug-console")) {
+      return;
+    }
+    new EcoDeliDebugConsole();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initConsole);
+  } else {
+    initConsole();
+  }
+})();
