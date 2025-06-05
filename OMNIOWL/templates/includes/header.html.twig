@@ -1,4 +1,92 @@
 {% include 'includes/resources.html.twig' %}
+<style>
+	/* Règles générales */
+	body {
+		background-color: #f0f0f0;
+		font-family: "Montserrat", sans-serif;
+		padding: 100px 0;
+		justify-content: center;
+		align-items: center;
+		text-align: center;
+	}
+
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		text-align: center;
+		flex-direction: row;
+		width: 100%;
+		border-bottom: 1px solid #333;
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		background-color: #fff;
+	}
+
+	/* Header partie gauche*/
+	.gauche {
+		/* À remplir, pour l'instant on a que l'image. Il faudra le modifier quand on aura d'autre éléments à gauche du header */
+		padding: 0 60px;
+		text-align: center;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+	}
+
+	#ECODELI_title {
+		font-family: "Montserrat", sans-serif;
+		text-decoration: none;
+		font-weight: 900;
+		font-style: italic;
+		font-size: 36px;
+		color: #4b0082;
+		text-transform: uppercase;
+		display: flex;
+		align-items: center;
+		padding: 20px 0;
+	}
+
+	element {
+		margin-left: 20px;
+	}
+
+	#ECODELI_Logo {
+		height: 60px;
+	}
+
+	/* Header partie droite */
+	.droite {
+		text-align: center;
+		margin-right: 10px;
+		margin-left: 100px;
+	}
+
+	.droite a {
+		margin: 10px;
+	}
+
+	/* .button {
+	text-decoration: none;
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	text-transform: uppercase;
+	padding: 10px 30px;
+	margin: 10px;
+	border-radius: 20px;
+	color: #fff;
+	background-color: #4b0082;
+}
+
+.button:hover {
+	background-color: #9b30ff;
+	color: #000;
+	transition: all 0.3s ease-in-out;
+} */
+</style>
 <header>
 	<div class="gauche">
 		<a href="{{ path('home') }}" id="ECODELI_title">
