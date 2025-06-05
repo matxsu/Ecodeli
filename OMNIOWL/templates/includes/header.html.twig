@@ -1,16 +1,9 @@
 {% include 'includes/resources.html.twig' %}
 <style>
 	/* Règles générales */
-	body {
-		background-color: #f0f0f0;
-		font-family: "Montserrat", sans-serif;
-		padding: 100px 0;
-		justify-content: center;
-		align-items: center;
-		text-align: center;
-	}
 
-	header {
+
+	/*header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -23,7 +16,7 @@
 		left: 0;
 		right: 0;
 		background-color: #fff;
-	}
+	}*/
 
 	/* Header partie gauche*/
 	.gauche {
@@ -59,7 +52,7 @@
 	}
 
 	/* Header partie droite */
-	.droite {
+	/*.droite {
 		text-align: center;
 		margin-right: 10px;
 		margin-left: 100px;
@@ -67,7 +60,7 @@
 
 	.droite a {
 		margin: 10px;
-	}
+	}*/
 
 	/* .button {
 	text-decoration: none;
@@ -79,15 +72,17 @@
 	border-radius: 20px;
 	color: #fff;
 	background-color: #4b0082;
-}
+    }
 
-.button:hover {
+    .button:hover {
 	background-color: #9b30ff;
 	color: #000;
 	transition: all 0.3s ease-in-out;
-} */
+    } */
+
+
 </style>
-<header>
+<header style="display: flex; justify-content: space-between; align-items: center; text-align: center; flex-direction: row; width: 100%; border-bottom: 1px solid #333; position: fixed; top: 0; left: 0; right: 0; background-color: #fff;">
 	<div class="gauche">
 		<a href="{{ path('home') }}" id="ECODELI_title">
 			<img src="/assets/images/EcoDeli.png" alt="ECODELI" id="ECODELI_Logo"/>

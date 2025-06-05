@@ -3,9 +3,6 @@
 {# {% block title %}Hello HomeController!{% endblock %} #}
 {% block stylesheets %}
 	<style>
-		body {
-			background-color: #f8f9fa;
-		}
 		.example-wrapper {
 			margin: 1em auto;
 			max-width: 800px;
@@ -24,7 +21,7 @@
 		.button-container a {
 			margin: 2em;
 		}
-		
+
 		/* Login Form Styles */
 		.login-section {
 			background-color: #f8f9fa;
@@ -33,23 +30,23 @@
 			margin: 2rem 0;
 			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 		}
-		
+
 		.login-form {
 			max-width: 400px;
 			margin: 0 auto;
 		}
-		
+
 		.form-group {
 			margin-bottom: 1.5rem;
 		}
-		
+
 		.form-group label {
 			display: block;
 			margin-bottom: 0.5rem;
 			font-weight: 600;
 			color: #333;
 		}
-		
+
 		.form-control {
 			width: 100%;
 			padding: 0.75rem;
@@ -58,13 +55,13 @@
 			font-size: 1rem;
 			transition: border-color 0.3s ease;
 		}
-		
+
 		.form-control:focus {
 			outline: none;
 			border-color: #007bff;
 			box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 		}
-		
+
 		.btn {
 			display: inline-block;
 			padding: 0.75rem 2rem;
@@ -78,24 +75,24 @@
 			transition: background-color 0.3s ease;
 			width: 100%;
 		}
-		
+
 		.btn:hover {
 			background-color: #0056b3;
 		}
-		
+
 		.alert {
 			padding: 0.75rem 1rem;
 			margin-bottom: 1rem;
 			border-radius: 5px;
 			border: 1px solid transparent;
 		}
-		
+
 		.alert-danger {
 			color: #721c24;
 			background-color: #f8d7da;
 			border-color: #f5c6cb;
 		}
-		
+
 		.alert-success {
 			color: #155724;
 			background-color: #d4edda;
@@ -108,11 +105,11 @@
 
 	<div class="example-wrapper">
 		<h1>EcoDeli !</h1>
-		
+
 		<!-- Login Section -->
 		<div class="login-section">
 			<h2 style="text-align: center; margin-bottom: 1.5rem; color: #333;">Connexion</h2>
-			
+
 			<!-- Flash messages -->
 			{% for type, messages in app.flashes %}
 				{% for message in messages %}
@@ -121,22 +118,22 @@
 					</div>
 				{% endfor %}
 			{% endfor %}
-			
+
 			<form class="login-form" action="{{ path('login_process') }}" method="post">
 				<div class="form-group">
 					<label for="email">Email :</label>
 					<input type="email" id="email" name="email" class="form-control" required>
 				</div>
-				
+
 				<div class="form-group">
 					<label for="password">Mot de passe :</label>
 					<input type="password" id="password" name="password" class="form-control" required>
 				</div>
-				
+
 				<button type="submit" class="btn">Se connecter</button>
 			</form>
 		</div>
-		
+
 		<div class="container">
 			<div class="row">
 				<div class="col-md-6">

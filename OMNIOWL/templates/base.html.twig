@@ -7,9 +7,20 @@
 			{% endblock %}
 		</title>
 		{% block stylesheets %}{% endblock %}
-
-		{% block javascripts %}
+		{% block body_style %}
+			<style>
+				body {
+					background-color: #f0f0f0;
+					font-family: "Montserrat", sans-serif;
+					padding: 100px 0;
+					justify-content: center;
+					align-items: center;
+					text-align: center;
+				}
+			</style>
 		{% endblock %}
+
+		{% block javascripts %}{% endblock %}
 	</head>
 	<body>
 		{% include 'includes/header.html.twig' %}
