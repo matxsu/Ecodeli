@@ -1,5 +1,69 @@
 # Changelog
 
+## [2024-12-19] - Système de Dashboards Dynamiques Basé sur l'API
+
+### 🎯 Nouvelle fonctionnalité majeure
+
+- **Système de dashboards conditionnel** : Affichage des dashboards selon les entités BDD de l'utilisateur
+- **API Users enrichie** : Retour des informations `available_dashboards` et `available_types`
+- **Sélection intelligente** : La page de sélection n'affiche que les dashboards autorisés
+
+### 🔧 Modifications techniques
+
+#### UserApiController.php
+
+- **GET /api/users/{id}** enrichi avec :
+  - `available_dashboards` : Objet avec true/false pour chaque type
+  - `available_types` : Array des types actifs
+  - Vérification des entités PARTICULIER, LIVREUR, PRESTATAIRE, COMMERCANT, ADMIN
+  - Fallback vers "particulier" si aucune entité trouvée
+
+#### templates/dashboard/redirect.html.twig
+
+- **Appel API automatique** pour récupérer les permissions dashboard
+- **Fallback robuste** en cas d'erreur API
+- **SessionStorage enrichi** avec données complètes
+
+#### public/assets/pages/dashboard_selection.html
+
+- **Affichage conditionnel** des cartes dashboard selon `available_dashboards`
+- **Gestion d'erreur** si aucun dashboard disponible
+- **Logs de debug** pour traçabilité
+- **Compatibilité** avec ancien format pour transition douce
+
+#### public/assets/js/debug-console.js
+
+- **testUserAPI(userId)** : Test API utilisateur avec affichage des dashboards
+- **testDashboardFlow()** : Test complet du flux login → API → dashboard
+- **Nouvelles fonctions** pour diagnostique des permissions
+
+### 🗄️ Script de configuration BDD
+
+- **test_user_entities.sql** : Script pour configurer les entités utilisateur
+- **Vérification des types** disponibles par utilisateur
+- **Insertion automatique** d'entités pour tests
+
+### ✅ Workflow complet
+
+1. **Login utilisateur** → API auth/login
+2. **Redirection** → Appel GET /api/users/{id}
+3. **Récupération permissions** → Stockage sessionStorage
+4. **Sélection dashboard** → Affichage conditionnel
+5. **Accès dashboard** → Selon permissions BDD
+
+### 🔧 Utilisation
+
+```bash
+# Tester l'API utilisateur
+testUserAPI(1)  # Console debug
+
+# Tester le flux complet
+testDashboardFlow()  # Console debug
+
+# Configurer les entités BDD
+mysql OMNIOWL < test_user_entities.sql
+```
+
 ## [Unreleased]
 
 ### Added

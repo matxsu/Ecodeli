@@ -52,10 +52,36 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
+		// Determine available dashboard types based on database entities
+		$availableDashboards = [
+			'particulier' => $user->getParticulier() !== null,
+			'livreur' => $user->getLivreur() !== null,
+			'prestataire' => $user->getPrestataire() !== null,
+			'commercant' => $user->getCommercant() !== null,
+			'admin' => $user->getAdmin() !== null
+		];
+
+		// If no specific types found, default to particulier
+		if (!array_filter($availableDashboards)) {
+			$availableDashboards['particulier'] = true;
+		}
+
+		// Create enhanced user data
+		$userData = [
+			'id' => $user->getId(),
+			'email' => $user->getEmail(),
+			'nom' => $user->getNom(),
+			'prenom' => $user->getPrenom(),
+			'date_naissance' => $user->getDateNaissance()?->format('Y-m-d'),
+			'date_creation_compte' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
+			'available_dashboards' => $availableDashboards,
+			'available_types' => array_keys(array_filter($availableDashboards))
+		];
+
 		return $this->json([
 			'status' => 'success',
-			'data' => $user,
-		], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			'data' => $userData,
+		], Response::HTTP_OK);
 	}
 
 	#[Route('', name: 'api_users_create', methods: ['POST'])]

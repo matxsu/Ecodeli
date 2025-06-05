@@ -196,12 +196,28 @@
           document.getElementById("userName").textContent = `${user.prenom} ${user.nom}`;
           document.getElementById("userEmail").textContent = user.email;
 
-          // Créer les cartes de dashboard disponibles
-          const availableTypes = user.available_types || ["particulier"];
+          // Utiliser les informations de dashboard de l'API
+          let availableTypes = [];
+
+          if (user.available_dashboards) {
+            // Nouveau format API avec boolean pour chaque type
+            availableTypes = Object.keys(user.available_dashboards).filter(
+              (type) => user.available_dashboards[type] === true
+            );
+          } else if (user.available_types) {
+            // Format legacy pour compatibilité
+            availableTypes = user.available_types;
+          } else {
+            // Fallback par défaut
+            availableTypes = ["particulier"];
+          }
+
+          console.log("Available dashboard types:", availableTypes);
           createDashboardCards(availableTypes);
         } else {
           // Rediriger vers la page de connexion si pas de données utilisateur
-          window.location.href = "/";
+          console.warn("No user data found in sessionStorage");
+          window.location.href = "/connexion";
         }
       }
 
@@ -209,6 +225,19 @@
       function createDashboardCards(availableTypes) {
         const grid = document.getElementById("dashboardsGrid");
         grid.innerHTML = "";
+
+        if (availableTypes.length === 0) {
+          // Aucun dashboard disponible
+          grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+              <div style="font-size: 3rem; margin-bottom: 20px;">⚠️</div>
+              <h3 style="color: #e74c3c; margin-bottom: 10px;">Aucun dashboard disponible</h3>
+              <p style="color: #666;">Votre compte n'a accès à aucun dashboard pour le moment.</p>
+              <p style="color: #666;">Contactez l'administrateur pour plus d'informations.</p>
+            </div>
+          `;
+          return;
+        }
 
         availableTypes.forEach((type) => {
           const config = dashboardConfigs[type];
@@ -221,11 +250,16 @@
               <div class="dashboard-description">${config.description}</div>
             `;
             card.addEventListener("click", () => {
+              console.log(`Redirecting to ${type} dashboard:`, config.url);
               window.location.href = config.url;
             });
             grid.appendChild(card);
+          } else {
+            console.warn(`Dashboard config not found for type: ${type}`);
           }
         });
+
+        console.log(`Created ${availableTypes.length} dashboard cards`);
       }
 
       // Charger les données au chargement de la page

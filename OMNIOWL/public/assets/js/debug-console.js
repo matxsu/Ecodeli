@@ -392,6 +392,81 @@ class EcoDeliDebugConsole {
 
       this.log("🎯 Diagnostic terminé!", "success");
     };
+
+    window.testUserAPI = async (userId) => {
+      if (!userId) userId = 1; // Ahmed par défaut
+      this.log(`👤 Test API User ID: ${userId}`, "api");
+      try {
+        const response = await fetch(`${this.apiBaseUrl}/users/${userId}`);
+        const data = await response.json();
+        this.log(`✅ User API: ${response.status}`, response.ok ? "success" : "warning");
+
+        if (data.status === "success" && data.data) {
+          this.log(`📋 Données utilisateur:`, "info");
+          this.log(`   Nom: ${data.data.prenom} ${data.data.nom}`, "info");
+          this.log(`   Email: ${data.data.email}`, "info");
+          this.log(`   Dashboards disponibles:`, "info");
+
+          if (data.data.available_dashboards) {
+            Object.entries(data.data.available_dashboards).forEach(([type, available]) => {
+              this.log(
+                `   • ${type}: ${available ? "✅" : "❌"}`,
+                available ? "success" : "warning"
+              );
+            });
+          }
+
+          this.log(
+            `   Types actifs: [${data.data.available_types?.join(", ") || "aucun"}]`,
+            "info"
+          );
+        }
+
+        return data;
+      } catch (error) {
+        this.log(`❌ Erreur User API: ${error.message}`, "error");
+        return { error: error.message };
+      }
+    };
+
+    window.testDashboardFlow = async () => {
+      this.log("🎯 Test complet du flux dashboard", "api");
+
+      try {
+        // 1. Test login Ahmed
+        this.log("1️⃣ Test login Ahmed...", "info");
+        const loginResult = await testLogin("mr.elattar.hicham@gmail.com", "azerty");
+
+        if (loginResult.status !== "success") {
+          this.log("❌ Login échoué, arrêt du test", "error");
+          return;
+        }
+
+        // 2. Test récupération données user via API
+        this.log("2️⃣ Test récupération données utilisateur...", "info");
+        const userResult = await testUserAPI(1);
+
+        if (userResult.status !== "success") {
+          this.log("❌ Récupération user échouée, arrêt du test", "error");
+          return;
+        }
+
+        // 3. Simulation stockage sessionStorage
+        this.log("3️⃣ Simulation stockage sessionStorage...", "info");
+        sessionStorage.setItem("userData", JSON.stringify(userResult.data));
+        this.log("✅ Données stockées dans sessionStorage", "success");
+
+        // 4. Affichage données pour vérification
+        this.log("4️⃣ Données finales pour dashboard:", "info");
+        this.log(`Types disponibles: [${userResult.data.available_types?.join(", ")}]`, "success");
+
+        this.log("🎉 Test complet terminé avec succès!", "success");
+        return userResult.data;
+      } catch (error) {
+        this.log(`❌ Erreur test dashboard: ${error.message}`, "error");
+        return { error: error.message };
+      }
+    };
   }
 }
 
