@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sélection Dashboard - EcoDeli</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .selection-container {
+        background: white;
+        border-radius: 25px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+        max-width: 800px;
+        width: 100%;
+      }
+      .welcome-title {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: bold;
+      }
+      .welcome-subtitle {
+        color: #666;
+        font-size: 1.2rem;
+        margin-bottom: 40px;
+      }
+      .user-info {
+        background: #f8f9ff;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+      }
+      .user-name {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+      .user-email {
+        color: #666;
+        font-size: 0.9rem;
+      }
+      .dashboards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+      }
+      .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px 20px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border: 3px solid transparent;
+        cursor: pointer;
+      }
+      .dashboard-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      }
+      .dashboard-card.particulier {
+        border-color: #667eea;
+      }
+      .dashboard-card.particulier:hover {
+        background: linear-gradient(135deg, #f8f9ff, #eef2ff);
+      }
+      .dashboard-card.livreur {
+        border-color: #11998e;
+      }
+      .dashboard-card.livreur:hover {
+        background: linear-gradient(135deg, #f0fffe, #e8f5f3);
+      }
+      .dashboard-card.prestataire {
+        border-color: #ff7b54;
+      }
+      .dashboard-card.prestataire:hover {
+        background: linear-gradient(135deg, #fff8f5, #fff0e6);
+      }
+      .dashboard-card.commercant {
+        border-color: #8e44ad;
+      }
+      .dashboard-card.commercant:hover {
+        background: linear-gradient(135deg, #f8f5ff, #f0ebff);
+      }
+      .dashboard-card.admin {
+        border-color: #e74c3c;
+      }
+      .dashboard-card.admin:hover {
+        background: linear-gradient(135deg, #fff5f5, #ffebeb);
+      }
+      .dashboard-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+      }
+      .dashboard-title {
+        font-size: 1.4rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #333;
+      }
+      .dashboard-description {
+        color: #666;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      .logout-link {
+        display: inline-block;
+        margin-top: 30px;
+        color: #666;
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 10px 20px;
+        border: 1px solid #ddd;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+      }
+      .logout-link:hover {
+        background: #f8f9fa;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="selection-container">
+      <div class="welcome-title">Bienvenue sur EcoDeli !</div>
+      <div class="welcome-subtitle">Choisissez le dashboard que vous souhaitez utiliser</div>
+
+      <div class="user-info">
+        <div class="user-name" id="userName">Utilisateur</div>
+        <div class="user-email" id="userEmail">email@example.com</div>
+      </div>
+
+      <div class="dashboards-grid" id="dashboardsGrid">
+        <!-- Les cartes de dashboard seront ajoutées dynamiquement par JavaScript -->
+      </div>
+
+      <a href="/" class="logout-link">🚪 Se déconnecter</a>
+    </div>
+
+    <script>
+      // Configuration des types de dashboard
+      const dashboardConfigs = {
+        particulier: {
+          icon: "🏠",
+          title: "Dashboard Particulier",
+          description: "Gérez vos annonces, livraisons et prestations en toute simplicité",
+          url: "/assets/pages/login_particulier_success.html",
+        },
+        livreur: {
+          icon: "🚚",
+          title: "Dashboard Livreur",
+          description: "Gérez vos tournées et optimisez vos revenus de livraison",
+          url: "/assets/pages/login_livreur_success.html",
+        },
+        prestataire: {
+          icon: "🔧",
+          title: "Dashboard Prestataire",
+          description: "Gérez vos prestations et développez votre activité de service",
+          url: "/assets/pages/login_prestataire_success.html",
+        },
+        commercant: {
+          icon: "🏪",
+          title: "Dashboard Commerçant",
+          description: "Gérez vos produits, commandes et développez votre business",
+          url: "/assets/pages/login_commercant_success.html",
+        },
+        admin: {
+          icon: "⚙️",
+          title: "Dashboard Administrateur",
+          description: "Contrôlez et supervisez l'ensemble de la plateforme",
+          url: "/assets/pages/login_admin_success.html",
+        },
+      };
+
+      // Récupérer les données utilisateur depuis sessionStorage
+      function loadUserData() {
+        const userData = sessionStorage.getItem("userData");
+        if (userData) {
+          const user = JSON.parse(userData);
+          document.getElementById("userName").textContent = `${user.prenom} ${user.nom}`;
+          document.getElementById("userEmail").textContent = user.email;
+
+          // Créer les cartes de dashboard disponibles
+          const availableTypes = user.available_types || ["particulier"];
+          createDashboardCards(availableTypes);
+        } else {
+          // Rediriger vers la page de connexion si pas de données utilisateur
+          window.location.href = "/";
+        }
+      }
+
+      // Créer les cartes de dashboard
+      function createDashboardCards(availableTypes) {
+        const grid = document.getElementById("dashboardsGrid");
+        grid.innerHTML = "";
+
+        availableTypes.forEach((type) => {
+          const config = dashboardConfigs[type];
+          if (config) {
+            const card = document.createElement("div");
+            card.className = `dashboard-card ${type}`;
+            card.innerHTML = `
+              <div class="dashboard-icon">${config.icon}</div>
+              <div class="dashboard-title">${config.title}</div>
+              <div class="dashboard-description">${config.description}</div>
+            `;
+            card.addEventListener("click", () => {
+              window.location.href = config.url;
+            });
+            grid.appendChild(card);
+          }
+        });
+      }
+
+      // Charger les données au chargement de la page
+      window.addEventListener("load", loadUserData);
+    </script>
+  </body>
+</html>

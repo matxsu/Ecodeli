@@ -4,7 +4,40 @@ This document describes the REST API endpoints available for the EcoDeli CrowdSh
 
 ## Authentication
 
-_Authentication endpoints will be implemented in future updates._
+### Login
+
+- **URL**: `/api/auth/login`
+- **Method**: `POST`
+- **Request Body**:
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "userpassword"
+  }
+  ```
+- **Success Response**: User information with all available account types
+  ```json
+  {
+    "status": "success",
+    "message": "Login successful",
+    "data": {
+      "user": {
+        "id": 1,
+        "email": "user@example.com",
+        "nom": "Doe",
+        "prenom": "John",
+        "available_types": ["particulier", "livreur"]
+      }
+    }
+  }
+  ```
+- **Error Response**:
+  ```json
+  {
+    "status": "error",
+    "message": "Invalid credentials"
+  }
+  ```
 
 ## Users API
 
@@ -145,12 +178,12 @@ _Authentication endpoints will be implemented in future updates._
 
 ```json
 {
-	"id": 1,
-	"email": "user@example.com",
-	"nom": "Doe",
-	"prenom": "John",
-	"date_naissance": "1990-01-01",
-	"date_creation_compte": "2023-01-01T12:00:00+00:00"
+  "id": 1,
+  "email": "user@example.com",
+  "nom": "Doe",
+  "prenom": "John",
+  "date_naissance": "1990-01-01",
+  "date_creation_compte": "2023-01-01T12:00:00+00:00"
 }
 ```
 
@@ -158,16 +191,16 @@ _Authentication endpoints will be implemented in future updates._
 
 ```json
 {
-	"id": 1,
-	"titre": "Livraison de colis",
-	"description": "Livraison d'un petit colis",
-	"prix": 15.5,
-	"timestamp_upload": "2023-05-01T12:00:00+00:00",
-	"date_heure_debut_intervalle": "2023-05-02T10:00:00+00:00",
-	"date_heure_fin_intervalle": "2023-05-02T18:00:00+00:00",
-	"statut": "ACTIVE",
-	"auteur": { "id": 1, "nom": "Doe", "prenom": "John" },
-	"lieu_depart_connu": { "id": 1, "adresse": "123 Rue Example" }
+  "id": 1,
+  "titre": "Livraison de colis",
+  "description": "Livraison d'un petit colis",
+  "prix": 15.5,
+  "timestamp_upload": "2023-05-01T12:00:00+00:00",
+  "date_heure_debut_intervalle": "2023-05-02T10:00:00+00:00",
+  "date_heure_fin_intervalle": "2023-05-02T18:00:00+00:00",
+  "statut": "ACTIVE",
+  "auteur": { "id": 1, "nom": "Doe", "prenom": "John" },
+  "lieu_depart_connu": { "id": 1, "adresse": "123 Rue Example" }
 }
 ```
 
@@ -175,11 +208,11 @@ _Authentication endpoints will be implemented in future updates._
 
 ```json
 {
-	"id": 1,
-	"statut": "EN_COURS",
-	"date_prise_en_charge": "2023-05-02T12:00:00+00:00",
-	"date_livraison": null,
-	"annonce_livraison": { "id": 1 },
-	"livreur": { "id": 1, "nom": "Doe", "prenom": "John" }
+  "id": 1,
+  "statut": "EN_COURS",
+  "date_prise_en_charge": "2023-05-02T12:00:00+00:00",
+  "date_livraison": null,
+  "annonce_livraison": { "id": 1 },
+  "livreur": { "id": 1, "nom": "Doe", "prenom": "John" }
 }
 ```

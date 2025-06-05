@@ -6,14 +6,86 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+define('ROOT_SERVER', 'http://localhost:727');
 
 class HomeController extends AbstractController
 {
+	private HttpClientInterface $httpClient;
+
+	public function __construct(HttpClientInterface $httpClient)
+	{
+		$this->httpClient = $httpClient;
+	}
+
 	#[Route('/', name: 'home')]
 	function index(): Response
 	{
 		return $this->render('home/index.html.twig', [
 			'controller_name' => 'HomeController',
+		]);
+	}
+
+	#[Route('/login', name: 'login_process', methods: ['POST'])]
+	function login(Request $request): Response
+	{
+		$email = $request->request->get('email');
+		$password = $request->request->get('password');
+
+		if (!$email || !$password) {
+			$this->addFlash('error', 'Email et mot de passe requis');
+			return $this->redirectToRoute('home');
+		}
+
+		try {
+			// Call our API to authenticate
+			$response = $this->httpClient->request('POST', ROOT_SERVER . '/api/auth/login', [
+				'json' => [
+					'email' => $email,
+					'password' => $password,
+				],
+			]);
+
+			$data = $response->toArray();
+
+			if ($data['status'] === 'success') {
+				// Store user information in session
+				$session = $request->getSession();
+				$userData = $data['data']['user'];
+				$session->set('user_id', $userData['id']);
+				$session->set('user_email', $userData['email']);
+				$session->set('user_name', $userData['prenom'] . ' ' . $userData['nom']);
+				$session->set('user_available_types', $userData['available_types']);
+
+				// Store user data as JSON for JavaScript access
+				$userDataJson = json_encode($userData);
+				$session->set('user_data_json', $userDataJson);
+
+				// Redirect to dashboard redirect page
+				return $this->redirectToRoute('dashboard_redirect');
+			} else {
+				$this->addFlash('error', $data['message'] ?? 'Erreur de connexion');
+				return $this->redirectToRoute('home');
+			}
+		} catch (\Exception $e) {
+			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
+			return $this->redirectToRoute('home');
+		}
+	}
+
+	#[Route('/dashboard-redirect', name: 'dashboard_redirect')]
+	function dashboardRedirect(Request $request): Response
+	{
+		$session = $request->getSession();
+		$userDataJson = $session->get('user_data_json');
+
+		if (!$userDataJson) {
+			return $this->redirectToRoute('home');
+		}
+
+		return $this->render('dashboard/redirect.html.twig', [
+			'user_data' => $userDataJson
 		]);
 	}
 }

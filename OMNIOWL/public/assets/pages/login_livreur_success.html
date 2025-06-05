@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Livreur - EcoDeli</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .dashboard-container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 600px;
+        width: 90%;
+      }
+      .dashboard-title {
+        color: #11998e;
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: bold;
+      }
+      .dashboard-subtitle {
+        color: #666;
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+      }
+      .welcome-text {
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+      }
+      .feature-card {
+        background: #f0fffe;
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px solid #11998e;
+      }
+      .feature-title {
+        color: #11998e;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .stats-bar {
+        background: #e8f5f3;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-around;
+      }
+      .stat-item {
+        text-align: center;
+      }
+      .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #11998e;
+      }
+      .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <div class="dashboard-title">🚚 Dashboard Livreur</div>
+      <div class="welcome-text">Prêt pour vos livraisons !</div>
+      <div class="dashboard-subtitle">Gérez vos tournées et optimisez vos revenus</div>
+
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-number">0</div>
+          <div class="stat-label">Livraisons en cours</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">4.8</div>
+          <div class="stat-label">Note moyenne</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">0€</div>
+          <div class="stat-label">Revenus du mois</div>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-title">📋 Annonces Disponibles</div>
+          <p>Consultez et acceptez les nouvelles demandes de livraison</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">🗺️ Mes Tournées</div>
+          <p>Planifiez et optimisez vos itinéraires de livraison</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">📊 Mes Statistiques</div>
+          <p>Suivez vos performances et revenus</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">⚙️ Paramètres Véhicule</div>
+          <p>Gérez les informations de votre véhicule</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Prestataire - EcoDeli</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #ff7b54 0%, #ffb74d 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .dashboard-container {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 600px;
+        width: 90%;
+      }
+      .dashboard-title {
+        color: #ff7b54;
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: bold;
+      }
+      .dashboard-subtitle {
+        color: #666;
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+      }
+      .welcome-text {
+        background: linear-gradient(135deg, #ff7b54, #ffb74d);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+      }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+      }
+      .feature-card {
+        background: #fff8f5;
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px solid #ff7b54;
+      }
+      .feature-title {
+        color: #ff7b54;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .skills-section {
+        background: #fff0e6;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+      }
+      .skills-title {
+        color: #ff7b54;
+        font-weight: bold;
+        margin-bottom: 15px;
+      }
+      .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+      .skill-tag {
+        background: #ff7b54;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <div class="dashboard-title">🔧 Dashboard Prestataire</div>
+      <div class="welcome-text">Vos services à portée de main !</div>
+      <div class="dashboard-subtitle">Gérez vos prestations et développez votre activité</div>
+
+      <div class="skills-section">
+        <div class="skills-title">Vos Spécialités</div>
+        <div class="skill-tags">
+          <div class="skill-tag">Ménage</div>
+          <div class="skill-tag">Jardinage</div>
+          <div class="skill-tag">Bricolage</div>
+          <div class="skill-tag">Cours particuliers</div>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-title">🎯 Missions Disponibles</div>
+          <p>Découvrez les nouvelles demandes de prestations</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">📅 Mon Planning</div>
+          <p>Organisez vos rendez-vous et disponibilités</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">💼 Mes Prestations</div>
+          <p>Suivez l'avancement de vos missions en cours</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-title">🏆 Mon Profil</div>
+          <p>Gérez vos compétences et tarifs</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
