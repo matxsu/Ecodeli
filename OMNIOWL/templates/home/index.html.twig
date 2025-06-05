@@ -1,9 +1,11 @@
 {% extends 'base.html.twig' %}
 
 {# {% block title %}Hello HomeController!{% endblock %} #}
-
-{% block body %}
+{% block stylesheets %}
 	<style>
+		body {
+			background-color: #f8f9fa;
+		}
 		.example-wrapper {
 			margin: 1em auto;
 			max-width: 800px;
@@ -100,6 +102,9 @@
 			border-color: #c3e6cb;
 		}
 	</style>
+{% endblock %}
+
+{% block body %}
 
 	<div class="example-wrapper">
 		<h1>EcoDeli !</h1>
