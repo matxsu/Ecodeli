@@ -3,7 +3,9 @@
 namespace App\Controller\Api;
 
 use App\Entity\COMPTE;
+use App\Entity\PARTICULIER;
 use App\Repository\COMPTERepository;
+use App\Service\ApiLoggerService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,15 +20,18 @@ class UserApiController extends AbstractController
 	private $serializer;
 	private $entityManager;
 	private $compteRepository;
+	private $apiLogger;
 
 	public function __construct(
 		SerializerInterface $serializer,
 		EntityManagerInterface $entityManager,
-		COMPTERepository $compteRepository
+		COMPTERepository $compteRepository,
+		ApiLoggerService $apiLogger
 	) {
 		$this->serializer = $serializer;
 		$this->entityManager = $entityManager;
 		$this->compteRepository = $compteRepository;
+		$this->apiLogger = $apiLogger;
 	}
 
 	#[Route('', name: 'api_users_index', methods: ['GET'])]
@@ -74,13 +79,88 @@ class UserApiController extends AbstractController
 			'prenom' => $user->getPrenom(),
 			'date_naissance' => $user->getDateNaissance()?->format('Y-m-d'),
 			'date_creation_compte' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
+			'id_stripe' => $user->getIdStripe(),
 			'available_dashboards' => $availableDashboards,
 			'available_types' => array_keys(array_filter($availableDashboards))
 		];
 
+		// Add specific type information if available
+		if ($user->getParticulier()) {
+			$userData['particulier'] = [
+				'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
+				'code_postal' => $user->getParticulier()->getCodePostal()
+			];
+		}
+
+		if ($user->getLivreur()) {
+			$userData['livreur'] = [
+				'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
+				'numero_permis' => $user->getLivreur()->getNumeroPermis()
+			];
+		}
+
+		if ($user->getPrestataire()) {
+			$userData['prestataire'] = [
+				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
+			];
+		}
+
+		if ($user->getCommercant()) {
+			$userData['commercant'] = [
+				'nom_societe' => $user->getCommercant()->getNomSociete(),
+				'siren' => $user->getCommercant()->getSIREN()
+			];
+		}
+
 		return $this->json([
 			'status' => 'success',
 			'data' => $userData,
+		], Response::HTTP_OK);
+	}
+
+	#[Route('/{id}/profile', name: 'api_users_profile', methods: ['GET'])]
+	public function getProfile(int $id): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'User not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Ensure user has a PARTICULIER entity (create if doesn't exist)
+		if (!$user->getParticulier()) {
+			$particulier = new PARTICULIER();
+			$particulier->setCompte($user);
+			$user->setParticulier($particulier);
+			$this->entityManager->persist($particulier);
+			$this->entityManager->flush();
+		}
+
+		// Profile-specific data (more detailed than the basic show endpoint)
+		$profileData = [
+			'id' => $user->getId(),
+			'email' => $user->getEmail(),
+			'nom' => $user->getNom(),
+			'prenom' => $user->getPrenom(),
+			'date_naissance' => $user->getDateNaissance()?->format('Y-m-d'),
+			'date_creation_compte' => $user->getDateCreationCompte()?->format('d/m/Y à H:i'),
+			'id_stripe' => $user->getIdStripe(),
+			'membre_depuis' => $user->getDateCreationCompte() ?
+				$user->getDateCreationCompte()->diff(new \DateTime())->days . ' jours' : 'N/A'
+		];
+
+		// Add particulier specific data (now guaranteed to exist)
+		$profileData['particulier'] = [
+			'ville_habituelle' => $user->getParticulier()->getVilleHabituelle() ?? '',
+			'code_postal' => $user->getParticulier()->getCodePostal() ?? ''
+		];
+
+		return $this->json([
+			'status' => 'success',
+			'data' => $profileData,
 		], Response::HTTP_OK);
 	}
 
@@ -112,6 +192,14 @@ class UserApiController extends AbstractController
 			$this->entityManager->persist($user);
 			$this->entityManager->flush();
 
+			// Log the creation
+			$this->apiLogger->logCreate('USERS', $user->getId(), $user, [
+				'email' => $data['email'],
+				'nom' => $data['nom'],
+				'prenom' => $data['prenom'],
+				'date_naissance' => $data['date_naissance']
+			]);
+
 			return $this->json([
 				'status' => 'success',
 				'message' => 'User created successfully',
@@ -139,35 +227,109 @@ class UserApiController extends AbstractController
 
 		$data = json_decode($request->getContent(), true);
 
+		// Store old data for logging
+		$oldData = [
+			'email' => $user->getEmail(),
+			'nom' => $user->getNom(),
+			'prenom' => $user->getPrenom(),
+			'date_naissance' => $user->getDateNaissance()?->format('Y-m-d')
+		];
+
 		try {
+			$hasChanges = false;
+
 			// Update only provided fields
-			if (isset($data['email'])) {
+			if (isset($data['email']) && $data['email'] !== $user->getEmail()) {
 				$user->setEmail($data['email']);
+				$hasChanges = true;
 			}
 
-			if (isset($data['nom'])) {
+			if (isset($data['nom']) && $data['nom'] !== $user->getNom()) {
 				$user->setNom($data['nom']);
+				$hasChanges = true;
 			}
 
-			if (isset($data['prenom'])) {
+			if (isset($data['prenom']) && $data['prenom'] !== $user->getPrenom()) {
 				$user->setPrenom($data['prenom']);
+				$hasChanges = true;
 			}
 
 			if (isset($data['date_naissance'])) {
-				$user->setDateNaissance(new \DateTime($data['date_naissance']));
+				$newDate = new \DateTime($data['date_naissance']);
+				if ($newDate != $user->getDateNaissance()) {
+					$user->setDateNaissance($newDate);
+					$hasChanges = true;
+				}
 			}
 
 			if (isset($data['passwd'])) {
 				$user->setPasswdHash(password_hash($data['passwd'], PASSWORD_DEFAULT));
+				$hasChanges = true;
 			}
 
-			$this->entityManager->flush();
+			// Update particulier specific data if provided
+			if (isset($data['particulier'])) {
+				// Ensure user has a PARTICULIER entity (create if doesn't exist)
+				if (!$user->getParticulier()) {
+					$particulier = new PARTICULIER();
+					$particulier->setCompte($user);
+					$user->setParticulier($particulier);
+					$this->entityManager->persist($particulier);
+					$hasChanges = true;
+				}
 
-			return $this->json([
-				'status' => 'success',
-				'message' => 'User updated successfully',
-				'data' => $user,
-			], Response::HTTP_OK, [], ['groups' => 'user:read']);
+				$particulier = $user->getParticulier();
+
+				if (isset($data['particulier']['ville_habituelle'])) {
+					$newVille = $data['particulier']['ville_habituelle'];
+					if ($newVille !== $particulier->getVilleHabituelle()) {
+						$particulier->setVilleHabituelle($newVille);
+						$hasChanges = true;
+					}
+				}
+
+				if (isset($data['particulier']['code_postal'])) {
+					$newCodePostal = $data['particulier']['code_postal'];
+					if ($newCodePostal !== $particulier->getCodePostal()) {
+						$particulier->setCodePostal($newCodePostal);
+						$hasChanges = true;
+					}
+				}
+			}
+
+			if ($hasChanges) {
+				$this->entityManager->flush();
+
+				// Store new data for logging
+				$newData = [
+					'email' => $user->getEmail(),
+					'nom' => $user->getNom(),
+					'prenom' => $user->getPrenom(),
+					'date_naissance' => $user->getDateNaissance()?->format('Y-m-d')
+				];
+
+				if ($user->getParticulier()) {
+					$newData['particulier'] = [
+						'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
+						'code_postal' => $user->getParticulier()->getCodePostal()
+					];
+				}
+
+				// Log the update
+				$this->apiLogger->logUpdate('USERS', $user->getId(), $user, $oldData, $newData);
+
+				return $this->json([
+					'status' => 'success',
+					'message' => 'User updated successfully',
+					'data' => $user,
+				], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			} else {
+				return $this->json([
+					'status' => 'success',
+					'message' => 'No changes detected',
+					'data' => $user,
+				], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			}
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
@@ -188,12 +350,31 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		$this->entityManager->remove($user);
-		$this->entityManager->flush();
+		// Store data for logging before deletion
+		$deletedData = [
+			'email' => $user->getEmail(),
+			'nom' => $user->getNom(),
+			'prenom' => $user->getPrenom(),
+			'date_naissance' => $user->getDateNaissance()?->format('Y-m-d'),
+			'date_creation_compte' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s')
+		];
 
-		return $this->json([
-			'status' => 'success',
-			'message' => 'User deleted successfully',
-		], Response::HTTP_OK);
+		try {
+			// Log the deletion before actually deleting
+			$this->apiLogger->logDelete('USERS', $user->getId(), $user, $deletedData);
+
+			$this->entityManager->remove($user);
+			$this->entityManager->flush();
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'User deleted successfully',
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Error deleting user: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 }
