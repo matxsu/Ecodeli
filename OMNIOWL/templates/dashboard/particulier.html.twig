@@ -418,22 +418,34 @@
 		<div class="card">
 			<h2 class="card-title">⚡ Actions Rapides</h2>
 			<div class="features-grid">
-				<div class="feature-card" onclick="navigateToSection('annonces')">
+				<div class="feature-card" onclick="window.location.href='{{ path('annonces_list') }}'">
 					<div class="feature-icon">📦</div>
 					<div class="feature-title">Mes Annonces</div>
-					<div class="feature-description">Créer et gérer vos demandes de livraisons</div>
+					<div class="feature-description">Gérer toutes mes annonces (livraisons, prestations, trajets)</div>
 				</div>
 
-				<div class="feature-card" onclick="navigateToSection('commandes')">
+				<div class="feature-card" onclick="window.location.href='{{ path('annonces_create') }}'">
+					<div class="feature-icon">➕</div>
+					<div class="feature-title">Nouvelle Annonce</div>
+					<div class="feature-description">Créer une nouvelle demande de service</div>
+				</div>
+
+				<div class="feature-card" onclick="navigateToSection('livraisons')">
 					<div class="feature-icon">🚚</div>
-					<div class="feature-title">Mes Commandes</div>
-					<div class="feature-description">Suivre l'état de vos livraisons</div>
+					<div class="feature-title">Livraisons</div>
+					<div class="feature-description">Suivre vos livraisons en cours</div>
 				</div>
 
-				<div class="feature-card" onclick="navigateToSection('evaluations')">
-					<div class="feature-icon">⭐</div>
-					<div class="feature-title">Mes Évaluations</div>
-					<div class="feature-description">Consulter vos notes et commentaires</div>
+				<div class="feature-card" onclick="navigateToSection('prestations')">
+					<div class="feature-icon">🔧</div>
+					<div class="feature-title">Prestations</div>
+					<div class="feature-description">Vos demandes de services et interventions</div>
+				</div>
+
+				<div class="feature-card" onclick="navigateToSection('trajets')">
+					<div class="feature-icon">🚗</div>
+					<div class="feature-title">Trajets</div>
+					<div class="feature-description">Vos demandes de transport privé</div>
 				</div>
 
 				<div class="feature-card" onclick="navigateToSection('paiements')">

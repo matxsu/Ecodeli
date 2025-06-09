@@ -1,0 +1,550 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	{{ annonce.titre }}
+	- EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.container {
+		max-width: 1000px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 20px 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 5px;
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn-danger {
+		background: var(--error-color);
+		color: white;
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.annonce-container {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		margin-bottom: 30px;
+	}
+
+	.annonce-header {
+		border-bottom: 2px solid var(--border-color);
+		padding-bottom: 20px;
+		margin-bottom: 30px;
+	}
+
+	.annonce-title {
+		font-size: 2.2rem;
+		font-weight: bold;
+		color: var(--primary-color);
+		margin-bottom: 15px;
+	}
+
+	.annonce-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 20px;
+		align-items: center;
+	}
+
+	.meta-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 15px;
+		border-radius: 20px;
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.type-livraison {
+		background: #d4edda;
+		color: #155724;
+	}
+
+	.type-prestation {
+		background: #fff3cd;
+		color: #856404;
+	}
+
+	.type-trajet {
+		background: #cce5ff;
+		color: #004085;
+	}
+
+	.status-active {
+		background: #d4edda;
+		color: #155724;
+	}
+
+	.status-archivee {
+		background: #f8d7da;
+		color: #721c24;
+	}
+
+	.price-badge {
+		background: var(--primary-color);
+		color: white;
+		font-size: 1.2rem;
+		font-weight: bold;
+		padding: 10px 20px;
+	}
+
+	.annonce-content {
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		gap: 30px;
+	}
+
+	.details-section {
+		background: var(--background-light);
+		border-radius: 12px;
+		padding: 25px;
+		margin-bottom: 20px;
+	}
+
+	.section-title {
+		color: var(--primary-color);
+		font-size: 1.3rem;
+		font-weight: bold;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.details-grid {
+		display: grid;
+		gap: 15px;
+	}
+
+	.detail-item {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 12px 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.detail-item:last-child {
+		border-bottom: none;
+	}
+
+	.detail-label {
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.detail-value {
+		color: var(--text-muted);
+		text-align: right;
+	}
+
+	.description-section {
+		grid-column: 1 / -1;
+	}
+
+	.description-text {
+		line-height: 1.6;
+		color: var(--text-dark);
+		background: white;
+		padding: 20px;
+		border-radius: 8px;
+		border-left: 4px solid var(--primary-color);
+	}
+
+	.actions-sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: 15px;
+	}
+
+	.action-card {
+		background: var(--background-light);
+		border-radius: 12px;
+		padding: 20px;
+		text-align: center;
+	}
+
+	.action-card h3 {
+		color: var(--primary-color);
+		margin-bottom: 15px;
+	}
+
+	.timeline-section {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.timeline-item {
+		display: flex;
+		align-items: center;
+		gap: 15px;
+		padding: 15px 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.timeline-item:last-child {
+		border-bottom: none;
+	}
+
+	.timeline-icon {
+		background: var(--primary-color);
+		color: white;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.2rem;
+	}
+
+	.timeline-content {
+		flex: 1;
+	}
+
+	.timeline-title {
+		font-weight: bold;
+		color: var(--text-dark);
+		margin-bottom: 5px;
+	}
+
+	.timeline-date {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+
+	@media(max-width: 768px) {
+		.header {
+			flex-direction: column;
+			gap: 15px;
+			text-align: center;
+		}
+
+		.annonce-content {
+			grid-template-columns: 1fr;
+		}
+
+		.annonce-meta {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.actions-sidebar {
+			order: -1;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="container">
+	<!-- Header -->
+	<div class="header">
+		<div>
+			<h1>📄 Détails de l'annonce</h1>
+			<p>Consultez et gérez votre annonce</p>
+		</div>
+		<div style="display: flex; gap: 15px;">
+			<a href="{{ path('annonces_list') }}" class="btn btn-secondary">
+				← Retour aux annonces
+			</a>
+			<a href="{{ path('annonces_create') }}" class="btn btn-primary">
+				➕ Nouvelle annonce
+			</a>
+		</div>
+	</div>
+
+	<!-- Annonce Details -->
+	<div class="annonce-container">
+		<div class="annonce-header">
+			<h1 class="annonce-title">{{ annonce.titre }}</h1>
+			<div class="annonce-meta">
+				{% if annonce.annonceLivraison %}
+					<span class="meta-badge type-livraison">🚚 Livraison</span>
+				{% elseif annonce.annoncePrestataire %}
+					<span class="meta-badge type-prestation">🔧 Prestation</span>
+				{% elseif annonce.annonceTrajet %}
+					<span class="meta-badge type-trajet">🚗 Trajet</span>
+				{% endif %}
+
+				<span class="meta-badge status-{{ annonce.statut.value }}">
+					{{ annonce.statut.value|upper }}
+				</span>
+
+				<span class="meta-badge price-badge">{{ annonce.prix }}€</span>
+			</div>
+		</div>
+
+		<div
+			class="annonce-content">
+			<!-- Main Details -->
+			<div>
+				<!-- General Information -->
+				<div class="details-section">
+					<h3 class="section-title">📋 Informations générales</h3>
+					<div class="details-grid">
+						<div class="detail-item">
+							<span class="detail-label">Date de création</span>
+							<span class="detail-value">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Date/heure souhaitée</span>
+							<span class="detail-value">{{ annonce.dateHeureDebutIntervalle|date('d/m/Y à H:i') }}</span>
+						</div>
+						{% if annonce.dateHeureFinIntervalle %}
+							<div class="detail-item">
+								<span class="detail-label">Fin prévue</span>
+								<span class="detail-value">{{ annonce.dateHeureFinIntervalle|date('d/m/Y à H:i') }}</span>
+							</div>
+						{% endif %}
+						<div class="detail-item">
+							<span class="detail-label">Lieu de départ</span>
+							<span class="detail-value">{{ annonce.lieuDepartConnu.ville }},
+								{{ annonce.lieuDepartConnu.nomRue }}
+								{{ annonce.lieuDepartConnu.numRue }}</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Specific Details -->
+				{% if annonce.annonceLivraison %}
+					<div class="details-section">
+						<h3 class="section-title">🚚 Détails de la livraison</h3>
+						<div class="details-grid">
+							<div class="detail-item">
+								<span class="detail-label">Destination</span>
+								<span class="detail-value">{{ annonce.annonceLivraison.lieuArrivee.ville }},
+									{{ annonce.annonceLivraison.lieuArrivee.nomRue }}
+									{{ annonce.annonceLivraison.lieuArrivee.numRue }}</span>
+							</div>
+							<div class="detail-item">
+								<span class="detail-label">Colis</span>
+								<span class="detail-value">{{ annonce.annonceLivraison.colis.nom }}
+									({{ annonce.annonceLivraison.colis.poids }}kg)</span>
+							</div>
+							<div class="detail-item">
+								<span class="detail-label">Dimensions</span>
+								<span class="detail-value">{{ annonce.annonceLivraison.colis.longueur }}×{{ annonce.annonceLivraison.colis.largeur }}×{{ annonce.annonceLivraison.colis.hauteur }}
+									cm</span>
+							</div>
+							{% if annonce.annonceLivraison.colis.fragile %}
+								<div class="detail-item">
+									<span class="detail-label">Fragile</span>
+									<span class="detail-value">⚠️ Oui</span>
+								</div>
+							{% endif %}
+						</div>
+					</div>
+				{% elseif annonce.annoncePrestataire %}
+					<div class="details-section">
+						<h3 class="section-title">🔧 Détails de la prestation</h3>
+						<div class="details-grid">
+							<div class="detail-item">
+								<span class="detail-label">Type de prestation</span>
+								<span class="detail-value">{{ annonce.annoncePrestataire.typePresta.nom }}</span>
+							</div>
+							<div class="detail-item">
+								<span class="detail-label">Description du type</span>
+								<span class="detail-value">{{ annonce.annoncePrestataire.typePresta.description }}</span>
+							</div>
+						</div>
+					</div>
+				{% elseif annonce.annonceTrajet %}
+					<div class="details-section">
+						<h3 class="section-title">🚗 Détails du trajet</h3>
+						<div class="details-grid">
+							<div class="detail-item">
+								<span class="detail-label">Destination</span>
+								<span class="detail-value">{{ annonce.annonceTrajet.lieuDestination.ville }},
+									{{ annonce.annonceTrajet.lieuDestination.nomRue }}
+									{{ annonce.annonceTrajet.lieuDestination.numRue }}</span>
+							</div>
+							<div class="detail-item">
+								<span class="detail-label">Nombre de passagers</span>
+								<span class="detail-value">{{ annonce.annonceTrajet.nombrePassager }}
+									personne(s)</span>
+							</div>
+						</div>
+					</div>
+				{% endif %}
+
+				<!-- Description -->
+				{% if annonce.description %}
+					<div class="details-section description-section">
+						<h3 class="section-title">📝 Description</h3>
+						<div class="description-text">
+							{{ annonce.description|nl2br }}
+						</div>
+					</div>
+				{% endif %}
+			</div>
+
+			<!-- Actions Sidebar -->
+			<div class="actions-sidebar">
+				<div class="action-card">
+					<h3>⚡ Actions rapides</h3>
+					<div style="display: flex; flex-direction: column; gap: 10px;">
+						<button class="btn btn-primary" style="width: 100%;">
+							✏️ Modifier
+						</button>
+						<button class="btn btn-danger" style="width: 100%;" onclick="deleteAnnonce({{ annonce.id }})">
+							🗑️ Supprimer
+						</button>
+					</div>
+				</div>
+
+				<div class="action-card">
+					<h3>📊 Statistiques</h3>
+					<div class="details-grid">
+						<div class="detail-item">
+							<span class="detail-label">Vues</span>
+							<span class="detail-value">-</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Candidatures</span>
+							<span class="detail-value">-</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="action-card">
+					<h3>💬 Contact</h3>
+					<p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">
+						Besoin d'aide avec cette annonce ?
+					</p>
+					<button class="btn btn-secondary" style="width: 100%;">
+						📞 Support
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Timeline Section -->
+	<div class="timeline-section">
+		<h2 style="color: var(--primary-color); margin-bottom: 25px;">📅 Historique de l'annonce</h2>
+		<div class="timeline-item">
+			<div class="timeline-icon">📝</div>
+			<div class="timeline-content">
+				<div class="timeline-title">Annonce créée</div>
+				<div class="timeline-date">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</div>
+			</div>
+		</div>
+
+		{% if annonce.statut.value == 'active' %}
+			<div class="timeline-item">
+				<div class="timeline-icon">✅</div>
+				<div class="timeline-content">
+					<div class="timeline-title">Annonce activée</div>
+					<div class="timeline-date">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</div>
+				</div>
+			</div>
+		{% endif %}
+	</div>
+</div>
+
+<script>
+	async function deleteAnnonce(id) {
+if (!confirm('Êtes-vous sûr de vouloir supprimer cette annonce ? Cette action est irréversible.')) {
+return;
+}
+
+try {
+const response = await fetch (`/annonces/${id}/delete`, {
+method: 'DELETE',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert('Annonce supprimée avec succès');
+window.location.href = '{{ path('annonces_list') }}';
+} else {
+alert('Erreur: ' + result.message);
+}
+} catch (error) {
+console.error('Erreur lors de la suppression:', error);
+alert('Erreur lors de la suppression de l\'annonce');
+}
+}
+</script>{% endblock %}
