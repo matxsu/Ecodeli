@@ -1,0 +1,305 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sélection Dashboard - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+		margin: 0;
+		padding: 20px;
+	}
+
+	.selection-container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		text-align: center;
+	}
+
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 10px;
+	}
+
+	.welcome-text {
+		color: var(--text-muted);
+		font-size: 1.2rem;
+		margin-bottom: 20px;
+	}
+
+	.user-info {
+		background: var(--background-light);
+		padding: 15px 20px;
+		border-radius: 10px;
+		display: inline-block;
+	}
+
+	.dashboards-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+		gap: 25px;
+		margin-bottom: 30px;
+	}
+
+	.dashboard-card {
+		background: white;
+		border-radius: 20px;
+		padding: 30px;
+		text-align: center;
+		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+		transition: all 0.3s ease;
+		cursor: pointer;
+		text-decoration: none;
+		color: inherit;
+		border: 3px solid transparent;
+	}
+
+	.dashboard-card:hover {
+		transform: translateY(-8px);
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.dashboard-card.particulier {
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		color: white;
+	}
+
+	.dashboard-card.livreur {
+		background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+		color: white;
+	}
+
+	.dashboard-card.prestataire {
+		background: linear-gradient(135deg, #ff7b54 0%, #ffb74d 100%);
+		color: white;
+	}
+
+	.dashboard-card.commercant {
+		background: linear-gradient(135deg, #8e44ad 0%, #c39bd3 100%);
+		color: white;
+	}
+
+	.dashboard-card.admin {
+		background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+		color: white;
+		border-color: #e74c3c;
+	}
+
+	.dashboard-icon {
+		font-size: 4rem;
+		margin-bottom: 20px;
+	}
+
+	.dashboard-title {
+		font-size: 1.8rem;
+		font-weight: bold;
+		margin-bottom: 15px;
+	}
+
+	.dashboard-description {
+		font-size: 1.1rem;
+		opacity: 0.9;
+		line-height: 1.5;
+	}
+
+	.footer-actions {
+		background: white;
+		border-radius: 15px;
+		padding: 20px;
+		text-align: center;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0 10px;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.no-dashboards {
+		background: white;
+		border-radius: 15px;
+		padding: 40px;
+		text-align: center;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.no-dashboards .icon {
+		font-size: 4rem;
+		color: var(--text-muted);
+		margin-bottom: 20px;
+	}
+
+	@media(max-width: 768px) {
+		.dashboards-grid {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+
+		.header h1 {
+			font-size: 2rem;
+		}
+
+		.dashboard-card {
+			padding: 25px;
+		}
+
+		.dashboard-icon {
+			font-size: 3rem;
+		}
+
+		.dashboard-title {
+			font-size: 1.5rem;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="selection-container">
+	<!-- Header -->
+	<div class="header">
+		<h1>🎯 Choisissez votre Dashboard</h1>
+		<div class="welcome-text">
+			Bonjour
+			<strong>{{ user.prenom }}
+				{{ user.nom }}</strong>
+			! 
+			                Sélectionnez le dashboard que vous souhaitez utiliser.
+		</div>
+		<div class="user-info">
+			📧
+			{{ user.email }}
+			• 👤 Membre depuis
+			{{ user.dateCreationCompte|date('d/m/Y') }}
+		</div>
+	</div>
+
+	<!-- Flash Messages -->
+	{% for type, messages in app.flashes %}
+		<div class="alert alert-{{ type }}">
+			{% for message in messages %}
+				{{ message }}
+			{% endfor %}
+		</div>
+	{% endfor %}
+
+	<!-- Dashboards Grid -->
+	{% if available_types|length > 0 %}
+		<div class="dashboards-grid">
+			{% if available_dashboards.particulier %}
+				<a href="{{ path('dashboard_particulier') }}" class="dashboard-card particulier">
+					<div class="dashboard-icon">🏠</div>
+					<div class="dashboard-title">Dashboard Particulier</div>
+					<div class="dashboard-description">
+						Gérez vos demandes de livraisons, prestations et suivez vos commandes
+					</div>
+				</a>
+			{% endif %}
+
+			{% if available_dashboards.livreur %}
+				<a href="{{ path('dashboard_livreur') }}" class="dashboard-card livreur">
+					<div class="dashboard-icon">🚚</div>
+					<div class="dashboard-title">Dashboard Livreur</div>
+					<div class="dashboard-description">
+						Consultez les livraisons disponibles, gérez vos tournées et statistiques
+					</div>
+				</a>
+			{% endif %}
+
+			{% if available_dashboards.prestataire %}
+				<a href="{{ path('dashboard_prestataire') }}" class="dashboard-card prestataire">
+					<div class="dashboard-icon">🔧</div>
+					<div class="dashboard-title">Dashboard Prestataire</div>
+					<div class="dashboard-description">
+						Trouvez des missions, gérez votre planning et vos prestations
+					</div>
+				</a>
+			{% endif %}
+
+			{% if available_dashboards.commercant %}
+				<a href="{{ path('dashboard_commercant') }}" class="dashboard-card commercant">
+					<div class="dashboard-icon">🏪</div>
+					<div class="dashboard-title">Dashboard Commerçant</div>
+					<div class="dashboard-description">
+						Gérez votre catalogue, commandes et organisation des livraisons
+					</div>
+				</a>
+			{% endif %}
+
+			{% if available_dashboards.admin %}
+				<a href="{{ path('dashboard_admin') }}" class="dashboard-card admin">
+					<div class="dashboard-icon">⚙️</div>
+					<div class="dashboard-title">Dashboard Administrateur</div>
+					<div class="dashboard-description">
+						Accès complet : gestion des utilisateurs, analytics et configuration
+					</div>
+				</a>
+			{% endif %}
+		</div>
+	{% else %}
+		<div class="no-dashboards">
+			<div class="icon">❌</div>
+			<h2>Aucun dashboard disponible</h2>
+			<p>Il semble qu'aucun dashboard ne soit configuré pour votre compte. Veuillez contacter l'administrateur.</p>
+		</div>
+	{% endif %}
+
+	<!-- Footer Actions -->
+	<div class="footer-actions">
+		<a href="{{ path('home') }}" class="btn btn-secondary">
+			🏠 Retour à l'accueil
+		</a>
+		<a href="{{ path('logout') }}" class="btn btn-secondary">
+			🚪 Déconnexion
+		</a>
+	</div>
+</div>{% endblock %}

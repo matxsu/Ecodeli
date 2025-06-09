@@ -1,0 +1,528 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Particulier - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.dashboard-container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 20px;
+		min-height: 100vh;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 20px 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	.header-left h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 5px;
+		display: flex;
+		align-items: center;
+		gap: 15px;
+	}
+
+	.welcome-text {
+		color: var(--text-muted);
+		font-size: 1.1rem;
+	}
+
+	.header-right {
+		display: flex;
+		gap: 15px;
+		align-items: center;
+	}
+
+	.btn {
+		padding: 10px 20px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 0.95rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.main-content {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 30px;
+	}
+
+	.card {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		transition: transform 0.3s ease;
+	}
+
+	.card:hover {
+		transform: translateY(-5px);
+	}
+
+	.card-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.profile-section {
+		grid-column: 1 / -1;
+	}
+
+	.profile-form {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 20px;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-group.full-width {
+		grid-column: 1 / -1;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-input {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	}
+
+	.form-input:disabled {
+		background-color: #f8f9fa;
+		color: var(--text-muted);
+	}
+
+	.profile-info {
+		background: var(--background-light);
+		padding: 20px;
+		border-radius: 10px;
+		margin-bottom: 20px;
+	}
+
+	.profile-info-item {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.profile-info-item:last-child {
+		border-bottom: none;
+	}
+
+	.info-label {
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.info-value {
+		color: var(--text-muted);
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		display: none;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.alert.show {
+		display: flex;
+	}
+
+	.alert-success {
+		background-color: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.alert-error {
+		background-color: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	.features-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		gap: 20px;
+	}
+
+	.feature-card {
+		background: var(--background-light);
+		padding: 25px;
+		border-radius: 12px;
+		text-align: center;
+		border: 2px solid transparent;
+		transition: all 0.3s ease;
+		cursor: pointer;
+	}
+
+	.feature-card:hover {
+		border-color: var(--primary-color);
+		transform: translateY(-3px);
+	}
+
+	.feature-icon {
+		font-size: 3rem;
+		margin-bottom: 15px;
+	}
+
+	.feature-title {
+		color: var(--primary-color);
+		font-weight: bold;
+		margin-bottom: 10px;
+		font-size: 1.2rem;
+	}
+
+	.feature-description {
+		color: var(--text-muted);
+		font-size: 0.95rem;
+	}
+
+	.loading-spinner {
+		display: none;
+		width: 20px;
+		height: 20px;
+		border: 2px solid #f3f3f3;
+		border-top: 2px solid var(--primary-color);
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+	}
+
+	@keyframes spin {
+		0% {
+			transform: rotate(0deg);
+		}
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+
+	@media(max-width: 768px) {
+		.main-content {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+
+		.profile-form {
+			grid-template-columns: 1fr;
+		}
+
+		.header {
+			padding: 15px 20px;
+			flex-direction: column;
+			gap: 15px;
+			text-align: center;
+		}
+
+		.header-left h1 {
+			font-size: 2rem;
+		}
+
+		.features-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="dashboard-container">
+	<!-- Header -->
+	<div class="header">
+		<div class="header-left">
+			<h1>🏠 Dashboard Particulier</h1>
+			<div class="welcome-text">Bienvenue
+				{{ user.prenom }}
+				{{ user.nom }}
+				!</div>
+		</div>
+		<div class="header-right">
+			<a href="{{ path('dashboard_selection') }}" class="btn btn-secondary">
+				🔄 Changer de dashboard
+			</a>
+			<a href="{{ path('logout') }}" class="btn btn-secondary">
+				🚪 Déconnexion
+			</a>
+		</div>
+	</div>
+
+	<!-- Alerts -->
+	<div class="alert alert-success" id="successAlert">
+		✅
+		<span id="successMessage"></span>
+	</div>
+	<div class="alert alert-error" id="errorAlert">
+		❌
+		<span id="errorMessage"></span>
+	</div>
+
+	<!-- Flash Messages from Symfony -->
+	{% for type, messages in app.flashes %}
+		<div class="alert alert-{{ type }} show">
+			{% for message in messages %}
+				{{ message }}
+			{% endfor %}
+		</div>
+	{% endfor %}
+
+	<!-- Main Content -->
+	<div
+		class="main-content">
+		<!-- Profile Management Card -->
+		<div class="card profile-section">
+			<h2 class="card-title">👤 Gestion du Profil</h2>
+
+			<!-- Profile Information (Read-only) -->
+			<div class="profile-info">
+				<div class="profile-info-item">
+					<span class="info-label">Membre depuis</span>
+					<span class="info-value">{{ member_since }}
+						jours</span>
+				</div>
+				<div class="profile-info-item">
+					<span class="info-label">Date de création</span>
+					<span class="info-value">{{ user.dateCreationCompte|date('d/m/Y à H:i') }}</span>
+				</div>
+				<div class="profile-info-item">
+					<span class="info-label">ID utilisateur</span>
+					<span class="info-value">{{ user.id }}</span>
+				</div>
+			</div>
+
+			<!-- Editable Profile Form -->
+			<form id="profileForm" class="profile-form" action="{{ path('dashboard_particulier_update_profile') }}" method="POST">
+				<div class="form-group">
+					<label class="form-label" for="email">Email</label>
+					<input type="email" id="email" name="email" class="form-input" value="{{ user.email }}" required/>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="nom">Nom</label>
+					<input type="text" id="nom" name="nom" class="form-input" value="{{ user.nom }}" required/>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="prenom">Prénom</label>
+					<input type="text" id="prenom" name="prenom" class="form-input" value="{{ user.prenom }}" required/>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="date_naissance">Date de naissance</label>
+					<input type="date" id="date_naissance" name="date_naissance" class="form-input" value="{{ user.dateNaissance|date('Y-m-d') }}" required/>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="ville_habituelle">Ville habituelle</label>
+					<input type="text" id="ville_habituelle" name="ville_habituelle" class="form-input" value="{{ particulier.villeHabituelle ?? '' }}" placeholder="Ville où vous habitez"/>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="code_postal">Code postal</label>
+					<input type="text" id="code_postal" name="code_postal" class="form-input" value="{{ particulier.codePostal ?? '' }}" pattern="[0-9]{5}" maxlength="5" placeholder="75001"/>
+				</div>
+
+				<div class="form-group full-width">
+					<button type="submit" class="btn btn-primary">
+						<span class="loading-spinner" id="saveSpinner"></span>
+						💾 Sauvegarder les modifications
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<!-- Quick Actions Card -->
+		<div class="card">
+			<h2 class="card-title">⚡ Actions Rapides</h2>
+			<div class="features-grid">
+				<div class="feature-card" onclick="navigateToSection('annonces')">
+					<div class="feature-icon">📦</div>
+					<div class="feature-title">Mes Annonces</div>
+					<div class="feature-description">Créer et gérer vos demandes de livraisons</div>
+				</div>
+
+				<div class="feature-card" onclick="navigateToSection('commandes')">
+					<div class="feature-icon">🚚</div>
+					<div class="feature-title">Mes Commandes</div>
+					<div class="feature-description">Suivre l'état de vos livraisons</div>
+				</div>
+
+				<div class="feature-card" onclick="navigateToSection('evaluations')">
+					<div class="feature-icon">⭐</div>
+					<div class="feature-title">Mes Évaluations</div>
+					<div class="feature-description">Consulter vos notes et commentaires</div>
+				</div>
+
+				<div class="feature-card" onclick="navigateToSection('paiements')">
+					<div class="feature-icon">💳</div>
+					<div class="feature-title">Mes Paiements</div>
+					<div class="feature-description">Gérer vos moyens de paiement</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	// Form submission with AJAX
+document.getElementById('profileForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const form = e.target;
+const formData = new FormData(form);
+const saveButton = form.querySelector('button[type="submit"]');
+const spinner = document.getElementById('saveSpinner');
+
+// Show loading state
+saveButton.disabled = true;
+spinner.style.display = 'inline-block';
+
+try {
+const response = await fetch(form.action, {
+method: 'POST',
+body: formData
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showSuccess(result.message);
+
+// Update welcome text if name changed
+const newName = formData.get('prenom') + ' ' + formData.get('nom');
+document.querySelector('.welcome-text').textContent = 'Bienvenue ' + newName + ' !';
+} else {
+showError(result.message);
+}
+
+} catch (error) {
+console.error('Erreur lors de la mise à jour:', error);
+showError('Erreur lors de la sauvegarde. Veuillez réessayer.');
+} finally { // Hide loading state
+saveButton.disabled = false;
+spinner.style.display = 'none';
+}
+});
+
+function navigateToSection(section) { // TODO: Implement navigation to different sections
+showError (`Section "${section}" en cours de développement`);
+}
+
+// Alert functions
+function showSuccess(message) {
+const alert = document.getElementById('successAlert');
+const messageSpan = document.getElementById('successMessage');
+messageSpan.textContent = message;
+alert.classList.add('show');
+
+// Hide after 5 seconds
+setTimeout(() => {
+alert.classList.remove('show');
+}, 5000);
+}
+
+function showError(message) {
+const alert = document.getElementById('errorAlert');
+const messageSpan = document.getElementById('errorMessage');
+messageSpan.textContent = message;
+alert.classList.add('show');
+
+// Hide after 7 seconds
+setTimeout(() => {
+alert.classList.remove('show');
+}, 7000);
+}
+
+// Auto-hide flash messages after 5 seconds
+document.addEventListener('DOMContentLoaded', function () {
+const flashMessages = document.querySelectorAll('.alert.show');
+flashMessages.forEach(function (alert) {
+setTimeout(() => {
+alert.classList.remove('show');
+}, 5000);
+});
+});
+</script>{% endblock %}

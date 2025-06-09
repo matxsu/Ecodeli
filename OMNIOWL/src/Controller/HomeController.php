@@ -65,12 +65,12 @@ class HomeController extends AbstractController
 				$session->set('user_name', $userData['prenom'] . ' ' . $userData['nom']);
 				$session->set('user_available_types', $userData['available_types']);
 
-				// Store user data as JSON for JavaScript access
+				// Store user data as JSON for JavaScript access (for backward compatibility)
 				$userDataJson = json_encode($userData);
 				$session->set('user_data_json', $userDataJson);
 
-				// Redirect to dashboard redirect page
-				return $this->redirectToRoute('dashboard_redirect');
+				// Redirect directly to dashboard selection (Symfony-managed)
+				return $this->redirectToRoute('dashboard_selection');
 			} else {
 				$this->addFlash('error', $data['message'] ?? 'Erreur de connexion');
 				return $this->redirectToRoute('login_page');
@@ -94,5 +94,15 @@ class HomeController extends AbstractController
 		return $this->render('dashboard/redirect.html.twig', [
 			'user_data' => $userDataJson
 		]);
+	}
+
+	#[Route('/logout', name: 'logout')]
+	function logout(Request $request): Response
+	{
+		$session = $request->getSession();
+		$session->clear();
+
+		$this->addFlash('success', 'Vous avez été déconnecté avec succès');
+		return $this->redirectToRoute('home');
 	}
 }
