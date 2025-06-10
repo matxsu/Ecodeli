@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>
+			{% block title %}
+				{% block dashboard_title %}Dashboard
+				{% endblock %}
+				- OMNIOWL
+			{% endblock %}
+		</title>
+		{% block stylesheets %}{% endblock %}
+		{% block body_style %}
+			<style>
+				body {
+					font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+					margin: 0;
+					padding: 80px 0 0; /* Padding-top pour compenser le header fixe */
+					background: #f8f9ff;
+					min-height: 100vh;
+				}
+
+				.dashboard-container {
+					max-width: 1400px;
+					margin: 0 auto;
+					padding: 20px;
+				}
+
+				.page-content {
+					background: white;
+					border-radius: 15px;
+					padding: 30px;
+					box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+					margin-bottom: 20px;
+				}
+
+				/* Messages flash */
+				.flash-messages {
+					margin-bottom: 20px;
+				}
+
+				.flash-message {
+					padding: 15px 20px;
+					border-radius: 8px;
+					margin-bottom: 10px;
+					font-weight: 500;
+				}
+
+				.flash-success {
+					background: #d4edda;
+					color: #155724;
+					border: 1px solid #c3e6cb;
+				}
+
+				.flash-error {
+					background: #f8d7da;
+					color: #721c24;
+					border: 1px solid #f5c6cb;
+				}
+
+				.flash-warning {
+					background: #fff3cd;
+					color: #856404;
+					border: 1px solid #ffeaa7;
+				}
+
+				.flash-info {
+					background: #cce8f4;
+					color: #055160;
+					border: 1px solid #b6d4fe;
+				}
+
+				/* Responsive */
+				@media(max-width: 768px) {
+					body {
+						padding-top: 70px;
+					}
+
+					.dashboard-container {
+						padding: 15px;
+					}
+
+					.page-content {
+						padding: 20px;
+					}
+				}
+			</style>
+		{% endblock %}
+
+		{% block javascripts %}{% endblock %}
+
+		<!-- Console de débogage -->
+		<script src="{{ asset('assets/js/debug-console.js') }}"></script>
+	</head>
+	<body>
+		{% block header %}
+			{% include 'includes/header_dashboard.html.twig' with {
+				'dashboard_type': dashboard_type|default('particulier')
+			} %}
+		{% endblock %}
+
+		<div
+			class="dashboard-container">
+			<!-- Messages flash -->
+			{% for type, messages in app.flashes %}
+				<div class="flash-messages">
+					{% for message in messages %}
+						<div class="flash-message flash-{{ type }}">
+							{{ message }}
+						</div>
+					{% endfor %}
+				</div>
+			{% endfor %}
+
+			{% block body %}{% endblock %}
+		</div>
+	</body>
+</html>

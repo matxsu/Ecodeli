@@ -22,6 +22,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\AuthService;
 
 #[Route('/annonces')]
 class AnnoncesController extends AbstractController
@@ -32,6 +33,7 @@ class AnnoncesController extends AbstractController
 	private COLISRepository $colisRepository;
 	private TYPESPRESTATIONRepository $typesRepository;
 	private ApiLoggerService $apiLogger;
+	private AuthService $authService;
 
 	public function __construct(
 		EntityManagerInterface $entityManager,
@@ -39,7 +41,8 @@ class AnnoncesController extends AbstractController
 		LIEUXCONNURepository $lieuxRepository,
 		COLISRepository $colisRepository,
 		TYPESPRESTATIONRepository $typesRepository,
-		ApiLoggerService $apiLogger
+		ApiLoggerService $apiLogger,
+		AuthService $authService
 	) {
 		$this->entityManager = $entityManager;
 		$this->annoncesRepository = $annoncesRepository;
@@ -47,6 +50,7 @@ class AnnoncesController extends AbstractController
 		$this->colisRepository = $colisRepository;
 		$this->typesRepository = $typesRepository;
 		$this->apiLogger = $apiLogger;
+		$this->authService = $authService;
 	}
 
 	#[Route('/', name: 'annonces_list')]

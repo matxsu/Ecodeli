@@ -20,8 +20,15 @@ class HomeController extends AbstractController
 	}
 
 	#[Route('/', name: 'home')]
-	function index(): Response
+	function index(Request $request): Response
 	{
+		$session = $request->getSession();
+
+		// Si l'utilisateur est connecté, rediriger vers dashboard/selection
+		if ($session->has('user_id')) {
+			return $this->redirectToRoute('dashboard_selection');
+		}
+
 		return $this->render('home/index.html.twig', [
 			'controller_name' => 'HomeController',
 		]);
