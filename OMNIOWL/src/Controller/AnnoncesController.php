@@ -92,11 +92,26 @@ class AnnoncesController extends AbstractController
 			return $this->redirectToRoute('login_page');
 		}
 
-		// Pour le moment, nous allons créer des arrays vides pour les données
-		// Ces données seront récupérées de la base de données plus tard
-		$lieux = [];
-		$colis = [];
-		$typesPrestation = [];
+		// Récupérer les lieux avec priorité pour ceux de l'utilisateur
+		$lieuxQueryBuilder = $this->lieuxRepository->createQueryBuilder('l')
+			->addOrderBy('CASE WHEN l.compte_submit = :user THEN 0 ELSE 1 END', 'ASC')
+			->addOrderBy('l.ville', 'ASC')
+			->setParameter('user', $user)
+			->setMaxResults(100);
+
+		$lieux = $lieuxQueryBuilder->getQuery()->getResult();
+
+		// Récupérer les colis avec priorité pour ceux de l'utilisateur
+		$colisQueryBuilder = $this->colisRepository->createQueryBuilder('c')
+			->addOrderBy('CASE WHEN c.compte_submit = :user THEN 0 ELSE 1 END', 'ASC')
+			->addOrderBy('c.nom', 'ASC')
+			->setParameter('user', $user)
+			->setMaxResults(100);
+
+		$colis = $colisQueryBuilder->getQuery()->getResult();
+
+		// Récupérer les types de prestation
+		$typesPrestation = $this->typesRepository->findAll();
 
 		return $this->render('annonces/create.html.twig', [
 			'user' => $user,

@@ -269,6 +269,104 @@
 		gap: 15px;
 	}
 
+	/* Input with button layout */
+	.input-with-button {
+		display: flex;
+		gap: 10px;
+		align-items: flex-end;
+	}
+
+	.input-with-button .form-select {
+		flex: 1;
+	}
+
+	.btn-outline {
+		background: transparent;
+		border: 2px solid var(--primary-color);
+		color: var(--primary-color);
+		padding: 8px 16px;
+		border-radius: 8px;
+		font-size: 0.9rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		white-space: nowrap;
+	}
+
+	.btn-outline:hover {
+		background: var(--primary-color);
+		color: white;
+	}
+
+	/* Modal styles */
+	.modal {
+		display: none;
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 1000;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.modal.show {
+		display: flex;
+	}
+
+	.modal-content {
+		background: white;
+		padding: 30px;
+		border-radius: 15px;
+		width: 90%;
+		max-width: 500px;
+		max-height: 80vh;
+		overflow-y: auto;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+	}
+
+	.modal-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+		padding-bottom: 15px;
+		border-bottom: 2px solid #f0f0f0;
+	}
+
+	.modal-title {
+		font-size: 1.4rem;
+		font-weight: 600;
+		color: var(--primary-color);
+		margin: 0;
+	}
+
+	.close-modal {
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: #666;
+		padding: 5px;
+		border-radius: 5px;
+		transition: all 0.3s ease;
+	}
+
+	.close-modal:hover {
+		background: #f0f0f0;
+		color: var(--primary-color);
+	}
+
+	.modal-form .form-grid {
+		gap: 15px;
+	}
+
+	.modal-form .form-group {
+		margin-bottom: 0;
+	}
+
 	@media(max-width: 768px) {
 		.header {
 			flex-direction: column;
@@ -290,6 +388,16 @@
 
 		.form-actions {
 			flex-direction: column;
+		}
+
+		.input-with-button {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.modal-content {
+			width: 95%;
+			padding: 20px;
 		}
 	}
 </style>{% endblock %}{% block body %}
@@ -360,39 +468,62 @@
 
 				<div class="form-group">
 					<label class="form-label" for="livraison_lieu_depart">Lieu de départ</label>
-					<select id="livraison_lieu_depart" name="lieu_depart" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">{{ lieu.ville }}
-								-
-								{{ lieu.nomRue }}
-								{{ lieu.numRue }}</option>
-						{% endfor %}
-					</select>
+					<div class="input-with-button">
+						<select id="livraison_lieu_depart" name="lieu_depart" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.compteSubmit.id == user.id %} data-user-lieu="true" {% endif %}>
+									{% if lieu.compteSubmit.id == user.id %}🏠
+									{% endif %}
+									{{ lieu.ville }}
+									-
+									{{ lieu.nomRue }}
+									{{ lieu.numRue }}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-outline" onclick="openNewLieuModal('livraison_lieu_depart')">+ Nouveau lieu</button>
+					</div>
 				</div>
 
 				<div class="form-group">
 					<label class="form-label" for="livraison_lieu_arrivee">Lieu d'arrivée</label>
-					<select id="livraison_lieu_arrivee" name="lieu_arrivee" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">{{ lieu.ville }}
-								-
-								{{ lieu.nomRue }}
-								{{ lieu.numRue }}</option>
-						{% endfor %}
-					</select>
+					<div class="input-with-button">
+						<select id="livraison_lieu_arrivee" name="lieu_arrivee" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.compteSubmit.id == user.id %} data-user-lieu="true" {% endif %}>
+									{% if lieu.compteSubmit.id == user.id %}🏠
+									{% endif %}
+									{{ lieu.ville }}
+									-
+									{{ lieu.nomRue }}
+									{{ lieu.numRue }}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-outline" onclick="openNewLieuModal('livraison_lieu_arrivee')">+ Nouveau lieu</button>
+					</div>
 				</div>
 
 				<div class="form-group">
 					<label class="form-label" for="livraison_colis">Colis à livrer</label>
-					<select id="livraison_colis" name="colis" class="form-select" required>
-						<option value="">Sélectionnez un colis</option>
-						{% for colis in colis %}
-							<option value="{{ colis.id }}">{{ colis.nom }}
-								({{ colis.poids }}kg)</option>
-						{% endfor %}
-					</select>
+					<div class="input-with-button">
+						<select id="livraison_colis" name="colis" class="form-select" required>
+							<option value="">Sélectionnez un colis</option>
+							{% for colis in colis %}
+								<option value="{{ colis.id }}" {% if colis.compteSubmit.id == user.id %} data-user-colis="true" {% endif %}>
+									{% if colis.compteSubmit.id == user.id %}📦
+									{% endif %}
+									{{ colis.nom }}
+									({{ colis.poids }}kg
+									{% if colis.fragile %}, fragile
+									{% endif %})
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-outline" onclick="openNewColisModal('livraison_colis')">+ Nouveau colis</button>
+					</div>
 				</div>
 
 				<div class="form-group price-input">
@@ -452,15 +583,22 @@
 
 				<div class="form-group">
 					<label class="form-label" for="prestation_lieu">Lieu de prestation</label>
-					<select id="prestation_lieu" name="lieu" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">{{ lieu.ville }}
-								-
-								{{ lieu.nomRue }}
-								{{ lieu.numRue }}</option>
-						{% endfor %}
-					</select>
+					<div class="input-with-button">
+						<select id="prestation_lieu" name="lieu" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.compteSubmit.id == user.id %} data-user-lieu="true" {% endif %}>
+									{% if lieu.compteSubmit.id == user.id %}🏠
+									{% endif %}
+									{{ lieu.ville }}
+									-
+									{{ lieu.nomRue }}
+									{{ lieu.numRue }}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-outline" onclick="openNewLieuModal('prestation_lieu')">+ Nouveau lieu</button>
+					</div>
 				</div>
 
 				<div class="form-group price-input">
@@ -510,28 +648,42 @@
 
 				<div class="form-group">
 					<label class="form-label" for="trajet_lieu_depart">Lieu de départ</label>
-					<select id="trajet_lieu_depart" name="lieu_depart" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">{{ lieu.ville }}
-								-
-								{{ lieu.nomRue }}
-								{{ lieu.numRue }}</option>
-						{% endfor %}
-					</select>
+					<div class="input-with-button">
+						<select id="trajet_lieu_depart" name="lieu_depart" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.compteSubmit.id == user.id %} data-user-lieu="true" {% endif %}>
+									{% if lieu.compteSubmit.id == user.id %}🏠
+									{% endif %}
+									{{ lieu.ville }}
+									-
+									{{ lieu.nomRue }}
+									{{ lieu.numRue }}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-outline" onclick="openNewLieuModal('trajet_lieu_depart')">+ Nouveau lieu</button>
+					</div>
 				</div>
 
 				<div class="form-group">
 					<label class="form-label" for="trajet_lieu_destination">Destination</label>
-					<select id="trajet_lieu_destination" name="lieu_destination" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">{{ lieu.ville }}
-								-
-								{{ lieu.nomRue }}
-								{{ lieu.numRue }}</option>
-						{% endfor %}
-					</select>
+					<div class="input-with-button">
+						<select id="trajet_lieu_destination" name="lieu_destination" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.compteSubmit.id == user.id %} data-user-lieu="true" {% endif %}>
+									{% if lieu.compteSubmit.id == user.id %}🏠
+									{% endif %}
+									{{ lieu.ville }}
+									-
+									{{ lieu.nomRue }}
+									{{ lieu.numRue }}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-outline" onclick="openNewLieuModal('trajet_lieu_destination')">+ Nouveau lieu</button>
+					</div>
 				</div>
 
 				<div class="form-group">
@@ -572,6 +724,114 @@
 				</button>
 			</div>
 		</form>
+	</div>
+
+	<!-- Modal pour nouveau lieu -->
+	<div class="modal" id="newLieuModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">🏠 Ajouter un nouveau lieu</h3>
+				<button type="button" class="close-modal" onclick="closeNewLieuModal()">&times;</button>
+			</div>
+			<form class="modal-form" id="newLieuForm">
+				<div class="form-grid">
+					<div class="form-group">
+						<label class="form-label" for="lieu_pays">Pays</label>
+						<input type="text" id="lieu_pays" name="pays" class="form-input" value="France" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="lieu_region">Région</label>
+						<input type="text" id="lieu_region" name="region" class="form-input" placeholder="Ex: Île-de-France" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="lieu_ville">Ville</label>
+						<input type="text" id="lieu_ville" name="ville" class="form-input" placeholder="Ex: Paris" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="lieu_nom_rue">Nom de rue</label>
+						<input type="text" id="lieu_nom_rue" name="nom_rue" class="form-input" placeholder="Ex: Rue de Rivoli" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="lieu_num_rue">Numéro de rue</label>
+						<input type="number" id="lieu_num_rue" name="num_rue" class="form-input" placeholder="123" min="1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="lieu_code_postal">Code postal</label>
+						<input type="text" id="lieu_code_postal" name="code_postal" class="form-input" placeholder="75001" pattern="[0-9]{5}" required>
+					</div>
+					<div class="form-group full-width">
+						<label class="form-label" for="lieu_description">Description (optionnel)</label>
+						<textarea id="lieu_description" name="description" class="form-textarea" placeholder="Informations complémentaires..."></textarea>
+					</div>
+				</div>
+				<div class="form-actions">
+					<button type="button" class="btn btn-secondary" onclick="closeNewLieuModal()">Annuler</button>
+					<button type="submit" class="btn btn-primary">
+						<span class="loading-spinner" id="lieuSpinner"></span>
+						Ajouter le lieu
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Modal pour nouveau colis -->
+	<div class="modal" id="newColisModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">📦 Ajouter un nouveau colis</h3>
+				<button type="button" class="close-modal" onclick="closeNewColisModal()">&times;</button>
+			</div>
+			<form class="modal-form" id="newColisForm">
+				<div class="form-grid">
+					<div class="form-group full-width">
+						<label class="form-label" for="colis_nom">Nom du colis</label>
+						<input type="text" id="colis_nom" name="nom" class="form-input" placeholder="Ex: Livre, Carton, Meuble..." required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="colis_poids">Poids (kg)</label>
+						<input type="number" id="colis_poids" name="poids" class="form-input" placeholder="2.5" min="0.1" step="0.1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="colis_hauteur">Hauteur (cm)</label>
+						<input type="number" id="colis_hauteur" name="hauteur" class="form-input" placeholder="20" min="1" step="0.1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="colis_longueur">Longueur (cm)</label>
+						<input type="number" id="colis_longueur" name="longueur" class="form-input" placeholder="30" min="1" step="0.1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="colis_largeur">Largeur (cm)</label>
+						<input type="number" id="colis_largeur" name="largeur" class="form-input" placeholder="15" min="1" step="0.1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="colis_couleur">Couleur principale (optionnel)</label>
+						<input type="text" id="colis_couleur" name="couleur_maj" class="form-input" placeholder="Ex: Bleu, Rouge...">
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="colis_materiau">Matériau principal (optionnel)</label>
+						<input type="text" id="colis_materiau" name="materiau_maj" class="form-input" placeholder="Ex: Carton, Plastique...">
+					</div>
+					<div class="form-group full-width">
+						<label class="form-label">
+							<input type="checkbox" id="colis_fragile" name="fragile" style="margin-right: 8px;">
+							Colis fragile
+						</label>
+					</div>
+					<div class="form-group full-width">
+						<label class="form-label" for="colis_infos">Informations complémentaires (optionnel)</label>
+						<textarea id="colis_infos" name="infos" class="form-textarea" placeholder="Précisions importantes..."></textarea>
+					</div>
+				</div>
+				<div class="form-actions">
+					<button type="button" class="btn btn-secondary" onclick="closeNewColisModal()">Annuler</button>
+					<button type="submit" class="btn btn-primary">
+						<span class="loading-spinner" id="colisSpinner"></span>
+						Ajouter le colis
+					</button>
+				</div>
+			</form>
+		</div>
 	</div>
 </div>
 
@@ -695,5 +955,196 @@ const minDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).to
 document.querySelectorAll('input[type="datetime-local"]').forEach(input => {
 input.min = minDateTime;
 });
+});
+
+// Variables globales pour les modales
+let currentTargetSelect = null;
+
+// Modal functions for Lieu
+function openNewLieuModal(targetSelectId) {
+currentTargetSelect = targetSelectId;
+document.getElementById('newLieuModal').classList.add('show');
+document.getElementById('newLieuForm').reset();
+document.getElementById('lieu_pays').value = 'France';
+}
+
+function closeNewLieuModal() {
+document.getElementById('newLieuModal').classList.remove('show');
+currentTargetSelect = null;
+}
+
+// Modal functions for Colis
+function openNewColisModal(targetSelectId) {
+currentTargetSelect = targetSelectId;
+document.getElementById('newColisModal').classList.add('show');
+document.getElementById('newColisForm').reset();
+}
+
+function closeNewColisModal() {
+document.getElementById('newColisModal').classList.remove('show');
+currentTargetSelect = null;
+}
+
+// Handle modal background click
+document.getElementById('newLieuModal').addEventListener('click', function (e) {
+if (e.target === this) {
+closeNewLieuModal();
+}
+});
+
+document.getElementById('newColisModal').addEventListener('click', function (e) {
+if (e.target === this) {
+closeNewColisModal();
+}
+});
+
+// Form submission for new lieu
+document.getElementById('newLieuForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('lieuSpinner');
+
+// Show loading state
+submitButton.disabled = true;
+spinner.style.display = 'inline-block';
+
+try {
+const data = {
+pays: formData.get('pays'),
+region: formData.get('region'),
+ville: formData.get('ville'),
+nom_rue: formData.get('nom_rue'),
+num_rue: parseInt(formData.get('num_rue')),
+code_postal: formData.get('code_postal'),
+description: formData.get('description'),
+compte_submit_id: {{ user.id }}
+};
+
+const response = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Add new option to the target select
+const targetSelect = document.getElementById(currentTargetSelect);
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = `🏠 ${
+result.data.ville
+} - ${
+result.data.nom_rue
+} ${
+result.data.num_rue
+}`;
+newOption.setAttribute('data-user-lieu', 'true');
+newOption.selected = true;
+
+// Insert at the beginning (after the default option)
+targetSelect.insertBefore(newOption, targetSelect.children[1]);
+
+// Also add to all other lieu selects
+document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
+if (select.id !== currentTargetSelect) {
+const option = newOption.cloneNode(true);
+option.selected = false;
+select.insertBefore(option, select.children[1]);
+}
+});
+
+showSuccess('Lieu créé avec succès !');
+closeNewLieuModal();
+} else {
+showError(result.message);
+}
+} catch (error) {
+console.error('Erreur lors de la création du lieu:', error);
+showError('Erreur lors de la création du lieu. Veuillez réessayer.');
+} finally {
+submitButton.disabled = false;
+spinner.style.display = 'none';
+}
+});
+
+// Form submission for new colis
+document.getElementById('newColisForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('colisSpinner');
+
+// Show loading state
+submitButton.disabled = true;
+spinner.style.display = 'inline-block';
+
+try {
+const data = {
+nom: formData.get('nom'),
+hauteur: parseFloat(formData.get('hauteur')),
+longueur: parseFloat(formData.get('longueur')),
+largeur: parseFloat(formData.get('largeur')),
+poids: parseFloat(formData.get('poids')),
+couleur_maj: formData.get('couleur_maj') || null,
+materiau_maj: formData.get('materiau_maj') || null,
+fragile: formData.has('fragile'),
+infos: formData.get('infos') || null,
+compte_submit_id: {{ user.id }}
+};
+
+const response = await fetch('/api/colis', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Add new option to the target select
+const targetSelect = document.getElementById(currentTargetSelect);
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = `📦 ${
+result.data.nom
+} (${
+result.data.poids
+}kg${
+result.data.fragile ? ', fragile' : ''
+})`;
+newOption.setAttribute('data-user-colis', 'true');
+newOption.selected = true;
+
+// Insert at the beginning (after the default option)
+targetSelect.insertBefore(newOption, targetSelect.children[1]);
+
+// Also add to all other colis selects
+document.querySelectorAll('select[name="colis"]').forEach(select => {
+if (select.id !== currentTargetSelect) {
+const option = newOption.cloneNode(true);
+option.selected = false;
+select.insertBefore(option, select.children[1]);
+}
+});
+
+showSuccess('Colis créé avec succès !');
+closeNewColisModal();
+} else {
+showError(result.message);
+}
+} catch (error) {
+console.error('Erreur lors de la création du colis:', error);
+showError('Erreur lors de la création du colis. Veuillez réessayer.');
+} finally {
+submitButton.disabled = false;
+spinner.style.display = 'none';
+}
 });
 </script>{% endblock %}
