@@ -435,6 +435,416 @@ class AnnoncesController extends AbstractController
 		]);
 	}
 
+	#[Route('/{id}/edit', name: 'annonces_edit')]
+	public function edit(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		// Récupérer l'annonce
+		$annonce = $this->annoncesRepository->find($id);
+
+		if (!$annonce) {
+			$this->addFlash('error', 'Annonce non trouvée.');
+			return $this->redirectToRoute('annonces_list');
+		}
+
+		// Vérifier que l'utilisateur est propriétaire de l'annonce
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			$this->addFlash('error', 'Vous n\'êtes pas autorisé à modifier cette annonce.');
+			return $this->redirectToRoute('annonces_list');
+		}
+
+		// Récupérer les lieux avec priorité pour ceux de l'utilisateur
+		$lieuxQueryBuilder = $this->lieuxRepository->createQueryBuilder('l')
+			->addOrderBy('CASE WHEN l.compte_submit = :user THEN 0 ELSE 1 END', 'ASC')
+			->addOrderBy('l.ville', 'ASC')
+			->setParameter('user', $user)
+			->setMaxResults(100);
+
+		$lieux = $lieuxQueryBuilder->getQuery()->getResult();
+
+		// Récupérer les colis avec priorité pour ceux de l'utilisateur
+		$colisQueryBuilder = $this->colisRepository->createQueryBuilder('c')
+			->addOrderBy('CASE WHEN c.compte_submit = :user THEN 0 ELSE 1 END', 'ASC')
+			->addOrderBy('c.nom', 'ASC')
+			->setParameter('user', $user)
+			->setMaxResults(100);
+
+		$colis = $colisQueryBuilder->getQuery()->getResult();
+
+		// Récupérer les types de prestation
+		$typesPrestation = $this->typesRepository->findAll();
+
+		// Déterminer le type d'annonce
+		$annonceType = $this->getAnnonceType($annonce);
+
+		return $this->render('annonces/edit.html.twig', [
+			'user' => $user,
+			'annonce' => $annonce,
+			'annonce_type' => $annonceType,
+			'lieux' => $lieux,
+			'colis' => $colis,
+			'types_prestation' => $typesPrestation,
+		]);
+	}
+
+	#[Route('/{id}/update/livraison', name: 'annonces_update_livraison', methods: ['POST'])]
+	public function updateLivraison(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		// Récupérer l'annonce
+		$annonce = $this->annoncesRepository->find($id);
+
+		if (!$annonce || !$annonce->getAnnonceLivraison()) {
+			return $this->json(['status' => 'error', 'message' => 'Annonce de livraison non trouvée'], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur est propriétaire
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json(['status' => 'error', 'message' => 'Non autorisé'], Response::HTTP_FORBIDDEN);
+		}
+
+		try {
+			// Récupérer et valider les données
+			$titre = $request->request->get('titre');
+			$description = $request->request->get('description');
+			$prix = floatval($request->request->get('prix'));
+			$dateDebut = $request->request->get('date_debut');
+			$dateFin = $request->request->get('date_fin');
+			$lieuDepartId = intval($request->request->get('lieu_depart'));
+			$lieuArriveeId = intval($request->request->get('lieu_arrivee'));
+			$colisId = intval($request->request->get('colis'));
+
+			// Validation basique
+			if (empty($titre) || empty($description) || $prix <= 0 || empty($dateDebut)) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Tous les champs obligatoires doivent être remplis'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Vérifier les entités liées
+			$lieuDepart = $this->lieuxRepository->find($lieuDepartId);
+			$lieuArrivee = $this->lieuxRepository->find($lieuArriveeId);
+			$colis = $this->colisRepository->find($colisId);
+
+			if (!$lieuDepart || !$lieuArrivee || !$colis) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Lieu de départ, lieu d\'arrivée ou colis invalide'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Sauvegarder les anciennes valeurs pour le logging
+			$oldData = [
+				'titre' => $annonce->getTitre(),
+				'description' => $annonce->getDescription(),
+				'prix' => $annonce->getPrix(),
+				'lieu_depart' => $annonce->getLieuDepartConnu()->getId(),
+				'lieu_arrivee' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getId(),
+				'colis' => $annonce->getAnnonceLivraison()->getColis()->getId(),
+			];
+
+			// Mettre à jour l'annonce parent
+			$annonce->setTitre($titre);
+			$annonce->setDescription($description);
+			$annonce->setPrix($prix);
+			$annonce->setDateHeureDebutIntervalle(new \DateTime($dateDebut));
+
+			if (!empty($dateFin)) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($dateFin));
+			}
+
+			$annonce->setLieuDepartConnu($lieuDepart);
+
+			// Mettre à jour l'annonce de livraison
+			$annonceLivraison = $annonce->getAnnonceLivraison();
+			$annonceLivraison->setLieuArrivee($lieuArrivee);
+			$annonceLivraison->setColis($colis);
+
+			// Persister
+			$this->entityManager->flush();
+
+			// Logger l'action
+			$newData = [
+				'titre' => $titre,
+				'description' => $description,
+				'prix' => $prix,
+				'lieu_depart' => $lieuDepartId,
+				'lieu_arrivee' => $lieuArriveeId,
+				'colis' => $colisId,
+			];
+
+			$this->apiLogger->logUpdate('ANNONCES_LIVRAISONS', $annonceLivraison->getId(), $user, $oldData, $newData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de livraison modifiée avec succès',
+				'data' => [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre()
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la modification : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/{id}/update/prestation', name: 'annonces_update_prestation', methods: ['POST'])]
+	public function updatePrestation(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		// Récupérer l'annonce
+		$annonce = $this->annoncesRepository->find($id);
+
+		if (!$annonce || !$annonce->getAnnoncePrestataire()) {
+			return $this->json(['status' => 'error', 'message' => 'Annonce de prestation non trouvée'], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur est propriétaire
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json(['status' => 'error', 'message' => 'Non autorisé'], Response::HTTP_FORBIDDEN);
+		}
+
+		try {
+			// Récupérer et valider les données
+			$titre = $request->request->get('titre');
+			$description = $request->request->get('description');
+			$prix = floatval($request->request->get('prix'));
+			$dateDebut = $request->request->get('date_debut');
+			$dateFin = $request->request->get('date_fin');
+			$lieuDepartId = intval($request->request->get('lieu_depart'));
+			$typePrestationId = intval($request->request->get('type_prestation'));
+
+			// Validation basique
+			if (empty($titre) || empty($description) || $prix <= 0 || empty($dateDebut)) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Tous les champs obligatoires doivent être remplis'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Vérifier les entités liées
+			$lieuDepart = $this->lieuxRepository->find($lieuDepartId);
+			$typePrestation = $this->typesRepository->find($typePrestationId);
+
+			if (!$lieuDepart || !$typePrestation) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Lieu de départ ou type de prestation invalide'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Sauvegarder les anciennes valeurs pour le logging
+			$oldData = [
+				'titre' => $annonce->getTitre(),
+				'description' => $annonce->getDescription(),
+				'prix' => $annonce->getPrix(),
+				'lieu_depart' => $annonce->getLieuDepartConnu()->getId(),
+				'type_prestation' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
+			];
+
+			// Mettre à jour l'annonce parent
+			$annonce->setTitre($titre);
+			$annonce->setDescription($description);
+			$annonce->setPrix($prix);
+			$annonce->setDateHeureDebutIntervalle(new \DateTime($dateDebut));
+
+			if (!empty($dateFin)) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($dateFin));
+			}
+
+			$annonce->setLieuDepartConnu($lieuDepart);
+
+			// Mettre à jour l'annonce de prestation
+			$annoncePrestataire = $annonce->getAnnoncePrestataire();
+			$annoncePrestataire->setTypePresta($typePrestation);
+
+			// Persister
+			$this->entityManager->flush();
+
+			// Logger l'action
+			$newData = [
+				'titre' => $titre,
+				'description' => $description,
+				'prix' => $prix,
+				'lieu_depart' => $lieuDepartId,
+				'type_prestation' => $typePrestationId,
+			];
+
+			$this->apiLogger->logUpdate('ANNONCES_PRESTATAIRE', $annoncePrestataire->getId(), $user, $oldData, $newData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de prestation modifiée avec succès',
+				'data' => [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre()
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la modification : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/{id}/update/trajet', name: 'annonces_update_trajet', methods: ['POST'])]
+	public function updateTrajet(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		// Récupérer l'annonce
+		$annonce = $this->annoncesRepository->find($id);
+
+		if (!$annonce || !$annonce->getAnnonceTrajet()) {
+			return $this->json(['status' => 'error', 'message' => 'Annonce de trajet non trouvée'], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur est propriétaire
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json(['status' => 'error', 'message' => 'Non autorisé'], Response::HTTP_FORBIDDEN);
+		}
+
+		try {
+			// Récupérer et valider les données
+			$titre = $request->request->get('titre');
+			$description = $request->request->get('description');
+			$prix = floatval($request->request->get('prix'));
+			$dateDebut = $request->request->get('date_debut');
+			$dateFin = $request->request->get('date_fin');
+			$lieuDepartId = intval($request->request->get('lieu_depart'));
+			$lieuDestinationId = intval($request->request->get('lieu_destination'));
+			$nombrePassager = intval($request->request->get('nombre_passager'));
+
+			// Validation basique
+			if (empty($titre) || empty($description) || $prix <= 0 || empty($dateDebut) || $nombrePassager <= 0) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Tous les champs obligatoires doivent être remplis'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Vérifier les entités liées
+			$lieuDepart = $this->lieuxRepository->find($lieuDepartId);
+			$lieuDestination = $this->lieuxRepository->find($lieuDestinationId);
+
+			if (!$lieuDepart || !$lieuDestination) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Lieu de départ ou lieu de destination invalide'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Sauvegarder les anciennes valeurs pour le logging
+			$oldData = [
+				'titre' => $annonce->getTitre(),
+				'description' => $annonce->getDescription(),
+				'prix' => $annonce->getPrix(),
+				'lieu_depart' => $annonce->getLieuDepartConnu()->getId(),
+				'lieu_destination' => $annonce->getAnnonceTrajet()->getLieuDestination()->getId(),
+				'nombre_passager' => $annonce->getAnnonceTrajet()->getNombrePassager(),
+			];
+
+			// Mettre à jour l'annonce parent
+			$annonce->setTitre($titre);
+			$annonce->setDescription($description);
+			$annonce->setPrix($prix);
+			$annonce->setDateHeureDebutIntervalle(new \DateTime($dateDebut));
+
+			if (!empty($dateFin)) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($dateFin));
+			}
+
+			$annonce->setLieuDepartConnu($lieuDepart);
+
+			// Mettre à jour l'annonce de trajet
+			$annonceTrajet = $annonce->getAnnonceTrajet();
+			$annonceTrajet->setLieuDestination($lieuDestination);
+			$annonceTrajet->setNombrePassager($nombrePassager);
+
+			// Persister
+			$this->entityManager->flush();
+
+			// Logger l'action
+			$newData = [
+				'titre' => $titre,
+				'description' => $description,
+				'prix' => $prix,
+				'lieu_depart' => $lieuDepartId,
+				'lieu_destination' => $lieuDestinationId,
+				'nombre_passager' => $nombrePassager,
+			];
+
+			$this->apiLogger->logUpdate('ANNONCES_TRAJETS', $annonceTrajet->getId(), $user, $oldData, $newData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de trajet modifiée avec succès',
+				'data' => [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre()
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la modification : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('/{id}/delete', name: 'annonces_delete', methods: ['DELETE'])]
 	public function delete(int $id, Request $request): JsonResponse
 	{

@@ -1,0 +1,522 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'Annonce - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 20px 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 5px;
+	}
+
+	.type-info {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		text-align: center;
+	}
+
+	.type-badge {
+		display: inline-block;
+		padding: 10px 20px;
+		border-radius: 25px;
+		font-size: 1.2rem;
+		font-weight: bold;
+		margin-bottom: 15px;
+	}
+
+	.type-livraison {
+		background: #d4edda;
+		color: #155724;
+	}
+
+	.type-prestation {
+		background: #fff3cd;
+		color: #856404;
+	}
+
+	.type-trajet {
+		background: #cce5ff;
+		color: #004085;
+	}
+
+	.form-section {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 20px;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-group.full-width {
+		grid-column: 1 / -1;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-label.required::after {
+		content: " *";
+		color: var(--error-color);
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn-success {
+		background: linear-gradient(135deg, var(--success-color), #20c997);
+		color: white;
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+		transform: none;
+	}
+
+	.actions {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		font-weight: 500;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.alert-error {
+		background: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	.loading {
+		opacity: 0.7;
+		pointer-events: none;
+	}
+
+	.loading .btn-primary {
+		background: #6c757d;
+	}
+
+	/* Responsive */
+	@media(max-width: 768px) {
+		.container {
+			padding: 10px;
+		}
+
+		.header {
+			flex-direction: column;
+			text-align: center;
+			gap: 15px;
+		}
+
+		.header h1 {
+			font-size: 2rem;
+		}
+
+		.form-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.actions {
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.btn {
+			width: 100%;
+			justify-content: center;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="container">
+	<!-- Header -->
+	<div class="header">
+		<div>
+			<h1>✏️ Modifier l'Annonce</h1>
+			<p>Modifiez les détails de votre annonce
+				{{ annonce.titre }}</p>
+		</div>
+		<div>
+			<a href="{{ path('annonces_list') }}" class="btn btn-secondary">
+				← Retour à mes annonces
+			</a>
+		</div>
+	</div>
+
+	<!-- Type d'annonce (informations) -->
+	<div class="type-info">
+		{% if annonce_type == 'livraison' %}
+			<div class="type-badge type-livraison">🚚 Annonce de Livraison</div>
+			<p>Modification d'une annonce de livraison de colis</p>
+		{% elseif annonce_type == 'prestation' %}
+			<div class="type-badge type-prestation">🔧 Annonce de Prestation</div>
+			<p>Modification d'une annonce de prestation de service</p>
+		{% elseif annonce_type == 'trajet' %}
+			<div class="type-badge type-trajet">🚗 Annonce de Trajet</div>
+			<p>Modification d'une annonce de partage de trajet</p>
+		{% endif %}
+	</div>
+
+	<!-- Zone de messages -->
+	<div id="message-area"></div>
+
+	<!-- Formulaire d'édition -->
+	<div class="form-section">
+		<form id="edit-form" data-type="{{ annonce_type }}" data-id="{{ annonce.id }}">
+			<div
+				class="form-grid">
+				<!-- Titre -->
+				<div class="form-group full-width">
+					<label class="form-label required" for="titre">Titre de l'annonce</label>
+					<input type="text" id="titre" name="titre" class="form-input" value="{{ annonce.titre }}" required>
+				</div>
+
+				<!-- Description -->
+				<div class="form-group full-width">
+					<label class="form-label required" for="description">Description</label>
+					<textarea id="description" name="description" class="form-textarea" required>{{ annonce.description }}</textarea>
+				</div>
+
+				<!-- Prix -->
+				<div class="form-group">
+					<label class="form-label required" for="prix">Prix (€)</label>
+					<input type="number" id="prix" name="prix" class="form-input" step="0.01" min="0" value="{{ annonce.prix }}" required>
+				</div>
+
+				<!-- Date de début -->
+				<div class="form-group">
+					<label class="form-label required" for="date_debut">Date et heure de début</label>
+					<input type="datetime-local" id="date_debut" name="date_debut" class="form-input" value="{{ annonce.dateHeureDebutIntervalle|date('Y-m-d\\TH:i') }}" required>
+				</div>
+
+				<!-- Date de fin (optionnelle) -->
+				<div class="form-group">
+					<label class="form-label" for="date_fin">Date et heure de fin (optionnel)</label>
+					<input type="datetime-local" id="date_fin" name="date_fin" class="form-input" value="{% if annonce.dateHeureFinIntervalle %}{{ annonce.dateHeureFinIntervalle|date('Y-m-d\\TH:i') }}{% endif %}">
+				</div>
+
+				<!-- Lieu de départ -->
+				<div class="form-group">
+					<label class="form-label required" for="lieu_depart">Lieu de départ</label>
+					<select id="lieu_depart" name="lieu_depart" class="form-select" required>
+						<option value="">Sélectionnez un lieu</option>
+						{% for lieu in lieux %}
+							<option value="{{ lieu.id }}" {% if lieu.id == annonce.lieuDepartConnu.id %} selected {% endif %}>
+								{{ lieu.numRue }}
+								{{ lieu.nomRue }},
+								{{ lieu.codePostal }}
+								{{ lieu.ville }}
+								{% if lieu.compteSubmit.id == user.id %}
+									(Votre lieu)
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<!-- Champs spécifiques selon le type -->
+				{% if annonce_type == 'livraison' %}
+					<!-- Lieu d'arrivée -->
+					<div class="form-group">
+						<label class="form-label required" for="lieu_arrivee">Lieu d'arrivée</label>
+						<select id="lieu_arrivee" name="lieu_arrivee" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.id == annonce.annonceLivraison.lieuArrivee.id %} selected {% endif %}>
+									{{ lieu.numRue }}
+									{{ lieu.nomRue }},
+									{{ lieu.codePostal }}
+									{{ lieu.ville }}
+									{% if lieu.compteSubmit.id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+
+					<!-- Colis -->
+					<div class="form-group">
+						<label class="form-label required" for="colis">Colis à livrer</label>
+						<select id="colis" name="colis" class="form-select" required>
+							<option value="">Sélectionnez un colis</option>
+							{% for col in colis %}
+								<option value="{{ col.id }}" {% if col.id == annonce.annonceLivraison.colis.id %} selected {% endif %}>
+									{{ col.nom }}
+									-
+									{{ col.poids }}kg
+									{% if col.compteSubmit.id == user.id %}
+										(Votre colis)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+
+				{% elseif annonce_type == 'prestation' %}
+					<!-- Type de prestation -->
+					<div class="form-group">
+						<label class="form-label required" for="type_prestation">Type de prestation</label>
+						<select id="type_prestation" name="type_prestation" class="form-select" required>
+							<option value="">Sélectionnez un type</option>
+							{% for type in types_prestation %}
+								<option value="{{ type.id }}" {% if type.id == annonce.annoncePrestataire.typePresta.id %} selected {% endif %}>
+									{{ type.nom }}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+
+				{% elseif annonce_type == 'trajet' %}
+					<!-- Lieu de destination -->
+					<div class="form-group">
+						<label class="form-label required" for="lieu_destination">Lieu de destination</label>
+						<select id="lieu_destination" name="lieu_destination" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if lieu.id == annonce.annonceTrajet.lieuDestination.id %} selected {% endif %}>
+									{{ lieu.numRue }}
+									{{ lieu.nomRue }},
+									{{ lieu.codePostal }}
+									{{ lieu.ville }}
+									{% if lieu.compteSubmit.id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+
+					<!-- Nombre de passagers -->
+					<div class="form-group">
+						<label class="form-label required" for="nombre_passager">Nombre de passagers</label>
+						<input type="number" id="nombre_passager" name="nombre_passager" class="form-input" min="1" max="8" value="{{ annonce.annonceTrajet.nombrePassager }}" required>
+					</div>
+				{% endif %}
+			</div>
+
+			<!-- Actions -->
+			<div class="actions">
+				<button type="submit" class="btn btn-success">
+					💾 Enregistrer les modifications
+				</button>
+				<a href="{{ path('annonces_show', {'id': annonce.id}) }}" class="btn btn-secondary">
+					👁️ Voir l'annonce
+				</a>
+				<a href="{{ path('annonces_list') }}" class="btn btn-secondary">
+					📋 Mes annonces
+				</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+const form = document.getElementById('edit-form');
+const messageArea = document.getElementById('message-area');
+const annonceType = form.dataset.type;
+const annonceId = form.dataset.id;
+
+form.addEventListener('submit', async function (e) {
+e.preventDefault();
+
+// Afficher un état de chargement
+form.classList.add('loading');
+showMessage('Modification en cours...', 'info');
+
+// Préparer les données du formulaire
+const formData = new FormData(form);
+
+try { // Déterminer l'URL selon le type d'annonce
+let updateUrl;
+switch (annonceType) {
+case 'livraison': updateUrl = `/annonces/${annonceId}/update/livraison`;
+break;
+case 'prestation': updateUrl = `/annonces/${annonceId}/update/prestation`;
+break;
+case 'trajet': updateUrl = `/annonces/${annonceId}/update/trajet`;
+break;
+default:
+throw new Error('Type d\'annonce non reconnu');
+}
+
+// Envoyer la requête
+const response = await fetch(updateUrl, {
+method: 'POST',
+body: formData,
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showMessage(result.message, 'success');
+
+// Rediriger vers la liste des annonces après 2 secondes
+setTimeout(() => {
+window.location.href = '/annonces/';
+}, 2000);
+} else {
+showMessage(result.message, 'error');
+}
+
+} catch (error) {
+console.error('Erreur lors de la modification:', error);
+showMessage('Erreur lors de la modification de l\'annonce', 'error');
+}
+
+// Enlever l'état de chargement
+form.classList.remove('loading');
+});
+
+function showMessage(message, type) {
+const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-error' : 'alert-info';
+
+messageArea.innerHTML = `
+			<div class="alert ${alertClass}">
+				${message}
+			</div>
+		`;
+
+// Faire défiler vers le message
+messageArea.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+
+// Auto-masquer les messages d'info après 5 secondes
+if (type === 'info') {
+setTimeout(() => {
+messageArea.innerHTML = '';
+}, 5000);
+}
+}
+});
+</script>{% endblock %}

@@ -317,6 +317,260 @@ class AnnoncesApiController extends AbstractController
 		], Response::HTTP_OK, [], $context);
 	}
 
+	#[Route('/livraisons/{id}', name: 'api_annonces_livraisons_update', methods: ['PUT'])]
+	public function updateLivraison(int $id, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Find the existing AnnonceLivraison
+		$annonceLivraison = $this->annoncesLivraisonsRepository->find($id);
+		if (!$annonceLivraison) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de livraison not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annonceLivraison->getAnnonceParent();
+		if (!$annonce) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Parent annonce not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$entityManager = $this->entityManager;
+
+			// Update parent Annonce
+			if (isset($data['titre'])) {
+				$annonce->setTitre($data['titre']);
+			}
+			if (isset($data['description'])) {
+				$annonce->setDescription($data['description']);
+			}
+			if (isset($data['prix'])) {
+				$annonce->setPrix($data['prix']);
+			}
+			if (isset($data['date_heure_debut'])) {
+				$annonce->setDateHeureDebutIntervalle(new \DateTime($data['date_heure_debut']));
+			}
+			if (isset($data['date_heure_fin'])) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($data['date_heure_fin']));
+			}
+
+			// Update relationships if provided
+			if (isset($data['lieu_depart_id'])) {
+				$lieuDepart = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_depart_id']);
+				if ($lieuDepart) {
+					$annonce->setLieuDepartConnu($lieuDepart);
+				}
+			}
+
+			if (isset($data['lieu_arrivee_id'])) {
+				$lieuArrivee = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_arrivee_id']);
+				if ($lieuArrivee) {
+					$annonceLivraison->setLieuArrivee($lieuArrivee);
+				}
+			}
+
+			if (isset($data['colis_id'])) {
+				$colis = $entityManager->getRepository(COLIS::class)->find($data['colis_id']);
+				if ($colis) {
+					$annonceLivraison->setColis($colis);
+				}
+			}
+
+			$entityManager->flush();
+
+			// Configuration du contexte pour éviter les références circulaires
+			$context = [
+				'groups' => ['annonce:read'],
+				'circular_reference_handler' => function ($object) {
+					return $object->getId();
+				},
+				'enable_max_depth' => true
+			];
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de livraison updated successfully',
+				'data' => $annonceLivraison,
+			], Response::HTTP_OK, [], $context);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Error updating annonce de livraison: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/prestataires/{id}', name: 'api_annonces_prestataires_update', methods: ['PUT'])]
+	public function updatePrestataire(int $id, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Find the existing AnnoncePrestataire
+		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+		if (!$annoncePrestataire) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de prestataire not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annoncePrestataire->getAnnonceParent();
+		if (!$annonce) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Parent annonce not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$entityManager = $this->entityManager;
+
+			// Update parent Annonce
+			if (isset($data['titre'])) {
+				$annonce->setTitre($data['titre']);
+			}
+			if (isset($data['description'])) {
+				$annonce->setDescription($data['description']);
+			}
+			if (isset($data['prix'])) {
+				$annonce->setPrix($data['prix']);
+			}
+			if (isset($data['date_heure_debut'])) {
+				$annonce->setDateHeureDebutIntervalle(new \DateTime($data['date_heure_debut']));
+			}
+			if (isset($data['date_heure_fin'])) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($data['date_heure_fin']));
+			}
+
+			// Update relationships if provided
+			if (isset($data['lieu_depart_id'])) {
+				$lieuDepart = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_depart_id']);
+				if ($lieuDepart) {
+					$annonce->setLieuDepartConnu($lieuDepart);
+				}
+			}
+
+			if (isset($data['type_prestation_id'])) {
+				$typePrestation = $entityManager->getRepository(\App\Entity\TYPESPRESTATION::class)->find($data['type_prestation_id']);
+				if ($typePrestation) {
+					$annoncePrestataire->setTypePresta($typePrestation);
+				}
+			}
+
+			$entityManager->flush();
+
+			// Configuration du contexte pour éviter les références circulaires
+			$context = [
+				'groups' => ['annonce:read'],
+				'circular_reference_handler' => function ($object) {
+					return $object->getId();
+				},
+				'enable_max_depth' => true
+			];
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de prestataire updated successfully',
+				'data' => $annoncePrestataire,
+			], Response::HTTP_OK, [], $context);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Error updating annonce de prestataire: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/trajets/{id}', name: 'api_annonces_trajets_update', methods: ['PUT'])]
+	public function updateTrajet(int $id, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Find the existing AnnonceTrajet
+		$annonceTrajet = $this->annoncesTrajetsRepository->find($id);
+		if (!$annonceTrajet) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de trajet not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annonceTrajet->getAnnonceParent();
+		if (!$annonce) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Parent annonce not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$entityManager = $this->entityManager;
+
+			// Update parent Annonce
+			if (isset($data['titre'])) {
+				$annonce->setTitre($data['titre']);
+			}
+			if (isset($data['description'])) {
+				$annonce->setDescription($data['description']);
+			}
+			if (isset($data['prix'])) {
+				$annonce->setPrix($data['prix']);
+			}
+			if (isset($data['date_heure_debut'])) {
+				$annonce->setDateHeureDebutIntervalle(new \DateTime($data['date_heure_debut']));
+			}
+			if (isset($data['date_heure_fin'])) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($data['date_heure_fin']));
+			}
+
+			// Update relationships if provided
+			if (isset($data['lieu_depart_id'])) {
+				$lieuDepart = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_depart_id']);
+				if ($lieuDepart) {
+					$annonce->setLieuDepartConnu($lieuDepart);
+				}
+			}
+
+			if (isset($data['lieu_destination_id'])) {
+				$lieuDestination = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_destination_id']);
+				if ($lieuDestination) {
+					$annonceTrajet->setLieuDestination($lieuDestination);
+				}
+			}
+
+			if (isset($data['nombre_passager'])) {
+				$annonceTrajet->setNombrePassager($data['nombre_passager']);
+			}
+
+			$entityManager->flush();
+
+			// Configuration du contexte pour éviter les références circulaires
+			$context = [
+				'groups' => ['annonce:read'],
+				'circular_reference_handler' => function ($object) {
+					return $object->getId();
+				},
+				'enable_max_depth' => true
+			];
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de trajet updated successfully',
+				'data' => $annonceTrajet,
+			], Response::HTTP_OK, [], $context);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Error updating annonce de trajet: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('/{id}', name: 'api_annonces_delete', methods: ['DELETE'])]
 	public function delete(int $id): JsonResponse
 	{

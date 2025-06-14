@@ -85,6 +85,26 @@
 		border: 1px solid var(--border-color);
 	}
 
+	.btn-warning {
+		background: linear-gradient(135deg, var(--warning-color), #e0a800);
+		color: #212529;
+	}
+
+	.btn-info {
+		background: linear-gradient(135deg, #17a2b8, #138496);
+		color: white;
+	}
+
+	.btn-danger {
+		background: linear-gradient(135deg, var(--error-color), #c82333);
+		color: white;
+	}
+
+	.btn-sm {
+		padding: 8px 16px;
+		font-size: 0.875rem;
+	}
+
 	.btn:hover {
 		transform: translateY(-2px);
 		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
@@ -215,7 +235,15 @@
 	.annonce-actions {
 		display: flex;
 		gap: 10px;
+		justify-content: space-between;
 		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	.action-buttons {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
 	}
 
 	.btn-sm {
@@ -424,12 +452,17 @@
 						<span class="status-badge status-{{ annonce.statut.value }}">
 							{{ annonce.statut.value }}
 						</span>
-						<a href="{{ path('annonces_show', {'id': annonce.id}) }}" class="btn btn-info btn-sm">
-							👁️ Voir détails
-						</a>
-						<button class="btn btn-danger btn-sm" onclick="deleteAnnonce({{ annonce.id }})">
-							🗑️ Supprimer
-						</button>
+						<div class="action-buttons">
+							<a href="{{ path('annonces_show', {'id': annonce.id}) }}" class="btn btn-info btn-sm">
+								👁️ Voir détails
+							</a>
+							<a href="{{ path('annonces_edit', {'id': annonce.id}) }}" class="btn btn-warning btn-sm">
+								✏️ Modifier
+							</a>
+							<button class="btn btn-danger btn-sm" onclick="deleteAnnonce({{ annonce.id }})">
+								🗑️ Supprimer
+							</button>
+						</div>
 					</div>
 				</div>
 			{% endfor %}
