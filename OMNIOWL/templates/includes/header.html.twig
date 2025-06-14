@@ -1,5 +1,5 @@
 {% include 'includes/resources.html.twig' %}
-<style>/*
+<style>
 	.gauche {
 		padding: 0 60px;
 		text-align: center;
@@ -22,35 +22,30 @@
 		align-items: center;
 		padding: 20px 0;
 	}
-
-	element {
-		margin-left: 20px;
-	}
-
-	#ECODELI_Logo {
-		height: 60px;
-	}
-	*/</style><header style="display: flex; justify-content: space-between; align-items: center; text-align: center; flex-direction: row; width: 100%; border-bottom: 1px solid #333; position: fixed; top: 0; left: 0; right: 0; background-color: #fff; z-index: 1000;">
-<div class="gauche">
-	<a href="{{ path('home') }}" id="ECODELI_title">
-		<img src="/assets/images/EcoDeli.png" alt="ECODELI" style="height: 60px;"/>
-	</a>
-</div>
-<div class="droite">
-	{% include 'includes/button.html.twig' with {
+</style>
+<header style="display: flex; justify-content: space-between; align-items: center; text-align: center; flex-direction: row; width: 100%; border-bottom: 1px solid #333; position: fixed; top: 0; left: 0; right: 0; background-color: #fff; z-index: 1000;">
+	<div class="gauche">
+		<a href="{{ path('home') }}" id="ECODELI_title">
+			<img src="/assets/images/EcoDeli.png" alt="ECODELI" style="height: 60px;"/>
+		</a>
+	</div>
+	<div class="droite">
+		{% include 'includes/button.html.twig' with {
             'href': path('login_page'),
             'text': 'Connexion'
         } %}
-	{% include 'includes/button.html.twig' with {
+		{% include 'includes/button.html.twig' with {
             'href': '#',
             'text': 'Inscription'
         } %}
-	{% include 'includes/button.html.twig' with {
+		{% include 'includes/button.html.twig' with {
             'href': '#',
             'text': 'Contact'
         } %}
-	{% include 'includes/button.html.twig' with {
+		{% include 'includes/button.html.twig' with {
             'href': '/assets/pages/Sananes.html',
             'text': 'Aide'
         } %}
-</div></header>{# <link rel="stylesheet" href="{{ asset('assets/styles/button.css') }}"> #}
+	</div>
+</header>
+{# <link rel="stylesheet" href="{{ asset('assets/styles/button.css') }}"> #}
