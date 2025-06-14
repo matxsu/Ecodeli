@@ -460,7 +460,7 @@
 				<div class="action-card">
 					<h3>⚡ Actions rapides</h3>
 					<div style="display: flex; flex-direction: column; gap: 10px;">
-						<button class="btn btn-primary" style="width: 100%;">
+						<button class="btn btn-primary" style="width: 100%;" onclick="window.location.href='{{ path('annonces_edit', { id: annonce.id }) }}'">
 							✏️ Modifier
 						</button>
 						<button class="btn btn-danger" style="width: 100%;" onclick="deleteAnnonce({{ annonce.id }})">
