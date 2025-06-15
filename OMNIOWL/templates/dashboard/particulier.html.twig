@@ -427,9 +427,10 @@
 								<input type="password" id="confirm_password" name="confirm_password" class="form-input" required/>
 							</div>
 
-							<div class="form-group" style="display: flex; gap: 10px; justify-content: flex-end;">
+							<div class="form-group" style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
 								<button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Annuler</button>
 								<button type="button" class="btn" style="background: orange; color: white;" onclick="testCloseModal()">🧪 Test Fermeture</button>
+								<button type="button" class="btn" style="background: purple; color: white;" onclick="testFormSubmit()">🧪 Test Submit</button>
 								<button type="submit" class="btn btn-primary">Confirmer</button>
 							</div>
 						</form>
@@ -438,9 +439,25 @@
 
 				<script>
 					function openPasswordModal() {
+console.log('🔓 Ouverture du modal de mot de passe');
 document.getElementById('passwordModal').style.display = 'block';
 // Réinitialiser le formulaire
 document.getElementById('passwordForm').reset();
+
+// Re-attacher l'événement du formulaire
+reattachFormHandler();
+
+// Debug : vérifier que l'événement est bien attaché
+console.log('🔍 Vérification de l\'événement submit...');
+const form = document.getElementById('passwordForm');
+if (form) {
+console.log('✅ Formulaire trouvé');
+// Vérifier si l'événement est déjà attaché
+const events = getEventListeners ? getEventListeners(form) : 'non disponible';
+console.log('🎯 Événements attachés:', events);
+} else {
+console.error('❌ Formulaire non trouvé !');
+}
 }
 
 function closePasswordModal() {
@@ -457,6 +474,22 @@ closePasswordModal();
 showSuccess('🧪 Test réussi - Modal fermé par le bouton test');
 }
 
+function testFormSubmit() {
+console.log('🧪 Test de soumission du formulaire');
+const form = document.getElementById('passwordForm');
+if (form) {
+console.log('✅ Formulaire trouvé pour le test');
+// Simuler un événement submit
+const event = new Event('submit', {
+bubbles: true,
+cancelable: true
+});
+form.dispatchEvent(event);
+} else {
+console.error('❌ Formulaire non trouvé pour le test');
+}
+}
+
 // Fermer la modal si on clique en dehors
 window.onclick = function (event) {
 let modal = document.getElementById('passwordModal');
@@ -466,7 +499,22 @@ modal.style.display = "none";
 }
 
 // Gérer la soumission du formulaire de mot de passe avec AJAX
-document.getElementById('passwordForm').addEventListener('submit', async function (e) {
+console.log('🔧 Attachement de l\'événement submit au formulaire...');
+
+// Alternative : utiliser une approche plus robuste
+function attachPasswordFormHandler() {
+console.log('🔗 Tentative d\'attachement de l\'événement...');
+const form = document.getElementById('passwordForm');
+if (! form) {
+console.error('❌ Formulaire passwordForm non trouvé');
+return;
+}
+
+console.log('✅ Formulaire trouvé, attachement de l\'événement');
+form.addEventListener('submit', handlePasswordSubmit);
+}
+
+async function handlePasswordSubmit(e) {
 e.preventDefault();
 console.log('🔐 Début de la modification du mot de passe');
 
@@ -521,7 +569,19 @@ submitButton.disabled = false;
 submitButton.textContent = originalButtonText;
 console.log('🔄 Bouton restauré');
 }
+}
+
+// Attacher l'événement au chargement de la page
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🚀 DOM chargé, attachement des événements...');
+attachPasswordFormHandler();
 });
+
+// Attacher aussi l'événement quand le modal s'ouvre
+function reattachFormHandler() {
+console.log('🔄 Ré-attachement de l\'événement du formulaire...');
+attachPasswordFormHandler();
+}
 				</script>
 
 				<div class="form-group full-width">
