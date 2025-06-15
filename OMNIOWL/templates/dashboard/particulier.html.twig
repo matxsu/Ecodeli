@@ -429,7 +429,6 @@
 
 							<div class="form-group" style="display: flex; gap: 10px; justify-content: flex-end;">
 								<button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Annuler</button>
-								<button type="button" class="btn" style="background: orange; color: white;" onclick="testSubmitButton()">🧪 Test</button>
 								<button type="button" class="btn btn-primary" onclick="submitPasswordChange()">Confirmer</button>
 							</div>
 						</form>
@@ -440,21 +439,27 @@
 					function openPasswordModal() {
 console.log('🔓 Ouverture du modal de mot de passe');
 document.getElementById('passwordModal').style.display = 'block';
-// Réinitialiser le formulaire
-document.getElementById('passwordForm').reset();
+// Réinitialiser le formulaire avec vérification
+const form = document.getElementById('passwordForm');
+if (form) {
+form.reset();
+console.log('✅ Formulaire réinitialisé');
+} else {
+console.error('❌ Formulaire passwordForm non trouvé');
+}
 }
 
 function closePasswordModal() {
 console.log('🚪 Fermeture du modal de mot de passe');
 document.getElementById('passwordModal').style.display = 'none';
-// Réinitialiser le formulaire
-document.getElementById('passwordForm').reset();
+// Réinitialiser le formulaire avec vérification
+const form = document.getElementById('passwordForm');
+if (form) {
+form.reset();
+console.log('✅ Formulaire réinitialisé lors de la fermeture');
+} else {
+console.error('❌ Formulaire passwordForm non trouvé lors de la fermeture');
 }
-
-function testSubmitButton() {
-console.log('🧪 Test du bouton Submit');
-alert('Le bouton onclick fonctionne !');
-console.log('✅ JavaScript fonctionne correctement');
 }
 
 // Fermer la modal si on clique en dehors
