@@ -355,9 +355,16 @@ class DashboardController extends AbstractController
 	public function updatePassword(Request $request): Response
 	{
 		$session = $request->getSession();
+		$isAjax = $request->isXmlHttpRequest() || $request->headers->get('Content-Type') === 'application/x-www-form-urlencoded';
 
 		// Vérifier que l'utilisateur est connecté
 		if (!$session->has('user_id')) {
+			if ($isAjax) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Vous devez être connecté pour changer votre mot de passe'
+				], Response::HTTP_UNAUTHORIZED);
+			}
 			$this->addFlash('error', 'Vous devez être connecté pour changer votre mot de passe');
 			return $this->redirectToRoute('login_page');
 		}
@@ -366,6 +373,12 @@ class DashboardController extends AbstractController
 		$user = $this->compteRepository->find($userId);
 
 		if (!$user) {
+			if ($isAjax) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Utilisateur introuvable'
+				], Response::HTTP_NOT_FOUND);
+			}
 			$this->addFlash('error', 'Utilisateur introuvable');
 			return $this->redirectToRoute('login_page');
 		}
@@ -376,25 +389,41 @@ class DashboardController extends AbstractController
 
 		// Validation des champs
 		if (!$currentPassword || !$newPassword || !$confirmPassword) {
-			$this->addFlash('error', 'Tous les champs sont requis');
+			$message = 'Tous les champs sont requis';
+			if ($isAjax) {
+				return $this->json(['status' => 'error', 'message' => $message], Response::HTTP_BAD_REQUEST);
+			}
+			$this->addFlash('error', $message);
 			return $this->redirectToRoute('dashboard_particulier');
 		}
 
 		// Vérifier que les nouveaux mots de passe correspondent
 		if ($newPassword !== $confirmPassword) {
-			$this->addFlash('error', 'Les nouveaux mots de passe ne correspondent pas');
+			$message = 'Les nouveaux mots de passe ne correspondent pas';
+			if ($isAjax) {
+				return $this->json(['status' => 'error', 'message' => $message], Response::HTTP_BAD_REQUEST);
+			}
+			$this->addFlash('error', $message);
 			return $this->redirectToRoute('dashboard_particulier');
 		}
 
 		// Vérifier que le nouveau mot de passe est assez fort
 		if (strlen($newPassword) < 6) {
-			$this->addFlash('error', 'Le nouveau mot de passe doit faire au moins 6 caractères');
+			$message = 'Le nouveau mot de passe doit faire au moins 6 caractères';
+			if ($isAjax) {
+				return $this->json(['status' => 'error', 'message' => $message], Response::HTTP_BAD_REQUEST);
+			}
+			$this->addFlash('error', $message);
 			return $this->redirectToRoute('dashboard_particulier');
 		}
 
 		// Vérifier le mot de passe actuel
 		if (!password_verify($currentPassword, $user->getPasswdHash())) {
-			$this->addFlash('error', 'Le mot de passe actuel est incorrect');
+			$message = 'Le mot de passe actuel est incorrect';
+			if ($isAjax) {
+				return $this->json(['status' => 'error', 'message' => $message], Response::HTTP_UNAUTHORIZED);
+			}
+			$this->addFlash('error', $message);
 			return $this->redirectToRoute('dashboard_particulier');
 		}
 
@@ -420,9 +449,27 @@ class DashboardController extends AbstractController
 			// Logger le changement de mot de passe
 			$this->apiLogger->logUpdate('USERS', $user->getId(), $user, $oldData, $newData);
 
-			$this->addFlash('success', '🔐 Mot de passe modifié avec succès');
+			$successMessage = '🔐 Mot de passe modifié avec succès';
+
+			if ($isAjax) {
+				return $this->json([
+					'status' => 'success',
+					'message' => $successMessage
+				]);
+			}
+
+			$this->addFlash('success', $successMessage);
 		} catch (\Exception $e) {
-			$this->addFlash('error', 'Erreur lors de la modification du mot de passe : ' . $e->getMessage());
+			$errorMessage = 'Erreur lors de la modification du mot de passe : ' . $e->getMessage();
+
+			if ($isAjax) {
+				return $this->json([
+					'status' => 'error',
+					'message' => $errorMessage
+				], Response::HTTP_INTERNAL_SERVER_ERROR);
+			}
+
+			$this->addFlash('error', $errorMessage);
 		}
 
 		return $this->redirectToRoute('dashboard_particulier');
