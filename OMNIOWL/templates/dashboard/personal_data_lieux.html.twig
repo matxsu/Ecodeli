@@ -1,0 +1,743 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Lieux - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--info-color: #17a2b8;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.dashboard-container {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 20px;
+		min-height: 100vh;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 20px 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	.header-left h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 5px;
+		display: flex;
+		align-items: center;
+		gap: 15px;
+	}
+
+	.welcome-text {
+		color: var(--text-muted);
+		font-size: 1.1rem;
+	}
+
+	.header-right {
+		display: flex;
+		gap: 15px;
+		align-items: center;
+	}
+
+	.btn {
+		padding: 10px 20px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 0.95rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn-success {
+		background: var(--success-color);
+		color: white;
+	}
+
+	.btn-warning {
+		background: var(--warning-color);
+		color: var(--text-dark);
+	}
+
+	.btn-danger {
+		background: var(--error-color);
+		color: white;
+	}
+
+	.btn-info {
+		background: var(--info-color);
+		color: white;
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.btn-sm {
+		padding: 6px 12px;
+		font-size: 0.85rem;
+	}
+
+	.card {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		margin-bottom: 30px;
+	}
+
+	.card-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.search-bar {
+		display: flex;
+		gap: 15px;
+		margin-bottom: 30px;
+		align-items: center;
+	}
+
+	.search-input {
+		flex: 1;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.search-input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+	}
+
+	.lieux-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+		gap: 20px;
+	}
+
+	.lieu-card {
+		background: var(--background-light);
+		border-radius: 12px;
+		padding: 20px;
+		border: 2px solid transparent;
+		transition: all 0.3s ease;
+		position: relative;
+	}
+
+	.lieu-card:hover {
+		border-color: var(--primary-color);
+		transform: translateY(-3px);
+		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+	}
+
+	.lieu-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 15px;
+	}
+
+	.lieu-title {
+		font-size: 1.2rem;
+		font-weight: bold;
+		color: var(--text-dark);
+		margin-bottom: 5px;
+	}
+
+	.lieu-address {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		line-height: 1.4;
+	}
+
+	.lieu-stats {
+		display: flex;
+		gap: 15px;
+		margin-top: 15px;
+		padding-top: 15px;
+		border-top: 1px solid var(--border-color);
+	}
+
+	.stat-item {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		font-size: 0.85rem;
+		color: var(--text-muted);
+	}
+
+	.lieu-actions {
+		display: flex;
+		gap: 8px;
+		margin-top: 15px;
+	}
+
+	.usage-badge {
+		position: absolute;
+		top: 15px;
+		right: 15px;
+		background: var(--primary-color);
+		color: white;
+		padding: 4px 8px;
+		border-radius: 12px;
+		font-size: 0.75rem;
+		font-weight: 500;
+	}
+
+	.usage-badge.high {
+		background: var(--success-color);
+	}
+
+	.usage-badge.medium {
+		background: var(--warning-color);
+		color: var(--text-dark);
+	}
+
+	.usage-badge.low {
+		background: var(--text-muted);
+	}
+
+	.empty-state {
+		text-align: center;
+		padding: 60px 20px;
+		color: var(--text-muted);
+	}
+
+	.empty-state-icon {
+		font-size: 4rem;
+		margin-bottom: 20px;
+		opacity: 0.5;
+	}
+
+	.modal {
+		display: none;
+		position: fixed;
+		z-index: 1000;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		background-color: rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(5px);
+	}
+
+	.modal-content {
+		background-color: white;
+		margin: 5% auto;
+		padding: 0;
+		border-radius: 15px;
+		width: 90%;
+		max-width: 500px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+		animation: modalSlideIn 0.3s ease;
+	}
+
+	@keyframes modalSlideIn {
+		from {
+			opacity: 0;
+			transform: translateY(-50px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.modal-header {
+		padding: 20px 30px;
+		border-bottom: 1px solid var(--border-color);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.modal-title {
+		color: var(--primary-color);
+		font-size: 1.5rem;
+		font-weight: bold;
+	}
+
+	.close {
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: var(--text-muted);
+		padding: 0;
+		width: 30px;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		transition: all 0.3s ease;
+	}
+
+	.close:hover {
+		background: var(--error-color);
+		color: white;
+	}
+
+	.modal-body {
+		padding: 30px;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 500;
+		color: var(--text-dark);
+	}
+
+	.form-input,
+	.form-select {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-input:focus,
+	.form-select:focus {
+		outline: none;
+		border-color: var(--primary-color);
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 15px;
+	}
+
+	.form-group.full-width {
+		grid-column: 1 / -1;
+	}
+
+	.modal-footer {
+		padding: 20px 30px;
+		border-top: 1px solid var(--border-color);
+		display: flex;
+		gap: 15px;
+		justify-content: flex-end;
+	}
+
+	.alert {
+		padding: 12px 15px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		display: none;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.alert-error {
+		background: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	@media(max-width: 768px) {
+		.header {
+			padding: 15px 20px;
+			flex-direction: column;
+			gap: 15px;
+			text-align: center;
+		}
+
+		.header-left h1 {
+			font-size: 2rem;
+		}
+
+		.search-bar {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.lieux-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.form-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.modal-content {
+			width: 95%;
+			margin: 10% auto;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="dashboard-container">
+	<!-- Header -->
+	<div class="header">
+		<div class="header-left">
+			<h1>📍 Mes Lieux</h1>
+			<div class="welcome-text">Gérez vos lieux personnels et visualisez leur utilisation</div>
+		</div>
+		<div class="header-right">
+			<a href="{{ path('personal_data_dashboard') }}" class="btn btn-secondary">
+				⬅️ Retour
+			</a>
+			<button class="btn btn-success" onclick="openCreateModal()">
+				➕ Nouveau lieu
+			</button>
+		</div>
+	</div>
+
+	<!-- Contenu principal -->
+	<div class="card">
+		<h2 class="card-title">📋 Vos lieux ({{ lieux_with_stats|length }})</h2>
+
+		<!-- Barre de recherche -->
+		<div class="search-bar">
+			<input type="text" class="search-input" id="searchInput" placeholder="Rechercher par ville, rue ou code postal...">
+			<button class="btn btn-primary" onclick="searchLieux()">🔍 Rechercher</button>
+		</div>
+
+		<!-- Grille des lieux -->
+		{% if lieux_with_stats|length > 0 %}
+			<div class="lieux-grid" id="lieuxGrid">
+				{% for lieu_data in lieux_with_stats %}
+					<div class="lieu-card" data-search="{{ lieu_data.ville|lower }} {{ lieu_data.nom_rue|lower }} {{ lieu_data.code_postal }}">
+						<div class="usage-badge {% if lieu_data.usage_count > 5 %}high{% elseif lieu_data.usage_count > 2 %}medium{% else %}low{% endif %}">
+							{{ lieu_data.usage_count }}
+							utilisation{{ lieu_data.usage_count > 1 ? 's' : '' }}
+						</div>
+
+						<div class="lieu-header">
+							<div>
+								<div class="lieu-title">{{ lieu_data.ville }}</div>
+								<div class="lieu-address">
+									{{ lieu_data.num_rue }}
+									{{ lieu_data.nom_rue }}<br>
+									{{ lieu_data.code_postal }}
+									{{ lieu_data.ville }}<br>
+									{{ lieu_data.pays }}
+								</div>
+							</div>
+						</div>
+
+						<div class="lieu-stats">
+							<div class="stat-item">
+								<span>📊</span>
+								<span>{{ lieu_data.usage_count }}
+									annonce{{ lieu_data.usage_count > 1 ? 's' : '' }}</span>
+							</div>
+							<div class="stat-item">
+								<span>🏠</span>
+								<span>Votre lieu</span>
+							</div>
+						</div>
+
+						<div class="lieu-actions">
+							<button class="btn btn-info btn-sm" onclick="editLieu({{ lieu_data.id }}, '{{ lieu_data.pays }}', '{{ lieu_data.ville }}', '{{ lieu_data.nom_rue }}', {{ lieu_data.num_rue }}, '{{ lieu_data.code_postal }}')">
+								✏️ Modifier
+							</button>
+							{% if lieu_data.usage_count == 0 %}
+								<button class="btn btn-danger btn-sm" onclick="deleteLieu({{ lieu_data.id }}, '{{ lieu_data.ville }}')">
+									🗑️ Supprimer
+								</button>
+							{% else %}
+								<button class="btn btn-secondary btn-sm" disabled title="Ce lieu est utilisé dans des annonces">
+									🔒 Protégé
+								</button>
+							{% endif %}
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="empty-state">
+				<div class="empty-state-icon">📍</div>
+				<h3>Aucun lieu créé</h3>
+				<p>Commencez par créer votre premier lieu pour vos annonces</p>
+				<button class="btn btn-primary" onclick="openCreateModal()" style="margin-top: 20px;">
+					➕ Créer mon premier lieu
+				</button>
+			</div>
+		{% endif %}
+	</div>
+</div>
+
+<!-- Modal Créer/Modifier Lieu -->
+<div id="lieuModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3 class="modal-title" id="modalTitle">Nouveau lieu</h3>
+			<button class="close" onclick="closeLieuModal()">&times;</button>
+		</div>
+		<div class="modal-body">
+			<div class="alert alert-success" id="successAlert"></div>
+			<div class="alert alert-error" id="errorAlert"></div>
+
+			<form id="lieuForm">
+				<input type="hidden" id="lieuId" value="">
+
+				<div class="form-grid">
+					<div class="form-group">
+						<label class="form-label" for="pays">Pays *</label>
+						<input type="text" id="pays" name="pays" class="form-input" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label" for="ville">Ville *</label>
+						<input type="text" id="ville" name="ville" class="form-input" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label" for="nom_rue">Nom de rue *</label>
+						<input type="text" id="nom_rue" name="nom_rue" class="form-input" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label" for="num_rue">Numéro *</label>
+						<input type="number" id="num_rue" name="num_rue" class="form-input" min="1" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label" for="code_postal">Code postal *</label>
+						<input type="text" id="code_postal" name="code_postal" class="form-input" pattern="[0-9]{5}" maxlength="5" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label" for="region">Région</label>
+						<input type="text" id="region" name="region" class="form-input">
+					</div>
+
+					<div class="form-group full-width">
+						<label class="form-label" for="description">Description</label>
+						<textarea id="description" name="description" class="form-input" rows="3" placeholder="Informations complémentaires..."></textarea>
+					</div>
+				</div>
+			</form>
+		</div>
+		<div class="modal-footer">
+			<button class="btn btn-secondary" onclick="closeLieuModal()">Annuler</button>
+			<button class="btn btn-primary" onclick="saveLieu()">
+				<span id="saveButtonText">Créer le lieu</span>
+			</button>
+		</div>
+	</div>
+</div>
+
+<script>
+	let isEditMode = false;
+
+function openCreateModal() {
+isEditMode = false;
+document.getElementById('modalTitle').textContent = 'Nouveau lieu';
+document.getElementById('saveButtonText').textContent = 'Créer le lieu';
+document.getElementById('lieuForm').reset();
+document.getElementById('lieuId').value = '';
+hideAlerts();
+document.getElementById('lieuModal').style.display = 'block';
+}
+
+function editLieu(id, pays, ville, nomRue, numRue, codePostal) {
+isEditMode = true;
+document.getElementById('modalTitle').textContent = 'Modifier le lieu';
+document.getElementById('saveButtonText').textContent = 'Sauvegarder';
+
+document.getElementById('lieuId').value = id;
+document.getElementById('pays').value = pays;
+document.getElementById('ville').value = ville;
+document.getElementById('nom_rue').value = nomRue;
+document.getElementById('num_rue').value = numRue;
+document.getElementById('code_postal').value = codePostal;
+
+hideAlerts();
+document.getElementById('lieuModal').style.display = 'block';
+}
+
+function closeLieuModal() {
+document.getElementById('lieuModal').style.display = 'none';
+}
+
+function hideAlerts() {
+document.getElementById('successAlert').style.display = 'none';
+document.getElementById('errorAlert').style.display = 'none';
+}
+
+function showAlert(type, message) {
+hideAlerts();
+const alert = document.getElementById(type + 'Alert');
+alert.textContent = message;
+alert.style.display = 'block';
+}
+
+async function saveLieu() {
+const form = document.getElementById('lieuForm');
+const formData = new FormData(form);
+
+// Validation côté client
+if (! form.checkValidity()) {
+showAlert('error', 'Veuillez remplir tous les champs obligatoires');
+return;
+}
+
+const data = {
+pays: formData.get('pays'),
+region: formData.get('region') || '',
+ville: formData.get('ville'),
+nom_rue: formData.get('nom_rue'),
+num_rue: parseInt(formData.get('num_rue')),
+code_postal: formData.get('code_postal'),
+description: formData.get('description') || '',
+compte_submit_id: {{ user.id }}
+};
+
+try {
+let url,
+method;
+if (isEditMode) {
+const lieuId = document.getElementById('lieuId').value;
+url = `/api/lieux/${lieuId}`;
+method = 'PUT';
+} else {
+url = '/api/lieux';
+method = 'POST';
+}
+
+const response = await fetch(url, {
+method: method,
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showAlert('success', result.message);
+setTimeout(() => {
+window.location.reload();
+}, 1500);
+} else {
+showAlert('error', result.message);
+}
+} catch (error) {
+showAlert('error', 'Erreur de connexion. Veuillez réessayer.');
+}
+}
+
+async function deleteLieu(id, ville) {
+if (!confirm (`Êtes-vous sûr de vouloir supprimer le lieu "${ville}" ?`)) {
+return;
+}
+
+try {
+const response = await fetch (`/api/lieux/${id}`, {method: 'DELETE'});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert('Lieu supprimé avec succès');
+window.location.reload();
+} else {
+alert('Erreur: ' + result.message);
+}
+} catch (error) {
+alert('Erreur de connexion. Veuillez réessayer.');
+}
+}
+
+function searchLieux() {
+const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+const lieuxCards = document.querySelectorAll('.lieu-card');
+
+lieuxCards.forEach(card => {
+const searchData = card.getAttribute('data-search');
+if (searchData.includes(searchTerm)) {
+card.style.display = 'block';
+} else {
+card.style.display = 'none';
+}
+});
+}
+
+// Recherche en temps réel
+document.getElementById('searchInput').addEventListener('input', searchLieux);
+
+// Fermer modal avec Escape
+document.addEventListener('keydown', function (event) {
+if (event.key === 'Escape') {
+closeLieuModal();
+}
+});
+
+// Fermer modal en cliquant à l'extérieur
+window.addEventListener('click', function (event) {
+const modal = document.getElementById('lieuModal');
+if (event.target === modal) {
+closeLieuModal();
+}
+});
+</script>{% endblock %}

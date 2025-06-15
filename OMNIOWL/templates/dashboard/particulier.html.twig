@@ -615,10 +615,10 @@ console.log('🔄 Bouton restauré');
 					<div class="feature-description">Vos demandes de transport privé</div>
 				</div>
 
-				<div class="feature-card" onclick="navigateToSection('paiements')">
-					<div class="feature-icon">💳</div>
-					<div class="feature-title">Mes Paiements</div>
-					<div class="feature-description">Gérer vos moyens de paiement</div>
+				<div class="feature-card" onclick="window.location.href='{{ path('personal_data_dashboard') }}'">
+					<div class="feature-icon">📊</div>
+					<div class="feature-title">Mes Données</div>
+					<div class="feature-description">Gérer vos lieux, types de prestations et colis</div>
 				</div>
 			</div>
 		</div>

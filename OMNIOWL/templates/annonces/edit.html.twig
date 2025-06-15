@@ -439,35 +439,6 @@
 			</div>
 		</form>
 	</div>
-
-	<!-- Modal pour nouveau type de prestation -->
-	<div class="modal" id="newTypeModal">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h3 class="modal-title">🔧 Ajouter un nouveau type de prestation</h3>
-				<button type="button" class="close-modal" onclick="closeNewTypeModal()">&times;</button>
-			</div>
-			<form class="modal-form" id="newTypeForm">
-				<div class="form-grid">
-					<div class="form-group full-width">
-						<label class="form-label" for="type_nom">Nom du type de prestation</label>
-						<input type="text" id="type_nom" name="nom" class="form-input" placeholder="Ex: Plomberie, Électricité, Ménage..." required>
-					</div>
-					<div class="form-group full-width">
-						<label class="form-label" for="type_description">Description détaillée</label>
-						<textarea id="type_description" name="description" class="form-textarea" placeholder="Décrivez précisément ce type de prestation..." required></textarea>
-					</div>
-				</div>
-				<div class="form-actions">
-					<button type="button" class="btn btn-secondary" onclick="closeNewTypeModal()">Annuler</button>
-					<button type="submit" class="btn btn-primary">
-						<span class="loading-spinner" id="typeSpinner"></span>
-						Ajouter le type
-					</button>
-				</div>
-			</form>
-		</div>
-	</div>
 </div>
 
 <script>

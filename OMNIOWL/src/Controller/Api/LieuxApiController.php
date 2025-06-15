@@ -207,6 +207,23 @@ class LieuxApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
+		// Vérifier que l'utilisateur est propriétaire du lieu
+		$session = $request->getSession();
+		if (!$session->has('user_id')) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non authentifié'
+			], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		if ($lieu->getCompteSubmit()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous n\'êtes pas autorisé à modifier ce lieu'
+			], Response::HTTP_FORBIDDEN);
+		}
+
 		$data = json_decode($request->getContent(), true);
 
 		// Sauvegarder les anciennes données pour le log
@@ -292,6 +309,23 @@ class LieuxApiController extends AbstractController
 				'status' => 'error',
 				'message' => 'Lieu non trouvé'
 			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur est propriétaire du lieu
+		$session = $request->getSession();
+		if (!$session->has('user_id')) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non authentifié'
+			], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		if ($lieu->getCompteSubmit()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous n\'êtes pas autorisé à supprimer ce lieu'
+			], Response::HTTP_FORBIDDEN);
 		}
 
 		try {
