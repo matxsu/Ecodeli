@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[Route('/dashboard')]
 class DashboardController extends AbstractController
@@ -19,15 +20,18 @@ class DashboardController extends AbstractController
 	private EntityManagerInterface $entityManager;
 	private COMPTERepository $compteRepository;
 	private ApiLoggerService $apiLogger;
+	private UserPasswordHasherInterface $passwordHasher;
 
 	public function __construct(
 		EntityManagerInterface $entityManager,
 		COMPTERepository $compteRepository,
-		ApiLoggerService $apiLogger
+		ApiLoggerService $apiLogger,
+		UserPasswordHasherInterface $passwordHasher
 	) {
 		$this->entityManager = $entityManager;
 		$this->compteRepository = $compteRepository;
 		$this->apiLogger = $apiLogger;
+		$this->passwordHasher = $passwordHasher;
 	}
 
 	#[Route('/selection', name: 'dashboard_selection')]
@@ -345,5 +349,82 @@ class DashboardController extends AbstractController
 			'user' => $user,
 			'admin' => $user->getAdmin(),
 		]);
+	}
+
+	#[Route('/update-password', name: 'update_password', methods: ['POST'])]
+	public function updatePassword(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			$this->addFlash('error', 'Vous devez être connecté pour changer votre mot de passe');
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->compteRepository->find($userId);
+
+		if (!$user) {
+			$this->addFlash('error', 'Utilisateur introuvable');
+			return $this->redirectToRoute('login_page');
+		}
+
+		$currentPassword = $request->request->get('current_password');
+		$newPassword = $request->request->get('new_password');
+		$confirmPassword = $request->request->get('confirm_password');
+
+		// Validation des champs
+		if (!$currentPassword || !$newPassword || !$confirmPassword) {
+			$this->addFlash('error', 'Tous les champs sont requis');
+			return $this->redirectToRoute('dashboard_particulier');
+		}
+
+		// Vérifier que les nouveaux mots de passe correspondent
+		if ($newPassword !== $confirmPassword) {
+			$this->addFlash('error', 'Les nouveaux mots de passe ne correspondent pas');
+			return $this->redirectToRoute('dashboard_particulier');
+		}
+
+		// Vérifier que le nouveau mot de passe est assez fort
+		if (strlen($newPassword) < 6) {
+			$this->addFlash('error', 'Le nouveau mot de passe doit faire au moins 6 caractères');
+			return $this->redirectToRoute('dashboard_particulier');
+		}
+
+		// Vérifier le mot de passe actuel
+		if (!password_verify($currentPassword, $user->getMotDePasse())) {
+			$this->addFlash('error', 'Le mot de passe actuel est incorrect');
+			return $this->redirectToRoute('dashboard_particulier');
+		}
+
+		try {
+			// Hasher le nouveau mot de passe
+			$hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+
+			// Sauvegarder l'ancien mot de passe pour le log
+			$oldData = [
+				'password_changed' => false
+			];
+
+			// Mettre à jour le mot de passe
+			$user->setMotDePasse($hashedPassword);
+			$this->entityManager->flush();
+
+			// Données pour le log
+			$newData = [
+				'password_changed' => true,
+				'changed_at' => (new \DateTime())->format('Y-m-d H:i:s')
+			];
+
+			// Logger le changement de mot de passe
+			$this->apiLogger->logUpdate('USERS', $user->getId(), $user, $oldData, $newData);
+
+			$this->addFlash('success', '🔐 Mot de passe modifié avec succès');
+		} catch (\Exception $e) {
+			$this->addFlash('error', 'Erreur lors de la modification du mot de passe : ' . $e->getMessage());
+		}
+
+		return $this->redirectToRoute('dashboard_particulier');
 	}
 }
