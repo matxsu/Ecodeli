@@ -384,14 +384,17 @@
 					<!-- Type de prestation -->
 					<div class="form-group">
 						<label class="form-label required" for="type_prestation">Type de prestation</label>
-						<select id="type_prestation" name="type_prestation" class="form-select" required>
-							<option value="">Sélectionnez un type</option>
-							{% for type in types_prestation %}
-								<option value="{{ type.id }}" {% if type.id == annonce.annoncePrestataire.typePresta.id %} selected {% endif %}>
-									{{ type.nom }}
-								</option>
-							{% endfor %}
-						</select>
+						<div class="input-with-button">
+							<select id="type_prestation" name="type_prestation" class="form-select" required>
+								<option value="">Sélectionnez un type</option>
+								{% for type in types_prestation %}
+									<option value="{{ type.id }}" {% if type.id == annonce.annoncePrestataire.typePresta.id %} selected {% endif %}>
+										{{ type.nom }}
+									</option>
+								{% endfor %}
+							</select>
+							<button type="button" class="btn btn-outline" onclick="openNewTypeModal('type_prestation')">+ Nouveau type</button>
+						</div>
 					</div>
 
 				{% elseif annonce_type == 'trajet' %}
@@ -435,6 +438,35 @@
 				</a>
 			</div>
 		</form>
+	</div>
+
+	<!-- Modal pour nouveau type de prestation -->
+	<div class="modal" id="newTypeModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3 class="modal-title">🔧 Ajouter un nouveau type de prestation</h3>
+				<button type="button" class="close-modal" onclick="closeNewTypeModal()">&times;</button>
+			</div>
+			<form class="modal-form" id="newTypeForm">
+				<div class="form-grid">
+					<div class="form-group full-width">
+						<label class="form-label" for="type_nom">Nom du type de prestation</label>
+						<input type="text" id="type_nom" name="nom" class="form-input" placeholder="Ex: Plomberie, Électricité, Ménage..." required>
+					</div>
+					<div class="form-group full-width">
+						<label class="form-label" for="type_description">Description détaillée</label>
+						<textarea id="type_description" name="description" class="form-textarea" placeholder="Décrivez précisément ce type de prestation..." required></textarea>
+					</div>
+				</div>
+				<div class="form-actions">
+					<button type="button" class="btn btn-secondary" onclick="closeNewTypeModal()">Annuler</button>
+					<button type="submit" class="btn btn-primary">
+						<span class="loading-spinner" id="typeSpinner"></span>
+						Ajouter le type
+					</button>
+				</div>
+			</form>
+		</div>
 	</div>
 </div>
 
@@ -518,5 +550,71 @@ messageArea.innerHTML = '';
 }, 5000);
 }
 }
+
+// Variables globales pour les modales
+let currentTargetSelect = null;
+
+// Modal functions for Type de prestation
+function openNewTypeModal(targetSelectId) {
+currentTargetSelect = targetSelectId;
+document.getElementById('newTypeModal').classList.add('show');
+document.getElementById('newTypeForm').reset();
+}
+
+function closeNewTypeModal() {
+document.getElementById('newTypeModal').classList.remove('show');
+currentTargetSelect = null;
+}
+
+// Handle modal background click
+document.getElementById('newTypeModal').addEventListener('click', function (e) {
+if (e.target === this) {
+closeNewTypeModal();
+}
+});
+
+// Form submission for new type de prestation
+document.getElementById('newTypeForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('typeSpinner');
+
+// Show loading state
+submitButton.disabled = true;
+spinner.style.display = 'inline-block';
+
+try {
+const response = await fetch('/api/types-prestation', {
+method: 'POST',
+body: formData
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Add new option to the target select
+const targetSelect = document.getElementById(currentTargetSelect);
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = result.data.nom;
+newOption.selected = true;
+
+// Insert at the beginning (after the default option)
+targetSelect.insertBefore(newOption, targetSelect.children[1]);
+
+showMessage('Type de prestation créé avec succès !', 'success');
+closeNewTypeModal();
+} else {
+showMessage(result.message, 'error');
+}
+} catch (error) {
+console.error('Erreur lors de la création du type:', error);
+showMessage('Erreur lors de la création du type. Veuillez réessayer.', 'error');
+} finally {
+submitButton.disabled = false;
+spinner.style.display = 'none';
+}
+});
 });
 </script>{% endblock %}

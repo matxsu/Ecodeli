@@ -1,0 +1,776 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Types de Prestations - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--info-color: #17a2b8;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.dashboard-container {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 20px;
+		min-height: 100vh;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 20px 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	.header-left h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 5px;
+		display: flex;
+		align-items: center;
+		gap: 15px;
+	}
+
+	.welcome-text {
+		color: var(--text-muted);
+		font-size: 1.1rem;
+	}
+
+	.header-right {
+		display: flex;
+		gap: 15px;
+		align-items: center;
+	}
+
+	.btn {
+		padding: 10px 20px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 0.95rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn-success {
+		background: var(--success-color);
+		color: white;
+	}
+
+	.btn-warning {
+		background: var(--warning-color);
+		color: var(--text-dark);
+	}
+
+	.btn-info {
+		background: var(--info-color);
+		color: white;
+	}
+
+	.btn-danger {
+		background: var(--error-color);
+		color: white;
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.btn-sm {
+		padding: 6px 12px;
+		font-size: 0.85rem;
+	}
+
+	.card {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		margin-bottom: 30px;
+	}
+
+	.card-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.types-table {
+		width: 100%;
+		border-collapse: collapse;
+		margin-top: 20px;
+	}
+
+	.types-table th,
+	.types-table td {
+		padding: 15px;
+		text-align: left;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.types-table th {
+		background: var(--background-light);
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.types-table tr:hover {
+		background: var(--background-light);
+	}
+
+	.type-name {
+		font-weight: 600;
+		color: var(--primary-color);
+		margin-bottom: 5px;
+	}
+
+	.type-description {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		line-height: 1.4;
+		max-width: 400px;
+	}
+
+	.usage-badge {
+		background: var(--primary-color);
+		color: white;
+		padding: 4px 8px;
+		border-radius: 12px;
+		font-size: 0.8rem;
+		font-weight: 500;
+	}
+
+	.usage-badge.low {
+		background: var(--text-muted);
+	}
+
+	.usage-badge.medium {
+		background: var(--warning-color);
+		color: var(--text-dark);
+	}
+
+	.usage-badge.high {
+		background: var(--success-color);
+	}
+
+	.actions-cell {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+
+	.modal {
+		display: none;
+		position: fixed;
+		z-index: 1000;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		background-color: rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(5px);
+	}
+
+	.modal.show {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.modal-content {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		width: 90%;
+		max-width: 600px;
+		max-height: 90vh;
+		overflow-y: auto;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+	}
+
+	.modal-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+		padding-bottom: 15px;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.modal-title {
+		color: var(--primary-color);
+		font-size: 1.5rem;
+		margin: 0;
+	}
+
+	.close-modal {
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: var(--text-muted);
+		padding: 0;
+		width: 30px;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		transition: all 0.3s ease;
+	}
+
+	.close-modal:hover {
+		background: var(--background-light);
+		color: var(--text-dark);
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-input,
+	.form-textarea {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+		font-family: inherit;
+	}
+
+	.form-input:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+	}
+
+	.form-actions {
+		display: flex;
+		gap: 15px;
+		justify-content: flex-end;
+		margin-top: 30px;
+		padding-top: 20px;
+		border-top: 1px solid var(--border-color);
+	}
+
+	.loading-spinner {
+		display: none;
+		width: 16px;
+		height: 16px;
+		border: 2px solid transparent;
+		border-top: 2px solid currentColor;
+		border-radius: 50%;
+		animation: spin 1s linear infinite;
+	}
+
+	@keyframes spin {
+		0% {
+			transform: rotate(0deg);
+		}
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		display: none;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.alert.show {
+		display: flex;
+	}
+
+	.alert-success {
+		background-color: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.alert-error {
+		background-color: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	.alert-info {
+		background-color: #d1ecf1;
+		color: #0c5460;
+		border: 1px solid #bee5eb;
+	}
+
+	.search-box {
+		margin-bottom: 20px;
+	}
+
+	.search-input {
+		width: 100%;
+		max-width: 400px;
+		padding: 10px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+	}
+
+	.search-input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+	}
+
+	@media(max-width: 768px) {
+		.header {
+			padding: 15px 20px;
+			flex-direction: column;
+			gap: 15px;
+			text-align: center;
+		}
+
+		.header-left h1 {
+			font-size: 2rem;
+		}
+
+		.types-table {
+			font-size: 0.9rem;
+		}
+
+		.types-table th,
+		.types-table td {
+			padding: 10px;
+		}
+
+		.type-description {
+			max-width: 200px;
+		}
+
+		.actions-cell {
+			flex-direction: column;
+			gap: 5px;
+		}
+
+		.modal-content {
+			padding: 20px;
+			margin: 10px;
+		}
+
+		.form-actions {
+			flex-direction: column;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="dashboard-container">
+	<!-- Header -->
+	<div class="header">
+		<div class="header-left">
+			<h1>📋 Gestion des Types de Prestations</h1>
+			<div class="welcome-text">Gérez et organisez les types de services disponibles</div>
+		</div>
+		<div class="header-right">
+			<a href="{{ path('prestations_dashboard') }}" class="btn btn-secondary">
+				🔧 Dashboard prestations
+			</a>
+			<button type="button" class="btn btn-success" onclick="openCreateModal()">
+				➕ Nouveau type
+			</button>
+		</div>
+	</div>
+
+	<!-- Alerts -->
+	<div class="alert alert-success" id="successAlert">
+		✅
+		<span id="successMessage"></span>
+	</div>
+	<div class="alert alert-error" id="errorAlert">
+		❌
+		<span id="errorMessage"></span>
+	</div>
+	<div class="alert alert-info" id="infoAlert">
+		ℹ️
+		<span id="infoMessage"></span>
+	</div>
+
+	<!-- Main Content -->
+	<div class="card">
+		<h2 class="card-title">🛠️ Types de prestations disponibles</h2>
+
+		<!-- Search -->
+		<div class="search-box">
+			<input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher un type de prestation...">
+		</div>
+
+		{% if types_with_stats|length > 0 %}
+			<table class="types-table" id="typesTable">
+				<thead>
+					<tr>
+						<th>Type de prestation</th>
+						<th>Utilisation</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for type in types_with_stats %}
+						<tr data-type-id="{{ type.id }}">
+							<td>
+								<div class="type-name">{{ type.nom }}</div>
+								<div class="type-description">{{ type.description }}</div>
+							</td>
+							<td>
+								<span class="usage-badge {% if type.usage_count == 0 %}low{% elseif type.usage_count < 5 %}medium{% else %}high{% endif %}">
+									{{ type.usage_count }}
+									annonce{{ type.usage_count > 1 ? 's' : '' }}
+								</span>
+							</td>
+							<td>
+								<div class="actions-cell">
+									<button type="button" class="btn btn-info btn-sm" onclick="editType({{ type.id }}, '{{ type.nom|e('js') }}', '{{ type.description|e('js') }}')">
+										✏️ Modifier
+									</button>
+									{% if type.usage_count == 0 %}
+										<button type="button" class="btn btn-danger btn-sm" onclick="deleteType({{ type.id }}, '{{ type.nom|e('js') }}')">
+											🗑️ Supprimer
+										</button>
+									{% else %}
+										<span class="btn btn-secondary btn-sm" title="Impossible de supprimer : type utilisé dans des annonces">
+											🔒 Protégé
+										</span>
+									{% endif %}
+								</div>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		{% else %}
+			<div style="text-align: center; padding: 40px; color: var(--text-muted);">
+				<p>Aucun type de prestation disponible.</p>
+				<button type="button" class="btn btn-success" onclick="openCreateModal()" style="margin-top: 15px;">
+					➕ Créer le premier type
+				</button>
+			</div>
+		{% endif %}
+	</div>
+</div>
+
+<!-- Modal pour créer/modifier un type -->
+<div class="modal" id="typeModal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3 class="modal-title" id="modalTitle">🔧 Nouveau type de prestation</h3>
+			<button type="button" class="close-modal" onclick="closeTypeModal()">&times;</button>
+		</div>
+		<form id="typeForm">
+			<input type="hidden" id="typeId" name="id">
+			<div class="form-group">
+				<label class="form-label" for="typeName">Nom du type de prestation</label>
+				<input type="text" id="typeName" name="nom" class="form-input" placeholder="Ex: Plomberie, Électricité, Ménage..." required>
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="typeDescription">Description détaillée</label>
+				<textarea id="typeDescription" name="description" class="form-textarea" placeholder="Décrivez précisément ce type de prestation..." required></textarea>
+			</div>
+			<div class="form-actions">
+				<button type="button" class="btn btn-secondary" onclick="closeTypeModal()">Annuler</button>
+				<button type="submit" class="btn btn-primary">
+					<span class="loading-spinner" id="submitSpinner"></span>
+					<span id="submitText">Créer le type</span>
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+	let isEditMode = false;
+let currentTypeId = null;
+
+// Modal functions
+function openCreateModal() {
+isEditMode = false;
+currentTypeId = null;
+document.getElementById('modalTitle').textContent = '🔧 Nouveau type de prestation';
+document.getElementById('submitText').textContent = 'Créer le type';
+document.getElementById('typeForm').reset();
+document.getElementById('typeId').value = '';
+document.getElementById('typeModal').classList.add('show');
+}
+
+function editType(id, nom, description) {
+isEditMode = true;
+currentTypeId = id;
+document.getElementById('modalTitle').textContent = '✏️ Modifier le type de prestation';
+document.getElementById('submitText').textContent = 'Modifier le type';
+document.getElementById('typeId').value = id;
+document.getElementById('typeName').value = nom;
+document.getElementById('typeDescription').value = description;
+document.getElementById('typeModal').classList.add('show');
+}
+
+function closeTypeModal() {
+document.getElementById('typeModal').classList.remove('show');
+isEditMode = false;
+currentTypeId = null;
+}
+
+function deleteType(id, nom) {
+if (confirm (`Êtes-vous sûr de vouloir supprimer le type "${nom}" ?\n\nCette action est irréversible.`)) {
+performDelete(id);
+}
+}
+
+// Handle modal background click
+document.getElementById('typeModal').addEventListener('click', function (e) {
+if (e.target === this) {
+closeTypeModal();
+}
+});
+
+// Form submission
+document.getElementById('typeForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('submitSpinner');
+
+// Show loading state
+submitButton.disabled = true;
+spinner.style.display = 'inline-block';
+
+try {
+let url,
+method;
+if (isEditMode) {
+url = `/api/types-prestation/${currentTypeId}`;
+method = 'PUT';
+} else {
+url = '/api/types-prestation';
+method = 'POST';
+}
+
+const response = await fetch(url, {
+method: method,
+body: formData
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showAlert(result.message, 'success');
+closeTypeModal();
+
+if (isEditMode) {
+updateTypeInTable(result.data);
+} else {
+addTypeToTable(result.data);
+}
+} else {
+showAlert(result.message, 'error');
+}
+} catch (error) {
+console.error('Erreur lors de la sauvegarde:', error);
+showAlert('Erreur lors de la sauvegarde. Veuillez réessayer.', 'error');
+} finally {
+submitButton.disabled = false;
+spinner.style.display = 'none';
+}
+});
+
+// Delete function
+async function performDelete(id) {
+try {
+const response = await fetch (`/api/types-prestation/${id}`, {method: 'DELETE'});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showAlert(result.message, 'success');
+removeTypeFromTable(id);
+} else {
+showAlert(result.message, 'error');
+}
+} catch (error) {
+console.error('Erreur lors de la suppression:', error);
+showAlert('Erreur lors de la suppression. Veuillez réessayer.', 'error');
+}
+}
+
+// Table manipulation functions
+function addTypeToTable(typeData) {
+const tbody = document.querySelector('#typesTable tbody');
+if (! tbody) {
+location.reload();
+return;
+}
+
+const row = document.createElement('tr');
+row.setAttribute('data-type-id', typeData.id);
+row.innerHTML = `
+		<td>
+			<div class="type-name">${
+typeData.nom
+}</div>
+			<div class="type-description">${
+typeData.description
+}</div>
+		</td>
+		<td>
+			<span class="usage-badge low">0 annonce</span>
+		</td>
+		<td>
+			<div class="actions-cell">
+				<button type="button" class="btn btn-info btn-sm" onclick="editType(${
+typeData.id
+}, '${
+typeData.nom.replace(/'/g, "\\'")
+}', '${
+typeData.description.replace(/'/g, "\\'")
+}')">
+					✏️ Modifier
+				</button>
+				<button type="button" class="btn btn-danger btn-sm" onclick="deleteType(${
+typeData.id
+}, '${
+typeData.nom.replace(/'/g, "\\'")
+}')">
+					🗑️ Supprimer
+				</button>
+			</div>
+		</td>
+	`;
+tbody.appendChild(row);
+}
+
+function updateTypeInTable(typeData) {
+const row = document.querySelector (`tr[data-type-id="${
+typeData.id
+}"]`);
+if (row) {
+const nameDiv = row.querySelector('.type-name');
+const descDiv = row.querySelector('.type-description');
+const editButton = row.querySelector('.btn-info');
+const deleteButton = row.querySelector('.btn-danger');
+
+nameDiv.textContent = typeData.nom;
+descDiv.textContent = typeData.description;
+
+editButton.setAttribute('onclick', `editType(${
+typeData.id
+}, '${
+typeData.nom.replace(/'/g, "\\'")
+}', '${
+typeData.description.replace(/'/g, "\\'")
+}')`)
+if (deleteButton) {
+deleteButton.setAttribute('onclick', `deleteType(${
+typeData.id
+}, '${
+typeData.nom.replace(/'/g, "\\'")
+}')`)
+}
+}
+}
+
+function removeTypeFromTable(id) {
+const row = document.querySelector (`tr[data-type-id="${id}"]`);
+if (row) {
+row.remove();
+}
+}
+
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function () {
+const searchTerm = this.value.toLowerCase();
+const rows = document.querySelectorAll('#typesTable tbody tr');
+
+rows.forEach(row => {
+const name = row.querySelector('.type-name').textContent.toLowerCase();
+const description = row.querySelector('.type-description').textContent.toLowerCase();
+
+if (name.includes(searchTerm) || description.includes(searchTerm)) {
+row.style.display = '';
+} else {
+row.style.display = 'none';
+}
+});
+});
+
+// Alert functions
+function showAlert(message, type) {
+const alertId = type + 'Alert';
+const messageId = type + 'Message';
+
+document.getElementById(messageId).textContent = message;
+document.getElementById(alertId).classList.add('show');
+
+setTimeout(() => {
+document.getElementById(alertId).classList.remove('show');
+}, 5000);
+}
+</script>{% endblock %}

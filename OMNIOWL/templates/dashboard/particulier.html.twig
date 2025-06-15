@@ -603,10 +603,10 @@ console.log('🔄 Bouton restauré');
 					<div class="feature-description">Suivre vos livraisons en cours</div>
 				</div>
 
-				<div class="feature-card" onclick="navigateToSection('prestations')">
+				<div class="feature-card" onclick="window.location.href='{{ path('prestations_dashboard') }}'">
 					<div class="feature-icon">🔧</div>
-					<div class="feature-title">Prestations</div>
-					<div class="feature-description">Vos demandes de services et interventions</div>
+					<div class="feature-title">Dashboard Prestations</div>
+					<div class="feature-description">Gérer vos prestations et types de services</div>
 				</div>
 
 				<div class="feature-card" onclick="navigateToSection('trajets')">
