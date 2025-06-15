@@ -21,7 +21,7 @@ class TYPESPRESTATION
     private ?string $description = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(nullable: false)]
     private ?COMPTE $compte_submit = null;
 
     public function getId(): ?int
