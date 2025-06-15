@@ -227,9 +227,10 @@
 	}
 
 	.features-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		gap: 20px;
+		justify-content: flex-start;
 	}
 
 	.feature-card {
@@ -240,6 +241,9 @@
 		border: 2px solid transparent;
 		transition: all 0.3s ease;
 		cursor: pointer;
+		flex: 1 1 280px; /* Permet la croissance/réduction avec largeur minimale */
+		min-width: 280px;
+		max-width: 350px;
 	}
 
 	.feature-card:hover {
@@ -305,7 +309,20 @@
 		}
 
 		.features-grid {
-			grid-template-columns: 1fr;
+			justify-content: center;
+		}
+
+		.feature-card {
+			flex: 1 1 100%;
+			min-width: 100%;
+			max-width: none;
+		}
+	}
+
+	@media(min-width: 769px) and(max-width: 1024px) {
+		.feature-card {
+			flex: 1 1 calc(50% - 10px);
+			min-width: calc(50% - 10px);
 		}
 	}
 </style>{% endblock %}{% block body %}
@@ -563,7 +580,7 @@ console.log('🔄 Bouton restauré');
 		<!-- Quick Actions Card -->
 		<div class="card">
 			<h2 class="card-title">⚡ Actions Rapides</h2>
-			<div class="features-grid" style="display: flex; flex-wrap: wrap; gap: 20px;">
+			<div class="features-grid">
 				<div class="feature-card" onclick="window.location.href='{{ path('annonces_list') }}'">
 					<div class="feature-icon">📦</div>
 					<div class="feature-title">Mes Annonces</div>
