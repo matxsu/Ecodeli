@@ -393,7 +393,7 @@ class DashboardController extends AbstractController
 		}
 
 		// Vérifier le mot de passe actuel
-		if (!password_verify($currentPassword, $user->getMotDePasse())) {
+		if (!password_verify($currentPassword, $user->getPasswdHash())) {
 			$this->addFlash('error', 'Le mot de passe actuel est incorrect');
 			return $this->redirectToRoute('dashboard_particulier');
 		}
@@ -408,7 +408,7 @@ class DashboardController extends AbstractController
 			];
 
 			// Mettre à jour le mot de passe
-			$user->setMotDePasse($hashedPassword);
+			$user->setPasswdHash($hashedPassword);
 			$this->entityManager->flush();
 
 			// Données pour le log

@@ -438,10 +438,14 @@
 				<script>
 					function openPasswordModal() {
 document.getElementById('passwordModal').style.display = 'block';
+// Réinitialiser le formulaire
+document.getElementById('passwordForm').reset();
 }
 
 function closePasswordModal() {
 document.getElementById('passwordModal').style.display = 'none';
+// Réinitialiser le formulaire
+document.getElementById('passwordForm').reset();
 }
 
 // Fermer la modal si on clique en dehors
@@ -451,6 +455,46 @@ if (event.target == modal) {
 modal.style.display = "none";
 }
 }
+
+// Gérer la soumission du formulaire de mot de passe avec AJAX
+document.getElementById('passwordForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const form = e.target;
+const formData = new FormData(form);
+const submitButton = form.querySelector('button[type="submit"]');
+
+// État de chargement
+submitButton.disabled = true;
+submitButton.textContent = '⏳ Modification...';
+
+try {
+const response = await fetch(form.action, {
+method: 'POST',
+body: formData
+});
+
+// Attendre la redirection et vérifications côté serveur
+if (response.ok) { // Fermer le modal
+closePasswordModal();
+// Afficher un message de succès
+showSuccess('🔐 Mot de passe modifié avec succès');
+// Recharger la page pour voir les flash messages
+setTimeout(() => {
+window.location.reload();
+}, 1500);
+} else { // En cas d'erreur, recharger pour voir le message d'erreur
+window.location.reload();
+}
+} catch (error) {
+console.error('Erreur lors de la modification du mot de passe:', error);
+// Recharger en cas d'erreur réseau
+window.location.reload();
+} finally { // Rétablir le bouton
+submitButton.disabled = false;
+submitButton.textContent = 'Confirmer';
+}
+});
 				</script>
 
 				<div class="form-group full-width">
