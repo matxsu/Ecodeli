@@ -132,7 +132,6 @@ class TypesPrestationApiController extends AbstractController
 			$type = new TYPESPRESTATION();
 			$type->setNom($nom);
 			$type->setDescription($description);
-			$type->setCompteSubmit($user);
 
 			$this->entityManager->persist($type);
 			$this->entityManager->flush();
@@ -183,14 +182,6 @@ class TypesPrestationApiController extends AbstractController
 				'status' => 'error',
 				'message' => 'Type de prestation non trouvé'
 			], Response::HTTP_NOT_FOUND);
-		}
-
-		// Vérifier que l'utilisateur est propriétaire du type
-		if ($type->getCompteSubmit() && $type->getCompteSubmit()->getId() !== $userId) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Vous n\'êtes pas autorisé à modifier ce type de prestation'
-			], Response::HTTP_FORBIDDEN);
 		}
 
 		// Récupérer les données depuis le formulaire
@@ -279,14 +270,6 @@ class TypesPrestationApiController extends AbstractController
 				'status' => 'error',
 				'message' => 'Type de prestation non trouvé'
 			], Response::HTTP_NOT_FOUND);
-		}
-
-		// Vérifier que l'utilisateur est propriétaire du type
-		if ($type->getCompteSubmit() && $type->getCompteSubmit()->getId() !== $userId) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Vous n\'êtes pas autorisé à supprimer ce type de prestation'
-			], Response::HTTP_FORBIDDEN);
 		}
 
 		try {
