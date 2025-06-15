@@ -132,6 +132,10 @@
 		grid-column: 1 / -1;
 	}
 
+	.actions-section {
+		grid-column: 1 / -1;
+	}
+
 	.profile-form {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -578,7 +582,7 @@ console.log('🔄 Bouton restauré');
 		</div>
 
 		<!-- Quick Actions Card -->
-		<div class="card">
+		<div class="card actions-section">
 			<h2 class="card-title">⚡ Actions Rapides</h2>
 			<div class="features-grid">
 				<div class="feature-card" onclick="window.location.href='{{ path('annonces_list') }}'">
