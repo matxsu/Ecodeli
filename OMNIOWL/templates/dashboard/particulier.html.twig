@@ -367,10 +367,6 @@
 					<span class="info-label">Date de création</span>
 					<span class="info-value">{{ user.dateCreationCompte|date('d/m/Y à H:i') }}</span>
 				</div>
-				<div class="profile-info-item">
-					<span class="info-label">ID utilisateur</span>
-					<span class="info-value">{{ user.id }}</span>
-				</div>
 			</div>
 
 			<!-- Editable Profile Form -->
@@ -405,6 +401,58 @@
 					<input type="text" id="code_postal" name="code_postal" class="form-input" value="{{ particulier.codePostal ?? '' }}" pattern="[0-9]{5}" maxlength="5" placeholder="75001"/>
 				</div>
 
+				<div class="form-group">
+					<button type="button" class="btn btn-secondary" onclick="openPasswordModal()">
+						🔑 Modifier le mot de passe
+					</button>
+				</div>
+
+				<!-- Modal pour modification du mot de passe -->
+				<div id="passwordModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+					<div class="modal-content" style="background-color: white; margin: 15% auto; padding: 20px; border-radius: 15px; width: 80%; max-width: 500px;">
+						<h3>🔐 Modification du mot de passe</h3>
+						<form id="passwordForm" action="{{ path('update_password') }}" method="POST">
+							<div class="form-group">
+								<label class="form-label" for="current_password">Mot de passe actuel</label>
+								<input type="password" id="current_password" name="current_password" class="form-input" required/>
+							</div>
+
+							<div class="form-group">
+								<label class="form-label" for="new_password">Nouveau mot de passe</label>
+								<input type="password" id="new_password" name="new_password" class="form-input" required/>
+							</div>
+
+							<div class="form-group">
+								<label class="form-label" for="confirm_password">Confirmer le nouveau mot de passe</label>
+								<input type="password" id="confirm_password" name="confirm_password" class="form-input" required/>
+							</div>
+
+							<div class="form-group" style="display: flex; gap: 10px; justify-content: flex-end;">
+								<button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Annuler</button>
+								<button type="submit" class="btn btn-primary">Confirmer</button>
+							</div>
+						</form>
+					</div>
+				</div>
+
+				<script>
+					function openPasswordModal() {
+document.getElementById('passwordModal').style.display = 'block';
+}
+
+function closePasswordModal() {
+document.getElementById('passwordModal').style.display = 'none';
+}
+
+// Fermer la modal si on clique en dehors
+window.onclick = function (event) {
+let modal = document.getElementById('passwordModal');
+if (event.target == modal) {
+modal.style.display = "none";
+}
+}
+				</script>
+
 				<div class="form-group full-width">
 					<button type="submit" class="btn btn-primary">
 						<span class="loading-spinner" id="saveSpinner"></span>
@@ -417,7 +465,7 @@
 		<!-- Quick Actions Card -->
 		<div class="card">
 			<h2 class="card-title">⚡ Actions Rapides</h2>
-			<div class="features-grid">
+			<div class="features-grid" style="display: flex; flex-wrap: wrap; gap: 20px;">
 				<div class="feature-card" onclick="window.location.href='{{ path('annonces_list') }}'">
 					<div class="feature-icon">📦</div>
 					<div class="feature-title">Mes Annonces</div>

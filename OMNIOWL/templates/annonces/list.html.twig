@@ -377,6 +377,18 @@
 			</div>
 			<div class="stat-label">Prestations</div>
 		</div>
+		<div class="stat-card">
+			<div class="stat-value">
+				{% set trajetCount = 0 %}
+				{% for annonce in annonces %}
+					{% if annonce.annonceTrajet %}
+						{% set trajetCount = trajetCount + 1 %}
+					{% endif %}
+				{% endfor %}
+				{{ trajetCount }}
+			</div>
+			<div class="stat-label">Trajets</div>
+		</div>
 	</div>
 
 	<!-- Annonces List -->
