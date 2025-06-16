@@ -346,6 +346,23 @@ class ColisApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
+		// Vérifier que l'utilisateur est connecté et propriétaire du colis
+		$session = $request->getSession();
+		if (!$session->has('user_id')) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non authentifié'
+			], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		if ($colis->getCompteSubmit()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous n\'êtes pas autorisé à supprimer ce colis'
+			], Response::HTTP_FORBIDDEN);
+		}
+
 		try {
 			// Vérifier si le colis est utilisé dans des annonces de livraison
 			$annoncesLivraisonsCount = $this->entityManager->createQuery(
@@ -355,7 +372,7 @@ class ColisApiController extends AbstractController
 			if ($annoncesLivraisonsCount > 0) {
 				return $this->json([
 					'status' => 'error',
-					'message' => 'Impossible de supprimer ce colis car il est utilisé dans des annonces'
+					'message' => 'Impossible de supprimer ce colis car il est utilisé dans des annonces actives'
 				], Response::HTTP_BAD_REQUEST);
 			}
 
@@ -380,6 +397,47 @@ class ColisApiController extends AbstractController
 				'message' => 'Erreur lors de la suppression : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
+	}
+
+	#[Route('/user/{userId}', name: 'api_colis_by_user', methods: ['GET'])]
+	public function getByUser(int $userId): JsonResponse
+	{
+		// Récupérer l'utilisateur
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Récupérer tous les colis créés par cet utilisateur
+		$colis = $this->colisRepository->findBy(['compte_submit' => $user], ['nom' => 'ASC']);
+
+		$colisData = [];
+		foreach ($colis as $c) {
+			$colisData[] = [
+				'id' => $c->getId(),
+				'nom' => $c->getNom(),
+				'hauteur' => $c->getHauteur(),
+				'longueur' => $c->getLongueur(),
+				'largeur' => $c->getLargeur(),
+				'poids' => $c->getPoids(),
+				'couleur_maj' => $c->getCouleurMaj(),
+				'materiau_maj' => $c->getMateriauMaj(),
+				'fragile' => $c->isFragile(),
+				'infos' => $c->getInfos(),
+				'dimensions' => $c->getLongueur() . ' × ' . $c->getLargeur() . ' × ' . $c->getHauteur() . ' cm',
+				'volume' => round($c->getLongueur() * $c->getLargeur() * $c->getHauteur() / 1000000, 2) . ' m³'
+			];
+		}
+
+		return $this->json([
+			'status' => 'success',
+			'data' => $colisData,
+			'total' => count($colisData)
+		], Response::HTTP_OK);
 	}
 
 	#[Route('/search', name: 'api_colis_search', methods: ['GET'])]

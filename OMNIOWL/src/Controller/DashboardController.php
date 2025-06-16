@@ -492,4 +492,49 @@ class DashboardController extends AbstractController
 
 		return $this->json($acceptResult, $acceptResponse->getStatusCode());
 	}
+
+	#[Route('/particulier/gestion', name: 'dashboard_particulier_gestion')]
+	public function gestionParticulier(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les créations de l'utilisateur via APIs
+		$lieuxResponse = $this->forward('App\Controller\Api\LieuxApiController::getByUser', ['userId' => $userId]);
+		$lieuxData = json_decode($lieuxResponse->getContent(), true);
+		$lieux = $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
+		$colisResponse = $this->forward('App\Controller\Api\ColisApiController::getByUser', ['userId' => $userId]);
+		$colisData = json_decode($colisResponse->getContent(), true);
+		$colis = $colisData['status'] === 'success' ? $colisData['data'] : [];
+
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::getByUser', ['userId' => $userId]);
+		$typesData = json_decode($typesResponse->getContent(), true);
+		$typesPrestation = $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		return $this->render('dashboard/particulier_gestion.html.twig', [
+			'user' => $user,
+			'particulier' => $user['particulier'] ?? null,
+			'lieux' => $lieux,
+			'colis' => $colis,
+			'types_prestation' => $typesPrestation
+		]);
+	}
 }

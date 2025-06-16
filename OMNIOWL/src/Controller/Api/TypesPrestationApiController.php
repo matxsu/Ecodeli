@@ -352,4 +352,30 @@ class TypesPrestationApiController extends AbstractController
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	#[Route('/user/{userId}', name: 'api_types_prestation_by_user', methods: ['GET'])]
+	public function getByUser(int $userId): JsonResponse
+	{
+		// Pour les types de prestation, nous pourrions avoir différentes approches :
+		// 1. Tous les types sont globaux (tous les utilisateurs peuvent les voir)
+		// 2. Certains types sont créés par des utilisateurs spécifiques
+		// 
+		// Pour l'instant, retournons tous les types disponibles car ils sont généralement globaux
+		$types = $this->typesRepository->findBy([], ['nom' => 'ASC']);
+
+		$typesData = [];
+		foreach ($types as $type) {
+			$typesData[] = [
+				'id' => $type->getId(),
+				'nom' => $type->getNom(),
+				'description' => $type->getDescription()
+			];
+		}
+
+		return $this->json([
+			'status' => 'success',
+			'data' => $typesData,
+			'total' => count($typesData)
+		], Response::HTTP_OK);
+	}
 }

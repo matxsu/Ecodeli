@@ -311,7 +311,7 @@ class LieuxApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur est propriétaire du lieu
+		// Vérifier que l'utilisateur est connecté et propriétaire du lieu
 		$session = $request->getSession();
 		if (!$session->has('user_id')) {
 			return $this->json([
@@ -345,7 +345,7 @@ class LieuxApiController extends AbstractController
 			if ($annoncesCount > 0 || $annoncesLivraisonsCount > 0 || $annoncesTrajetsCount > 0) {
 				return $this->json([
 					'status' => 'error',
-					'message' => 'Impossible de supprimer ce lieu car il est utilisé dans des annonces'
+					'message' => 'Impossible de supprimer ce lieu car il est utilisé dans des annonces actives'
 				], Response::HTTP_BAD_REQUEST);
 			}
 
@@ -370,6 +370,44 @@ class LieuxApiController extends AbstractController
 				'message' => 'Erreur lors de la suppression : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
+	}
+
+	#[Route('/user/{userId}', name: 'api_lieux_by_user', methods: ['GET'])]
+	public function getByUser(int $userId): JsonResponse
+	{
+		// Récupérer l'utilisateur
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Récupérer tous les lieux créés par cet utilisateur
+		$lieux = $this->lieuxRepository->findBy(['compte_submit' => $user], ['ville' => 'ASC']);
+
+		$lieuxData = [];
+		foreach ($lieux as $lieu) {
+			$lieuxData[] = [
+				'id' => $lieu->getId(),
+				'pays' => $lieu->getPays(),
+				'region' => $lieu->getRegion(),
+				'ville' => $lieu->getVille(),
+				'nom_rue' => $lieu->getNomRue(),
+				'num_rue' => $lieu->getNumRue(),
+				'code_postal' => $lieu->getCodePostal(),
+				'description' => $lieu->getDescription(),
+				'adresse_complete' => $lieu->getNumRue() . ' ' . $lieu->getNomRue() . ', ' . $lieu->getVille() . ' ' . $lieu->getCodePostal()
+			];
+		}
+
+		return $this->json([
+			'status' => 'success',
+			'data' => $lieuxData,
+			'total' => count($lieuxData)
+		], Response::HTTP_OK);
 	}
 
 	#[Route('/search', name: 'api_lieux_search', methods: ['GET'])]
