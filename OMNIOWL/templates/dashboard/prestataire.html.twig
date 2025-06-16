@@ -308,23 +308,57 @@
 			{% if debug %}
 				<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
 					<h4>🔍 Informations de debug :</h4>
-					<ul>
-						<li>
-							<strong>User ID:</strong>
-							{{ debug.user_id }}</li>
-						<li>
-							<strong>A une entité prestataire:</strong>
-							{{ debug.has_prestataire ? 'Oui' : 'Non' }}</li>
-						<li>
-							<strong>Total annonces prestataire:</strong>
-							{{ debug.total_annonces_prestataire }}</li>
-						<li>
-							<strong>Annonces actives:</strong>
-							{{ debug.annonces_actives }}</li>
-						<li>
-							<strong>Annonces disponibles:</strong>
-							{{ debug.annonces_disponibles }}</li>
-					</ul>
+					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+						<div>
+							<h5>📊 Statistiques :</h5>
+							<ul>
+								<li>
+									<strong>User ID:</strong>
+									{{ debug.user_id }}</li>
+								<li>
+									<strong>A une entité prestataire:</strong>
+									{{ debug.has_prestataire ? 'Oui' : 'Non' }}</li>
+								<li>
+									<strong>Total annonces prestataire:</strong>
+									{{ debug.total_annonces_prestataire }}</li>
+								<li>
+									<strong>Annonces actives:</strong>
+									{{ debug.annonces_actives }}</li>
+								<li>
+									<strong>Annonces disponibles:</strong>
+									{{ debug.annonces_disponibles }}</li>
+								<li>
+									<strong>Après filtre auteur:</strong>
+									{{ debug.annonces_apres_filtre_auteur }}</li>
+							</ul>
+						</div>
+						<div>
+							<h5>📝 Détail des annonces :</h5>
+							{% if debug.annonces_details %}
+								<ul style="font-size: 0.9em;">
+									{% for annonce in debug.annonces_details %}
+										<li style="margin-bottom: 5px;">
+											<strong>{{ annonce.titre }}</strong><br>
+											<small>ID:
+												{{ annonce.id }}
+												| Auteur:
+												{{ annonce.auteur_nom }}
+												(ID:
+												{{ annonce.auteur_id }})
+												{% if annonce.est_a_moi %}
+													<span style="color: red; font-weight: bold;">← VOS ANNONCES (filtrées)</span>
+												{% endif %}
+											</small>
+										</li>
+									{% endfor %}
+								</ul>
+							{% else %}
+								<p>
+									<em>Aucune annonce trouvée</em>
+								</p>
+							{% endif %}
+						</div>
+					</div>
 				</div>
 			{% endif %}
 
