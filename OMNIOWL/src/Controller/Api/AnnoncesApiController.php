@@ -612,6 +612,31 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
+			// Debug: Compter d'abord toutes les annonces de prestation
+			$totalAnnoncesPrestataire = $this->annoncesPrestataireRepository
+				->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->getQuery()
+				->getSingleScalarResult();
+
+			// Debug: Compter les annonces actives
+			$qbDebug = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->join('ap.annonce_parent', 'a')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
+			$annoncesActives = $qbDebug->getQuery()->getSingleScalarResult();
+
+			// Debug: Compter les annonces sans prestation
+			$qbDebug2 = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->join('ap.annonce_parent', 'a')
+				->leftJoin('ap.Prestation', 'p')
+				->where('a.statut = :statut')
+				->andWhere('p.id IS NULL')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
+			$annoncesDisponibles = $qbDebug2->getQuery()->getSingleScalarResult();
+
 			// Récupérer toutes les annonces de prestation actives qui ne sont pas encore acceptées
 			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
 				->join('ap.annonce_parent', 'a')
@@ -665,7 +690,14 @@ class AnnoncesApiController extends AbstractController
 			return $this->json([
 				'status' => 'success',
 				'data' => $annoncesList,
-				'total' => count($annoncesList)
+				'total' => count($annoncesList),
+				'debug' => [
+					'user_id' => $userId,
+					'total_annonces_prestataire' => (int)$totalAnnoncesPrestataire,
+					'annonces_actives' => (int)$annoncesActives,
+					'annonces_disponibles' => (int)$annoncesDisponibles,
+					'has_prestataire' => $user->getPrestataire() !== null
+				]
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
@@ -818,6 +850,72 @@ class AnnoncesApiController extends AbstractController
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la récupération des détails : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/debug/prestataires', name: 'api_annonces_debug_prestataires', methods: ['GET'])]
+	public function debugPrestataires(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+		$userId = $session->get('user_id');
+		$user = null;
+
+		if ($userId) {
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+		}
+
+		try {
+			// 1. Compter toutes les annonces de prestation
+			$totalAnnoncesPrestataire = $this->annoncesPrestataireRepository
+				->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->getQuery()
+				->getSingleScalarResult();
+
+			// 2. Lister quelques annonces de prestation avec leur statut
+			$sampleAnnonces = $this->annoncesPrestataireRepository
+				->createQueryBuilder('ap')
+				->join('ap.annonce_parent', 'a')
+				->setMaxResults(5)
+				->getQuery()
+				->getResult();
+
+			$sampleData = [];
+			foreach ($sampleAnnonces as $ap) {
+				$annonce = $ap->getAnnonceParent();
+				$sampleData[] = [
+					'id' => $ap->getId(),
+					'titre' => $annonce->getTitre(),
+					'statut' => $annonce->getStatut()->value,
+					'auteur_id' => $annonce->getAuteur()->getId(),
+					'has_prestation' => $ap->getPrestation() !== null
+				];
+			}
+
+			// 3. Compter les comptes avec entité PRESTATAIRE
+			$totalPrestataires = $this->entityManager
+				->createQueryBuilder()
+				->select('COUNT(p.id)')
+				->from('App\Entity\PRESTATAIRE', 'p')
+				->getQuery()
+				->getSingleScalarResult();
+
+			return $this->json([
+				'debug_info' => [
+					'user_id' => $userId,
+					'user_exists' => $user !== null,
+					'user_has_prestataire' => $user ? ($user->getPrestataire() !== null) : false,
+					'total_annonces_prestataire' => (int)$totalAnnoncesPrestataire,
+					'total_prestataires_in_db' => (int)$totalPrestataires,
+					'sample_annonces' => $sampleData,
+					'statut_enum_active' => \App\Enum\StatutAnnonce::ACTIVE->value
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur de debug : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}

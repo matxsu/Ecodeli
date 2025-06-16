@@ -228,8 +228,12 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// Récupérer l'utilisateur via API
-		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		// Récupérer l'utilisateur via API avec création auto de l'entité prestataire si nécessaire
+		$userResponse = $this->forward(
+			'App\Controller\Api\UserApiController::show',
+			['id' => $userId],
+			['create_prestataire' => 'true']
+		);
 		$userData = json_decode($userResponse->getContent(), true);
 
 		if ($userData['status'] !== 'success') {
@@ -244,15 +248,18 @@ class DashboardController extends AbstractController
 		$annoncesData = json_decode($annoncesResponse->getContent(), true);
 
 		$annonces = [];
+		$debug = [];
 		if ($annoncesData['status'] === 'success') {
 			$annonces = $annoncesData['data'];
+			$debug = $annoncesData['debug'] ?? [];
 		}
 
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
 			'annonces' => $annonces,
-			'total_annonces' => count($annonces)
+			'total_annonces' => count($annonces),
+			'debug' => $debug
 		]);
 	}
 

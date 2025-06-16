@@ -46,7 +46,7 @@ class UserApiController extends AbstractController
 	}
 
 	#[Route('/{id}', name: 'api_users_show', methods: ['GET'])]
-	public function show(int $id): JsonResponse
+	public function show(int $id, Request $request): JsonResponse
 	{
 		$user = $this->compteRepository->find($id);
 
@@ -69,6 +69,17 @@ class UserApiController extends AbstractController
 		// If no specific types found, default to particulier
 		if (!array_filter($availableDashboards)) {
 			$availableDashboards['particulier'] = true;
+		}
+
+		// Auto-create PRESTATAIRE if user tries to access prestataire dashboard but doesn't have the entity
+		$createPrestataire = $request->query->get('create_prestataire');
+		if ($createPrestataire === 'true' && !$user->getPrestataire()) {
+			$prestataire = new \App\Entity\PRESTATAIRE();
+			$prestataire->setCompte($user);
+			$user->setPrestataire($prestataire);
+			$this->entityManager->persist($prestataire);
+			$this->entityManager->flush();
+			$availableDashboards['prestataire'] = true;
 		}
 
 		// Create enhanced user data

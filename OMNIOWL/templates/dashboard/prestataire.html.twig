@@ -304,6 +304,30 @@
 		<div class="annonces-section">
 			<h2 class="section-title">📋 Annonces de prestation disponibles</h2>
 
+			<!-- Debug temporaire -->
+			{% if debug %}
+				<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+					<h4>🔍 Informations de debug :</h4>
+					<ul>
+						<li>
+							<strong>User ID:</strong>
+							{{ debug.user_id }}</li>
+						<li>
+							<strong>A une entité prestataire:</strong>
+							{{ debug.has_prestataire ? 'Oui' : 'Non' }}</li>
+						<li>
+							<strong>Total annonces prestataire:</strong>
+							{{ debug.total_annonces_prestataire }}</li>
+						<li>
+							<strong>Annonces actives:</strong>
+							{{ debug.annonces_actives }}</li>
+						<li>
+							<strong>Annonces disponibles:</strong>
+							{{ debug.annonces_disponibles }}</li>
+					</ul>
+				</div>
+			{% endif %}
+
 			{% if annonces|length > 0 %}
 				<div class="annonces-grid">
 					{% for annonce in annonces %}
