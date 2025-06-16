@@ -239,9 +239,20 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
+		// Récupérer les annonces disponibles via API
+		$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAvailableForPrestataires', [], [], $request);
+		$annoncesData = json_decode($annoncesResponse->getContent(), true);
+
+		$annonces = [];
+		if ($annoncesData['status'] === 'success') {
+			$annonces = $annoncesData['data'];
+		}
+
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
+			'annonces' => $annonces,
+			'total_annonces' => count($annonces)
 		]);
 	}
 
@@ -389,5 +400,92 @@ class DashboardController extends AbstractController
 				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
+	}
+
+	#[Route('/prestataire/annonce/{id}', name: 'dashboard_prestataire_annonce_details')]
+	public function prestataireAnnonceDetails(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les détails de l'annonce via API
+		$annonceResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', ['id' => $id]);
+		$annonceData = json_decode($annonceResponse->getContent(), true);
+
+		if ($annonceData['status'] !== 'success') {
+			return $this->redirectToRoute('dashboard_prestataire');
+		}
+
+		$annonce = $annonceData['data'];
+
+		return $this->render('dashboard/prestataire_annonce_details.html.twig', [
+			'user' => $user,
+			'prestataire' => $user['prestataire'] ?? null,
+			'annonce' => $annonce
+		]);
+	}
+
+	#[Route('/prestataire/annonce/{id}/accept', name: 'dashboard_prestataire_accept_annonce', methods: ['POST'])]
+	public function prestataireAcceptAnnonce(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		// Récupérer les données du formulaire
+		$dateHeureRdv = $request->request->get('date_heure_rdv');
+		$dureePrevu = $request->request->get('duree_prevu');
+
+		if (!$dateHeureRdv || !$dureePrevu) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La date/heure de RDV et la durée prévue sont obligatoires'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Préparer les données pour l'API
+		$acceptData = [
+			'date_heure_rdv' => $dateHeureRdv,
+			'duree_prevu' => $dureePrevu
+		];
+
+		// Créer une nouvelle request avec le JSON
+		$jsonRequest = new Request([], [], [], [], [], [], json_encode($acceptData));
+		$jsonRequest->headers->set('Content-Type', 'application/json');
+
+		// Copier la session
+		$jsonRequest->setSession($request->getSession());
+
+		// Accepter l'annonce via API
+		$acceptResponse = $this->forward(
+			'App\Controller\Api\AnnoncesApiController::acceptAnnonce',
+			['id' => $id],
+			[],
+			$jsonRequest
+		);
+
+		$acceptResult = json_decode($acceptResponse->getContent(), true);
+
+		return $this->json($acceptResult, $acceptResponse->getStatusCode());
 	}
 }

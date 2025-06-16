@@ -591,4 +591,234 @@ class AnnoncesApiController extends AbstractController
 			'message' => 'Annonce deleted successfully',
 		], Response::HTTP_OK);
 	}
+
+	#[Route('/prestataires/available', name: 'api_annonces_prestataires_available', methods: ['GET'])]
+	public function getAvailableForPrestataires(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user || !$user->getPrestataire()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux prestataires uniquement'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		try {
+			// Récupérer toutes les annonces de prestation actives qui ne sont pas encore acceptées
+			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->join('ap.annonce_parent', 'a')
+				->join('ap.type_presta', 'tp')
+				->join('a.lieu_depart_connu', 'l')
+				->join('a.auteur', 'auteur')
+				->leftJoin('ap.Prestation', 'p')
+				->where('a.statut = :statut')
+				->andWhere('p.id IS NULL') // Pas encore de prestation créée (donc disponible)
+				->andWhere('auteur.id != :user_id') // Pas ses propres annonces
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
+				->setParameter('user_id', $userId)
+				->orderBy('a.timestamp_upload', 'DESC');
+
+			$annoncesPrestataire = $qb->getQuery()->getResult();
+
+			$annoncesList = [];
+			foreach ($annoncesPrestataire as $annoncePrestataire) {
+				$annonce = $annoncePrestataire->getAnnonceParent();
+				$annoncesList[] = [
+					'id' => $annoncePrestataire->getId(),
+					'annonce_id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+					'statut' => $annonce->getStatut()->value,
+					'auteur' => [
+						'id' => $annonce->getAuteur()->getId(),
+						'nom' => $annonce->getAuteur()->getNom(),
+						'prenom' => $annonce->getAuteur()->getPrenom(),
+						'email' => $annonce->getAuteur()->getEmail()
+					],
+					'lieu_depart' => [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue()
+					],
+					'type_prestation' => [
+						'id' => $annoncePrestataire->getTypePresta()->getId(),
+						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
+						'description' => $annoncePrestataire->getTypePresta()->getDescription()
+					],
+					'est_disponible' => true
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $annoncesList,
+				'total' => count($annoncesList)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/prestataires/{id}/accept', name: 'api_annonces_prestataires_accept', methods: ['POST'])]
+	public function acceptAnnonce(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user || !$user->getPrestataire()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux prestataires uniquement'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+
+		if (!$annoncePrestataire) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de prestation non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'annonce n'est pas déjà acceptée
+		if ($annoncePrestataire->getPrestation()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà été acceptée par un prestataire'
+			], Response::HTTP_CONFLICT);
+		}
+
+		$data = json_decode($request->getContent(), true);
+		$dateHeureRdv = $data['date_heure_rdv'] ?? null;
+		$dureePrevu = $data['duree_prevu'] ?? null;
+
+		if (!$dateHeureRdv || !$dureePrevu) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La date/heure de RDV et la durée prévue sont obligatoires'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Créer la prestation
+			$prestation = new \App\Entity\PRESTATIONS();
+			$prestation->setDateHeureRdv(new \DateTime($dateHeureRdv));
+			$prestation->setDureePrevu(new \DateTime($dureePrevu));
+			$prestation->setAnnoncePrestationParent($annoncePrestataire);
+
+			$this->entityManager->persist($prestation);
+			$this->entityManager->flush();
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce acceptée avec succès',
+				'data' => [
+					'prestation_id' => $prestation->getId(),
+					'annonce_prestataire_id' => $annoncePrestataire->getId(),
+					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
+					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s')
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de l\'acceptation : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/prestataires/{id}/details', name: 'api_annonces_prestataires_details', methods: ['GET'])]
+	public function getAnnonceDetails(int $id): JsonResponse
+	{
+		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+
+		if (!$annoncePrestataire) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de prestation non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$annonce = $annoncePrestataire->getAnnonceParent();
+
+			$details = [
+				'id' => $annoncePrestataire->getId(),
+				'annonce_id' => $annonce->getId(),
+				'titre' => $annonce->getTitre(),
+				'description' => $annonce->getDescription(),
+				'prix' => $annonce->getPrix(),
+				'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+				'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+				'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+				'statut' => $annonce->getStatut()->value,
+				'auteur' => [
+					'id' => $annonce->getAuteur()->getId(),
+					'nom' => $annonce->getAuteur()->getNom(),
+					'prenom' => $annonce->getAuteur()->getPrenom(),
+					'email' => $annonce->getAuteur()->getEmail()
+				],
+				'lieu_depart' => [
+					'id' => $annonce->getLieuDepartConnu()->getId(),
+					'ville' => $annonce->getLieuDepartConnu()->getVille(),
+					'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+					'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+					'numero_rue' => $annonce->getLieuDepartConnu()->getNumeroRue(),
+					'pays' => $annonce->getLieuDepartConnu()->getPays()
+				],
+				'type_prestation' => [
+					'id' => $annoncePrestataire->getTypePresta()->getId(),
+					'nom' => $annoncePrestataire->getTypePresta()->getNom(),
+					'description' => $annoncePrestataire->getTypePresta()->getDescription()
+				],
+				'est_disponible' => !$annoncePrestataire->getPrestation(),
+				'prestation' => null
+			];
+
+			// Si déjà acceptée, ajouter les détails de la prestation
+			if ($annoncePrestataire->getPrestation()) {
+				$prestation = $annoncePrestataire->getPrestation();
+				$details['prestation'] = [
+					'id' => $prestation->getId(),
+					'date_heure_rdv' => $prestation->getDateHeureRdv()?->format('Y-m-d H:i:s'),
+					'duree_prevu' => $prestation->getDureePrevu()?->format('H:i:s'),
+					'note' => $prestation->getNote(),
+					'commentaire' => $prestation->getCommentaire()
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $details
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des détails : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }
