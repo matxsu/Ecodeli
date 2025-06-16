@@ -248,18 +248,15 @@ class DashboardController extends AbstractController
 		$annoncesData = json_decode($annoncesResponse->getContent(), true);
 
 		$annonces = [];
-		$debug = [];
 		if ($annoncesData['status'] === 'success') {
 			$annonces = $annoncesData['data'];
-			$debug = $annoncesData['debug'] ?? [];
 		}
 
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
 			'annonces' => $annonces,
-			'total_annonces' => count($annonces),
-			'debug' => $debug
+			'total_annonces' => count($annonces)
 		]);
 	}
 

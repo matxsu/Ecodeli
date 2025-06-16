@@ -612,57 +612,8 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
-			// Debug: Compter d'abord toutes les annonces de prestation
-			$totalAnnoncesPrestataire = $this->annoncesPrestataireRepository
-				->createQueryBuilder('ap')
-				->select('COUNT(ap.id)')
-				->getQuery()
-				->getSingleScalarResult();
-
-			// Debug: Compter les annonces actives
-			$qbDebug = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
-				->select('COUNT(ap.id)')
-				->join('ap.annonce_parent', 'a')
-				->where('a.statut = :statut')
-				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
-			$annoncesActives = $qbDebug->getQuery()->getSingleScalarResult();
-
-			// Debug: Compter les annonces sans prestation
-			$qbDebug2 = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
-				->select('COUNT(ap.id)')
-				->join('ap.annonce_parent', 'a')
-				->leftJoin('ap.Prestation', 'p')
-				->where('a.statut = :statut')
-				->andWhere('p.id IS NULL')
-				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
-			$annoncesDisponibles = $qbDebug2->getQuery()->getSingleScalarResult();
-
-			// Debug: Compter les annonces SANS le filtre auteur (pour voir combien sont de l'utilisateur)
-			$qbDebug3 = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
-				->join('ap.annonce_parent', 'a')
-				->join('ap.type_presta', 'tp')
-				->join('a.lieu_depart_connu', 'l')
-				->join('a.auteur', 'auteur')
-				->leftJoin('ap.Prestation', 'p')
-				->where('a.statut = :statut')
-				->andWhere('p.id IS NULL')
-				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
-			$annoncesTotalesDisponibles = $qbDebug3->getQuery()->getResult();
-
-			// Debug: Lister toutes les annonces disponibles avec leur auteur
-			$debugAnnonces = [];
-			foreach ($annoncesTotalesDisponibles as $ap) {
-				$annonce = $ap->getAnnonceParent();
-				$debugAnnonces[] = [
-					'id' => $ap->getId(),
-					'titre' => $annonce->getTitre(),
-					'auteur_id' => $annonce->getAuteur()->getId(),
-					'auteur_nom' => $annonce->getAuteur()->getNom(),
-					'est_a_moi' => $annonce->getAuteur()->getId() == $userId
-				];
-			}
-
 			// Récupérer toutes les annonces de prestation actives qui ne sont pas encore acceptées
+			// (y compris celles de l'utilisateur pour les afficher différemment)
 			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
 				->join('ap.annonce_parent', 'a')
 				->join('ap.type_presta', 'tp')
@@ -671,9 +622,7 @@ class AnnoncesApiController extends AbstractController
 				->leftJoin('ap.Prestation', 'p')
 				->where('a.statut = :statut')
 				->andWhere('p.id IS NULL') // Pas encore de prestation créée (donc disponible)
-				->andWhere('auteur.id != :user_id') // Pas ses propres annonces
 				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
-				->setParameter('user_id', $userId)
 				->orderBy('a.timestamp_upload', 'DESC');
 
 			$annoncesPrestataire = $qb->getQuery()->getResult();
@@ -681,6 +630,8 @@ class AnnoncesApiController extends AbstractController
 			$annoncesList = [];
 			foreach ($annoncesPrestataire as $annoncePrestataire) {
 				$annonce = $annoncePrestataire->getAnnonceParent();
+				$estMonAnnonce = $annonce->getAuteur()->getId() == $userId;
+
 				$annoncesList[] = [
 					'id' => $annoncePrestataire->getId(),
 					'annonce_id' => $annonce->getId(),
@@ -708,23 +659,15 @@ class AnnoncesApiController extends AbstractController
 						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
 						'description' => $annoncePrestataire->getTypePresta()->getDescription()
 					],
-					'est_disponible' => true
+					'est_disponible' => !$estMonAnnonce, // Disponible seulement si ce n'est pas son annonce
+					'est_mon_annonce' => $estMonAnnonce
 				];
 			}
 
 			return $this->json([
 				'status' => 'success',
 				'data' => $annoncesList,
-				'total' => count($annoncesList),
-				'debug' => [
-					'user_id' => $userId,
-					'total_annonces_prestataire' => (int)$totalAnnoncesPrestataire,
-					'annonces_actives' => (int)$annoncesActives,
-					'annonces_disponibles' => (int)$annoncesDisponibles,
-					'has_prestataire' => $user->getPrestataire() !== null,
-					'annonces_details' => $debugAnnonces,
-					'annonces_apres_filtre_auteur' => count($annoncesPrestataire)
-				]
+				'total' => count($annoncesList)
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([

@@ -101,18 +101,93 @@
 		}
 
 		.annonce-card {
-			border: 1px solid #e0e6ed;
+			background: white;
 			border-radius: 12px;
 			padding: 20px;
-			background: #f8f9fa;
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 			transition: all 0.3s ease;
 			cursor: pointer;
+			border: 2px solid transparent;
 		}
 
 		.annonce-card:hover {
-			transform: translateY(-3px);
-			box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-			border-color: #ff7b54;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+			border-color: #3498db;
+		}
+
+		/* Styles pour les annonces de l'utilisateur */
+		.annonce-card.my-annonce {
+			background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+			border: 2px solid #6c757d;
+			cursor: default;
+			position: relative;
+		}
+
+		.annonce-card.my-annonce:hover {
+			transform: none;
+			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+			border-color: #6c757d;
+		}
+
+		/* Badge pour "Votre annonce" */
+		.owner-badge {
+			position: absolute;
+			top: -8px;
+			right: 15px;
+			background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+			color: white;
+			padding: 4px 12px;
+			border-radius: 15px;
+			font-size: 0.8em;
+			font-weight: bold;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+		}
+
+		.badge-text {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+		}
+
+		/* Ajustements pour les éléments à l'intérieur des annonces utilisateur */
+		.annonce-card.my-annonce .annonce-title {
+			color: #6c757d;
+		}
+
+		.annonce-card.my-annonce .annonce-prix {
+			background: #6c757d;
+			color: white;
+		}
+
+		.status-badge {
+			padding: 4px 8px;
+			border-radius: 6px;
+			font-size: 0.85em;
+			font-weight: bold;
+		}
+
+		.status-badge.available {
+			background: #d4edda;
+			color: #155724;
+		}
+
+		.status-badge.unavailable {
+			background: #f8d7da;
+			color: #721c24;
+		}
+
+		/* Boutons pour les annonces utilisateur */
+		.btn:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		.text-muted {
+			color: #6c757d;
+			font-size: 0.85em;
+			font-style: italic;
+			margin-top: 5px;
 		}
 
 		.annonce-header {
@@ -304,117 +379,78 @@
 		<div class="annonces-section">
 			<h2 class="section-title">📋 Annonces de prestation disponibles</h2>
 
-			<!-- Debug temporaire -->
-			{% if debug %}
-				<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-					<h4>🔍 Informations de debug :</h4>
-					<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-						<div>
-							<h5>📊 Statistiques :</h5>
-							<ul>
-								<li>
-									<strong>User ID:</strong>
-									{{ debug.user_id }}</li>
-								<li>
-									<strong>A une entité prestataire:</strong>
-									{{ debug.has_prestataire ? 'Oui' : 'Non' }}</li>
-								<li>
-									<strong>Total annonces prestataire:</strong>
-									{{ debug.total_annonces_prestataire }}</li>
-								<li>
-									<strong>Annonces actives:</strong>
-									{{ debug.annonces_actives }}</li>
-								<li>
-									<strong>Annonces disponibles:</strong>
-									{{ debug.annonces_disponibles }}</li>
-								<li>
-									<strong>Après filtre auteur:</strong>
-									{{ debug.annonces_apres_filtre_auteur }}</li>
-							</ul>
-						</div>
-						<div>
-							<h5>📝 Détail des annonces :</h5>
-							{% if debug.annonces_details %}
-								<ul style="font-size: 0.9em;">
-									{% for annonce in debug.annonces_details %}
-										<li style="margin-bottom: 5px;">
-											<strong>{{ annonce.titre }}</strong><br>
-											<small>ID:
-												{{ annonce.id }}
-												| Auteur:
-												{{ annonce.auteur_nom }}
-												(ID:
-												{{ annonce.auteur_id }})
-												{% if annonce.est_a_moi %}
-													<span style="color: red; font-weight: bold;">← VOS ANNONCES (filtrées)</span>
-												{% endif %}
-											</small>
-										</li>
-									{% endfor %}
-								</ul>
-							{% else %}
-								<p>
-									<em>Aucune annonce trouvée</em>
-								</p>
-							{% endif %}
-						</div>
-					</div>
-				</div>
-			{% endif %}
-
 			{% if annonces|length > 0 %}
 				<div class="annonces-grid">
 					{% for annonce in annonces %}
-						<div class="annonce-card" onclick="window.location.href='{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}'">
-							<div class="annonce-header">
-								<div>
-									<div class="annonce-title">{{ annonce.titre }}</div>
-									<span class="type-badge">{{ annonce.type_prestation.nom }}</span>
+						<div
+							class="annonce-card {% if annonce.est_mon_annonce %}my-annonce{% endif %}">
+							<!-- Badge pour indiquer si c'est votre annonce -->
+							{% if annonce.est_mon_annonce %}
+								<div class="owner-badge">
+									<span class="badge-text">📝 Votre annonce</span>
 								</div>
+							{% endif %}
+
+							<div class="annonce-header">
+								<h3 class="annonce-title">{{ annonce.titre }}</h3>
 								<div class="annonce-prix">{{ annonce.prix }}€</div>
 							</div>
 
-							<div class="annonce-description">
-								{{ annonce.description|length > 100 ? annonce.description|slice(0, 100) ~ '...' : annonce.description }}
-							</div>
+							<div class="annonce-info">
+								<p class="annonce-description">{{ annonce.description|slice(0, 100) }}
+									{% if annonce.description|length > 100 %}...
+									{% endif %}
+								</p>
 
-							<div class="date-info">
-								<strong>📅 Période :</strong>
-								{{ annonce.date_debut|date('d/m/Y H:i') }}
-								{% if annonce.date_fin %}
-									au
-									{{ annonce.date_fin|date('d/m/Y H:i') }}
-								{% endif %}
-							</div>
+								<div class="annonce-details">
+									<div class="detail-item">
+										<span class="detail-label">📍 Lieu :</span>
+										<span class="detail-value">{{ annonce.lieu_depart.ville }},
+											{{ annonce.lieu_depart.code_postal }}</span>
+									</div>
 
-							<div class="annonce-meta">
-								<div class="meta-item">
-									<span class="meta-icon">📍</span>
-									{{ annonce.lieu_depart.ville }}
-								</div>
-								<div class="meta-item">
-									<span class="meta-icon">👤</span>
-									{{ annonce.auteur.prenom }}
-									{{ annonce.auteur.nom }}
-								</div>
-								<div class="meta-item">
-									<span class="meta-icon">🕒</span>
-									{{ annonce.timestamp_upload|date('d/m/Y') }}
-								</div>
-								<div class="meta-item">
-									<span class="meta-icon">{{ annonce.est_disponible ? '🟢' : '🔴' }}</span>
-									{{ annonce.est_disponible ? 'Disponible' : 'Prise' }}
+									<div class="detail-item">
+										<span class="detail-label">🔧 Type :</span>
+										<span class="detail-value">{{ annonce.type_prestation.nom }}</span>
+									</div>
+
+									<div class="detail-item">
+										<span class="detail-label">📅 Date :</span>
+										<span class="detail-value">{{ annonce.date_debut|date('d/m/Y à H:i') }}</span>
+									</div>
+
+									<div class="detail-item">
+										<span class="detail-label">👤 Client :</span>
+										<span class="detail-value">{{ annonce.auteur.prenom }}
+											{{ annonce.auteur.nom }}</span>
+									</div>
+
+									<div class="detail-item status-item">
+										<span class="detail-label">🟢 Statut :</span>
+										<span class="status-badge {% if annonce.est_mon_annonce %}unavailable{% else %}available{% endif %}">
+											{% if annonce.est_mon_annonce %}
+												Non disponible
+											{% else %}
+												Disponible
+											{% endif %}
+										</span>
+									</div>
 								</div>
 							</div>
 
 							<div class="annonce-actions">
-								<a href="{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}" class="btn btn-info">
-									👁️ Voir détails
-								</a>
-								{% if annonce.est_disponible %}
-									<button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.location.href='{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}'">
-										✅ Accepter
+								{% if annonce.est_mon_annonce %}
+									<button class="btn btn-secondary" disabled>
+										📝 Votre annonce
 									</button>
+									<small class="text-muted">Vous ne pouvez pas accepter votre propre annonce</small>
+								{% else %}
+									<a href="{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}" class="btn btn-info">
+										👁️ Voir les détails
+									</a>
+									<a href="{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}" class="btn btn-success">
+										✅ Accepter l'annonce
+									</a>
 								{% endif %}
 							</div>
 						</div>
