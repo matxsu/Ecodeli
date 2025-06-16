@@ -205,22 +205,22 @@
 </style>{% endblock %}{% block body %}
 <div class="selection-container">
 	{# <!-- Header -->
-		<div class="header">
-			<h1>🎯 Choisissez votre Dashboard</h1>
-			<div class="welcome-text">
-				Bonjour
-				<strong>{{ user.prenom }}
-					{{ user.nom }}</strong>
-				! 
-										                Sélectionnez le dashboard que vous souhaitez utiliser.
-			</div>
-			<div class="user-info">
-				📧
-				{{ user.email }}
-				• 👤 Membre depuis
-				{{ user.dateCreationCompte|date('d/m/Y') }}
-			</div>
-		</div> #}
+				<div class="header">
+					<h1>🎯 Choisissez votre Dashboard</h1>
+					<div class="welcome-text">
+						Bonjour
+						<strong>{{ user.prenom }}
+							{{ user.nom }}</strong>
+						! 
+												                Sélectionnez le dashboard que vous souhaitez utiliser.
+					</div>
+					<div class="user-info">
+						📧
+						{{ user.email }}
+						• 👤 Membre depuis
+											{{ user.date_creation_compte|date('d/m/Y') }}
+					</div>
+				</div> #}
 
 	<!-- Flash Messages -->
 		{% for type, messages in app.flashes %}

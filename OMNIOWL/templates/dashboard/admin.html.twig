@@ -127,10 +127,7 @@
 			{% if admin %}
 				<p>
 					<strong>Niveau d'accès :</strong>
-					Administrateur complet</p>
-				<p>
-					<strong>ID Admin :</strong>
-					{{ admin.id }}</p>
+					{{ admin.niveau_acces ?? 'Administrateur complet' }}</p>
 			{% endif %}
 		</div>
 	</div>

@@ -153,11 +153,16 @@ class DashboardController extends AbstractController
 				]
 			];
 
+			// Créer une nouvelle request avec le JSON
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+
 			// Mettre à jour via API
 			$updateResponse = $this->forward(
 				'App\Controller\Api\UserApiController::update',
 				['id' => $userId],
-				$updateData
+				[],
+				$jsonRequest
 			);
 
 			$updateResult = json_decode($updateResponse->getContent(), true);
@@ -207,6 +212,7 @@ class DashboardController extends AbstractController
 
 		return $this->render('dashboard/livreur.html.twig', [
 			'user' => $user,
+			'livreur' => $user['livreur'] ?? null,
 		]);
 	}
 
@@ -235,6 +241,7 @@ class DashboardController extends AbstractController
 
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
+			'prestataire' => $user['prestataire'] ?? null,
 		]);
 	}
 
@@ -263,6 +270,7 @@ class DashboardController extends AbstractController
 
 		return $this->render('dashboard/commercant.html.twig', [
 			'user' => $user,
+			'commercant' => $user['commercant'] ?? null,
 		]);
 	}
 
@@ -291,6 +299,7 @@ class DashboardController extends AbstractController
 
 		return $this->render('dashboard/admin.html.twig', [
 			'user' => $user,
+			'admin' => $user['admin'] ?? null,
 		]);
 	}
 
@@ -348,10 +357,17 @@ class DashboardController extends AbstractController
 
 			// Note: Pour la vérification du mot de passe actuel, nous aurions besoin d'une API spécifique
 			// Pour l'instant, nous utilisons directement l'API de mise à jour
+			$updateData = ['passwd' => $newPassword];
+
+			// Créer une nouvelle request avec le JSON
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+
 			$updateResponse = $this->forward(
 				'App\Controller\Api\UserApiController::update',
 				['id' => $userId],
-				['passwd' => $newPassword]
+				[],
+				$jsonRequest
 			);
 
 			$updateResult = json_decode($updateResponse->getContent(), true);

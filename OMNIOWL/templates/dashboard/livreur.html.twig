@@ -112,10 +112,10 @@
 			{% if livreur %}
 				<p>
 					<strong>Note moyenne :</strong>
-					{{ livreur.noteMoyenne ?? 'N/A' }}</p>
+					{{ livreur.note_moyenne ?? 'N/A' }}</p>
 				<p>
 					<strong>Numéro de permis :</strong>
-					{{ livreur.numeroPermis }}</p>
+					{{ livreur.numero_permis ?? 'Non renseigné' }}</p>
 			{% endif %}
 		</div>
 	</div>

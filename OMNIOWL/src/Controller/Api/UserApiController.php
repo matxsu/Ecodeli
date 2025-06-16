@@ -112,6 +112,12 @@ class UserApiController extends AbstractController
 			];
 		}
 
+		if ($user->getAdmin()) {
+			$userData['admin'] = [
+				'niveau_acces' => 'administrateur'
+			];
+		}
+
 		return $this->json([
 			'status' => 'success',
 			'data' => $userData,

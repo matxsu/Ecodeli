@@ -111,11 +111,11 @@
 			<p>Cette section sera bientôt disponible avec toutes les fonctionnalités pour les commerçants.</p>
 			{% if commercant %}
 				<p>
-					<strong>Nom du commerce :</strong>
-					{{ commercant.nomCommerce ?? 'Non défini' }}</p>
+					<strong>Nom de la société :</strong>
+					{{ commercant.nom_societe ?? 'Non défini' }}</p>
 				<p>
-					<strong>Adresse :</strong>
-					{{ commercant.adresse ?? 'Non définie' }}</p>
+					<strong>SIREN :</strong>
+					{{ commercant.siren ?? 'Non défini' }}</p>
 			{% endif %}
 		</div>
 	</div>
