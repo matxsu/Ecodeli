@@ -433,8 +433,21 @@ class DashboardController extends AbstractController
 		$annonceResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', ['id' => $id]);
 		$annonceData = json_decode($annonceResponse->getContent(), true);
 
+		// Debug temporaire
+		if ($annonceData === null) {
+			// Problème de décodage JSON
+			throw new \Exception('Erreur de décodage JSON. Contenu: ' . $annonceResponse->getContent());
+		}
+
+		if (!isset($annonceData['status'])) {
+			// Pas de statut dans la réponse
+			throw new \Exception('Pas de statut dans la réponse API. Contenu: ' . print_r($annonceData, true));
+		}
+
 		if ($annonceData['status'] !== 'success') {
-			return $this->redirectToRoute('dashboard_prestataire');
+			// Erreur dans l'API
+			$errorMessage = $annonceData['message'] ?? 'Erreur inconnue';
+			throw new \Exception('Erreur API: ' . $errorMessage);
 		}
 
 		$annonce = $annonceData['data'];
