@@ -652,7 +652,9 @@ class AnnoncesApiController extends AbstractController
 						'id' => $annonce->getLieuDepartConnu()->getId(),
 						'ville' => $annonce->getLieuDepartConnu()->getVille(),
 						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
-						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue()
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+						'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
+						'pays' => $annonce->getLieuDepartConnu()->getPays()
 					],
 					'type_prestation' => [
 						'id' => $annoncePrestataire->getTypePresta()->getId(),
@@ -788,7 +790,7 @@ class AnnoncesApiController extends AbstractController
 					'ville' => $annonce->getLieuDepartConnu()->getVille(),
 					'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
 					'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
-					'numero_rue' => $annonce->getLieuDepartConnu()->getNumeroRue(),
+					'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
 					'pays' => $annonce->getLieuDepartConnu()->getPays()
 				],
 				'type_prestation' => [
