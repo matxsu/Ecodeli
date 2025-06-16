@@ -2,14 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\COMPTE;
-use App\Entity\LIEUXCONNU;
-use App\Entity\TYPESPRESTATION;
-use App\Entity\COLIS;
-use App\Repository\LIEUXCONNURepository;
-use App\Repository\TYPESPRESTATIONRepository;
-use App\Repository\COLISRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,23 +10,6 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/dashboard/mes-donnees')]
 class PersonalDataController extends AbstractController
 {
-	private EntityManagerInterface $entityManager;
-	private LIEUXCONNURepository $lieuxRepository;
-	private TYPESPRESTATIONRepository $typesRepository;
-	private COLISRepository $colisRepository;
-
-	public function __construct(
-		EntityManagerInterface $entityManager,
-		LIEUXCONNURepository $lieuxRepository,
-		TYPESPRESTATIONRepository $typesRepository,
-		COLISRepository $colisRepository
-	) {
-		$this->entityManager = $entityManager;
-		$this->lieuxRepository = $lieuxRepository;
-		$this->typesRepository = $typesRepository;
-		$this->colisRepository = $colisRepository;
-	}
-
 	#[Route('', name: 'personal_data_dashboard')]
 	public function index(Request $request): Response
 	{
@@ -45,20 +20,42 @@ class PersonalDataController extends AbstractController
 		}
 
 		$userId = $session->get('user_id');
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
-		if (!$user) {
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success') {
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
-		// Récupérer les données personnelles de l'utilisateur
-		$mesLieux = $this->lieuxRepository->findBy(['compte_submit' => $user], ['ville' => 'ASC']);
-		$mesTypesPrestation = $this->typesRepository->findBy(['compte_submit' => $user], ['nom' => 'ASC']);
-		$mesColis = $this->colisRepository->findBy(['compte_submit' => $user], ['nom' => 'ASC']);
+		$user = $userData['data'];
 
-		// Statistiques d'utilisation
-		$stats = $this->getUsageStats($user);
+		// Récupérer les statistiques via API
+		$statsResponse = $this->forward('App\Controller\Api\UserApiController::getStats', ['id' => $userId]);
+		$statsData = json_decode($statsResponse->getContent(), true);
+		$stats = $statsData['status'] === 'success' ? $statsData['data'] : [
+			'total_lieux' => 0,
+			'total_types' => 0,
+			'total_colis' => 0,
+			'total_annonces' => 0
+		];
+
+		// Récupérer mes lieux via API
+		$lieuxResponse = $this->forward('App\Controller\Api\LieuxApiController::index', [], ['user_id' => $userId]);
+		$lieuxData = json_decode($lieuxResponse->getContent(), true);
+		$mesLieux = $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
+		// Récupérer mes types de prestation via API
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list', [], ['user_id' => $userId]);
+		$typesData = json_decode($typesResponse->getContent(), true);
+		$mesTypesPrestation = $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		// Récupérer mes colis via API
+		$colisResponse = $this->forward('App\Controller\Api\ColisPersonalApiController::list');
+		$colisData = json_decode($colisResponse->getContent(), true);
+		$mesColis = $colisData['status'] === 'success' ? $colisData['data'] : [];
 
 		return $this->render('dashboard/personal_data.html.twig', [
 			'user' => $user,
@@ -79,15 +76,22 @@ class PersonalDataController extends AbstractController
 		}
 
 		$userId = $session->get('user_id');
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
-		if (!$user) {
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success') {
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
-		// Récupérer les lieux de l'utilisateur avec statistiques d'utilisation
-		$lieuxWithStats = $this->getLieuxWithStats($user);
+		$user = $userData['data'];
+
+		// Récupérer les lieux de l'utilisateur avec statistiques via API
+		$lieuxStatsResponse = $this->forward('App\Controller\Api\LieuxApiController::withStats');
+		$lieuxStatsData = json_decode($lieuxStatsResponse->getContent(), true);
+		$lieuxWithStats = $lieuxStatsData['status'] === 'success' ? $lieuxStatsData['data'] : [];
 
 		return $this->render('dashboard/personal_data_lieux.html.twig', [
 			'user' => $user,
@@ -105,15 +109,22 @@ class PersonalDataController extends AbstractController
 		}
 
 		$userId = $session->get('user_id');
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
-		if (!$user) {
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success') {
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
-		// Récupérer les types de prestations de l'utilisateur avec statistiques
-		$typesWithStats = $this->getTypesWithStats($user);
+		$user = $userData['data'];
+
+		// Récupérer les types de prestations de l'utilisateur avec statistiques via API
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list', [], ['user_id' => $userId]);
+		$typesData = json_decode($typesResponse->getContent(), true);
+		$typesWithStats = $typesData['status'] === 'success' ? $typesData['data'] : [];
 
 		return $this->render('dashboard/personal_data_types.html.twig', [
 			'user' => $user,
@@ -131,113 +142,26 @@ class PersonalDataController extends AbstractController
 		}
 
 		$userId = $session->get('user_id');
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
-		if (!$user) {
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success') {
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
-		// Récupérer les colis de l'utilisateur avec statistiques
-		$colisWithStats = $this->getColisWithStats($user);
+		$user = $userData['data'];
+
+		// Récupérer les colis de l'utilisateur avec statistiques via API
+		$colisStatsResponse = $this->forward('App\Controller\Api\ColisPersonalApiController::withStats');
+		$colisStatsData = json_decode($colisStatsResponse->getContent(), true);
+		$colisWithStats = $colisStatsData['status'] === 'success' ? $colisStatsData['data'] : [];
 
 		return $this->render('dashboard/personal_data_colis.html.twig', [
 			'user' => $user,
 			'colis_with_stats' => $colisWithStats,
 		]);
-	}
-
-	private function getUsageStats(COMPTE $user): array
-	{
-		$qb = $this->entityManager->createQueryBuilder();
-
-		// Compter les lieux créés par l'utilisateur
-		$totalLieux = $qb->select('COUNT(l.id)')
-			->from(LIEUXCONNU::class, 'l')
-			->where('l.compte_submit = :user')
-			->setParameter('user', $user)
-			->getQuery()
-			->getSingleScalarResult();
-
-		// Compter les types de prestations créés par l'utilisateur
-		$totalTypes = $qb->select('COUNT(tp.id)')
-			->from(TYPESPRESTATION::class, 'tp')
-			->where('tp.compte_submit = :user')
-			->setParameter('user', $user)
-			->getQuery()
-			->getSingleScalarResult();
-
-		// Compter les colis créés par l'utilisateur
-		$totalColis = $qb->select('COUNT(c.id)')
-			->from(COLIS::class, 'c')
-			->where('c.compte_submit = :user')
-			->setParameter('user', $user)
-			->getQuery()
-			->getSingleScalarResult();
-
-		return [
-			'total_lieux' => $totalLieux,
-			'total_types' => $totalTypes,
-			'total_colis' => $totalColis,
-		];
-	}
-
-	private function getLieuxWithStats(COMPTE $user): array
-	{
-		$qb = $this->entityManager->createQueryBuilder();
-
-		// Récupérer les lieux avec le nombre d'utilisations dans les annonces
-		$lieuxWithStats = $qb->select('l.id, l.num_rue, l.nom_rue, l.code_postal, l.ville, l.pays, 
-			COUNT(DISTINCT al.id) + COUNT(DISTINCT at.id) as usage_count')
-			->from(LIEUXCONNU::class, 'l')
-			->leftJoin('App\Entity\ANNONCESLIVRAISONS', 'al', 'WITH', 'al.lieu_arrivee = l.id OR al.lieu_depart = l.id')
-			->leftJoin('App\Entity\ANNONCESTRAJETS', 'at', 'WITH', 'at.lieu_destination = l.id OR at.lieu_depart = l.id')
-			->where('l.compte_submit = :user')
-			->setParameter('user', $user)
-			->groupBy('l.id')
-			->orderBy('usage_count', 'DESC')
-			->addOrderBy('l.ville', 'ASC')
-			->getQuery()
-			->getResult();
-
-		return $lieuxWithStats;
-	}
-
-	private function getTypesWithStats(COMPTE $user): array
-	{
-		$qb = $this->entityManager->createQueryBuilder();
-
-		// Récupérer les types avec le nombre d'annonces associées
-		$typesWithStats = $qb->select('tp.id, tp.nom, tp.description, COUNT(ap.id) as usage_count')
-			->from(TYPESPRESTATION::class, 'tp')
-			->leftJoin('App\Entity\ANNONCESPRESTATAIRE', 'ap', 'WITH', 'ap.type_presta = tp.id')
-			->where('tp.compte_submit = :user')
-			->setParameter('user', $user)
-			->groupBy('tp.id')
-			->orderBy('usage_count', 'DESC')
-			->addOrderBy('tp.nom', 'ASC')
-			->getQuery()
-			->getResult();
-
-		return $typesWithStats;
-	}
-
-	private function getColisWithStats(COMPTE $user): array
-	{
-		$qb = $this->entityManager->createQueryBuilder();
-
-		// Récupérer les colis avec le nombre d'utilisations dans les annonces
-		$colisWithStats = $qb->select('c.id, c.nom, c.description, c.poids, c.dimensions, COUNT(al.id) as usage_count')
-			->from(COLIS::class, 'c')
-			->leftJoin('App\Entity\ANNONCESLIVRAISONS', 'al', 'WITH', 'al.colis = c.id')
-			->where('c.compte_submit = :user')
-			->setParameter('user', $user)
-			->groupBy('c.id')
-			->orderBy('usage_count', 'DESC')
-			->addOrderBy('c.nom', 'ASC')
-			->getQuery()
-			->getResult();
-
-		return $colisWithStats;
 	}
 }

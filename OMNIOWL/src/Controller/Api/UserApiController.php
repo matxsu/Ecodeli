@@ -377,4 +377,74 @@ class UserApiController extends AbstractController
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	#[Route('/{id}/stats', name: 'api_users_stats', methods: ['GET'])]
+	public function getStats(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$qb = $this->entityManager->createQueryBuilder();
+
+			// Compter les lieux créés par l'utilisateur
+			$totalLieux = $qb->select('COUNT(l.id)')
+				->from('App\Entity\LIEUXCONNU', 'l')
+				->where('l.compte_submit = :user')
+				->setParameter('user', $user)
+				->getQuery()
+				->getSingleScalarResult();
+
+			// Compter les types de prestations créés par l'utilisateur
+			$totalTypes = $qb->select('COUNT(tp.id)')
+				->from('App\Entity\TYPESPRESTATION', 'tp')
+				->where('tp.compte_submit = :user')
+				->setParameter('user', $user)
+				->getQuery()
+				->getSingleScalarResult();
+
+			// Compter les colis créés par l'utilisateur
+			$totalColis = $qb->select('COUNT(c.id)')
+				->from('App\Entity\COLIS', 'c')
+				->where('c.compte_submit = :user')
+				->setParameter('user', $user)
+				->getQuery()
+				->getSingleScalarResult();
+
+			// Compter les annonces créées par l'utilisateur
+			$totalAnnonces = $qb->select('COUNT(a.id)')
+				->from('App\Entity\ANNONCES', 'a')
+				->where('a.auteur = :user')
+				->setParameter('user', $user)
+				->getQuery()
+				->getSingleScalarResult();
+
+			return $this->json([
+				'status' => 'success',
+				'data' => [
+					'total_lieux' => (int)$totalLieux,
+					'total_types' => (int)$totalTypes,
+					'total_colis' => (int)$totalColis,
+					'total_annonces' => (int)$totalAnnonces,
+				]
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des statistiques : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }

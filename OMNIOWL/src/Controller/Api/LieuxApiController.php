@@ -421,4 +421,50 @@ class LieuxApiController extends AbstractController
 			'data' => $data
 		]);
 	}
+
+	#[Route('/stats', name: 'api_lieux_with_stats', methods: ['GET'])]
+	public function withStats(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$qb = $this->entityManager->createQueryBuilder();
+
+			// Récupérer les lieux avec le nombre d'utilisations dans les annonces
+			$lieuxWithStats = $qb->select('l.id, l.num_rue, l.nom_rue, l.code_postal, l.ville, l.pays, l.region, l.description,
+				COUNT(DISTINCT al.id) + COUNT(DISTINCT at.id) + COUNT(DISTINCT a.id) as usage_count')
+				->from(LIEUXCONNU::class, 'l')
+				->leftJoin('App\Entity\ANNONCESLIVRAISONS', 'al', 'WITH', 'al.lieu_arrivee = l.id')
+				->leftJoin('App\Entity\ANNONCESTRAJETS', 'at', 'WITH', 'at.lieu_destination = l.id')
+				->leftJoin('App\Entity\ANNONCES', 'a', 'WITH', 'a.lieu_depart_connu = l.id')
+				->where('l.compte_submit = :user')
+				->setParameter('user', $user)
+				->groupBy('l.id')
+				->orderBy('usage_count', 'DESC')
+				->addOrderBy('l.ville', 'ASC')
+				->getQuery()
+				->getResult();
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $lieuxWithStats
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }

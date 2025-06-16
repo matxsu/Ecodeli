@@ -30,6 +30,93 @@ class ColisPersonalApiController extends AbstractController
 		$this->apiLogger = $apiLogger;
 	}
 
+	#[Route('', name: 'api_colis_personal_list', methods: ['GET'])]
+	public function list(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$colis = $this->colisRepository->findBy(['compte_submit' => $user], ['nom' => 'ASC']);
+
+			$colisData = array_map(function ($c) {
+				return [
+					'id' => $c->getId(),
+					'nom' => $c->getNom(),
+					'hauteur' => $c->getHauteur(),
+					'longueur' => $c->getLongueur(),
+					'largeur' => $c->getLargeur(),
+					'poids' => $c->getPoids(),
+					'infos' => $c->getInfos(),
+					'fragile' => $c->isFragile()
+				];
+			}, $colis);
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $colisData
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/stats', name: 'api_colis_personal_with_stats', methods: ['GET'])]
+	public function withStats(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$qb = $this->entityManager->createQueryBuilder();
+
+			// Récupérer les colis avec le nombre d'utilisations dans les annonces
+			$colisWithStats = $qb->select('c.id, c.nom, c.hauteur, c.longueur, c.largeur, c.poids, c.infos, c.fragile, COUNT(al.id) as usage_count')
+				->from(COLIS::class, 'c')
+				->leftJoin('App\Entity\ANNONCESLIVRAISONS', 'al', 'WITH', 'al.colis = c.id')
+				->where('c.compte_submit = :user')
+				->setParameter('user', $user)
+				->groupBy('c.id')
+				->orderBy('usage_count', 'DESC')
+				->addOrderBy('c.nom', 'ASC')
+				->getQuery()
+				->getResult();
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $colisWithStats
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('', name: 'api_colis_personal_create', methods: ['POST'])]
 	public function create(Request $request): JsonResponse
 	{

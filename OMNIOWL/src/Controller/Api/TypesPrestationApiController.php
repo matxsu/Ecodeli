@@ -40,21 +40,67 @@ class TypesPrestationApiController extends AbstractController
 		}
 
 		try {
-			$types = $this->typesRepository->findBy([], ['nom' => 'ASC']);
+			$userId = $request->query->get('user_id');
+			$page = max(1, (int) $request->query->get('page', 1));
+			$limit = min(100, max(1, (int) $request->query->get('limit', 50)));
+			$offset = ($page - 1) * $limit;
 
-			$typesData = [];
-			foreach ($types as $type) {
-				$typesData[] = [
-					'id' => $type->getId(),
-					'nom' => $type->getNom(),
-					'description' => $type->getDescription(),
-				];
+			if ($userId) {
+				// Récupérer les types de prestation de l'utilisateur avec stats
+				$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+				if (!$user) {
+					return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+				}
+
+				$qb = $this->entityManager->createQueryBuilder();
+				$typesWithStats = $qb->select('tp.id, tp.nom, tp.description, COUNT(ap.id) as usage_count')
+					->from(TYPESPRESTATION::class, 'tp')
+					->leftJoin('App\Entity\ANNONCESPRESTATAIRE', 'ap', 'WITH', 'ap.type_presta = tp.id')
+					->where('tp.compte_submit = :user')
+					->setParameter('user', $user)
+					->groupBy('tp.id')
+					->orderBy('usage_count', 'DESC')
+					->addOrderBy('tp.nom', 'ASC')
+					->setFirstResult($offset)
+					->setMaxResults($limit)
+					->getQuery()
+					->getResult();
+
+				$total = $this->typesRepository->count(['compte_submit' => $user]);
+
+				return $this->json([
+					'status' => 'success',
+					'data' => $typesWithStats,
+					'pagination' => [
+						'page' => $page,
+						'limit' => $limit,
+						'total' => $total
+					]
+				]);
+			} else {
+				// Récupérer tous les types
+				$types = $this->typesRepository->findBy([], ['nom' => 'ASC'], $limit, $offset);
+				$total = $this->typesRepository->count([]);
+
+				$typesData = [];
+				foreach ($types as $type) {
+					$typesData[] = [
+						'id' => $type->getId(),
+						'nom' => $type->getNom(),
+						'description' => $type->getDescription(),
+					];
+				}
+
+				return $this->json([
+					'status' => 'success',
+					'data' => $typesData,
+					'pagination' => [
+						'page' => $page,
+						'limit' => $limit,
+						'total' => $total
+					]
+				]);
 			}
-
-			return $this->json([
-				'status' => 'success',
-				'data' => $typesData
-			]);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
@@ -132,6 +178,7 @@ class TypesPrestationApiController extends AbstractController
 			$type = new TYPESPRESTATION();
 			$type->setNom($nom);
 			$type->setDescription($description);
+			$type->setCompteSubmit($user);
 
 			$this->entityManager->persist($type);
 			$this->entityManager->flush();
