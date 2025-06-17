@@ -730,7 +730,20 @@ class AnnoncesApiController extends AbstractController
 			// Créer la prestation
 			$prestation = new \App\Entity\PRESTATIONS();
 			$prestation->setDateHeureRdv(new \DateTime($dateHeureRdv));
-			$prestation->setDureePrevu(new \DateTime($dureePrevu));
+
+			// Pour la durée, on doit créer un DateTime avec juste la partie time
+			// Si dureePrevu est au format "HH:MM", on le convertit en DateTime avec une date arbitraire
+			$dureeDateTime = \DateTime::createFromFormat('H:i', $dureePrevu);
+			if (!$dureeDateTime) {
+				// Si le format H:i ne marche pas, essayer avec les secondes
+				$dureeDateTime = \DateTime::createFromFormat('H:i:s', $dureePrevu);
+			}
+			if (!$dureeDateTime) {
+				// En dernier recours, essayer de créer un DateTime complet
+				$dureeDateTime = new \DateTime($dureePrevu);
+			}
+
+			$prestation->setDureePrevu($dureeDateTime);
 			$prestation->setAnnoncePrestationParent($annoncePrestataire);
 
 			$this->entityManager->persist($prestation);
