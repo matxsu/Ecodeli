@@ -429,9 +429,16 @@ class AnnoncesController extends AbstractController
 			throw $this->createAccessDeniedException('Vous n\'avez pas accès à cette annonce');
 		}
 
+		// Récupérer les informations de la prestation acceptée si c'est une annonce de prestation
+		$prestationAcceptee = null;
+		if ($annonce->getAnnoncePrestataire() && $annonce->getAnnoncePrestataire()->getPrestation()) {
+			$prestationAcceptee = $annonce->getAnnoncePrestataire()->getPrestation();
+		}
+
 		return $this->render('annonces/show.html.twig', [
 			'user' => $user,
 			'annonce' => $annonce,
+			'prestation_acceptee' => $prestationAcceptee,
 		]);
 	}
 

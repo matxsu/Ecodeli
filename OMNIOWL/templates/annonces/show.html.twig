@@ -151,6 +151,11 @@
 		color: #155724;
 	}
 
+	.status-acceptee {
+		background: #d1ecf1;
+		color: #0c5460;
+	}
+
 	.status-archivee {
 		background: #f8d7da;
 		color: #721c24;
@@ -425,6 +430,60 @@
 							</div>
 						</div>
 					</div>
+
+					<!-- Section Prestation Acceptée -->
+					{% if prestation_acceptee %}
+						<div class="details-section" style="background: #d4edda; border: 2px solid #c3e6cb;">
+							<h3 class="section-title" style="color: #155724;">✅ Prestation acceptée</h3>
+							<div class="details-grid">
+								<div class="detail-item">
+									<span class="detail-label">👤 Prestataire</span>
+									<span class="detail-value">
+										<strong>{{ prestation_acceptee.idPrestataire.compte.prenom }}
+											{{ prestation_acceptee.idPrestataire.compte.nom }}</strong>
+									</span>
+								</div>
+								<div class="detail-item">
+									<span class="detail-label">📧 Email du prestataire</span>
+									<span class="detail-value">{{ prestation_acceptee.idPrestataire.compte.email }}</span>
+								</div>
+								<div class="detail-item">
+									<span class="detail-label">📅 Date/heure de RDV</span>
+									<span class="detail-value">
+										<strong>{{ prestation_acceptee.dateHeureRdv|date('d/m/Y à H:i') }}</strong>
+									</span>
+								</div>
+								<div class="detail-item">
+									<span class="detail-label">⏱️ Durée prévue</span>
+									<span class="detail-value">{{ prestation_acceptee.dureePrevu|date('H:i') }}</span>
+								</div>
+								{% if prestation_acceptee.idPrestataire.noteMoyenne %}
+									<div class="detail-item">
+										<span class="detail-label">⭐ Note moyenne</span>
+										<span class="detail-value">{{ prestation_acceptee.idPrestataire.noteMoyenne|number_format(1) }}/5</span>
+									</div>
+								{% endif %}
+							</div>
+							<div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #28a745;">
+								<p style="margin: 0; color: #155724; font-weight: 500;">
+									🎉
+									<strong>Félicitations !</strong>
+									Votre annonce a été acceptée par un prestataire. 
+																																																															Vous pouvez maintenant le contacter pour finaliser les détails.
+								</p>
+							</div>
+						</div>
+					{% else %}
+						<div class="details-section" style="background: #fff3cd; border: 2px solid #ffeaa7;">
+							<h3 class="section-title" style="color: #856404;">⏳ En attente d'acceptation</h3>
+							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ffc107;">
+								<p style="margin: 0; color: #856404; font-weight: 500;">
+									⏱️ Votre annonce est en ligne et visible par les prestataires. 
+																																																															Vous recevrez une notification dès qu'un prestataire l'acceptera.
+								</p>
+							</div>
+						</div>
+					{% endif %}
 				{% elseif annonce.annonceTrajet %}
 					<div class="details-section">
 						<h3 class="section-title">🚗 Détails du trajet</h3>
@@ -513,6 +572,22 @@
 				<div class="timeline-content">
 					<div class="timeline-title">Annonce activée</div>
 					<div class="timeline-date">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</div>
+				</div>
+			</div>
+		{% endif %}
+
+		{% if prestation_acceptee %}
+			<div class="timeline-item">
+				<div class="timeline-icon" style="background: #28a745;">🤝</div>
+				<div class="timeline-content">
+					<div class="timeline-title">Prestation acceptée</div>
+					<div class="timeline-date">Par
+						{{ prestation_acceptee.idPrestataire.compte.prenom }}
+						{{ prestation_acceptee.idPrestataire.compte.nom }}</div>
+					<div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
+						RDV prévu le
+						{{ prestation_acceptee.dateHeureRdv|date('d/m/Y à H:i') }}
+					</div>
 				</div>
 			</div>
 		{% endif %}

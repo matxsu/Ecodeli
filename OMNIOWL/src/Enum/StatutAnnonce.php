@@ -8,4 +8,5 @@ enum StatutAnnonce: string
 	case SUPPRIMEE = 'supprimee';
 	case ARCHIVEE = 'archivee';
 	case EN_ATTENTE = 'en_attente';
+	case ACCEPTEE = 'acceptee';
 }
