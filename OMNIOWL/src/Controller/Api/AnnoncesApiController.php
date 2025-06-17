@@ -745,8 +745,14 @@ class AnnoncesApiController extends AbstractController
 
 			$prestation->setDureePrevu($dureeDateTime);
 			$prestation->setAnnoncePrestationParent($annoncePrestataire);
+			$prestation->setIdPrestataire($user->getPrestataire());
+
+			// Changer le statut de l'annonce à ACCEPTEE
+			$annonce = $annoncePrestataire->getAnnonceParent();
+			$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
 
 			$this->entityManager->persist($prestation);
+			$this->entityManager->persist($annonce);
 			$this->entityManager->flush();
 
 			return $this->json([
@@ -823,8 +829,20 @@ class AnnoncesApiController extends AbstractController
 					'date_heure_rdv' => $prestation->getDateHeureRdv()?->format('Y-m-d H:i:s'),
 					'duree_prevu' => $prestation->getDureePrevu()?->format('H:i:s'),
 					'note' => $prestation->getNote(),
-					'commentaire' => $prestation->getCommentaire()
+					'commentaire' => $prestation->getCommentaire(),
+					'prestataire' => null
 				];
+
+				// Ajouter les informations du prestataire qui a accepté
+				if ($prestation->getIdPrestataire() && $prestation->getIdPrestataire()->getCompte()) {
+					$prestataireCompte = $prestation->getIdPrestataire()->getCompte();
+					$details['prestation']['prestataire'] = [
+						'id' => $prestation->getIdPrestataire()->getId(),
+						'nom' => $prestataireCompte->getNom(),
+						'prenom' => $prestataireCompte->getPrenom(),
+						'email' => $prestataireCompte->getEmail()
+					];
+				}
 			}
 
 			return $this->json([

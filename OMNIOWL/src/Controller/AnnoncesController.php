@@ -429,16 +429,56 @@ class AnnoncesController extends AbstractController
 			throw $this->createAccessDeniedException('Vous n\'avez pas accès à cette annonce');
 		}
 
-		// Récupérer les informations de la prestation acceptée si c'est une annonce de prestation
+		// Récupérer les informations de la prestation acceptée via l'API si c'est une annonce de prestation
 		$prestationAcceptee = null;
-		if ($annonce->getAnnoncePrestataire() && $annonce->getAnnoncePrestataire()->getPrestation()) {
-			$prestationAcceptee = $annonce->getAnnoncePrestataire()->getPrestation();
+		$debugInfo = [];
+		if ($annonce->getAnnoncePrestataire()) {
+			// Appeler l'API pour récupérer les détails complets avec la prestation
+			$apiResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', [
+				'id' => $annonce->getAnnoncePrestataire()->getId()
+			]);
+			$apiData = json_decode($apiResponse->getContent(), true);
+
+			if ($apiData['status'] === 'success' && isset($apiData['data']['prestation'])) {
+				$prestationData = $apiData['data']['prestation'];
+
+				// Créer un objet prestataire si les données sont disponibles
+				$prestataireObj = null;
+				if (isset($prestationData['prestataire']) && $prestationData['prestataire']) {
+					$prestataireObj = (object) [
+						'id' => $prestationData['prestataire']['id'],
+						'compte' => (object) [
+							'nom' => $prestationData['prestataire']['nom'],
+							'prenom' => $prestationData['prestataire']['prenom'],
+							'email' => $prestationData['prestataire']['email']
+						]
+					];
+				}
+
+				// Créer un objet simple avec les données de la prestation pour le template
+				$prestationAcceptee = (object) [
+					'id' => $prestationData['id'],
+					'dateHeureRdv' => new \DateTime($prestationData['date_heure_rdv']),
+					'dureePrevu' => \DateTime::createFromFormat('H:i:s', $prestationData['duree_prevu']),
+					'note' => $prestationData['note'],
+					'commentaire' => $prestationData['commentaire'],
+					'idPrestataire' => $prestataireObj
+				];
+
+				$debugInfo = [
+					'prestation_id' => $prestationData['id'],
+					'prestataire_exists' => $prestataireObj !== null,
+					'prestataire_id' => $prestataireObj ? $prestataireObj->id : 'NULL',
+					'compte_exists' => $prestataireObj !== null,
+				];
+			}
 		}
 
 		return $this->render('annonces/show.html.twig', [
 			'user' => $user,
 			'annonce' => $annonce,
 			'prestation_acceptee' => $prestationAcceptee,
+			'debug_info' => $debugInfo,
 		]);
 	}
 

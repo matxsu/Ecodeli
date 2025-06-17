@@ -448,7 +448,7 @@ class DashboardController extends AbstractController
 	}
 
 	#[Route('/prestataire/annonce/{id}/accept', name: 'dashboard_prestataire_accept_annonce', methods: ['POST'])]
-	public function prestataireAcceptAnnonce(int $id, Request $request, EntityManagerInterface $entityManager): JsonResponse
+	public function prestataireAcceptAnnonce(int $id, Request $request): JsonResponse
 	{
 		$session = $request->getSession();
 
@@ -470,71 +470,29 @@ class DashboardController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		// Reproduire la logique de l'API directement ici pour éviter les problèmes de forward
+		// Utiliser l'API pour accepter l'annonce
 		try {
-			// EntityManager injecté en paramètre
+			// Préparer les données pour l'API
+			$apiData = [
+				'date_heure_rdv' => $dateHeureRdv,
+				'duree_prevu' => $dureePrevu
+			];
 
-			// Vérifier l'utilisateur et qu'il est prestataire
-			$user = $entityManager->getRepository(\App\Entity\COMPTE::class)->find($userId);
-			if (!$user || !$user->getPrestataire()) {
-				return $this->json([
-					'status' => 'error',
-					'message' => 'Accès autorisé aux prestataires uniquement'
-				], Response::HTTP_FORBIDDEN);
-			}
+			// Créer une nouvelle request avec le JSON pour l'API
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($apiData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+			$jsonRequest->setSession($session); // Transmettre la session
 
-			// Récupérer l'annonce prestataire
-			$annoncePrestataire = $entityManager->getRepository(\App\Entity\ANNONCESPRESTATAIRE::class)->find($id);
-			if (!$annoncePrestataire) {
-				return $this->json([
-					'status' => 'error',
-					'message' => 'Annonce de prestation non trouvée'
-				], Response::HTTP_NOT_FOUND);
-			}
+			// Appeler l'API
+			$apiResponse = $this->forward(
+				'App\Controller\Api\AnnoncesApiController::acceptAnnonce',
+				['id' => $id],
+				[],
+				$jsonRequest
+			);
 
-			// Vérifier que l'annonce n'est pas déjà acceptée
-			if ($annoncePrestataire->getPrestation()) {
-				return $this->json([
-					'status' => 'error',
-					'message' => 'Cette annonce a déjà été acceptée par un prestataire'
-				], Response::HTTP_CONFLICT);
-			}
-
-			// Créer la prestation
-			$prestation = new \App\Entity\PRESTATIONS();
-			$prestation->setDateHeureRdv(new \DateTime($dateHeureRdv));
-
-			// Pour la durée, créer un DateTime avec juste la partie time
-			$dureeDateTime = \DateTime::createFromFormat('H:i', $dureePrevu);
-			if (!$dureeDateTime) {
-				$dureeDateTime = \DateTime::createFromFormat('H:i:s', $dureePrevu);
-			}
-			if (!$dureeDateTime) {
-				$dureeDateTime = new \DateTime($dureePrevu);
-			}
-
-			$prestation->setDureePrevu($dureeDateTime);
-			$prestation->setAnnoncePrestationParent($annoncePrestataire);
-			$prestation->setIdPrestataire($user->getPrestataire());
-
-			// Changer le statut de l'annonce à ACCEPTEE
-			$annonce = $annoncePrestataire->getAnnonceParent();
-			$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
-
-			$entityManager->persist($prestation);
-			$entityManager->persist($annonce);
-			$entityManager->flush();
-
-			return $this->json([
-				'status' => 'success',
-				'message' => 'Annonce acceptée avec succès',
-				'data' => [
-					'prestation_id' => $prestation->getId(),
-					'annonce_prestataire_id' => $annoncePrestataire->getId(),
-					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
-					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s')
-				]
-			], Response::HTTP_CREATED);
+			// Retourner la réponse de l'API
+			return $apiResponse;
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
