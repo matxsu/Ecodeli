@@ -456,9 +456,28 @@ class DashboardController extends AbstractController
 			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
 		}
 
+		// Debug: Voir le contenu type et les données reçues
+		$contentType = $request->headers->get('Content-Type');
+		$allRequestData = $request->request->all();
+		$rawContent = $request->getContent();
+
 		// Récupérer les données du formulaire
 		$dateHeureRdv = $request->request->get('date_heure_rdv');
 		$dureePrevu = $request->request->get('duree_prevu');
+
+		// Debug temporaire
+		return $this->json([
+			'debug' => [
+				'content_type' => $contentType,
+				'request_method' => $request->getMethod(),
+				'all_request_data' => $allRequestData,
+				'raw_content' => substr($rawContent, 0, 500), // Limiter pour éviter trop de données
+				'date_heure_rdv' => $dateHeureRdv,
+				'duree_prevu' => $dureePrevu,
+				'has_date' => !empty($dateHeureRdv),
+				'has_duree' => !empty($dureePrevu)
+			]
+		]);
 
 		if (!$dateHeureRdv || !$dureePrevu) {
 			return $this->json([
