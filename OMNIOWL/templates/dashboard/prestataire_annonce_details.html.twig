@@ -421,19 +421,6 @@ event.preventDefault();
 const form = document.getElementById('acceptForm');
 const formData = new FormData(form);
 
-// Debug: Afficher les données du formulaire
-console.log('=== DEBUG FORMULAIRE ===');
-console.log('Données du formulaire:');
-for (let [key, value] of formData.entries()) {
-console.log(key + ': ' + value);
-}
-
-// Vérifier les valeurs individuellement
-const dateValue = document.getElementById('date_heure_rdv').value;
-const dureeValue = document.getElementById('duree_prevu').value;
-console.log('Date directe:', dateValue);
-console.log('Durée directe:', dureeValue);
-
 // Confirmation
 if (!confirm('Êtes-vous sûr de vouloir accepter cette annonce ?')) {
 return;
@@ -448,42 +435,19 @@ submitBtn.innerHTML = '⏳ Traitement...';
 fetch('{{ path("dashboard_prestataire_accept_annonce", {id: annonce.id}) }}', {
 method: 'POST',
 body: formData
-}).then(response => {
-console.log('=== DEBUG RÉPONSE ===');
-console.log('Status:', response.status);
-console.log('Headers:', response.headers);
-console.log('OK:', response.ok);
-return response.text(); // Récupérer en tant que texte d'abord
-}).then(text => {
-console.log('Réponse brute:', text);
-try {
-const data = JSON.parse(text);
-console.log('Données JSON parsées:', data);
-
+}).then(response => response.json()).then(data => {
 if (data.status === 'success') {
 alert('✅ ' + data.message);
 window.location.href = '{{ path("dashboard_prestataire") }}';
-} else { // Afficher les données de debug si disponibles
-if (data.debug) {
-console.log('=== DEBUG SERVEUR ===');
-console.log(data.debug);
-alert('❌ Debug info: ' + JSON.stringify(data.debug, null, 2));
 } else {
 alert('❌ ' + (
 data.message || 'Erreur inconnue'
 ));
-} submitBtn.disabled = false;
-submitBtn.innerHTML = '✅ Accepter cette annonce';
-}
-} catch (e) {
-console.error('Erreur parsing JSON:', e);
-console.log('Texte reçu:', text);
-alert('❌ Erreur de format de réponse: ' + text.substring(0, 200));
 submitBtn.disabled = false;
 submitBtn.innerHTML = '✅ Accepter cette annonce';
 }
 }).catch(error => {
-console.error('Erreur fetch:', error);
+console.error('Erreur:', error);
 alert('❌ Une erreur est survenue. Veuillez réessayer.');
 submitBtn.disabled = false;
 submitBtn.innerHTML = '✅ Accepter cette annonce';

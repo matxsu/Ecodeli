@@ -474,7 +474,11 @@ class DashboardController extends AbstractController
 		];
 
 		// Créer une nouvelle request avec le JSON
-		$jsonRequest = new Request([], [], [], [], [], [], json_encode($acceptData));
+		$jsonContent = json_encode($acceptData);
+		$jsonRequest = new Request([], [], [], [], [], [
+			'CONTENT_TYPE' => 'application/json',
+			'CONTENT_LENGTH' => strlen($jsonContent)
+		], $jsonContent);
 		$jsonRequest->headers->set('Content-Type', 'application/json');
 
 		// Copier la session
