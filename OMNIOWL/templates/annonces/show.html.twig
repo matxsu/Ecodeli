@@ -161,6 +161,16 @@
 		color: #721c24;
 	}
 
+	.status-supprimee {
+		background: #f5f5f5;
+		color: #6c757d;
+	}
+
+	.status-en-attente {
+		background: #fff3cd;
+		color: #856404;
+	}
+
 	.price-badge {
 		background: var(--primary-color);
 		color: white;
@@ -348,8 +358,8 @@
 					<span class="meta-badge type-trajet">🚗 Trajet</span>
 				{% endif %}
 
-				<span class="meta-badge status-{{ annonce.statut.value }}">
-					{{ annonce.statut.value|upper }}
+				<span class="meta-badge {{ annonce.statut|statut_badge_class }}">
+					{{ annonce.statut|format_statut }}
 				</span>
 
 				<span class="meta-badge price-badge">{{ annonce.prix }}€</span>
@@ -479,7 +489,7 @@
 									🎉
 									<strong>Félicitations !</strong>
 									Votre annonce a été acceptée par un prestataire. 
-																											Vous pouvez maintenant le contacter pour finaliser les détails.
+																																																															Vous pouvez maintenant le contacter pour finaliser les détails.
 								</p>
 							</div>
 						</div>
@@ -489,7 +499,7 @@
 							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ffc107;">
 								<p style="margin: 0; color: #856404; font-weight: 500;">
 									⏱️ Votre annonce est en ligne et visible par les prestataires. 
-																		Vous recevrez une notification dès qu'un prestataire l'acceptera.
+																																																						Vous recevrez une notification dès qu'un prestataire l'acceptera.
 								</p>
 							</div>
 						</div>

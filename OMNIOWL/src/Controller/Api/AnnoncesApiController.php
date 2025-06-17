@@ -776,7 +776,16 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires/{id}/details', name: 'api_annonces_prestataires_details', methods: ['GET'])]
 	public function getAnnonceDetails(int $id): JsonResponse
 	{
-		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+		// Récupérer avec les relations nécessaires
+		$annoncePrestataire = $this->annoncesPrestataireRepository
+			->createQueryBuilder('ap')
+			->leftJoin('ap.Prestation', 'p')
+			->leftJoin('p.id_prestataire', 'prestataire')
+			->leftJoin('prestataire.compte', 'compte')
+			->where('ap.id = :id')
+			->setParameter('id', $id)
+			->getQuery()
+			->getOneOrNullResult();
 
 		if (!$annoncePrestataire) {
 			return $this->json([
@@ -834,13 +843,32 @@ class AnnoncesApiController extends AbstractController
 				];
 
 				// Ajouter les informations du prestataire qui a accepté
-				if ($prestation->getIdPrestataire() && $prestation->getIdPrestataire()->getCompte()) {
-					$prestataireCompte = $prestation->getIdPrestataire()->getCompte();
+				$prestataire = $prestation->getIdPrestataire();
+				if ($prestataire) {
+					$prestataireCompte = $prestataire->getCompte();
+					if ($prestataireCompte) {
+						$details['prestation']['prestataire'] = [
+							'id' => $prestataire->getId(),
+							'nom' => $prestataireCompte->getNom(),
+							'prenom' => $prestataireCompte->getPrenom(),
+							'email' => $prestataireCompte->getEmail()
+						];
+					} else {
+						// Debug: prestataire trouvé mais pas de compte
+						$details['prestation']['prestataire'] = [
+							'id' => $prestataire->getId(),
+							'nom' => 'Compte non trouvé',
+							'prenom' => '',
+							'email' => 'N/A'
+						];
+					}
+				} else {
+					// Debug: pas de prestataire associé
 					$details['prestation']['prestataire'] = [
-						'id' => $prestation->getIdPrestataire()->getId(),
-						'nom' => $prestataireCompte->getNom(),
-						'prenom' => $prestataireCompte->getPrenom(),
-						'email' => $prestataireCompte->getEmail()
+						'id' => null,
+						'nom' => 'Prestataire non trouvé',
+						'prenom' => '',
+						'email' => 'N/A'
 					];
 				}
 			}
