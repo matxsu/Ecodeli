@@ -435,19 +435,38 @@ submitBtn.innerHTML = '⏳ Traitement...';
 fetch('{{ path("dashboard_prestataire_accept_annonce", {id: annonce.id}) }}', {
 method: 'POST',
 body: formData
-}).then(response => response.json()).then(data => {
+}).then(response => {
+console.log('Status:', response.status);
+console.log('OK:', response.ok);
+// Lire la réponse même si c'est une erreur
+return response.text();
+}).then(text => {
+console.log('Réponse brute:', text);
+try {
+const data = JSON.parse(text);
+console.log('Données parsées:', data);
+
 if (data.status === 'success') {
 alert('✅ ' + data.message);
 window.location.href = '{{ path("dashboard_prestataire") }}';
-} else {
-alert('❌ ' + (
-data.message || 'Erreur inconnue'
-));
+} else { // Afficher les détails de l'erreur
+let errorMessage = data.message || 'Erreur inconnue';
+if (data.debug) {
+console.log('Debug info:', data.debug);
+errorMessage += '\n\nDebug: ' + JSON.stringify(data.debug, null, 2);
+}
+alert('❌ ' + errorMessage);
+submitBtn.disabled = false;
+submitBtn.innerHTML = '✅ Accepter cette annonce';
+}
+} catch (e) {
+console.error('Erreur parsing JSON:', e);
+alert('❌ Erreur de format: ' + text);
 submitBtn.disabled = false;
 submitBtn.innerHTML = '✅ Accepter cette annonce';
 }
 }).catch(error => {
-console.error('Erreur:', error);
+console.error('Erreur fetch:', error);
 alert('❌ Une erreur est survenue. Veuillez réessayer.');
 submitBtn.disabled = false;
 submitBtn.innerHTML = '✅ Accepter cette annonce';
