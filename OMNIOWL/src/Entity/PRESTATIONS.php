@@ -30,6 +30,9 @@ class PRESTATIONS
     #[ORM\JoinColumn(nullable: false)]
     private ?ANNONCESPRESTATAIRE $annonce_prestation_parent = null;
 
+    #[ORM\ManyToOne]
+    private ?PRESTATAIRE $id_prestataire = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -91,6 +94,18 @@ class PRESTATIONS
     public function setAnnoncePrestationParent(ANNONCESPRESTATAIRE $annonce_prestation_parent): static
     {
         $this->annonce_prestation_parent = $annonce_prestation_parent;
+
+        return $this;
+    }
+
+    public function getIdPrestataire(): ?PRESTATAIRE
+    {
+        return $this->id_prestataire;
+    }
+
+    public function setIdPrestataire(?PRESTATAIRE $id_prestataire): static
+    {
+        $this->id_prestataire = $id_prestataire;
 
         return $this;
     }
