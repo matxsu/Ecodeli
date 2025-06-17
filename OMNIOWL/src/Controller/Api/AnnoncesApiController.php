@@ -719,6 +719,19 @@ class AnnoncesApiController extends AbstractController
 		$dateHeureRdv = $data['date_heure_rdv'] ?? null;
 		$dureePrevu = $data['duree_prevu'] ?? null;
 
+		// Debug temporaire de l'API
+		return $this->json([
+			'debug_api' => [
+				'raw_content' => $request->getContent(),
+				'decoded_data' => $data,
+				'date_heure_rdv' => $dateHeureRdv,
+				'duree_prevu' => $dureePrevu,
+				'has_date' => !empty($dateHeureRdv),
+				'has_duree' => !empty($dureePrevu),
+				'content_type' => $request->headers->get('Content-Type')
+			]
+		]);
+
 		if (!$dateHeureRdv || !$dureePrevu) {
 			return $this->json([
 				'status' => 'error',
