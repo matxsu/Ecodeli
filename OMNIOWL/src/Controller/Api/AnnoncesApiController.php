@@ -904,4 +904,118 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	#[Route('/user/{userId}', name: 'api_annonces_user_index', methods: ['GET'])]
+	public function getUserAnnonces(int $userId): JsonResponse
+	{
+		try {
+			// Récupérer l'utilisateur
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+			if (!$user) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Utilisateur non trouvé'
+				], Response::HTTP_NOT_FOUND);
+			}
+
+			// Récupérer toutes les annonces de l'utilisateur
+			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
+
+			$annoncesList = [];
+			foreach ($annonces as $annonce) {
+				$annonceData = [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+					'statut' => $annonce->getStatut()->value,
+					'lieu_depart' => [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue()
+					],
+					'type' => null,
+					'acceptation' => null
+				];
+
+				// Déterminer le type d'annonce et les informations d'acceptation
+				if ($annonce->getAnnonceLivraison()) {
+					$annonceData['type'] = 'livraison';
+					$annonceData['details'] = [
+						'lieu_arrivee' => [
+							'ville' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getVille(),
+							'code_postal' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getCodePostal()
+						],
+						'colis' => [
+							'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom(),
+							'description' => $annonce->getAnnonceLivraison()->getColis()->getDescription()
+						]
+					];
+				} elseif ($annonce->getAnnoncePrestataire()) {
+					$annonceData['type'] = 'prestation';
+					$annonceData['details'] = [
+						'type_prestation' => [
+							'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom(),
+							'description' => $annonce->getAnnoncePrestataire()->getTypePresta()->getDescription()
+						]
+					];
+
+					// Vérifier si la prestation a été acceptée
+					$prestation = $annonce->getAnnoncePrestataire()->getPrestation();
+					if ($prestation) {
+						// Pour le moment, nous devons récupérer le prestataire qui a accepté
+						// En analysant les logs d'API ou en ajoutant une relation directe
+						// Pour l'instant, nous affichons les informations de base de la prestation
+
+						$annonceData['acceptation'] = [
+							'est_acceptee' => true,
+							'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
+							'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
+							'date_acceptation' => 'Information à ajouter', // TODO: ajouter timestamp d'acceptation
+							'prestataire' => [
+								'nom' => 'Prestataire',
+								'prenom' => 'Accepté',
+								'message' => 'Informations détaillées du prestataire à venir'
+							],
+							'note' => $prestation->getNote(),
+							'commentaire' => $prestation->getCommentaire(),
+							'statut_prestation' => 'Acceptée'
+						];
+					} else {
+						$annonceData['acceptation'] = [
+							'est_acceptee' => false,
+							'message' => 'En attente d\'un prestataire',
+							'statut_prestation' => 'En attente'
+						];
+					}
+				} elseif ($annonce->getAnnonceTrajet()) {
+					$annonceData['type'] = 'trajet';
+					$annonceData['details'] = [
+						'lieu_arrivee' => [
+							'ville' => $annonce->getAnnonceTrajet()->getLieuArrivee()->getVille(),
+							'code_postal' => $annonce->getAnnonceTrajet()->getLieuArrivee()->getCodePostal()
+						],
+						'nb_places' => $annonce->getAnnonceTrajet()->getNbPlaces()
+					];
+				}
+
+				$annoncesList[] = $annonceData;
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $annoncesList,
+				'total' => count($annoncesList)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }

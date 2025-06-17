@@ -103,10 +103,46 @@ class DashboardController extends AbstractController
 			$memberSince = $dateCreation->diff(new \DateTime())->days;
 		}
 
+		// Récupérer les annonces de l'utilisateur avec les informations d'acceptation
+		$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getUserAnnonces', ['userId' => $userId]);
+		$annoncesData = json_decode($annoncesResponse->getContent(), true);
+
+		$annonces = [];
+		$stats = [
+			'total_annonces' => 0,
+			'annonces_acceptees' => 0,
+			'annonces_en_attente' => 0,
+			'prestations_acceptees' => 0,
+			'livraisons_total' => 0,
+			'trajets_total' => 0
+		];
+
+		if ($annoncesData['status'] === 'success') {
+			$annonces = $annoncesData['data'];
+			$stats['total_annonces'] = count($annonces);
+
+			foreach ($annonces as $annonce) {
+				if ($annonce['type'] === 'prestation') {
+					if ($annonce['acceptation']['est_acceptee']) {
+						$stats['annonces_acceptees']++;
+						$stats['prestations_acceptees']++;
+					} else {
+						$stats['annonces_en_attente']++;
+					}
+				} elseif ($annonce['type'] === 'livraison') {
+					$stats['livraisons_total']++;
+				} elseif ($annonce['type'] === 'trajet') {
+					$stats['trajets_total']++;
+				}
+			}
+		}
+
 		return $this->render('dashboard/particulier.html.twig', [
 			'user' => $user,
 			'particulier' => $user['particulier'] ?? null,
 			'member_since' => $memberSince,
+			'annonces' => $annonces,
+			'stats' => $stats,
 		]);
 	}
 
