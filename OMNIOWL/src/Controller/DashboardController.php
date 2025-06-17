@@ -476,27 +476,34 @@ class DashboardController extends AbstractController
 		// Debug: Vérifier les données avant envoi à l'API
 		error_log("DEBUG - Données à envoyer à l'API: " . json_encode($acceptData));
 
-		// Créer une nouvelle request avec le JSON
+		// Au lieu d'utiliser forward(), créons une sous-requête HTTP interne
 		$jsonContent = json_encode($acceptData);
-		$jsonRequest = new Request([], [], [], [], [], [
-			'CONTENT_TYPE' => 'application/json',
-			'CONTENT_LENGTH' => strlen($jsonContent)
-		], $jsonContent);
-		$jsonRequest->headers->set('Content-Type', 'application/json');
 
-		// Copier la session
-		$jsonRequest->setSession($request->getSession());
+		// Créer une nouvelle Request avec le contenu JSON
+		$subRequest = Request::create(
+			'/api/annonces/prestataires/' . $id . '/accept',
+			'POST',
+			[], // query
+			[], // request
+			[], // attributes
+			[], // cookies
+			[], // files
+			[], // server
+			$jsonContent // content
+		);
+		$subRequest->headers->set('Content-Type', 'application/json');
+		$subRequest->setSession($request->getSession());
 
 		// Debug: Vérifier le contenu de la request JSON
-		error_log("DEBUG - Contenu JSON créé: " . $jsonRequest->getContent());
-		error_log("DEBUG - Headers JSON: " . json_encode($jsonRequest->headers->all()));
+		error_log("DEBUG - Contenu JSON créé: " . $subRequest->getContent());
+		error_log("DEBUG - Headers JSON: " . json_encode($subRequest->headers->all()));
 
 		// Accepter l'annonce via API
 		$acceptResponse = $this->forward(
 			'App\Controller\Api\AnnoncesApiController::acceptAnnonce',
 			['id' => $id],
 			[],
-			$jsonRequest
+			$subRequest
 		);
 
 		$acceptResult = json_decode($acceptResponse->getContent(), true);
