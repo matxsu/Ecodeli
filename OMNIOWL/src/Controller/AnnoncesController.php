@@ -431,7 +431,6 @@ class AnnoncesController extends AbstractController
 
 		// Récupérer les informations de la prestation acceptée via l'API si c'est une annonce de prestation
 		$prestationAcceptee = null;
-		$debugInfo = [];
 		if ($annonce->getAnnoncePrestataire()) {
 			// Appeler l'API pour récupérer les détails complets avec la prestation
 			$apiResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', [
@@ -464,21 +463,13 @@ class AnnoncesController extends AbstractController
 					'commentaire' => $prestationData['commentaire'],
 					'idPrestataire' => $prestataireObj
 				];
-
-				$debugInfo = [
-					'prestation_id' => $prestationData['id'],
-					'prestataire_exists' => $prestataireObj !== null,
-					'prestataire_id' => $prestataireObj ? $prestataireObj->id : 'NULL',
-					'compte_exists' => $prestataireObj !== null,
-				];
 			}
 		}
 
 		return $this->render('annonces/show.html.twig', [
 			'user' => $user,
 			'annonce' => $annonce,
-			'prestation_acceptee' => $prestationAcceptee,
-			'debug_info' => $debugInfo,
+			'prestation_acceptee' => $prestationAcceptee
 		]);
 	}
 

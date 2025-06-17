@@ -431,20 +431,6 @@
 						</div>
 					</div>
 
-					<!-- Debug Information (temporaire) -->
-					{% if debug_info %}
-						<div class="details-section" style="background: #f8f9fa; border: 2px solid #dee2e6;">
-							<h3 class="section-title">🔍 Debug Info (temporaire)</h3>
-							<div class="details-grid">
-								{% for key, value in debug_info %}
-									<div class="detail-item">
-										<span class="detail-label">{{ key }}</span>
-										<span class="detail-value">{{ value }}</span>
-									</div>
-								{% endfor %}
-							</div>
-						</div>
-					{% endif %}
 
 					<!-- Section Prestation Acceptée -->
 					{% if prestation_acceptee %}
@@ -471,8 +457,10 @@
 									{% endif %}
 								{% else %}
 									<div class="detail-item">
-										<span class="detail-label">⚠️ Information</span>
-										<span class="detail-value">Informations du prestataire en cours de chargement...</span>
+										<span class="detail-label">👤 Prestataire</span>
+										<span class="detail-value">
+											<em>Informations du prestataire non disponibles</em>
+										</span>
 									</div>
 								{% endif %}
 								<div class="detail-item">
@@ -491,7 +479,7 @@
 									🎉
 									<strong>Félicitations !</strong>
 									Votre annonce a été acceptée par un prestataire. 
-																																																																																																																					Vous pouvez maintenant le contacter pour finaliser les détails.
+																											Vous pouvez maintenant le contacter pour finaliser les détails.
 								</p>
 							</div>
 						</div>
@@ -501,7 +489,7 @@
 							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ffc107;">
 								<p style="margin: 0; color: #856404; font-weight: 500;">
 									⏱️ Votre annonce est en ligne et visible par les prestataires. 
-																																																																																																																					Vous recevrez une notification dès qu'un prestataire l'acceptera.
+																		Vous recevrez une notification dès qu'un prestataire l'acceptera.
 								</p>
 							</div>
 						</div>
