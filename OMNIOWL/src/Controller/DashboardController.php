@@ -473,6 +473,9 @@ class DashboardController extends AbstractController
 			'duree_prevu' => $dureePrevu
 		];
 
+		// Debug: Vérifier les données avant envoi à l'API
+		error_log("DEBUG - Données à envoyer à l'API: " . json_encode($acceptData));
+
 		// Créer une nouvelle request avec le JSON
 		$jsonContent = json_encode($acceptData);
 		$jsonRequest = new Request([], [], [], [], [], [
@@ -484,6 +487,10 @@ class DashboardController extends AbstractController
 		// Copier la session
 		$jsonRequest->setSession($request->getSession());
 
+		// Debug: Vérifier le contenu de la request JSON
+		error_log("DEBUG - Contenu JSON créé: " . $jsonRequest->getContent());
+		error_log("DEBUG - Headers JSON: " . json_encode($jsonRequest->headers->all()));
+
 		// Accepter l'annonce via API
 		$acceptResponse = $this->forward(
 			'App\Controller\Api\AnnoncesApiController::acceptAnnonce',
@@ -493,6 +500,10 @@ class DashboardController extends AbstractController
 		);
 
 		$acceptResult = json_decode($acceptResponse->getContent(), true);
+
+		// Debug: Voir la réponse de l'API
+		error_log("DEBUG - Réponse API: " . $acceptResponse->getContent());
+		error_log("DEBUG - Status code API: " . $acceptResponse->getStatusCode());
 
 		return $this->json($acceptResult, $acceptResponse->getStatusCode());
 	}

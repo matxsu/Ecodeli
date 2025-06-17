@@ -719,10 +719,24 @@ class AnnoncesApiController extends AbstractController
 		$dateHeureRdv = $data['date_heure_rdv'] ?? null;
 		$dureePrevu = $data['duree_prevu'] ?? null;
 
+		// Debug API
+		error_log("DEBUG API - Raw content: " . $request->getContent());
+		error_log("DEBUG API - Decoded data: " . json_encode($data));
+		error_log("DEBUG API - Date RDV: " . ($dateHeureRdv ?? 'NULL'));
+		error_log("DEBUG API - Durée: " . ($dureePrevu ?? 'NULL'));
+		error_log("DEBUG API - Content-Type: " . $request->headers->get('Content-Type'));
+
 		if (!$dateHeureRdv || !$dureePrevu) {
+			error_log("DEBUG API - Validation échouée - date: " . ($dateHeureRdv ? 'OK' : 'VIDE') . ", durée: " . ($dureePrevu ? 'OK' : 'VIDE'));
 			return $this->json([
 				'status' => 'error',
-				'message' => 'La date/heure de RDV et la durée prévue sont obligatoires'
+				'message' => 'La date/heure de RDV et la durée prévue sont obligatoires',
+				'debug' => [
+					'raw_content' => $request->getContent(),
+					'decoded_data' => $data,
+					'date_heure_rdv' => $dateHeureRdv,
+					'duree_prevu' => $dureePrevu
+				]
 			], Response::HTTP_BAD_REQUEST);
 		}
 
