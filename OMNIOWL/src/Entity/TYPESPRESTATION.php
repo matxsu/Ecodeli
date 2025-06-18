@@ -23,6 +23,9 @@ class TYPESPRESTATION
     #[ORM\ManyToOne]
     private ?COMPTE $compte_submit = null;
 
+    #[ORM\ManyToOne]
+    private ?PARTICULIER $id_createur_particulier = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -60,6 +63,18 @@ class TYPESPRESTATION
     public function setCompteSubmit(?COMPTE $compte_submit): static
     {
         $this->compte_submit = $compte_submit;
+
+        return $this;
+    }
+
+    public function getIdCreateurParticulier(): ?PARTICULIER
+    {
+        return $this->id_createur_particulier;
+    }
+
+    public function setIdCreateurParticulier(?PARTICULIER $id_createur_particulier): static
+    {
+        $this->id_createur_particulier = $id_createur_particulier;
 
         return $this;
     }
