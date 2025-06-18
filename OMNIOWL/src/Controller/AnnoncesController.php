@@ -938,45 +938,7 @@ class AnnoncesController extends AbstractController
 		}
 	}
 
-	#[Route('/{id}/debug-accept', name: 'annonces_debug_accept', methods: ['POST'])]
-	public function debugAccept(int $id, Request $request): JsonResponse
-	{
-		$session = $request->getSession();
 
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
-
-		$userId = $session->get('user_id');
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
-		$annonce = $this->annoncesRepository->find($id);
-
-		if (!$user || !$annonce) {
-			return $this->json(['status' => 'error', 'message' => 'Annonce non trouvée'], Response::HTTP_NOT_FOUND);
-		}
-
-		// Vérifier que l'utilisateur est l'auteur de l'annonce
-		if ($annonce->getAuteur()->getId() !== $user->getId()) {
-			return $this->json(['status' => 'error', 'message' => 'Accès non autorisé'], Response::HTTP_FORBIDDEN);
-		}
-
-		try {
-			// Changer le statut à ACCEPTEE pour test
-			$annonce->setStatut(StatutAnnonce::ACCEPTEE);
-			$this->entityManager->flush();
-
-			return $this->json([
-				'status' => 'success',
-				'message' => 'Statut changé à ACCEPTEE pour test',
-				'nouveau_statut' => $annonce->getStatut()->value
-			]);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur : ' . $e->getMessage()
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
 
 	private function getAnnonceType(ANNONCES $annonce): string
 	{

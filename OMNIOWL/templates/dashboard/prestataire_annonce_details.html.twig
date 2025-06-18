@@ -447,7 +447,16 @@ const data = JSON.parse(text);
 console.log('Données parsées:', data);
 
 if (data.status === 'success') {
-alert('✅ ' + data.message);
+let successMessage = '✅ ' + data.message;
+if (data.data && data.data.debug_statut) {
+const debug = data.data.debug_statut;
+successMessage += '\n\n🔍 Debug Statut:';
+successMessage += '\n• Ancien: ' + debug.ancien_statut;
+successMessage += '\n• Nouveau: ' + debug.nouveau_statut;
+successMessage += '\n• Final: ' + debug.statut_final;
+successMessage += '\n• Annonce ID: ' + data.data.annonce_id;
+}
+alert(successMessage);
 window.location.href = '{{ path("dashboard_prestataire") }}';
 } else { // Afficher les détails de l'erreur
 let errorMessage = data.message || 'Erreur inconnue';

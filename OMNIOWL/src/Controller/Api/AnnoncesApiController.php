@@ -727,6 +727,10 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
+			// Récupérer l'annonce parent avant la modification
+			$annonce = $annoncePrestataire->getAnnonceParent();
+			$ancienStatut = $annonce->getStatut()->value;
+
 			// Créer la prestation
 			$prestation = new \App\Entity\PRESTATIONS();
 			$prestation->setDateHeureRdv(new \DateTime($dateHeureRdv));
@@ -748,12 +752,16 @@ class AnnoncesApiController extends AbstractController
 			$prestation->setIdPrestataire($user->getPrestataire());
 
 			// Changer le statut de l'annonce à ACCEPTEE
-			$annonce = $annoncePrestataire->getAnnonceParent();
 			$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
+			$nouveauStatut = $annonce->getStatut()->value;
 
 			$this->entityManager->persist($prestation);
 			$this->entityManager->persist($annonce);
 			$this->entityManager->flush();
+
+			// Vérifier que le changement a bien été persisté
+			$this->entityManager->refresh($annonce);
+			$statutFinal = $annonce->getStatut()->value;
 
 			return $this->json([
 				'status' => 'success',
@@ -761,14 +769,23 @@ class AnnoncesApiController extends AbstractController
 				'data' => [
 					'prestation_id' => $prestation->getId(),
 					'annonce_prestataire_id' => $annoncePrestataire->getId(),
+					'annonce_id' => $annonce->getId(),
 					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
-					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s')
+					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
+					'debug_statut' => [
+						'ancien_statut' => $ancienStatut,
+						'nouveau_statut' => $nouveauStatut,
+						'statut_final' => $statutFinal
+					]
 				]
 			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Erreur lors de l\'acceptation : ' . $e->getMessage()
+				'message' => 'Erreur lors de l\'acceptation : ' . $e->getMessage(),
+				'debug' => [
+					'trace' => $e->getTraceAsString()
+				]
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
