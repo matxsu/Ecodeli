@@ -506,6 +506,11 @@
 							<button class="btn btn-danger btn-sm" onclick="deleteAnnonce({{ annonce.id }})">
 								🗑️ Supprimer
 							</button>
+							{% if annonce.statut.value == 'active' %}
+								<button class="btn btn-success btn-sm" onclick="debugAcceptAnnonce({{ annonce.id }})">
+									🧪 Test Accepter
+								</button>
+							{% endif %}
 						</div>
 					</div>
 				</div>
@@ -548,6 +553,34 @@ alert('Erreur: ' + result.message);
 } catch (error) {
 console.error('Erreur lors de la suppression:', error);
 alert('Erreur lors de la suppression de l\'annonce');
+}
+}
+
+async function debugAcceptAnnonce(id) {
+if (!confirm('🧪 TEST: Changer le statut de cette annonce à "Acceptée" ?')) {
+return;
+}
+
+try {
+const response = await fetch (`/annonces/${id}/debug-accept`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert('✅ ' + result.message + '\nNouveau statut: ' + result.nouveau_statut);
+window.location.reload();
+} else {
+alert('❌ Erreur: ' + result.message);
+}
+} catch (error) {
+console.error('Erreur lors du test:', error);
+alert('❌ Erreur lors du test d\'acceptation');
 }
 }
 </script>{% endblock %}
