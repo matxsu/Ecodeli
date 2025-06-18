@@ -7,10 +7,21 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\ANNONCESRepository;
+use App\Entity\COMPTE;
+use Doctrine\ORM\EntityManagerInterface;
 
 #[Route('/annonces')]
 class AnnoncesController extends AbstractController
 {
+	private EntityManagerInterface $entityManager;
+	private ANNONCESRepository $annoncesRepository;
+
+	public function __construct(EntityManagerInterface $entityManager, ANNONCESRepository $annoncesRepository)
+	{
+		$this->entityManager = $entityManager;
+		$this->annoncesRepository = $annoncesRepository;
+	}
 	#[Route('/', name: 'annonces_list')]
 	public function list(Request $request): Response
 	{
@@ -23,21 +34,108 @@ class AnnoncesController extends AbstractController
 		$userId = $session->get('user_id');
 
 		try {
-			// Récupérer les annonces de l'utilisateur via API en passant user_id dans la requête
-			$apiRequest = new Request();
-			$apiRequest->query->set('user_id', $userId);
-			$response = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $apiRequest->query->all());
-			$data = json_decode($response->getContent(), true);
-
-			if ($data['status'] === 'success') {
-				return $this->render('annonces/list.html.twig', [
-					'user' => ['id' => $userId],
-					'annonces' => $data['data'],
-				]);
-			} else {
-				$this->addFlash('error', 'Erreur lors de la récupération des annonces');
+			// Récupérer l'utilisateur
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+			if (!$user) {
+				$this->addFlash('error', 'Utilisateur non trouvé');
 				return $this->redirectToRoute('dashboard_selection');
 			}
+
+			// Récupérer les annonces directement
+			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
+
+			// Transformer les données comme l'API le ferait
+			$annoncesData = [];
+			foreach ($annonces as $annonce) {
+				$data = [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'statut' => $annonce->getStatut() ? $annonce->getStatut()->value : 'unknown',
+					'timestamp_upload' => $annonce->getTimestampUpload() ? $annonce->getTimestampUpload()->format('Y-m-d H:i:s') : null,
+					'date_heure_debut_intervalle' => $annonce->getDateHeureDebutIntervalle() ? $annonce->getDateHeureDebutIntervalle()->format('Y-m-d H:i:s') : null,
+					'date_heure_fin_intervalle' => $annonce->getDateHeureFinIntervalle() ? $annonce->getDateHeureFinIntervalle()->format('Y-m-d H:i:s') : null,
+				];
+
+				// Ajouter les informations de l'auteur
+				if ($annonce->getAuteur()) {
+					$data['auteur'] = [
+						'id' => $annonce->getAuteur()->getId(),
+						'nom' => $annonce->getAuteur()->getNom(),
+						'prenom' => $annonce->getAuteur()->getPrenom(),
+						'email' => $annonce->getAuteur()->getEmail()
+					];
+				} else {
+					$data['auteur'] = null;
+				}
+
+				// Ajouter les informations du lieu de départ
+				if ($annonce->getLieuDepartConnu()) {
+					$data['lieu_depart'] = [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'adresse' => $annonce->getLieuDepartConnu()->getAdresse()
+					];
+				} else {
+					$data['lieu_depart'] = null;
+				}
+
+				// Déterminer le type et les détails
+				if ($annonce->getAnnonceLivraison()) {
+					$data['type'] = 'livraison';
+					$data['details'] = [];
+
+					if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
+						$data['details']['lieu_arrivee'] = [
+							'id' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getId(),
+							'ville' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getVille(),
+							'adresse' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getAdresse()
+						];
+					}
+
+					if ($annonce->getAnnonceLivraison()->getColis()) {
+						$data['details']['colis'] = [
+							'id' => $annonce->getAnnonceLivraison()->getColis()->getId(),
+							'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom()
+						];
+					}
+				} elseif ($annonce->getAnnoncePrestataire()) {
+					$data['type'] = 'prestation';
+					$data['details'] = [];
+
+					if ($annonce->getAnnoncePrestataire()->getTypePresta()) {
+						$data['details']['type_prestation'] = [
+							'id' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
+							'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom()
+						];
+					}
+				} elseif ($annonce->getAnnonceTrajet()) {
+					$data['type'] = 'trajet';
+					$data['details'] = [];
+
+					if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
+						$data['details']['lieu_destination'] = [
+							'id' => $annonce->getAnnonceTrajet()->getLieuDestination()->getId(),
+							'ville' => $annonce->getAnnonceTrajet()->getLieuDestination()->getVille(),
+							'adresse' => $annonce->getAnnonceTrajet()->getLieuDestination()->getAdresse()
+						];
+					}
+
+					$data['details']['nb_places'] = $annonce->getAnnonceTrajet()->getNombrePassager();
+				} else {
+					$data['type'] = 'unknown';
+					$data['details'] = null;
+				}
+
+				$annoncesData[] = $data;
+			}
+
+			return $this->render('annonces/list.html.twig', [
+				'user' => ['id' => $userId],
+				'annonces' => $annoncesData,
+			]);
 		} catch (\Exception $e) {
 			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
 			return $this->redirectToRoute('dashboard_selection');
