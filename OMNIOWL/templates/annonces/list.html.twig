@@ -114,7 +114,7 @@
 
 	.stats-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 		gap: 20px;
 		margin-bottom: 30px;
 	}
@@ -370,6 +370,18 @@
 		</div>
 		<div class="stat-card">
 			<div class="stat-value">
+				{% set accepteeCount = 0 %}
+				{% for annonce in annonces %}
+					{% if annonce.statut.value == 'acceptee' %}
+						{% set accepteeCount = accepteeCount + 1 %}
+					{% endif %}
+				{% endfor %}
+				{{ accepteeCount }}
+			</div>
+			<div class="stat-label">Annonces acceptées</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-value">
 				{% set livraisonCount = 0 %}
 				{% for annonce in annonces %}
 					{% if annonce.annonceLivraison %}
@@ -477,7 +489,12 @@
 
 					<div class="annonce-actions">
 						<span class="status-badge {{ annonce.statut|statut_badge_class }}">
-							{{ annonce.statut|format_statut }}
+							{% if annonce.statut.value == 'acceptee' %}
+								✅
+								{{ annonce.statut|format_statut }}
+							{% else %}
+								{{ annonce.statut|format_statut }}
+							{% endif %}
 						</span>
 						<div class="action-buttons">
 							<a href="{{ path('annonces_show', {'id': annonce.id}) }}" class="btn btn-info btn-sm">

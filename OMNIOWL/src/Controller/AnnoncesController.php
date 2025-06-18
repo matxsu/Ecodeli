@@ -444,17 +444,22 @@ class AnnoncesController extends AbstractController
 
 				// Créer un objet prestataire si les données sont disponibles
 				$prestataireObj = null;
-				if (isset($prestationData['prestataire']) && $prestationData['prestataire']) {
+				if (isset($prestationData['prestataire']) && $prestationData['prestataire'] && isset($prestationData['prestataire']['id'])) {
 					// Récupérer les informations complètes du prestataire via l'entité
-					$prestataire = $this->entityManager->getRepository(PRESTATAIRE::class)->find($prestationData['prestataire']['id']);
+					$prestataireId = $prestationData['prestataire']['id'];
+					$prestataire = null;
+
+					if ($prestataireId && is_numeric($prestataireId)) {
+						$prestataire = $this->entityManager->getRepository(PRESTATAIRE::class)->find((int)$prestataireId);
+					}
 
 					$prestataireObj = (object) [
-						'id' => $prestationData['prestataire']['id'],
+						'id' => $prestataireId,
 						'noteMoyenne' => $prestataire ? $prestataire->getNoteMoyenne() : null,
 						'compte' => (object) [
-							'nom' => $prestationData['prestataire']['nom'],
-							'prenom' => $prestationData['prestataire']['prenom'],
-							'email' => $prestationData['prestataire']['email']
+							'nom' => $prestationData['prestataire']['nom'] ?? 'N/A',
+							'prenom' => $prestationData['prestataire']['prenom'] ?? 'N/A',
+							'email' => $prestationData['prestataire']['email'] ?? 'N/A'
 						]
 					];
 				}
