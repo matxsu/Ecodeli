@@ -10,6 +10,7 @@ use App\Entity\COMPTE;
 use App\Entity\LIEUXCONNU;
 use App\Entity\COLIS;
 use App\Entity\TYPESPRESTATION;
+use App\Entity\PRESTATAIRE;
 use App\Enum\StatutAnnonce;
 use App\Repository\ANNONCESRepository;
 use App\Repository\LIEUXCONNURepository;
@@ -444,8 +445,12 @@ class AnnoncesController extends AbstractController
 				// Créer un objet prestataire si les données sont disponibles
 				$prestataireObj = null;
 				if (isset($prestationData['prestataire']) && $prestationData['prestataire']) {
+					// Récupérer les informations complètes du prestataire via l'entité
+					$prestataire = $this->entityManager->getRepository(PRESTATAIRE::class)->find($prestationData['prestataire']['id']);
+
 					$prestataireObj = (object) [
 						'id' => $prestationData['prestataire']['id'],
+						'noteMoyenne' => $prestataire ? $prestataire->getNoteMoyenne() : null,
 						'compte' => (object) [
 							'nom' => $prestationData['prestataire']['nom'],
 							'prenom' => $prestationData['prestataire']['prenom'],
