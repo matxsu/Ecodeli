@@ -360,7 +360,7 @@
 			<div class="stat-value">
 				{% set activeCount = 0 %}
 				{% for annonce in annonces %}
-					{% if annonce.statut.value == 'active' %}
+					{% if annonce.statut == 'active' %}
 						{% set activeCount = activeCount + 1 %}
 					{% endif %}
 				{% endfor %}
@@ -372,7 +372,7 @@
 			<div class="stat-value">
 				{% set accepteeCount = 0 %}
 				{% for annonce in annonces %}
-					{% if annonce.statut.value == 'acceptee' %}
+					{% if annonce.statut == 'acceptee' %}
 						{% set accepteeCount = accepteeCount + 1 %}
 					{% endif %}
 				{% endfor %}
@@ -489,7 +489,7 @@
 
 					<div class="annonce-actions">
 						<span class="status-badge {{ annonce.statut|statut_badge_class }}">
-							{% if annonce.statut.value == 'acceptee' %}
+							{% if annonce.statut == 'acceptee' %}
 								✅
 								{{ annonce.statut|format_statut }}
 							{% else %}

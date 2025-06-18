@@ -66,16 +66,4 @@ class TYPESPRESTATION
 
         return $this;
     }
-
-    public function getIdCreateurParticulier(): ?PARTICULIER
-    {
-        return $this->id_createur_particulier;
-    }
-
-    public function setIdCreateurParticulier(?PARTICULIER $id_createur_particulier): static
-    {
-        $this->id_createur_particulier = $id_createur_particulier;
-
-        return $this;
-    }
 }

@@ -394,8 +394,8 @@
 							</div>
 							<div class="annonce-meta">
 								<span>{{ annoncePrestation.annonceParent.timestampUpload|date('d/m/Y H:i') }}</span>
-								<span style="color: {% if annoncePrestation.annonceParent.statut.value == 'active' %}var(--success-color){% else %}var(--warning-color){% endif %}">
-									{{ annoncePrestation.annonceParent.statut.value|title }}
+								<span style="color: {% if annoncePrestation.annonceParent.statut == 'active' %}var(--success-color){% else %}var(--warning-color){% endif %}">
+									{{ annoncePrestation.annonceParent.statut|title }}
 								</span>
 							</div>
 						</div>

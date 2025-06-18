@@ -7,13 +7,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[Route('/annonces')]
 class AnnoncesController extends AbstractController
 {
-	public function __construct() {}
-
 	#[Route('/', name: 'annonces_list')]
 	public function list(Request $request): Response
 	{
@@ -27,8 +24,9 @@ class AnnoncesController extends AbstractController
 
 		try {
 			// Récupérer les annonces de l'utilisateur via API en passant user_id dans la requête
-			$request->query->set('user_id', $userId);
-			$response = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $request->query->all());
+			$apiRequest = new Request();
+			$apiRequest->query->set('user_id', $userId);
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $apiRequest->query->all());
 			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
@@ -102,24 +100,23 @@ class AnnoncesController extends AbstractController
 		try {
 			// Préparer les données pour l'API
 			$annonceData = [
-				'type' => 'livraison',
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => floatval($request->request->get('prix')),
-				'date_debut' => $request->request->get('date_debut'),
-				'date_fin' => $request->request->get('date_fin'),
+				'date_heure_debut' => $request->request->get('date_debut'),
+				'date_heure_fin' => $request->request->get('date_fin'),
+				'auteur_id' => $userId,
 				'lieu_depart_id' => intval($request->request->get('lieu_depart')),
 				'lieu_arrivee_id' => intval($request->request->get('lieu_arrivee')),
 				'colis_id' => intval($request->request->get('colis')),
-				'user_id' => $userId
 			];
 
 			// Créer l'annonce via API
-			$response = $this->httpClient->request('POST', 'http://localhost:727/api/annonces', [
-				'json' => $annonceData
-			]);
+			$createRequest = new Request([], [], [], [], [], [], json_encode($annonceData));
+			$createRequest->headers->set('Content-Type', 'application/json');
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::createLivraison', [], [], $createRequest);
 
-			$data = $response->toArray();
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->json([
@@ -155,23 +152,22 @@ class AnnoncesController extends AbstractController
 		try {
 			// Préparer les données pour l'API
 			$annonceData = [
-				'type' => 'prestation',
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => floatval($request->request->get('prix')),
-				'date_debut' => $request->request->get('date_debut'),
-				'date_fin' => $request->request->get('date_fin'),
+				'date_heure_debut' => $request->request->get('date_debut'),
+				'date_heure_fin' => $request->request->get('date_fin'),
+				'auteur_id' => $userId,
 				'lieu_depart_id' => intval($request->request->get('lieu_depart')),
 				'type_prestation_id' => intval($request->request->get('type_prestation')),
-				'user_id' => $userId
 			];
 
 			// Créer l'annonce via API
-			$response = $this->httpClient->request('POST', 'http://localhost:727/api/annonces', [
-				'json' => $annonceData
-			]);
+			$createRequest = new Request([], [], [], [], [], [], json_encode($annonceData));
+			$createRequest->headers->set('Content-Type', 'application/json');
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::createPrestataire', [], [], $createRequest);
 
-			$data = $response->toArray();
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->json([
@@ -207,24 +203,23 @@ class AnnoncesController extends AbstractController
 		try {
 			// Préparer les données pour l'API
 			$annonceData = [
-				'type' => 'trajet',
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => floatval($request->request->get('prix')),
-				'date_debut' => $request->request->get('date_debut'),
-				'date_fin' => $request->request->get('date_fin'),
+				'date_heure_debut' => $request->request->get('date_debut'),
+				'date_heure_fin' => $request->request->get('date_fin'),
+				'auteur_id' => $userId,
 				'lieu_depart_id' => intval($request->request->get('lieu_depart')),
-				'lieu_arrivee_id' => intval($request->request->get('lieu_arrivee')),
-				'nb_places' => intval($request->request->get('nb_places')),
-				'user_id' => $userId
+				'lieu_destination_id' => intval($request->request->get('lieu_arrivee')),
+				'nombre_passager' => intval($request->request->get('nb_places')),
 			];
 
 			// Créer l'annonce via API
-			$response = $this->httpClient->request('POST', 'http://localhost:727/api/annonces', [
-				'json' => $annonceData
-			]);
+			$createRequest = new Request([], [], [], [], [], [], json_encode($annonceData));
+			$createRequest->headers->set('Content-Type', 'application/json');
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::createTrajet', [], [], $createRequest);
 
-			$data = $response->toArray();
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->json([
@@ -257,8 +252,8 @@ class AnnoncesController extends AbstractController
 
 		try {
 			// Récupérer l'annonce via API
-			$response = $this->httpClient->request('GET', "http://localhost:727/api/annonces/{$id}");
-			$data = $response->toArray();
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->render('annonces/show.html.twig', [
@@ -287,8 +282,8 @@ class AnnoncesController extends AbstractController
 
 		try {
 			// Récupérer l'annonce via API
-			$annonceResponse = $this->httpClient->request('GET', "http://localhost:727/api/annonces/{$id}");
-			$annonceData = $annonceResponse->toArray();
+			$annonceResponse = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
+			$annonceData = json_decode($annonceResponse->getContent(), true);
 
 			if ($annonceData['status'] !== 'success') {
 				$this->addFlash('error', 'Annonce non trouvée');
@@ -296,14 +291,20 @@ class AnnoncesController extends AbstractController
 			}
 
 			// Récupérer les données nécessaires pour le formulaire
-			$lieuxResponse = $this->httpClient->request('GET', "http://localhost:727/api/lieux?user_id={$userId}&limit=100");
-			$lieuxData = $lieuxResponse->toArray();
+			$lieuxRequest = new Request();
+			$lieuxRequest->query->set('user_id', $userId);
+			$lieuxRequest->query->set('limit', 100);
+			$lieuxResponse = $this->forward('App\Controller\Api\LieuxApiController::index', [], $lieuxRequest->query->all());
+			$lieuxData = json_decode($lieuxResponse->getContent(), true);
 
-			$colisResponse = $this->httpClient->request('GET', "http://localhost:727/api/colis-personal?user_id={$userId}&limit=100");
-			$colisData = $colisResponse->toArray();
+			$colisRequest = new Request();
+			$colisRequest->query->set('user_id', $userId);
+			$colisRequest->query->set('limit', 100);
+			$colisResponse = $this->forward('App\Controller\Api\ColisPersonalApiController::list', [], $colisRequest->query->all());
+			$colisData = json_decode($colisResponse->getContent(), true);
 
-			$typesResponse = $this->httpClient->request('GET', "http://localhost:727/api/types-prestation");
-			$typesData = $typesResponse->toArray();
+			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::index');
+			$typesData = json_decode($typesResponse->getContent(), true);
 
 			return $this->render('annonces/edit.html.twig', [
 				'annonce' => $annonceData['data'],
@@ -346,8 +347,8 @@ class AnnoncesController extends AbstractController
 
 		try {
 			// Supprimer l'annonce via API
-			$response = $this->httpClient->request('DELETE', "http://localhost:727/api/annonces/{$id}");
-			$data = $response->toArray();
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::delete', ['id' => $id]);
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->json([
@@ -381,33 +382,34 @@ class AnnoncesController extends AbstractController
 		try {
 			// Préparer les données selon le type
 			$annonceData = [
-				'type' => $type,
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => floatval($request->request->get('prix')),
-				'date_debut' => $request->request->get('date_debut'),
-				'date_fin' => $request->request->get('date_fin'),
+				'date_heure_debut' => $request->request->get('date_debut'),
+				'date_heure_fin' => $request->request->get('date_fin'),
 				'lieu_depart_id' => intval($request->request->get('lieu_depart')),
-				'user_id' => $userId
 			];
 
 			// Ajouter les champs spécifiques selon le type
 			if ($type === 'livraison') {
 				$annonceData['lieu_arrivee_id'] = intval($request->request->get('lieu_arrivee'));
 				$annonceData['colis_id'] = intval($request->request->get('colis'));
+				$methodName = 'updateLivraison';
 			} elseif ($type === 'prestation') {
 				$annonceData['type_prestation_id'] = intval($request->request->get('type_prestation'));
+				$methodName = 'updatePrestataire';
 			} elseif ($type === 'trajet') {
-				$annonceData['lieu_arrivee_id'] = intval($request->request->get('lieu_arrivee'));
-				$annonceData['nb_places'] = intval($request->request->get('nb_places'));
+				$annonceData['lieu_destination_id'] = intval($request->request->get('lieu_arrivee'));
+				$annonceData['nombre_passager'] = intval($request->request->get('nb_places'));
+				$methodName = 'updateTrajet';
 			}
 
 			// Mettre à jour l'annonce via API
-			$response = $this->httpClient->request('PUT', "http://localhost:727/api/annonces/{$id}", [
-				'json' => $annonceData
-			]);
+			$updateRequest = new Request([], [], [], [], [], [], json_encode($annonceData));
+			$updateRequest->headers->set('Content-Type', 'application/json');
+			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $id], [], $updateRequest);
 
-			$data = $response->toArray();
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->json([
