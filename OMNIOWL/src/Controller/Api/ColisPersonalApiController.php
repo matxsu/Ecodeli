@@ -33,13 +33,16 @@ class ColisPersonalApiController extends AbstractController
 	#[Route('', name: 'api_colis_personal_list', methods: ['GET'])]
 	public function list(Request $request): JsonResponse
 	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		// Récupérer user_id depuis les paramètres de requête ou la session
+		$userId = $request->query->get('user_id');
+		if (!$userId) {
+			$session = $request->getSession();
+			if (!$session->has('user_id')) {
+				return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+			}
+			$userId = $session->get('user_id');
 		}
 
-		$userId = $session->get('user_id');
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
 		if (!$user) {
@@ -77,13 +80,16 @@ class ColisPersonalApiController extends AbstractController
 	#[Route('/stats', name: 'api_colis_personal_with_stats', methods: ['GET'])]
 	public function withStats(Request $request): JsonResponse
 	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		// Récupérer user_id depuis les paramètres de requête ou la session
+		$userId = $request->query->get('user_id');
+		if (!$userId) {
+			$session = $request->getSession();
+			if (!$session->has('user_id')) {
+				return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+			}
+			$userId = $session->get('user_id');
 		}
 
-		$userId = $session->get('user_id');
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
 		if (!$user) {

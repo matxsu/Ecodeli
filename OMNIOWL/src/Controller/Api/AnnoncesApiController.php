@@ -53,23 +53,86 @@ class AnnoncesApiController extends AbstractController
 	}
 
 	#[Route('', name: 'api_annonces_index', methods: ['GET'])]
-	public function index(): JsonResponse
+	public function index(Request $request): JsonResponse
 	{
-		$annonces = $this->annoncesRepository->findAll();
+		$userId = $request->query->get('user_id');
 
-		// Configuration du contexte pour éviter les références circulaires
-		$context = [
-			'groups' => ['annonce:read'],
-			'circular_reference_handler' => function ($object) {
-				return $object->getId();
-			},
-			'enable_max_depth' => true
-		];
+		if ($userId) {
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+			if (!$user) {
+				return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+			}
+			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
+		} else {
+			$annonces = $this->annoncesRepository->findAll();
+		}
+
+		// Transformer les données pour éviter les problèmes de sérialisation
+		$annoncesData = array_map(function ($annonce) {
+			$data = [
+				'id' => $annonce->getId(),
+				'titre' => $annonce->getTitre(),
+				'description' => $annonce->getDescription(),
+				'prix' => $annonce->getPrix(),
+				'statut' => $annonce->getStatut()->value, // Convertir enum en string
+				'timestamp_upload' => $annonce->getTimestampUpload()->format('Y-m-d H:i:s'),
+				'date_heure_debut_intervalle' => $annonce->getDateHeureDebutIntervalle() ? $annonce->getDateHeureDebutIntervalle()->format('Y-m-d H:i:s') : null,
+				'date_heure_fin_intervalle' => $annonce->getDateHeureFinIntervalle() ? $annonce->getDateHeureFinIntervalle()->format('Y-m-d H:i:s') : null,
+				'auteur' => [
+					'id' => $annonce->getAuteur()->getId(),
+					'nom' => $annonce->getAuteur()->getNom(),
+					'prenom' => $annonce->getAuteur()->getPrenom(),
+					'email' => $annonce->getAuteur()->getEmail()
+				],
+				'lieu_depart' => [
+					'id' => $annonce->getLieuDepartConnu()->getId(),
+					'ville' => $annonce->getLieuDepartConnu()->getVille(),
+					'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+					'adresse' => $annonce->getLieuDepartConnu()->getAdresse()
+				]
+			];
+
+			// Ajouter les détails spécifiques selon le type d'annonce
+			if ($annonce->getAnnonceLivraison()) {
+				$data['type'] = 'livraison';
+				$data['details'] = [
+					'lieu_arrivee' => [
+						'id' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getId(),
+						'ville' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getVille(),
+						'adresse' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getAdresse()
+					],
+					'colis' => [
+						'id' => $annonce->getAnnonceLivraison()->getColis()->getId(),
+						'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom()
+					]
+				];
+			} elseif ($annonce->getAnnoncePrestataire()) {
+				$data['type'] = 'prestation';
+				$data['details'] = [
+					'type_prestation' => [
+						'id' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
+						'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom()
+					]
+				];
+			} elseif ($annonce->getAnnonceTrajet()) {
+				$data['type'] = 'trajet';
+				$data['details'] = [
+					'lieu_destination' => [
+						'id' => $annonce->getAnnonceTrajet()->getLieuDestination()->getId(),
+						'ville' => $annonce->getAnnonceTrajet()->getLieuDestination()->getVille(),
+						'adresse' => $annonce->getAnnonceTrajet()->getLieuDestination()->getAdresse()
+					],
+					'nb_places' => $annonce->getAnnonceTrajet()->getNombrePassager()
+				];
+			}
+
+			return $data;
+		}, $annonces);
 
 		return $this->json([
 			'status' => 'success',
-			'data' => $annonces,
-		], Response::HTTP_OK, [], $context);
+			'data' => $annoncesData,
+		]);
 	}
 
 	#[Route('/livraisons', name: 'api_annonces_livraisons_index', methods: ['GET'])]

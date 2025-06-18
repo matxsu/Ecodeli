@@ -12,12 +12,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[Route('/annonces')]
 class AnnoncesController extends AbstractController
 {
-	private HttpClientInterface $httpClient;
-
-	public function __construct(HttpClientInterface $httpClient)
-	{
-		$this->httpClient = $httpClient;
-	}
+	public function __construct() {}
 
 	#[Route('/', name: 'annonces_list')]
 	public function list(Request $request): Response
@@ -31,9 +26,10 @@ class AnnoncesController extends AbstractController
 		$userId = $session->get('user_id');
 
 		try {
-			// Récupérer les annonces de l'utilisateur via API
-			$response = $this->httpClient->request('GET', "http://localhost:727/api/annonces?user_id={$userId}");
-			$data = $response->toArray();
+			// Récupérer les annonces de l'utilisateur via API en passant user_id dans la requête
+			$request->query->set('user_id', $userId);
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $request->query->all());
+			$data = json_decode($response->getContent(), true);
 
 			if ($data['status'] === 'success') {
 				return $this->render('annonces/list.html.twig', [
@@ -63,16 +59,22 @@ class AnnoncesController extends AbstractController
 
 		try {
 			// Récupérer les lieux via API
-			$lieuxResponse = $this->httpClient->request('GET', "http://localhost:727/api/lieux?user_id={$userId}&limit=100");
-			$lieuxData = $lieuxResponse->toArray();
+			$lieuxRequest = new Request();
+			$lieuxRequest->query->set('user_id', $userId);
+			$lieuxRequest->query->set('limit', 100);
+			$lieuxResponse = $this->forward('App\Controller\Api\LieuxApiController::index', [], $lieuxRequest->query->all());
+			$lieuxData = json_decode($lieuxResponse->getContent(), true);
 
 			// Récupérer les colis via API
-			$colisResponse = $this->httpClient->request('GET', "http://localhost:727/api/colis-personal?user_id={$userId}&limit=100");
-			$colisData = $colisResponse->toArray();
+			$colisRequest = new Request();
+			$colisRequest->query->set('user_id', $userId);
+			$colisRequest->query->set('limit', 100);
+			$colisResponse = $this->forward('App\Controller\Api\ColisPersonalApiController::list', [], $colisRequest->query->all());
+			$colisData = json_decode($colisResponse->getContent(), true);
 
 			// Récupérer les types de prestation via API
-			$typesResponse = $this->httpClient->request('GET', "http://localhost:727/api/types-prestation");
-			$typesData = $typesResponse->toArray();
+			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::index');
+			$typesData = json_decode($typesResponse->getContent(), true);
 
 			return $this->render('annonces/create.html.twig', [
 				'user' => ['id' => $userId],
