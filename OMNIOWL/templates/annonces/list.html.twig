@@ -384,7 +384,7 @@
 			<div class="stat-value">
 				{% set livraisonCount = 0 %}
 				{% for annonce in annonces %}
-					{% if annonce.annonceLivraison %}
+					{% if annonce.type == 'livraison' %}
 						{% set livraisonCount = livraisonCount + 1 %}
 					{% endif %}
 				{% endfor %}
@@ -396,7 +396,7 @@
 			<div class="stat-value">
 				{% set prestationCount = 0 %}
 				{% for annonce in annonces %}
-					{% if annonce.annoncePrestataire %}
+					{% if annonce.type == 'prestation' %}
 						{% set prestationCount = prestationCount + 1 %}
 					{% endif %}
 				{% endfor %}
@@ -408,7 +408,7 @@
 			<div class="stat-value">
 				{% set trajetCount = 0 %}
 				{% for annonce in annonces %}
-					{% if annonce.annonceTrajet %}
+					{% if annonce.type == 'trajet' %}
 						{% set trajetCount = trajetCount + 1 %}
 					{% endif %}
 				{% endfor %}
@@ -428,11 +428,11 @@
 					<div class="annonce-header">
 						<div>
 							<div class="annonce-title">{{ annonce.titre }}</div>
-							{% if annonce.annonceLivraison %}
+							{% if annonce.type == 'livraison' %}
 								<span class="annonce-type type-livraison">🚚 Livraison</span>
-							{% elseif annonce.annoncePrestataire %}
+							{% elseif annonce.type == 'prestation' %}
 								<span class="annonce-type type-prestation">🔧 Prestation</span>
-							{% elseif annonce.annonceTrajet %}
+							{% elseif annonce.type == 'trajet' %}
 								<span class="annonce-type type-trajet">🚗 Trajet</span>
 							{% endif %}
 						</div>
@@ -442,40 +442,52 @@
 					<div class="annonce-meta">
 						<div class="meta-item">
 							<span class="meta-icon">📅</span>
-							<span>{{ annonce.dateHeureDebutIntervalle|date('d/m/Y H:i') }}</span>
+							<span>{{ annonce.date_heure_debut_intervalle ? annonce.date_heure_debut_intervalle|date('d/m/Y H:i') : 'Non défini' }}</span>
 						</div>
-						<div class="meta-item">
-							<span class="meta-icon">📍</span>
-							<span>{{ annonce.lieuDepartConnu.ville }}</span>
-						</div>
-						{% if annonce.annonceLivraison %}
+						{% if annonce.lieu_depart %}
 							<div class="meta-item">
-								<span class="meta-icon">🎯</span>
-								<span>{{ annonce.annonceLivraison.lieuArrivee.ville }}</span>
+								<span class="meta-icon">📍</span>
+								<span>{{ annonce.lieu_depart.ville }}</span>
 							</div>
-							<div class="meta-item">
-								<span class="meta-icon">📦</span>
-								<span>{{ annonce.annonceLivraison.colis.nom }}</span>
-							</div>
-						{% elseif annonce.annoncePrestataire %}
-							<div class="meta-item">
-								<span class="meta-icon">🏷️</span>
-								<span>{{ annonce.annoncePrestataire.typePresta.nom }}</span>
-							</div>
-						{% elseif annonce.annonceTrajet %}
-							<div class="meta-item">
-								<span class="meta-icon">🎯</span>
-								<span>{{ annonce.annonceTrajet.lieuDestination.ville }}</span>
-							</div>
-							<div class="meta-item">
-								<span class="meta-icon">👥</span>
-								<span>{{ annonce.annonceTrajet.nombrePassager }}
-									passager(s)</span>
-							</div>
+						{% endif %}
+						{% if annonce.type == 'livraison' and annonce.details %}
+							{% if annonce.details.lieu_arrivee %}
+								<div class="meta-item">
+									<span class="meta-icon">🎯</span>
+									<span>{{ annonce.details.lieu_arrivee.ville }}</span>
+								</div>
+							{% endif %}
+							{% if annonce.details.colis %}
+								<div class="meta-item">
+									<span class="meta-icon">📦</span>
+									<span>{{ annonce.details.colis.nom }}</span>
+								</div>
+							{% endif %}
+						{% elseif annonce.type == 'prestation' and annonce.details %}
+							{% if annonce.details.type_prestation %}
+								<div class="meta-item">
+									<span class="meta-icon">🏷️</span>
+									<span>{{ annonce.details.type_prestation.nom }}</span>
+								</div>
+							{% endif %}
+						{% elseif annonce.type == 'trajet' and annonce.details %}
+							{% if annonce.details.lieu_destination %}
+								<div class="meta-item">
+									<span class="meta-icon">🎯</span>
+									<span>{{ annonce.details.lieu_destination.ville }}</span>
+								</div>
+							{% endif %}
+							{% if annonce.details.nb_places %}
+								<div class="meta-item">
+									<span class="meta-icon">👥</span>
+									<span>{{ annonce.details.nb_places }}
+										passager(s)</span>
+								</div>
+							{% endif %}
 						{% endif %}
 						<div class="meta-item">
 							<span class="meta-icon">🕒</span>
-							<span>{{ annonce.timestampUpload|date('d/m/Y') }}</span>
+							<span>{{ annonce.timestamp_upload ? annonce.timestamp_upload|date('d/m/Y') : 'Non défini' }}</span>
 						</div>
 					</div>
 

@@ -74,56 +74,93 @@ class AnnoncesApiController extends AbstractController
 				'titre' => $annonce->getTitre(),
 				'description' => $annonce->getDescription(),
 				'prix' => $annonce->getPrix(),
-				'statut' => $annonce->getStatut()->value, // Convertir enum en string
-				'timestamp_upload' => $annonce->getTimestampUpload()->format('Y-m-d H:i:s'),
+				'statut' => $annonce->getStatut() ? $annonce->getStatut()->value : 'unknown', // Convertir enum en string
+				'timestamp_upload' => $annonce->getTimestampUpload() ? $annonce->getTimestampUpload()->format('Y-m-d H:i:s') : null,
 				'date_heure_debut_intervalle' => $annonce->getDateHeureDebutIntervalle() ? $annonce->getDateHeureDebutIntervalle()->format('Y-m-d H:i:s') : null,
 				'date_heure_fin_intervalle' => $annonce->getDateHeureFinIntervalle() ? $annonce->getDateHeureFinIntervalle()->format('Y-m-d H:i:s') : null,
-				'auteur' => [
+			];
+
+			// Ajouter les informations de l'auteur si disponible
+			if ($annonce->getAuteur()) {
+				$data['auteur'] = [
 					'id' => $annonce->getAuteur()->getId(),
 					'nom' => $annonce->getAuteur()->getNom(),
 					'prenom' => $annonce->getAuteur()->getPrenom(),
 					'email' => $annonce->getAuteur()->getEmail()
-				],
-				'lieu_depart' => [
+				];
+			} else {
+				$data['auteur'] = null;
+			}
+
+			// Ajouter les informations du lieu de départ si disponible
+			if ($annonce->getLieuDepartConnu()) {
+				$data['lieu_depart'] = [
 					'id' => $annonce->getLieuDepartConnu()->getId(),
 					'ville' => $annonce->getLieuDepartConnu()->getVille(),
 					'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
 					'adresse' => $annonce->getLieuDepartConnu()->getAdresse()
-				]
-			];
+				];
+			} else {
+				$data['lieu_depart'] = null;
+			}
 
 			// Ajouter les détails spécifiques selon le type d'annonce
 			if ($annonce->getAnnonceLivraison()) {
 				$data['type'] = 'livraison';
-				$data['details'] = [
-					'lieu_arrivee' => [
+				$data['details'] = [];
+
+				// Lieu d'arrivée
+				if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
+					$data['details']['lieu_arrivee'] = [
 						'id' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getId(),
 						'ville' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getVille(),
 						'adresse' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getAdresse()
-					],
-					'colis' => [
+					];
+				} else {
+					$data['details']['lieu_arrivee'] = null;
+				}
+
+				// Colis
+				if ($annonce->getAnnonceLivraison()->getColis()) {
+					$data['details']['colis'] = [
 						'id' => $annonce->getAnnonceLivraison()->getColis()->getId(),
 						'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom()
-					]
-				];
+					];
+				} else {
+					$data['details']['colis'] = null;
+				}
 			} elseif ($annonce->getAnnoncePrestataire()) {
 				$data['type'] = 'prestation';
-				$data['details'] = [
-					'type_prestation' => [
+				$data['details'] = [];
+
+				// Type de prestation
+				if ($annonce->getAnnoncePrestataire()->getTypePresta()) {
+					$data['details']['type_prestation'] = [
 						'id' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
 						'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom()
-					]
-				];
+					];
+				} else {
+					$data['details']['type_prestation'] = null;
+				}
 			} elseif ($annonce->getAnnonceTrajet()) {
 				$data['type'] = 'trajet';
-				$data['details'] = [
-					'lieu_destination' => [
+				$data['details'] = [];
+
+				// Lieu de destination
+				if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
+					$data['details']['lieu_destination'] = [
 						'id' => $annonce->getAnnonceTrajet()->getLieuDestination()->getId(),
 						'ville' => $annonce->getAnnonceTrajet()->getLieuDestination()->getVille(),
 						'adresse' => $annonce->getAnnonceTrajet()->getLieuDestination()->getAdresse()
-					],
-					'nb_places' => $annonce->getAnnonceTrajet()->getNombrePassager()
-				];
+					];
+				} else {
+					$data['details']['lieu_destination'] = null;
+				}
+
+				$data['details']['nb_places'] = $annonce->getAnnonceTrajet()->getNombrePassager();
+			} else {
+				$data['type'] = 'unknown';
+				$data['details'] = null;
 			}
 
 			return $data;
