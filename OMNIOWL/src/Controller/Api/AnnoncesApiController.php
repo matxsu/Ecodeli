@@ -20,6 +20,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\COMPTE;
 use App\Entity\LIEUXCONNU;
 use App\Entity\COLIS;
+use App\Service\ApiLoggerService;
 use Symfony\Component\Serializer\Context\Normalizer\ObjectNormalizerContextBuilder;
 
 #[Route('/api/annonces')]
@@ -31,6 +32,7 @@ class AnnoncesApiController extends AbstractController
 	private $annoncesLivraisonsRepository;
 	private $annoncesPrestataireRepository;
 	private $annoncesTrajetsRepository;
+	private ApiLoggerService $apiLogger;
 
 	public function __construct(
 		SerializerInterface $serializer,
@@ -38,7 +40,8 @@ class AnnoncesApiController extends AbstractController
 		ANNONCESRepository $annoncesRepository,
 		ANNONCESLIVRAISONSRepository $annoncesLivraisonsRepository,
 		ANNONCESPRESTATAIRERepository $annoncesPrestataireRepository,
-		ANNONCESTRAJETSRepository $annoncesTrajetsRepository
+		ANNONCESTRAJETSRepository $annoncesTrajetsRepository,
+		ApiLoggerService $apiLogger
 	) {
 		$this->serializer = $serializer;
 		$this->entityManager = $entityManager;
@@ -46,6 +49,7 @@ class AnnoncesApiController extends AbstractController
 		$this->annoncesLivraisonsRepository = $annoncesLivraisonsRepository;
 		$this->annoncesPrestataireRepository = $annoncesPrestataireRepository;
 		$this->annoncesTrajetsRepository = $annoncesTrajetsRepository;
+		$this->apiLogger = $apiLogger;
 	}
 
 	#[Route('', name: 'api_annonces_index', methods: ['GET'])]
@@ -759,6 +763,17 @@ class AnnoncesApiController extends AbstractController
 			$this->entityManager->persist($annonce);
 			$this->entityManager->flush();
 
+			// Logger l'acceptation de la prestation
+			$this->apiLogger->logCreate('PRESTATIONS', $prestation->getId(), $user, [
+				'annonce_id' => $annonce->getId(),
+				'annonce_prestataire_id' => $annoncePrestataire->getId(),
+				'prestataire_id' => $user->getPrestataire()->getId(),
+				'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
+				'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
+				'ancien_statut_annonce' => $ancienStatut,
+				'nouveau_statut_annonce' => $nouveauStatut
+			]);
+
 			// Vérifier que le changement a bien été persisté
 			$this->entityManager->refresh($annonce);
 			$statutFinal = $annonce->getStatut()->value;
@@ -770,6 +785,9 @@ class AnnoncesApiController extends AbstractController
 					'prestation_id' => $prestation->getId(),
 					'annonce_prestataire_id' => $annoncePrestataire->getId(),
 					'annonce_id' => $annonce->getId(),
+					'prestataire_id' => $user->getPrestataire()->getId(),
+					'prestataire_compte_id' => $user->getId(),
+					'prestataire_nom' => $user->getNom() . ' ' . $user->getPrenom(),
 					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
 					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
 					'debug_statut' => [
@@ -880,12 +898,13 @@ class AnnoncesApiController extends AbstractController
 						];
 					}
 				} else {
-					// Debug: pas de prestataire associé
+					// Debug: pas de prestataire associé - problème critique
 					$details['prestation']['prestataire'] = [
 						'id' => null,
-						'nom' => 'Prestataire non trouvé',
+						'nom' => 'ERREUR: Prestataire non trouvé',
 						'prenom' => '',
-						'email' => 'N/A'
+						'email' => 'N/A',
+						'error' => 'La prestation n\'a pas d\'ID prestataire associé - problème de base de données'
 					];
 				}
 			}
@@ -898,6 +917,79 @@ class AnnoncesApiController extends AbstractController
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la récupération des détails : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/debug/prestations-acceptees', name: 'api_annonces_debug_prestations_acceptees', methods: ['GET'])]
+	public function debugPrestationsAcceptees(Request $request): JsonResponse
+	{
+		try {
+			// Récupérer toutes les prestations avec leurs relations
+			$qb = $this->entityManager->createQueryBuilder();
+			$prestations = $qb->select('p, pr, c, ap, a')
+				->from('App\Entity\PRESTATIONS', 'p')
+				->leftJoin('p.id_prestataire', 'pr')
+				->leftJoin('pr.compte', 'c')
+				->leftJoin('p.annonce_prestation_parent', 'ap')
+				->leftJoin('ap.annonce_parent', 'a')
+				->orderBy('p.id', 'DESC')
+				->getQuery()
+				->getResult();
+
+			$debugData = [];
+			$problemes = [];
+
+			foreach ($prestations as $prestation) {
+				$annoncePrestataire = $prestation->getAnnoncePrestationParent();
+				$annonce = $annoncePrestataire ? $annoncePrestataire->getAnnonceParent() : null;
+				$prestataire = $prestation->getIdPrestataire();
+				$compte = $prestataire ? $prestataire->getCompte() : null;
+
+				$prestationData = [
+					'id' => $prestation->getId(),
+					'date_heure_rdv' => $prestation->getDateHeureRdv()?->format('Y-m-d H:i:s'),
+					'duree_prevu' => $prestation->getDureePrevu()?->format('H:i:s'),
+					'annonce_titre' => $annonce ? $annonce->getTitre() : 'N/A',
+					'annonce_statut' => $annonce ? $annonce->getStatut()->value : 'N/A',
+					'has_prestataire_id' => $prestataire !== null,
+					'prestataire_id' => $prestataire ? $prestataire->getId() : null,
+					'compte_id' => $compte ? $compte->getId() : null,
+					'compte_nom' => $compte ? $compte->getNom() . ' ' . $compte->getPrenom() : 'N/A',
+				];
+
+				// Identifier les problèmes
+				if (!$prestataire) {
+					$problemes[] = [
+						'prestation_id' => $prestation->getId(),
+						'probleme' => 'Aucun prestataire associé à cette prestation',
+						'details' => 'La prestation existe mais n\'a pas d\'ID prestataire'
+					];
+				} elseif (!$compte) {
+					$problemes[] = [
+						'prestation_id' => $prestation->getId(),
+						'prestataire_id' => $prestataire->getId(),
+						'probleme' => 'Prestataire existe mais compte associé introuvable',
+						'details' => 'Le prestataire existe mais son compte est null'
+					];
+				}
+
+				$debugData[] = $prestationData;
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => [
+					'total_prestations' => count($prestations),
+					'problemes_count' => count($problemes),
+					'prestations' => $debugData,
+					'problemes' => $problemes
+				]
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors du debug : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
