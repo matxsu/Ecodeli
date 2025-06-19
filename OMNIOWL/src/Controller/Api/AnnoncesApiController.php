@@ -425,23 +425,120 @@ class AnnoncesApiController extends AbstractController
 		if (!$annonce) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Annonce not found',
+				'message' => 'Annonce non trouvée',
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Configuration du contexte pour éviter les références circulaires
-		$context = [
-			'groups' => ['annonce:read'],
-			'circular_reference_handler' => function ($object) {
-				return $object->getId();
-			},
-			'enable_max_depth' => true
+		// Construire les données de la même façon que dans index()
+		$data = [
+			'id' => $annonce->getId(),
+			'titre' => $annonce->getTitre(),
+			'description' => $annonce->getDescription(),
+			'prix' => $annonce->getPrix(),
+			'statut' => $annonce->getStatut() ? $annonce->getStatut()->value : 'unknown',
+			'timestamp_upload' => $annonce->getTimestampUpload() ? $annonce->getTimestampUpload()->format('Y-m-d H:i:s') : null,
+			'date_heure_debut_intervalle' => $annonce->getDateHeureDebutIntervalle() ? $annonce->getDateHeureDebutIntervalle()->format('Y-m-d H:i:s') : null,
+			'date_heure_fin_intervalle' => $annonce->getDateHeureFinIntervalle() ? $annonce->getDateHeureFinIntervalle()->format('Y-m-d H:i:s') : null,
 		];
+
+		// Ajouter les informations de l'auteur
+		if ($annonce->getAuteur()) {
+			$data['auteur'] = [
+				'id' => $annonce->getAuteur()->getId(),
+				'nom' => $annonce->getAuteur()->getNom(),
+				'prenom' => $annonce->getAuteur()->getPrenom(),
+				'email' => $annonce->getAuteur()->getEmail()
+			];
+		} else {
+			$data['auteur'] = null;
+		}
+
+		// Ajouter les informations du lieu de départ
+		if ($annonce->getLieuDepartConnu()) {
+			$lieu = $annonce->getLieuDepartConnu();
+			$adresse = ($lieu->getNumRue() ? $lieu->getNumRue() . ' ' : '') . ($lieu->getNomRue() ?? '');
+
+			$data['lieu_depart'] = [
+				'id' => $lieu->getId(),
+				'ville' => $lieu->getVille(),
+				'code_postal' => $lieu->getCodePostal(),
+				'adresse' => trim($adresse),
+				'nom_rue' => $lieu->getNomRue(),
+				'num_rue' => $lieu->getNumRue(),
+				'region' => $lieu->getRegion(),
+				'pays' => $lieu->getPays()
+			];
+		} else {
+			$data['lieu_depart'] = null;
+		}
+
+		// Déterminer le type et les détails
+		if ($annonce->getAnnonceLivraison()) {
+			$data['type'] = 'livraison';
+			$data['details'] = [];
+
+			if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
+				$lieuArrivee = $annonce->getAnnonceLivraison()->getLieuArrivee();
+				$adresseArrivee = ($lieuArrivee->getNumRue() ? $lieuArrivee->getNumRue() . ' ' : '') . ($lieuArrivee->getNomRue() ?? '');
+
+				$data['details']['lieu_arrivee'] = [
+					'id' => $lieuArrivee->getId(),
+					'ville' => $lieuArrivee->getVille(),
+					'code_postal' => $lieuArrivee->getCodePostal(),
+					'adresse' => trim($adresseArrivee),
+					'nom_rue' => $lieuArrivee->getNomRue(),
+					'num_rue' => $lieuArrivee->getNumRue(),
+					'region' => $lieuArrivee->getRegion(),
+					'pays' => $lieuArrivee->getPays()
+				];
+			}
+
+			if ($annonce->getAnnonceLivraison()->getColis()) {
+				$data['details']['colis'] = [
+					'id' => $annonce->getAnnonceLivraison()->getColis()->getId(),
+					'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom()
+				];
+			}
+		} elseif ($annonce->getAnnoncePrestataire()) {
+			$data['type'] = 'prestation';
+			$data['details'] = [];
+
+			if ($annonce->getAnnoncePrestataire()->getTypePresta()) {
+				$data['details']['type_prestation'] = [
+					'id' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
+					'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom()
+				];
+			}
+		} elseif ($annonce->getAnnonceTrajet()) {
+			$data['type'] = 'trajet';
+			$data['details'] = [];
+
+			if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
+				$lieuDestination = $annonce->getAnnonceTrajet()->getLieuDestination();
+				$adresseDestination = ($lieuDestination->getNumRue() ? $lieuDestination->getNumRue() . ' ' : '') . ($lieuDestination->getNomRue() ?? '');
+
+				$data['details']['lieu_destination'] = [
+					'id' => $lieuDestination->getId(),
+					'ville' => $lieuDestination->getVille(),
+					'code_postal' => $lieuDestination->getCodePostal(),
+					'adresse' => trim($adresseDestination),
+					'nom_rue' => $lieuDestination->getNomRue(),
+					'num_rue' => $lieuDestination->getNumRue(),
+					'region' => $lieuDestination->getRegion(),
+					'pays' => $lieuDestination->getPays()
+				];
+			}
+
+			$data['details']['nb_places'] = $annonce->getAnnonceTrajet()->getNombrePassager();
+		} else {
+			$data['type'] = 'unknown';
+			$data['details'] = null;
+		}
 
 		return $this->json([
 			'status' => 'success',
-			'data' => $annonce,
-		], Response::HTTP_OK, [], $context);
+			'data' => $data,
+		]);
 	}
 
 	#[Route('/livraisons/{id}', name: 'api_annonces_livraisons_update', methods: ['PUT'])]

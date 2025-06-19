@@ -55,6 +55,23 @@ class DebugController extends AbstractController
 
 			$results['annonces_user_test']['response'] = $annoncesUserData;
 			$results['annonces_user_test']['raw_response'] = $annoncesUserResponse->getContent();
+
+			// Test 4: AnnoncesAPI show (si des annonces existent)
+			$results['annonces_show_test'] = [
+				'status' => 'testing...'
+			];
+
+			if ($annoncesUserData && isset($annoncesUserData['data']) && count($annoncesUserData['data']) > 0) {
+				$firstAnnonceId = $annoncesUserData['data'][0]['id'];
+				$showResponse = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $firstAnnonceId]);
+				$showData = json_decode($showResponse->getContent(), true);
+
+				$results['annonces_show_test']['annonce_id'] = $firstAnnonceId;
+				$results['annonces_show_test']['response'] = $showData;
+				$results['annonces_show_test']['raw_response'] = $showResponse->getContent();
+			} else {
+				$results['annonces_show_test']['message'] = 'Aucune annonce trouvée pour tester show';
+			}
 		} catch (\Exception $e) {
 			$results['error'] = [
 				'message' => $e->getMessage(),
