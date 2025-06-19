@@ -90,7 +90,7 @@ class AnnoncesController extends AbstractController
 			$colisData = json_decode($colisResponse->getContent(), true);
 
 			// Récupérer les types de prestation via API
-			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::index');
+			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
 			$typesData = json_decode($typesResponse->getContent(), true);
 
 			return $this->render('annonces/create_simple.html.twig', [
@@ -368,7 +368,7 @@ class AnnoncesController extends AbstractController
 			$colisResponse = $this->forward('App\Controller\Api\ColisPersonalApiController::list', [], $colisRequest->query->all());
 			$colisData = json_decode($colisResponse->getContent(), true);
 
-			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::index');
+			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
 			$typesData = json_decode($typesResponse->getContent(), true);
 
 			return $this->render('annonces/edit_simple.html.twig', [

@@ -265,38 +265,48 @@
 
 				<div class="form-group">
 					<label class="form-label required" for="livraison_lieu_depart">Lieu de départ</label>
-					<select id="livraison_lieu_depart" name="lieu_depart" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">
-								{{ lieu.ville }}
-								-
-								{{ lieu.nom_rue }}
-								{{ lieu.num_rue }}
-								{% if lieu.compte_submit_id == user.id %}
-									(Votre lieu)
-								{% endif %}
-							</option>
-						{% endfor %}
-					</select>
+					<div style="display: flex; gap: 10px;">
+						<select id="livraison_lieu_depart" name="lieu_depart" class="form-select" required style="flex: 1;">
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">
+									{{ lieu.ville }}
+									-
+									{{ lieu.nom_rue }}
+									{{ lieu.num_rue }}
+									{% if lieu.compte_submit_id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+							+ Nouveau lieu
+						</button>
+					</div>
 				</div>
 
 				<div class="form-group">
 					<label class="form-label required" for="livraison_lieu_arrivee">Lieu d'arrivée</label>
-					<select id="livraison_lieu_arrivee" name="lieu_arrivee" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">
-								{{ lieu.ville }}
-								-
-								{{ lieu.nom_rue }}
-								{{ lieu.num_rue }}
-								{% if lieu.compte_submit_id == user.id %}
-									(Votre lieu)
-								{% endif %}
-							</option>
-						{% endfor %}
-					</select>
+					<div style="display: flex; gap: 10px;">
+						<select id="livraison_lieu_arrivee" name="lieu_arrivee" class="form-select" required style="flex: 1;">
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">
+									{{ lieu.ville }}
+									-
+									{{ lieu.nom_rue }}
+									{{ lieu.num_rue }}
+									{% if lieu.compte_submit_id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+							+ Nouveau lieu
+						</button>
+					</div>
 				</div>
 
 				<div class="form-group">
@@ -357,30 +367,40 @@
 
 				<div class="form-group">
 					<label class="form-label required" for="prestation_lieu_depart">Lieu de prestation</label>
-					<select id="prestation_lieu_depart" name="lieu_depart" class="form-select" required>
-						<option value="">Sélectionnez un lieu</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">
-								{{ lieu.ville }}
-								-
-								{{ lieu.nom_rue }}
-								{{ lieu.num_rue }}
-								{% if lieu.compte_submit_id == user.id %}
-									(Votre lieu)
-								{% endif %}
-							</option>
-						{% endfor %}
-					</select>
+					<div style="display: flex; gap: 10px;">
+						<select id="prestation_lieu_depart" name="lieu_depart" class="form-select" required style="flex: 1;">
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">
+									{{ lieu.ville }}
+									-
+									{{ lieu.nom_rue }}
+									{{ lieu.num_rue }}
+									{% if lieu.compte_submit_id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+							+ Nouveau lieu
+						</button>
+					</div>
 				</div>
 
 				<div class="form-group">
 					<label class="form-label required" for="prestation_type">Type de prestation</label>
-					<select id="prestation_type" name="type_prestation" class="form-select" required>
-						<option value="">Sélectionnez un type</option>
-						{% for type in types_prestation %}
-							<option value="{{ type.id }}">{{ type.nom }}</option>
-						{% endfor %}
-					</select>
+					<div style="display: flex; gap: 10px;">
+						<select id="prestation_type" name="type_prestation" class="form-select" required style="flex: 1;">
+							<option value="">Sélectionnez un type</option>
+							{% for type in types_prestation %}
+								<option value="{{ type.id }}">{{ type.nom }}</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-secondary" onclick="openNewTypeModal()" style="white-space: nowrap;">
+							+ Nouveau type
+						</button>
+					</div>
 				</div>
 
 				<div class="actions">
@@ -425,38 +445,48 @@
 				<div class="grid-2">
 					<div class="form-group">
 						<label class="form-label required" for="trajet_lieu_depart">Lieu de départ</label>
-						<select id="trajet_lieu_depart" name="lieu_depart" class="form-select" required>
-							<option value="">Sélectionnez un lieu</option>
-							{% for lieu in lieux %}
-								<option value="{{ lieu.id }}">
-									{{ lieu.ville }}
-									-
-									{{ lieu.nom_rue }}
-									{{ lieu.num_rue }}
-									{% if lieu.compte_submit_id == user.id %}
-										(Votre lieu)
-									{% endif %}
-								</option>
-							{% endfor %}
-						</select>
+						<div style="display: flex; gap: 10px;">
+							<select id="trajet_lieu_depart" name="lieu_depart" class="form-select" required style="flex: 1;">
+								<option value="">Sélectionnez un lieu</option>
+								{% for lieu in lieux %}
+									<option value="{{ lieu.id }}">
+										{{ lieu.ville }}
+										-
+										{{ lieu.nom_rue }}
+										{{ lieu.num_rue }}
+										{% if lieu.compte_submit_id == user.id %}
+											(Votre lieu)
+										{% endif %}
+									</option>
+								{% endfor %}
+							</select>
+							<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+								+ Nouveau lieu
+							</button>
+						</div>
 					</div>
 
 					<div class="form-group">
 						<label class="form-label required" for="trajet_lieu_arrivee">Lieu de destination</label>
-						<select id="trajet_lieu_arrivee" name="lieu_arrivee" class="form-select" required>
-							<option value="">Sélectionnez un lieu</option>
-							{% for lieu in lieux %}
-								<option value="{{ lieu.id }}">
-									{{ lieu.ville }}
-									-
-									{{ lieu.nom_rue }}
-									{{ lieu.num_rue }}
-									{% if lieu.compte_submit_id == user.id %}
-										(Votre lieu)
-									{% endif %}
-								</option>
-							{% endfor %}
-						</select>
+						<div style="display: flex; gap: 10px;">
+							<select id="trajet_lieu_arrivee" name="lieu_arrivee" class="form-select" required style="flex: 1;">
+								<option value="">Sélectionnez un lieu</option>
+								{% for lieu in lieux %}
+									<option value="{{ lieu.id }}">
+										{{ lieu.ville }}
+										-
+										{{ lieu.nom_rue }}
+										{{ lieu.num_rue }}
+										{% if lieu.compte_submit_id == user.id %}
+											(Votre lieu)
+										{% endif %}
+									</option>
+								{% endfor %}
+							</select>
+							<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+								+ Nouveau lieu
+							</button>
+						</div>
 					</div>
 				</div>
 
@@ -584,4 +614,322 @@ submitBtn.disabled = false;
 submitBtn.textContent = originalText;
 }
 }
-</script>{% endblock %}
+
+// Fonctions pour les modales
+function openNewTypeModal() {
+document.getElementById('typeModal').style.display = 'block';
+}
+
+function openNewLieuModal() {
+document.getElementById('lieuModal').style.display = 'block';
+}
+
+function closeModal(modalId) {
+document.getElementById(modalId).style.display = 'none';
+}
+
+// Gestionnaire pour créer un nouveau type
+document.getElementById('createTypeForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const data = {
+nom: formData.get('nom'),
+description: formData.get('description')
+};
+
+try {
+const response = await fetch('/api/types-prestation', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/x-www-form-urlencoded',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: new URLSearchParams(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Ajouter le nouveau type à la liste
+const select = document.getElementById('prestation_type');
+const option = document.createElement('option');
+option.value = result.data.id;
+option.textContent = result.data.nom;
+option.selected = true;
+select.appendChild(option);
+
+// Fermer la modale et réinitialiser le formulaire
+closeModal('typeModal');
+this.reset();
+
+alert('✅ Type de prestation créé avec succès !');
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+alert('❌ Erreur de connexion : ' + error.message);
+}
+});
+
+// Gestionnaire pour créer un nouveau lieu
+document.getElementById('createLieuForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const data = {
+pays: formData.get('pays'),
+region: formData.get('region'),
+ville: formData.get('ville'),
+nom_rue: formData.get('nom_rue'),
+num_rue: formData.get('num_rue'),
+code_postal: formData.get('code_postal'),
+description: formData.get('description'),
+compte_submit_id: {{ user.id }}
+};
+
+try {
+const response = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Ajouter le nouveau lieu à toutes les listes de sélection
+const selects = [
+'livraison_lieu_depart',
+'livraison_lieu_arrivee',
+'prestation_lieu_depart',
+'trajet_lieu_depart',
+'trajet_lieu_arrivee'
+];
+selects.forEach(selectId => {
+const select = document.getElementById(selectId);
+if (select) {
+const option = document.createElement('option');
+option.value = result.data.id;
+option.textContent = `${
+result.data.ville
+} - ${
+result.data.nom_rue
+} ${
+result.data.num_rue
+} (Votre lieu)`;
+select.appendChild(option);
+}
+});
+
+// Fermer la modale et réinitialiser le formulaire
+closeModal('lieuModal');
+this.reset();
+
+alert('✅ Lieu créé avec succès !');
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+alert('❌ Erreur de connexion : ' + error.message);
+}
+});
+
+// Fermer les modales en cliquant à l'extérieur
+window.onclick = function (event) {
+const typeModal = document.getElementById('typeModal');
+const lieuModal = document.getElementById('lieuModal');
+
+if (event.target === typeModal) {
+typeModal.style.display = 'none';
+}
+if (event.target === lieuModal) {
+lieuModal.style.display = 'none';
+}
+}
+</script>
+
+<!-- Modale pour créer un nouveau type de prestation -->
+<div id="typeModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3>🔧 Nouveau Type de Prestation</h3>
+			<span class="close" onclick="closeModal('typeModal')">&times;</span>
+		</div>
+		<form id="createTypeForm">
+			<div class="form-group">
+				<label class="form-label required" for="type_nom">Nom du type</label>
+				<input type="text" id="type_nom" name="nom" class="form-input" placeholder="Ex: Plomberie" required>
+			</div>
+			<div class="form-group">
+				<label class="form-label required" for="type_description">Description</label>
+				<textarea id="type_description" name="description" class="form-textarea" placeholder="Décrivez ce type de prestation..." required></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn btn-secondary" onclick="closeModal('typeModal')">Annuler</button>
+				<button type="submit" class="btn btn-primary">✅ Créer le type</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Modale pour créer un nouveau lieu -->
+<div id="lieuModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3>📍 Nouveau Lieu</h3>
+			<span class="close" onclick="closeModal('lieuModal')">&times;</span>
+		</div>
+		<form id="createLieuForm">
+			<div class="grid-2">
+				<div class="form-group">
+					<label class="form-label required" for="lieu_pays">Pays</label>
+					<input type="text" id="lieu_pays" name="pays" class="form-input" value="France" required>
+				</div>
+				<div class="form-group">
+					<label class="form-label required" for="lieu_region">Région</label>
+					<input type="text" id="lieu_region" name="region" class="form-input" placeholder="Ex: Île-de-France" required>
+				</div>
+			</div>
+			<div class="grid-2">
+				<div class="form-group">
+					<label class="form-label required" for="lieu_ville">Ville</label>
+					<input type="text" id="lieu_ville" name="ville" class="form-input" placeholder="Ex: Paris" required>
+				</div>
+				<div class="form-group">
+					<label class="form-label required" for="lieu_code_postal">Code postal</label>
+					<input type="text" id="lieu_code_postal" name="code_postal" class="form-input" placeholder="75001" pattern="[0-9]{5}" required>
+				</div>
+			</div>
+			<div class="grid-2">
+				<div class="form-group">
+					<label class="form-label required" for="lieu_nom_rue">Nom de la rue</label>
+					<input type="text" id="lieu_nom_rue" name="nom_rue" class="form-input" placeholder="Ex: Rue de Rivoli" required>
+				</div>
+				<div class="form-group">
+					<label class="form-label required" for="lieu_num_rue">Numéro</label>
+					<input type="number" id="lieu_num_rue" name="num_rue" class="form-input" placeholder="123" min="1" required>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_description">Description (optionnel)</label>
+				<textarea id="lieu_description" name="description" class="form-textarea" placeholder="Informations complémentaires..."></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn btn-secondary" onclick="closeModal('lieuModal')">Annuler</button>
+				<button type="submit" class="btn btn-primary">✅ Créer le lieu</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<style>
+	/* Styles pour les modales */
+	.modal {
+		display: none;
+		position: fixed;
+		z-index: 1000;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		overflow: auto;
+		background-color: rgba(0, 0, 0, 0.5);
+	}
+
+	.modal-content {
+		background-color: white;
+		margin: 5% auto;
+		padding: 0;
+		border-radius: 15px;
+		width: 90%;
+		max-width: 600px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+		animation: modalSlideIn 0.3s ease;
+	}
+
+	@keyframes modalSlideIn {
+		from {
+			transform: translateY(-50px);
+			opacity: 0;
+		}
+		to {
+			transform: translateY(0);
+			opacity: 1;
+		}
+	}
+
+	.modal-header {
+		padding: 20px 30px;
+		border-bottom: 1px solid #eee;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.modal-header h3 {
+		margin: 0;
+		color: var(--primary-color);
+	}
+
+	.close {
+		color: #aaa;
+		font-size: 28px;
+		font-weight: bold;
+		cursor: pointer;
+		line-height: 1;
+	}
+
+	.close:hover {
+		color: var(--error-color);
+	}
+
+	.modal-content form {
+		padding: 30px;
+	}
+
+	.modal-actions {
+		display: flex;
+		gap: 15px;
+		justify-content: flex-end;
+		margin-top: 30px;
+		padding-top: 20px;
+		border-top: 1px solid #eee;
+	}
+
+	/* Amélioration responsive */
+	@media(max-width: 768px) {
+		.modal-content {
+			margin: 10% auto;
+			width: 95%;
+		}
+
+		.modal-content form {
+			padding: 20px;
+		}
+
+		.modal-header {
+			padding: 15px 20px;
+		}
+
+		.modal-actions {
+			flex-direction: column;
+		}
+
+		/* Style responsive pour les boutons + Nouveau */
+		.form-group > div {
+			flex-direction: column !important;
+			gap: 8px !important;
+		}
+
+		.form-group > div > select {
+			flex: none !important;
+		}
+
+		.form-group > div > button {
+			white-space: normal !important;
+			text-align: center;
+		}
+	}
+</style>{% endblock %}
