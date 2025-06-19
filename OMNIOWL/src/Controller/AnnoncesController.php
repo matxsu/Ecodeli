@@ -93,7 +93,7 @@ class AnnoncesController extends AbstractController
 			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::index');
 			$typesData = json_decode($typesResponse->getContent(), true);
 
-			return $this->render('annonces/create.html.twig', [
+			return $this->render('annonces/create_simple.html.twig', [
 				'user' => ['id' => $userId],
 				'lieux' => $lieuxData['data'] ?? [],
 				'colis' => $colisData['data'] ?? [],
@@ -376,6 +376,7 @@ class AnnoncesController extends AbstractController
 				'lieux' => $lieuxData['data'] ?? [],
 				'colis' => $colisData['data'] ?? [],
 				'types_prestation' => $typesData['data'] ?? [],
+				'current_user_id' => $userId,
 			]);
 		} catch (\Exception $e) {
 			$this->addFlash('error', 'Erreur lors du chargement de l\'annonce : ' . $e->getMessage());

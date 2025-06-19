@@ -251,7 +251,10 @@
 							{{ lieu.ville }}
 							-
 							{{ lieu.nom_rue }}
-							{{ lieu.numero_rue }}
+							{{ lieu.num_rue }}
+							{% if lieu.compte_submit_id == current_user_id %}
+								(Votre lieu)
+							{% endif %}
 						</option>
 					{% endfor %}
 				</select>
@@ -268,7 +271,10 @@
 								{{ lieu.ville }}
 								-
 								{{ lieu.nom_rue }}
-								{{ lieu.numero_rue }}
+								{{ lieu.num_rue }}
+								{% if lieu.compte_submit_id == current_user_id %}
+									(Votre lieu)
+								{% endif %}
 							</option>
 						{% endfor %}
 					</select>
@@ -283,6 +289,9 @@
 								{{ col.nom }}
 								-
 								{{ col.poids }}kg
+								{% if col.compte_submit_id == current_user_id %}
+									(Votre colis)
+								{% endif %}
 							</option>
 						{% endfor %}
 					</select>
@@ -312,7 +321,10 @@
 									{{ lieu.ville }}
 									-
 									{{ lieu.nom_rue }}
-									{{ lieu.numero_rue }}
+									{{ lieu.num_rue }}
+									{% if lieu.compte_submit_id == current_user_id %}
+										(Votre lieu)
+									{% endif %}
 								</option>
 							{% endfor %}
 						</select>

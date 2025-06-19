@@ -1,0 +1,587 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Annonce - EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.container {
+		max-width: 800px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.card {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.header {
+		text-align: center;
+		margin-bottom: 30px;
+	}
+
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 10px;
+	}
+
+	.type-selector {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+		margin-bottom: 30px;
+	}
+
+	.type-btn {
+		padding: 15px 25px;
+		border: 2px solid var(--border-color);
+		border-radius: 10px;
+		background: white;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		font-size: 1.1rem;
+		font-weight: 500;
+	}
+
+	.type-btn:hover,
+	.type-btn.active {
+		border-color: var(--primary-color);
+		background: var(--primary-color);
+		color: white;
+		transform: translateY(-2px);
+	}
+
+	.form-section {
+		display: none;
+	}
+
+	.form-section.active {
+		display: block;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-label.required::after {
+		content: " *";
+		color: var(--error-color);
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+	}
+
+	.btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+		transform: none;
+	}
+
+	.actions {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+		margin-top: 30px;
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		font-weight: 500;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.alert-error {
+		background: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	.grid-2 {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 20px;
+	}
+
+	@media(max-width: 768px) {
+		.grid-2 {
+			grid-template-columns: 1fr;
+		}
+		.type-selector {
+			flex-direction: column;
+		}
+		.actions {
+			flex-direction: column;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div class="container">
+	<div class="card">
+		<div class="header">
+			<h1>✨ Nouvelle Annonce</h1>
+			<p>Choisissez le type d'annonce que vous souhaitez créer</p>
+		</div>
+
+		<!-- Messages -->
+		{% for flash_error in app.flashes('error') %}
+			<div class="alert alert-error">{{ flash_error }}</div>
+		{% endfor %}
+		{% for flash_success in app.flashes('success') %}
+			<div class="alert alert-success">{{ flash_success }}</div>
+		{% endfor %}
+
+		<div id="message-area"></div>
+
+		<!-- Sélecteur de type -->
+		<div class="type-selector">
+			<button type="button" class="type-btn" data-type="livraison" onclick="selectType('livraison')">
+				🚚 Livraison
+			</button>
+			<button type="button" class="type-btn" data-type="prestation" onclick="selectType('prestation')">
+				🔧 Prestation
+			</button>
+			<button type="button" class="type-btn" data-type="trajet" onclick="selectType('trajet')">
+				🚗 Trajet
+			</button>
+		</div>
+
+		<!-- Formulaire Livraison -->
+		<div class="form-section" id="livraison-form">
+			<form id="livraisonForm" data-type="livraison">
+				<div class="form-group">
+					<label class="form-label required" for="livraison_titre">Titre de l'annonce</label>
+					<input type="text" id="livraison_titre" name="titre" class="form-input" placeholder="Ex: Livraison colis urgent Paris-Lyon" required>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="livraison_description">Description</label>
+					<textarea id="livraison_description" name="description" class="form-textarea" placeholder="Décrivez votre demande de livraison..." required></textarea>
+				</div>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="livraison_prix">Prix (€)</label>
+						<input type="number" id="livraison_prix" name="prix" class="form-input" step="0.01" min="0" placeholder="25.00" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label required" for="livraison_date_debut">Date souhaitée</label>
+						<input type="datetime-local" id="livraison_date_debut" name="date_debut" class="form-input" required>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="livraison_date_fin">Date de fin (optionnel)</label>
+					<input type="datetime-local" id="livraison_date_fin" name="date_fin" class="form-input">
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="livraison_lieu_depart">Lieu de départ</label>
+					<select id="livraison_lieu_depart" name="lieu_depart" class="form-select" required>
+						<option value="">Sélectionnez un lieu</option>
+						{% for lieu in lieux %}
+							<option value="{{ lieu.id }}">
+								{{ lieu.ville }}
+								-
+								{{ lieu.nom_rue }}
+								{{ lieu.num_rue }}
+								{% if lieu.compte_submit_id == user.id %}
+									(Votre lieu)
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="livraison_lieu_arrivee">Lieu d'arrivée</label>
+					<select id="livraison_lieu_arrivee" name="lieu_arrivee" class="form-select" required>
+						<option value="">Sélectionnez un lieu</option>
+						{% for lieu in lieux %}
+							<option value="{{ lieu.id }}">
+								{{ lieu.ville }}
+								-
+								{{ lieu.nom_rue }}
+								{{ lieu.num_rue }}
+								{% if lieu.compte_submit_id == user.id %}
+									(Votre lieu)
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="livraison_colis">Colis à livrer</label>
+					<select id="livraison_colis" name="colis" class="form-select" required>
+						<option value="">Sélectionnez un colis</option>
+						{% for col in colis %}
+							<option value="{{ col.id }}">
+								{{ col.nom }}
+								-
+								{{ col.poids }}kg
+								{% if col.compte_submit_id == user.id %}
+									(Votre colis)
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<div class="actions">
+					<button type="button" class="btn btn-secondary" onclick="resetForm()">Annuler</button>
+					<button type="submit" class="btn btn-primary" id="livraison-submit">
+						🚚 Créer l'annonce de livraison
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<!-- Formulaire Prestation -->
+		<div class="form-section" id="prestation-form">
+			<form id="prestationForm" data-type="prestation">
+				<div class="form-group">
+					<label class="form-label required" for="prestation_titre">Titre de l'annonce</label>
+					<input type="text" id="prestation_titre" name="titre" class="form-input" placeholder="Ex: Réparation plomberie urgent" required>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="prestation_description">Description</label>
+					<textarea id="prestation_description" name="description" class="form-textarea" placeholder="Décrivez le service demandé..." required></textarea>
+				</div>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="prestation_prix">Prix (€)</label>
+						<input type="number" id="prestation_prix" name="prix" class="form-input" step="0.01" min="0" placeholder="50.00" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label required" for="prestation_date_debut">Date souhaitée</label>
+						<input type="datetime-local" id="prestation_date_debut" name="date_debut" class="form-input" required>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="prestation_date_fin">Date de fin (optionnel)</label>
+					<input type="datetime-local" id="prestation_date_fin" name="date_fin" class="form-input">
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="prestation_lieu_depart">Lieu de prestation</label>
+					<select id="prestation_lieu_depart" name="lieu_depart" class="form-select" required>
+						<option value="">Sélectionnez un lieu</option>
+						{% for lieu in lieux %}
+							<option value="{{ lieu.id }}">
+								{{ lieu.ville }}
+								-
+								{{ lieu.nom_rue }}
+								{{ lieu.num_rue }}
+								{% if lieu.compte_submit_id == user.id %}
+									(Votre lieu)
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="prestation_type">Type de prestation</label>
+					<select id="prestation_type" name="type_prestation" class="form-select" required>
+						<option value="">Sélectionnez un type</option>
+						{% for type in types_prestation %}
+							<option value="{{ type.id }}">{{ type.nom }}</option>
+						{% endfor %}
+					</select>
+				</div>
+
+				<div class="actions">
+					<button type="button" class="btn btn-secondary" onclick="resetForm()">Annuler</button>
+					<button type="submit" class="btn btn-primary" id="prestation-submit">
+						🔧 Créer l'annonce de prestation
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<!-- Formulaire Trajet -->
+		<div class="form-section" id="trajet-form">
+			<form id="trajetForm" data-type="trajet">
+				<div class="form-group">
+					<label class="form-label required" for="trajet_titre">Titre de l'annonce</label>
+					<input type="text" id="trajet_titre" name="titre" class="form-input" placeholder="Ex: Trajet Paris-Aéroport CDG" required>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="trajet_description">Description</label>
+					<textarea id="trajet_description" name="description" class="form-textarea" placeholder="Décrivez votre trajet..." required></textarea>
+				</div>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="trajet_prix">Prix (€)</label>
+						<input type="number" id="trajet_prix" name="prix" class="form-input" step="0.01" min="0" placeholder="15.00" required>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label required" for="trajet_date_debut">Date souhaitée</label>
+						<input type="datetime-local" id="trajet_date_debut" name="date_debut" class="form-input" required>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="trajet_date_fin">Date de fin (optionnel)</label>
+					<input type="datetime-local" id="trajet_date_fin" name="date_fin" class="form-input">
+				</div>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="trajet_lieu_depart">Lieu de départ</label>
+						<select id="trajet_lieu_depart" name="lieu_depart" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">
+									{{ lieu.ville }}
+									-
+									{{ lieu.nom_rue }}
+									{{ lieu.num_rue }}
+									{% if lieu.compte_submit_id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label required" for="trajet_lieu_arrivee">Lieu de destination</label>
+						<select id="trajet_lieu_arrivee" name="lieu_arrivee" class="form-select" required>
+							<option value="">Sélectionnez un lieu</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">
+									{{ lieu.ville }}
+									-
+									{{ lieu.nom_rue }}
+									{{ lieu.num_rue }}
+									{% if lieu.compte_submit_id == user.id %}
+										(Votre lieu)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label required" for="trajet_nb_places">Nombre de places</label>
+					<input type="number" id="trajet_nb_places" name="nb_places" class="form-input" min="1" max="8" value="1" required>
+				</div>
+
+				<div class="actions">
+					<button type="button" class="btn btn-secondary" onclick="resetForm()">Annuler</button>
+					<button type="submit" class="btn btn-primary" id="trajet-submit">
+						🚗 Créer l'annonce de trajet
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<script>
+	let currentType = null;
+
+function selectType(type) { // Réinitialiser les boutons
+document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+
+// Activer le type sélectionné
+document.querySelector (`[data-type="${type}"]`).classList.add('active');
+document.getElementById (`${type}-form`).classList.add('active');
+
+currentType = type;
+}
+
+function resetForm() {
+document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+document.querySelectorAll('form').forEach(form => form.reset());
+currentType = null;
+}
+
+// Gestionnaires de soumission des formulaires
+document.getElementById('livraisonForm').addEventListener('submit', async function (e) {
+await handleFormSubmit(e, 'livraison');
+});
+
+document.getElementById('prestationForm').addEventListener('submit', async function (e) {
+await handleFormSubmit(e, 'prestation');
+});
+
+document.getElementById('trajetForm').addEventListener('submit', async function (e) {
+await handleFormSubmit(e, 'trajet');
+});
+
+async function handleFormSubmit(e, type) {
+e.preventDefault();
+
+const submitBtn = document.getElementById (`${type}-submit`);
+const messageArea = document.getElementById('message-area');
+
+// Désactiver le bouton
+submitBtn.disabled = true;
+const originalText = submitBtn.textContent;
+submitBtn.textContent = '⏳ Création en cours...';
+
+try {
+const formData = new FormData(e.target);
+
+// Préparer les données pour l'API
+const data = {};
+for (let [key, value] of formData.entries()) {
+data[key] = value;
+}
+
+console.log('🔍 DEBUG: Envoi des données:', data);
+
+// Envoyer la requête
+const response = await fetch (`/annonces/nouvelle/${type}`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/x-www-form-urlencoded',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: new URLSearchParams(data)
+});
+
+const result = await response.json();
+console.log('🔍 DEBUG: Réponse reçue:', result);
+
+if (result.status === 'success') {
+messageArea.innerHTML = `
+				<div class="alert alert-success">
+					✅ ${
+result.message
+}
+				</div>
+			`;
+
+// Rediriger vers l'annonce créée après 2 secondes
+setTimeout(() => {
+window.location.href = `/annonces/${
+result.annonce_id
+}`;
+}, 2000);
+} else {
+messageArea.innerHTML = `
+				<div class="alert alert-error">
+					❌ ${
+result.message
+}
+				</div>
+			`;
+}
+
+} catch (error) {
+console.error('🔍 DEBUG: Erreur:', error);
+messageArea.innerHTML = `
+			<div class="alert alert-error">
+				❌ Erreur lors de la création: ${
+error.message
+}
+			</div>
+		`;
+} finally { // Réactiver le bouton
+submitBtn.disabled = false;
+submitBtn.textContent = originalText;
+}
+}
+</script>{% endblock %}
