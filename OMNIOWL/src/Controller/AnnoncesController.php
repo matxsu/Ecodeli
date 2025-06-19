@@ -27,15 +27,12 @@ class AnnoncesController extends AbstractController
 		$userId = $session->get('user_id');
 
 		try {
-			// ✅ DEBUG: Utiliser l'API pour récupérer l'utilisateur
+			// ✅ Utiliser l'API pour récupérer l'utilisateur
 			$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 			$userData = json_decode($userResponse->getContent(), true);
 
-			// ✅ DEBUG: Vérifier la réponse utilisateur
-			error_log("🔍 DEBUG UserAPI Response: " . $userResponse->getContent());
-
 			if (!$userData || $userData['status'] !== 'success') {
-				$this->addFlash('error', 'Utilisateur non trouvé - Détails: ' . ($userData['message'] ?? 'Réponse null'));
+				$this->addFlash('error', 'Utilisateur non trouvé');
 				return $this->redirectToRoute('dashboard_selection');
 			}
 
@@ -45,32 +42,22 @@ class AnnoncesController extends AbstractController
 				return $this->redirectToRoute('dashboard_selection');
 			}
 
-			// ✅ DEBUG: Utiliser l'API pour récupérer les annonces
+			// ✅ Utiliser l'API pour récupérer les annonces
 			$annoncesRequest = new Request();
 			$annoncesRequest->query->set('user_id', $userId);
 			$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $annoncesRequest->query->all());
 			$annoncesData = json_decode($annoncesResponse->getContent(), true);
 
-			// ✅ DEBUG: Vérifier la réponse annonces
-			error_log("🔍 DEBUG AnnoncesAPI Response: " . $annoncesResponse->getContent());
-
 			$annonces = [];
 			if ($annoncesData && $annoncesData['status'] === 'success') {
 				$annonces = $annoncesData['data'] ?? [];
-			} else {
-				error_log("⚠️ DEBUG: Erreur récupération annonces - " . ($annoncesData['message'] ?? 'Réponse null'));
 			}
 
-			// ✅ DEBUG: Variables passées au template
-			$templateVars = [
+			return $this->render('annonces/list.html.twig', [
 				'user' => $user,
 				'annonces' => $annonces,
-			];
-			error_log("🔍 DEBUG Template vars: " . json_encode($templateVars, JSON_PRETTY_PRINT));
-
-			return $this->render('annonces/list.html.twig', $templateVars);
+			]);
 		} catch (\Exception $e) {
-			error_log("❌ DEBUG Exception: " . $e->getMessage() . " at line " . $e->getLine() . " in " . $e->getFile());
 			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
 			return $this->redirectToRoute('dashboard_selection');
 		}

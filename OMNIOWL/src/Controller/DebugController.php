@@ -83,7 +83,12 @@ class DebugController extends AbstractController
 </head>
 <body>
     <h1>🔍 Debug API Annonces - User ID: ' . ($userId) . '</h1>
-    <p><a href="/debug/annonces-api?user_id=1">Test User 1</a> | <a href="/debug/annonces-api?user_id=2">Test User 2</a> | <a href="/debug/annonces-api">Test User 1 (défaut)</a></p>';
+    <p>
+        <a href="/debug/annonces-api?user_id=1">Test User 1</a> | 
+        <a href="/debug/annonces-api?user_id=2">Test User 2</a> | 
+        <a href="/debug/annonces-api">Test User 1 (défaut)</a> | 
+        <a href="/debug/clear-cache" style="color: #dc3545; font-weight: bold;">🧹 Clear Cache</a>
+    </p>';
 
 		foreach ($results as $testName => $testData) {
 			$sectionClass = $testName === 'error' ? 'section error' : 'section';

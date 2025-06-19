@@ -16,8 +16,13 @@ class AnnonceExtension extends AbstractExtension
 		];
 	}
 
-	public function formatStatut(StatutAnnonce $statut): string
+	public function formatStatut(StatutAnnonce|string $statut): string
 	{
+		// Si c'est une string, la convertir en enum
+		if (is_string($statut)) {
+			$statut = StatutAnnonce::tryFrom($statut) ?? StatutAnnonce::ACTIVE;
+		}
+
 		return match ($statut) {
 			StatutAnnonce::ACTIVE => 'En ligne',
 			StatutAnnonce::ACCEPTEE => 'Acceptée',
@@ -28,8 +33,13 @@ class AnnonceExtension extends AbstractExtension
 		};
 	}
 
-	public function getStatutBadgeClass(StatutAnnonce $statut): string
+	public function getStatutBadgeClass(StatutAnnonce|string $statut): string
 	{
+		// Si c'est une string, la convertir en enum
+		if (is_string($statut)) {
+			$statut = StatutAnnonce::tryFrom($statut) ?? StatutAnnonce::ACTIVE;
+		}
+
 		return match ($statut) {
 			StatutAnnonce::ACTIVE => 'status-active',
 			StatutAnnonce::ACCEPTEE => 'status-acceptee',

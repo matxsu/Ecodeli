@@ -537,14 +537,7 @@
 </div>
 
 <script>
-	// ✅ DEBUG: Afficher les données côté JS
-console.log('🔍 DEBUG User data:', {{ user|json_encode|raw }});
-console.log('🔍 DEBUG Annonces data:', {{ annonces|json_encode|raw }});
-console.log('🔍 DEBUG Annonces length:', {{ annonces|length }});
-
-// Vérifier chaque annonce individuellement
-{% for annonce in annonces %}
-console.log('🔍 DEBUG Annonce   {{ loop.index }}:', {{ annonce|json_encode|raw }});{% endfor %}async function deleteAnnonce(id) {
+	async function deleteAnnonce(id) {
 if (!confirm('Êtes-vous sûr de vouloir supprimer cette annonce ?')) {
 return;
 }
