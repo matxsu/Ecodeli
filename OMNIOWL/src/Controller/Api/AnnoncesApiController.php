@@ -94,11 +94,18 @@ class AnnoncesApiController extends AbstractController
 
 			// Ajouter les informations du lieu de départ si disponible
 			if ($annonce->getLieuDepartConnu()) {
+				$lieu = $annonce->getLieuDepartConnu();
+				$adresse = ($lieu->getNumRue() ? $lieu->getNumRue() . ' ' : '') . ($lieu->getNomRue() ?? '');
+
 				$data['lieu_depart'] = [
-					'id' => $annonce->getLieuDepartConnu()->getId(),
-					'ville' => $annonce->getLieuDepartConnu()->getVille(),
-					'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
-					'adresse' => $annonce->getLieuDepartConnu()->getAdresse()
+					'id' => $lieu->getId(),
+					'ville' => $lieu->getVille(),
+					'code_postal' => $lieu->getCodePostal(),
+					'adresse' => trim($adresse),
+					'nom_rue' => $lieu->getNomRue(),
+					'num_rue' => $lieu->getNumRue(),
+					'region' => $lieu->getRegion(),
+					'pays' => $lieu->getPays()
 				];
 			} else {
 				$data['lieu_depart'] = null;
@@ -111,10 +118,18 @@ class AnnoncesApiController extends AbstractController
 
 				// Lieu d'arrivée
 				if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
+					$lieuArrivee = $annonce->getAnnonceLivraison()->getLieuArrivee();
+					$adresseArrivee = ($lieuArrivee->getNumRue() ? $lieuArrivee->getNumRue() . ' ' : '') . ($lieuArrivee->getNomRue() ?? '');
+
 					$data['details']['lieu_arrivee'] = [
-						'id' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getId(),
-						'ville' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getVille(),
-						'adresse' => $annonce->getAnnonceLivraison()->getLieuArrivee()->getAdresse()
+						'id' => $lieuArrivee->getId(),
+						'ville' => $lieuArrivee->getVille(),
+						'code_postal' => $lieuArrivee->getCodePostal(),
+						'adresse' => trim($adresseArrivee),
+						'nom_rue' => $lieuArrivee->getNomRue(),
+						'num_rue' => $lieuArrivee->getNumRue(),
+						'region' => $lieuArrivee->getRegion(),
+						'pays' => $lieuArrivee->getPays()
 					];
 				} else {
 					$data['details']['lieu_arrivee'] = null;
@@ -148,10 +163,18 @@ class AnnoncesApiController extends AbstractController
 
 				// Lieu de destination
 				if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
+					$lieuDestination = $annonce->getAnnonceTrajet()->getLieuDestination();
+					$adresseDestination = ($lieuDestination->getNumRue() ? $lieuDestination->getNumRue() . ' ' : '') . ($lieuDestination->getNomRue() ?? '');
+
 					$data['details']['lieu_destination'] = [
-						'id' => $annonce->getAnnonceTrajet()->getLieuDestination()->getId(),
-						'ville' => $annonce->getAnnonceTrajet()->getLieuDestination()->getVille(),
-						'adresse' => $annonce->getAnnonceTrajet()->getLieuDestination()->getAdresse()
+						'id' => $lieuDestination->getId(),
+						'ville' => $lieuDestination->getVille(),
+						'code_postal' => $lieuDestination->getCodePostal(),
+						'adresse' => trim($adresseDestination),
+						'nom_rue' => $lieuDestination->getNomRue(),
+						'num_rue' => $lieuDestination->getNumRue(),
+						'region' => $lieuDestination->getRegion(),
+						'pays' => $lieuDestination->getPays()
 					];
 				} else {
 					$data['details']['lieu_destination'] = null;
