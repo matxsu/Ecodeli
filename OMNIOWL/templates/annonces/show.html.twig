@@ -376,16 +376,16 @@
 					<div class="details-grid">
 						<div class="detail-item">
 							<span class="detail-label">Date de création</span>
-							<span class="detail-value">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</span>
+							<span class="detail-value">{{ annonce.timestamp_upload|date('d/m/Y à H:i') }}</span>
 						</div>
 						<div class="detail-item">
 							<span class="detail-label">Date/heure souhaitée</span>
-							<span class="detail-value">{{ annonce.dateHeureDebutIntervalle|date('d/m/Y à H:i') }}</span>
+							<span class="detail-value">{{ annonce.date_heure_debut_intervalle|date('d/m/Y à H:i') }}</span>
 						</div>
-						{% if annonce.dateHeureFinIntervalle %}
+						{% if annonce.date_heure_fin_intervalle %}
 							<div class="detail-item">
 								<span class="detail-label">Fin prévue</span>
-								<span class="detail-value">{{ annonce.dateHeureFinIntervalle|date('d/m/Y à H:i') }}</span>
+								<span class="detail-value">{{ annonce.date_heure_fin_intervalle|date('d/m/Y à H:i') }}</span>
 							</div>
 						{% endif %}
 						<div class="detail-item">
@@ -483,7 +483,7 @@
 									🎉
 									<strong>Félicitations !</strong>
 									Votre annonce a été acceptée par un prestataire. 
-																																																																																																																																																																											Vous pouvez maintenant le contacter pour finaliser les détails.
+																																																																																																																																																																																																																																																			Vous pouvez maintenant le contacter pour finaliser les détails.
 								</p>
 							</div>
 						</div>
@@ -493,7 +493,7 @@
 							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ffc107;">
 								<p style="margin: 0; color: #856404; font-weight: 500;">
 									⏱️ Votre annonce est en ligne et visible par les prestataires. 
-																																																																																																																																																																		Vous recevrez une notification dès qu'un prestataire l'acceptera.
+																																																																																																																																																																																																																																										Vous recevrez une notification dès qu'un prestataire l'acceptera.
 								</p>
 							</div>
 						</div>
@@ -582,7 +582,7 @@
 			<div class="timeline-icon">📝</div>
 			<div class="timeline-content">
 				<div class="timeline-title">Annonce créée</div>
-				<div class="timeline-date">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</div>
+				<div class="timeline-date">{{ annonce.timestamp_upload|date('d/m/Y à H:i') }}</div>
 			</div>
 		</div>
 
@@ -591,7 +591,7 @@
 				<div class="timeline-icon">✅</div>
 				<div class="timeline-content">
 					<div class="timeline-title">Annonce activée</div>
-					<div class="timeline-date">{{ annonce.timestampUpload|date('d/m/Y à H:i') }}</div>
+					<div class="timeline-date">{{ annonce.timestamp_upload|date('d/m/Y à H:i') }}</div>
 				</div>
 			</div>
 		{% endif %}
