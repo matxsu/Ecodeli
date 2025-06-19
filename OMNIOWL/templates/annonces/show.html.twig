@@ -350,11 +350,11 @@
 		<div class="annonce-header">
 			<h1 class="annonce-title">{{ annonce.titre }}</h1>
 			<div class="annonce-meta">
-				{% if annonce.annonceLivraison %}
+				{% if annonce.type == 'livraison' %}
 					<span class="meta-badge type-livraison">🚚 Livraison</span>
-				{% elseif annonce.annoncePrestataire %}
+				{% elseif annonce.type == 'prestation' %}
 					<span class="meta-badge type-prestation">🔧 Prestation</span>
-				{% elseif annonce.annonceTrajet %}
+				{% elseif annonce.type == 'trajet' %}
 					<span class="meta-badge type-trajet">🚗 Trajet</span>
 				{% endif %}
 
@@ -390,54 +390,48 @@
 						{% endif %}
 						<div class="detail-item">
 							<span class="detail-label">Lieu de départ</span>
-							<span class="detail-value">{{ annonce.lieuDepartConnu.ville }},
-								{{ annonce.lieuDepartConnu.nomRue }}
-								{{ annonce.lieuDepartConnu.numRue }}</span>
+							<span class="detail-value">{{ annonce.lieu_depart.ville }}
+								{% if annonce.lieu_depart.adresse %},
+									{{ annonce.lieu_depart.adresse }}
+								{% endif %}
+							</span>
 						</div>
 					</div>
 				</div>
 
 				<!-- Specific Details -->
-				{% if annonce.annonceLivraison %}
+				{% if annonce.type == 'livraison' and annonce.details %}
 					<div class="details-section">
 						<h3 class="section-title">🚚 Détails de la livraison</h3>
 						<div class="details-grid">
-							<div class="detail-item">
-								<span class="detail-label">Destination</span>
-								<span class="detail-value">{{ annonce.annonceLivraison.lieuArrivee.ville }},
-									{{ annonce.annonceLivraison.lieuArrivee.nomRue }}
-									{{ annonce.annonceLivraison.lieuArrivee.numRue }}</span>
-							</div>
-							<div class="detail-item">
-								<span class="detail-label">Colis</span>
-								<span class="detail-value">{{ annonce.annonceLivraison.colis.nom }}
-									({{ annonce.annonceLivraison.colis.poids }}kg)</span>
-							</div>
-							<div class="detail-item">
-								<span class="detail-label">Dimensions</span>
-								<span class="detail-value">{{ annonce.annonceLivraison.colis.longueur }}×{{ annonce.annonceLivraison.colis.largeur }}×{{ annonce.annonceLivraison.colis.hauteur }}
-									cm</span>
-							</div>
-							{% if annonce.annonceLivraison.colis.fragile %}
+							{% if annonce.details.lieu_arrivee %}
 								<div class="detail-item">
-									<span class="detail-label">Fragile</span>
-									<span class="detail-value">⚠️ Oui</span>
+									<span class="detail-label">Destination</span>
+									<span class="detail-value">{{ annonce.details.lieu_arrivee.ville }}
+										{% if annonce.details.lieu_arrivee.adresse %},
+											{{ annonce.details.lieu_arrivee.adresse }}
+										{% endif %}
+									</span>
+								</div>
+							{% endif %}
+							{% if annonce.details.colis %}
+								<div class="detail-item">
+									<span class="detail-label">Colis</span>
+									<span class="detail-value">{{ annonce.details.colis.nom }}</span>
 								</div>
 							{% endif %}
 						</div>
 					</div>
-				{% elseif annonce.annoncePrestataire %}
+				{% elseif annonce.type == 'prestation' and annonce.details %}
 					<div class="details-section">
 						<h3 class="section-title">🔧 Détails de la prestation</h3>
 						<div class="details-grid">
-							<div class="detail-item">
-								<span class="detail-label">Type de prestation</span>
-								<span class="detail-value">{{ annonce.annoncePrestataire.typePresta.nom }}</span>
-							</div>
-							<div class="detail-item">
-								<span class="detail-label">Description du type</span>
-								<span class="detail-value">{{ annonce.annoncePrestataire.typePresta.description }}</span>
-							</div>
+							{% if annonce.details.type_prestation %}
+								<div class="detail-item">
+									<span class="detail-label">Type de prestation</span>
+									<span class="detail-value">{{ annonce.details.type_prestation.nom }}</span>
+								</div>
+							{% endif %}
 						</div>
 					</div>
 
@@ -489,7 +483,7 @@
 									🎉
 									<strong>Félicitations !</strong>
 									Votre annonce a été acceptée par un prestataire. 
-																																																																																	Vous pouvez maintenant le contacter pour finaliser les détails.
+																																																																																																																																																																											Vous pouvez maintenant le contacter pour finaliser les détails.
 								</p>
 							</div>
 						</div>
@@ -499,26 +493,32 @@
 							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ffc107;">
 								<p style="margin: 0; color: #856404; font-weight: 500;">
 									⏱️ Votre annonce est en ligne et visible par les prestataires. 
-																																																																								Vous recevrez une notification dès qu'un prestataire l'acceptera.
+																																																																																																																																																																		Vous recevrez une notification dès qu'un prestataire l'acceptera.
 								</p>
 							</div>
 						</div>
 					{% endif %}
-				{% elseif annonce.annonceTrajet %}
+				{% elseif annonce.type == 'trajet' and annonce.details %}
 					<div class="details-section">
 						<h3 class="section-title">🚗 Détails du trajet</h3>
 						<div class="details-grid">
-							<div class="detail-item">
-								<span class="detail-label">Destination</span>
-								<span class="detail-value">{{ annonce.annonceTrajet.lieuDestination.ville }},
-									{{ annonce.annonceTrajet.lieuDestination.nomRue }}
-									{{ annonce.annonceTrajet.lieuDestination.numRue }}</span>
-							</div>
-							<div class="detail-item">
-								<span class="detail-label">Nombre de passagers</span>
-								<span class="detail-value">{{ annonce.annonceTrajet.nombrePassager }}
-									personne(s)</span>
-							</div>
+							{% if annonce.details.lieu_destination %}
+								<div class="detail-item">
+									<span class="detail-label">Destination</span>
+									<span class="detail-value">{{ annonce.details.lieu_destination.ville }}
+										{% if annonce.details.lieu_destination.adresse %},
+											{{ annonce.details.lieu_destination.adresse }}
+										{% endif %}
+									</span>
+								</div>
+							{% endif %}
+							{% if annonce.details.nb_places %}
+								<div class="detail-item">
+									<span class="detail-label">Nombre de passagers</span>
+									<span class="detail-value">{{ annonce.details.nb_places }}
+										personne(s)</span>
+								</div>
+							{% endif %}
 						</div>
 					</div>
 				{% endif %}
