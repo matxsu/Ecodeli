@@ -27,33 +27,50 @@ class AnnoncesController extends AbstractController
 		$userId = $session->get('user_id');
 
 		try {
-			// ✅ Utiliser l'API pour récupérer l'utilisateur
+			// ✅ DEBUG: Utiliser l'API pour récupérer l'utilisateur
 			$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 			$userData = json_decode($userResponse->getContent(), true);
 
-			if ($userData['status'] !== 'success') {
-				$this->addFlash('error', 'Utilisateur non trouvé');
+			// ✅ DEBUG: Vérifier la réponse utilisateur
+			error_log("🔍 DEBUG UserAPI Response: " . $userResponse->getContent());
+
+			if (!$userData || $userData['status'] !== 'success') {
+				$this->addFlash('error', 'Utilisateur non trouvé - Détails: ' . ($userData['message'] ?? 'Réponse null'));
 				return $this->redirectToRoute('dashboard_selection');
 			}
 
-			$user = $userData['data'];
+			$user = $userData['data'] ?? null;
+			if (!$user) {
+				$this->addFlash('error', 'Données utilisateur manquantes dans la réponse API');
+				return $this->redirectToRoute('dashboard_selection');
+			}
 
-			// ✅ Utiliser l'API pour récupérer les annonces
+			// ✅ DEBUG: Utiliser l'API pour récupérer les annonces
 			$annoncesRequest = new Request();
 			$annoncesRequest->query->set('user_id', $userId);
 			$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $annoncesRequest->query->all());
 			$annoncesData = json_decode($annoncesResponse->getContent(), true);
 
+			// ✅ DEBUG: Vérifier la réponse annonces
+			error_log("🔍 DEBUG AnnoncesAPI Response: " . $annoncesResponse->getContent());
+
 			$annonces = [];
-			if ($annoncesData['status'] === 'success') {
-				$annonces = $annoncesData['data'];
+			if ($annoncesData && $annoncesData['status'] === 'success') {
+				$annonces = $annoncesData['data'] ?? [];
+			} else {
+				error_log("⚠️ DEBUG: Erreur récupération annonces - " . ($annoncesData['message'] ?? 'Réponse null'));
 			}
 
-			return $this->render('annonces/list.html.twig', [
+			// ✅ DEBUG: Variables passées au template
+			$templateVars = [
 				'user' => $user,
 				'annonces' => $annonces,
-			]);
+			];
+			error_log("🔍 DEBUG Template vars: " . json_encode($templateVars, JSON_PRETTY_PRINT));
+
+			return $this->render('annonces/list.html.twig', $templateVars);
 		} catch (\Exception $e) {
+			error_log("❌ DEBUG Exception: " . $e->getMessage() . " at line " . $e->getLine() . " in " . $e->getFile());
 			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
 			return $this->redirectToRoute('dashboard_selection');
 		}

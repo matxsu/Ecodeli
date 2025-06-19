@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Route('/debug')]
+class DebugController extends AbstractController
+{
+	#[Route('/annonces-api', name: 'debug_annonces_api')]
+	public function debugAnnoncesApi(Request $request): Response
+	{
+		$results = [];
+
+		try {
+			// Test 1: UserAPI
+			$userId = $request->query->get('user_id', 1);
+
+			$results['user_test'] = [
+				'user_id' => $userId,
+				'status' => 'testing...'
+			];
+
+			$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+			$userData = json_decode($userResponse->getContent(), true);
+
+			$results['user_test']['response'] = $userData;
+			$results['user_test']['raw_response'] = $userResponse->getContent();
+
+			// Test 2: AnnoncesAPI sans user_id
+			$results['annonces_all_test'] = [
+				'status' => 'testing...'
+			];
+
+			$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::index');
+			$annoncesData = json_decode($annoncesResponse->getContent(), true);
+
+			$results['annonces_all_test']['response'] = $annoncesData;
+			$results['annonces_all_test']['raw_response'] = $annoncesResponse->getContent();
+
+			// Test 3: AnnoncesAPI avec user_id
+			$results['annonces_user_test'] = [
+				'user_id' => $userId,
+				'status' => 'testing...'
+			];
+
+			$annoncesRequest = new Request();
+			$annoncesRequest->query->set('user_id', $userId);
+			$annoncesUserResponse = $this->forward('App\Controller\Api\AnnoncesApiController::index', [], $annoncesRequest->query->all());
+			$annoncesUserData = json_decode($annoncesUserResponse->getContent(), true);
+
+			$results['annonces_user_test']['response'] = $annoncesUserData;
+			$results['annonces_user_test']['raw_response'] = $annoncesUserResponse->getContent();
+		} catch (\Exception $e) {
+			$results['error'] = [
+				'message' => $e->getMessage(),
+				'file' => $e->getFile(),
+				'line' => $e->getLine(),
+				'trace' => $e->getTraceAsString()
+			];
+		}
+
+		// Retourner une réponse HTML avec les résultats
+		$html = '<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug API Annonces</title>
+    <style>
+        body { font-family: monospace; margin: 20px; background: #f5f5f5; }
+        .section { margin: 20px 0; padding: 15px; background: white; border-radius: 5px; border-left: 4px solid #007bff; }
+        .error { border-left-color: #dc3545; }
+        .success { border-left-color: #28a745; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        h2 { color: #333; margin-top: 0; }
+        .status { padding: 5px 10px; border-radius: 3px; display: inline-block; margin: 5px 0; }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug API Annonces - User ID: ' . ($userId) . '</h1>
+    <p><a href="/debug/annonces-api?user_id=1">Test User 1</a> | <a href="/debug/annonces-api?user_id=2">Test User 2</a> | <a href="/debug/annonces-api">Test User 1 (défaut)</a></p>';
+
+		foreach ($results as $testName => $testData) {
+			$sectionClass = $testName === 'error' ? 'section error' : 'section';
+			$html .= '<div class="' . $sectionClass . '">';
+			$html .= '<h2>' . ucfirst(str_replace('_', ' ', $testName)) . '</h2>';
+
+			if ($testName === 'error') {
+				$html .= '<div class="status error">❌ ERREUR</div>';
+				$html .= '<pre>' . htmlspecialchars(json_encode($testData, JSON_PRETTY_PRINT)) . '</pre>';
+			} else {
+				$status = isset($testData['response']['status']) && $testData['response']['status'] === 'success' ? 'success' : 'error';
+				$statusIcon = $status === 'success' ? '✅' : '❌';
+				$html .= '<div class="status ' . $status . '">' . $statusIcon . ' ' . strtoupper($status) . '</div>';
+
+				if (isset($testData['response'])) {
+					$html .= '<h3>Réponse structurée:</h3>';
+					$html .= '<pre>' . htmlspecialchars(json_encode($testData['response'], JSON_PRETTY_PRINT)) . '</pre>';
+				}
+
+				if (isset($testData['raw_response'])) {
+					$html .= '<h3>Réponse brute:</h3>';
+					$html .= '<pre>' . htmlspecialchars($testData['raw_response']) . '</pre>';
+				}
+			}
+
+			$html .= '</div>';
+		}
+
+		$html .= '
+    <script>
+        console.log("🔍 DEBUG Results:", ' . json_encode($results) . ');
+    </script>
+</body>
+</html>';
+
+		return new Response($html);
+	}
+
+	#[Route('/test-forward', name: 'debug_test_forward')]
+	public function testForward(): JsonResponse
+	{
+		try {
+			// Test simple du forward
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::index');
+
+			return $this->json([
+				'status' => 'success',
+				'forward_status_code' => $response->getStatusCode(),
+				'forward_content' => $response->getContent(),
+				'forward_headers' => $response->headers->all()
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => $e->getMessage(),
+				'trace' => $e->getTraceAsString()
+			]);
+		}
+	}
+}
