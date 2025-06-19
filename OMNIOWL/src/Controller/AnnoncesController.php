@@ -341,6 +341,20 @@ class AnnoncesController extends AbstractController
 				return $this->redirectToRoute('annonces_list');
 			}
 
+			$annonce = $annonceData['data'];
+
+			// ✅ VÉRIFICATION : Seules les annonces ACTIVES peuvent être modifiées
+			if ($annonce['statut'] !== 'active') {
+				$this->addFlash('error', 'Seules les annonces actives peuvent être modifiées. Statut actuel : ' . $annonce['statut']);
+				return $this->redirectToRoute('annonces_show', ['id' => $id]);
+			}
+
+			// ✅ VÉRIFICATION : Seul l'auteur peut modifier son annonce
+			if ($annonce['auteur']['id'] !== $userId) {
+				$this->addFlash('error', 'Vous ne pouvez modifier que vos propres annonces');
+				return $this->redirectToRoute('annonces_show', ['id' => $id]);
+			}
+
 			// Récupérer les données nécessaires pour le formulaire
 			$lieuxRequest = new Request();
 			$lieuxRequest->query->set('user_id', $userId);
@@ -357,14 +371,14 @@ class AnnoncesController extends AbstractController
 			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::index');
 			$typesData = json_decode($typesResponse->getContent(), true);
 
-			return $this->render('annonces/edit.html.twig', [
-				'annonce' => $annonceData['data'],
+			return $this->render('annonces/edit_simple.html.twig', [
+				'annonce' => $annonce,
 				'lieux' => $lieuxData['data'] ?? [],
 				'colis' => $colisData['data'] ?? [],
 				'types_prestation' => $typesData['data'] ?? [],
 			]);
 		} catch (\Exception $e) {
-			$this->addFlash('error', 'Erreur lors du chargement de l\'annonce');
+			$this->addFlash('error', 'Erreur lors du chargement de l\'annonce : ' . $e->getMessage());
 			return $this->redirectToRoute('annonces_list');
 		}
 	}
@@ -431,8 +445,33 @@ class AnnoncesController extends AbstractController
 		$userId = $session->get('user_id');
 
 		try {
-			// Préparer les données selon le type
-			$annonceData = [
+			// ✅ VÉRIFICATION : Récupérer l'annonce pour vérifier les permissions et le statut
+			$annonceResponse = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
+			$annonceData = json_decode($annonceResponse->getContent(), true);
+
+			if ($annonceData['status'] !== 'success') {
+				return $this->json(['status' => 'error', 'message' => 'Annonce non trouvée'], Response::HTTP_NOT_FOUND);
+			}
+
+			$annonce = $annonceData['data'];
+
+			// ✅ VÉRIFICATION : Seules les annonces ACTIVES peuvent être modifiées
+			if ($annonce['statut'] !== 'active') {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Seules les annonces actives peuvent être modifiées. Statut actuel : ' . $annonce['statut']
+				], Response::HTTP_FORBIDDEN);
+			}
+
+			// ✅ VÉRIFICATION : Seul l'auteur peut modifier son annonce
+			if ($annonce['auteur']['id'] !== $userId) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Vous ne pouvez modifier que vos propres annonces'
+				], Response::HTTP_FORBIDDEN);
+			}
+			// Préparer les données de mise à jour selon le type
+			$updateData = [
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => floatval($request->request->get('prix')),
@@ -443,20 +482,20 @@ class AnnoncesController extends AbstractController
 
 			// Ajouter les champs spécifiques selon le type
 			if ($type === 'livraison') {
-				$annonceData['lieu_arrivee_id'] = intval($request->request->get('lieu_arrivee'));
-				$annonceData['colis_id'] = intval($request->request->get('colis'));
+				$updateData['lieu_arrivee_id'] = intval($request->request->get('lieu_arrivee'));
+				$updateData['colis_id'] = intval($request->request->get('colis'));
 				$methodName = 'updateLivraison';
 			} elseif ($type === 'prestation') {
-				$annonceData['type_prestation_id'] = intval($request->request->get('type_prestation'));
+				$updateData['type_prestation_id'] = intval($request->request->get('type_prestation'));
 				$methodName = 'updatePrestataire';
 			} elseif ($type === 'trajet') {
-				$annonceData['lieu_destination_id'] = intval($request->request->get('lieu_arrivee'));
-				$annonceData['nombre_passager'] = intval($request->request->get('nb_places'));
+				$updateData['lieu_destination_id'] = intval($request->request->get('lieu_destination'));
+				$updateData['nombre_passager'] = intval($request->request->get('nb_places'));
 				$methodName = 'updateTrajet';
 			}
 
 			// Mettre à jour l'annonce via API
-			$updateRequest = new Request([], [], [], [], [], [], json_encode($annonceData));
+			$updateRequest = new Request([], [], [], [], [], [], json_encode($updateData));
 			$updateRequest->headers->set('Content-Type', 'application/json');
 			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $id], [], $updateRequest);
 

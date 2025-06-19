@@ -284,4 +284,84 @@ class DebugController extends AbstractController
 			]);
 		}
 	}
+
+	#[Route('/debug/edit-annonce/{id}', name: 'debug_edit_annonce')]
+	public function debugEditAnnonce(int $id): Response
+	{
+		try {
+			// Test des permissions d'édition
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
+			$data = json_decode($response->getContent(), true);
+
+			$tests = [];
+
+			if ($data && $data['status'] === 'success') {
+				$annonce = $data['data'];
+
+				$tests[] = [
+					'test' => 'Récupération de l\'annonce',
+					'result' => '✅ Succès',
+					'details' => "Titre: {$annonce['titre']}, Type: {$annonce['type']}, Statut: {$annonce['statut']}"
+				];
+
+				// Test du statut
+				if ($annonce['statut'] === 'active') {
+					$tests[] = [
+						'test' => 'Vérification du statut (doit être active)',
+						'result' => '✅ OK - Annonce active',
+						'details' => 'L\'annonce peut être modifiée'
+					];
+				} else {
+					$tests[] = [
+						'test' => 'Vérification du statut (doit être active)',
+						'result' => '❌ ÉCHEC - Statut: ' . $annonce['statut'],
+						'details' => 'L\'annonce ne peut pas être modifiée'
+					];
+				}
+
+				// Test d'accès au formulaire d'édition
+				try {
+					$editUrl = "/annonces/$id/edit";
+					$tests[] = [
+						'test' => 'Accès au formulaire d\'édition',
+						'result' => '🔗 Lien disponible',
+						'details' => $editUrl
+					];
+				} catch (\Exception $e) {
+					$tests[] = [
+						'test' => 'Accès au formulaire d\'édition',
+						'result' => '❌ ERREUR',
+						'details' => $e->getMessage()
+					];
+				}
+			} else {
+				$tests[] = [
+					'test' => 'Récupération de l\'annonce',
+					'result' => '❌ ÉCHEC',
+					'details' => $data['message'] ?? 'Erreur inconnue'
+				];
+			}
+
+			return $this->render('debug/edit_test.html.twig', [
+				'title' => "Test Modification Annonce #$id",
+				'annonce_id' => $id,
+				'tests' => $tests,
+				'annonce' => $data['data'] ?? null,
+				'test_links' => [
+					['url' => "/annonces/$id", 'label' => "Voir l'annonce $id"],
+					['url' => "/annonces/$id/edit", 'label' => "Modifier l'annonce $id"],
+					['url' => "/debug/annonces-api", 'label' => 'Retour aux tests API'],
+				]
+			]);
+		} catch (\Exception $e) {
+			return $this->render('debug/edit_test.html.twig', [
+				'title' => "Test Modification Annonce - ERREUR",
+				'error' => $e->getMessage(),
+				'trace' => $e->getTraceAsString(),
+				'test_links' => [
+					['url' => "/debug/annonces-api", 'label' => 'Retour aux tests API'],
+				]
+			]);
+		}
+	}
 }

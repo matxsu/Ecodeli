@@ -1,0 +1,314 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+	{{ title }}
+	- Debug EcoDeli
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--info-color: #17a2b8;
+	}
+
+	body {
+		font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, #764ba2 100%);
+		min-height: 100vh;
+		padding: 20px;
+	}
+
+	.debug-container {
+		max-width: 1000px;
+		margin: 0 auto;
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+	}
+
+	.debug-header {
+		text-align: center;
+		margin-bottom: 30px;
+		padding-bottom: 20px;
+		border-bottom: 2px solid #eee;
+	}
+
+	.debug-header h1 {
+		color: var(--primary-color);
+		margin-bottom: 10px;
+	}
+
+	.test-grid {
+		display: grid;
+		gap: 20px;
+		margin-bottom: 30px;
+	}
+
+	.test-item {
+		background: #f8f9fa;
+		border-radius: 10px;
+		padding: 20px;
+		border-left: 4px solid #dee2e6;
+	}
+
+	.test-item.success {
+		border-left-color: var(--success-color);
+		background: #d4edda;
+	}
+
+	.test-item.error {
+		border-left-color: var(--error-color);
+		background: #f8d7da;
+	}
+
+	.test-item.warning {
+		border-left-color: var(--warning-color);
+		background: #fff3cd;
+	}
+
+	.test-item.info {
+		border-left-color: var(--info-color);
+		background: #d1ecf1;
+	}
+
+	.test-title {
+		font-weight: bold;
+		margin-bottom: 10px;
+		font-size: 1.1rem;
+	}
+
+	.test-result {
+		font-weight: 600;
+		margin-bottom: 8px;
+	}
+
+	.test-details {
+		font-size: 0.9rem;
+		color: #666;
+		font-family: 'Courier New', monospace;
+		background: white;
+		padding: 10px;
+		border-radius: 5px;
+		word-break: break-all;
+	}
+
+	.annonce-info {
+		background: #e3f2fd;
+		border-radius: 10px;
+		padding: 20px;
+		margin-bottom: 30px;
+	}
+
+	.annonce-info h3 {
+		color: var(--primary-color);
+		margin-bottom: 15px;
+	}
+
+	.info-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 15px;
+	}
+
+	.info-item {
+		background: white;
+		padding: 15px;
+		border-radius: 8px;
+	}
+
+	.info-label {
+		font-weight: bold;
+		color: #555;
+		font-size: 0.9rem;
+	}
+
+	.info-value {
+		font-size: 1.1rem;
+		margin-top: 5px;
+	}
+
+	.action-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 15px;
+		justify-content: center;
+		margin-top: 30px;
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border-radius: 8px;
+		text-decoration: none;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		border: none;
+		cursor: pointer;
+	}
+
+	.btn-primary {
+		background: var(--primary-color);
+		color: white;
+	}
+
+	.btn-success {
+		background: var(--success-color);
+		color: white;
+	}
+
+	.btn-warning {
+		background: var(--warning-color);
+		color: black;
+	}
+
+	.btn-secondary {
+		background: #6c757d;
+		color: white;
+	}
+
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+	}
+
+	.error-section {
+		background: #f8d7da;
+		border: 1px solid #f5c6cb;
+		border-radius: 10px;
+		padding: 20px;
+		margin-bottom: 20px;
+	}
+
+	.error-section h3 {
+		color: var(--error-color);
+		margin-bottom: 15px;
+	}
+
+	.error-trace {
+		background: white;
+		padding: 15px;
+		border-radius: 5px;
+		font-family: 'Courier New', monospace;
+		font-size: 0.8rem;
+		max-height: 300px;
+		overflow-y: auto;
+		white-space: pre-wrap;
+	}
+</style>{% endblock %}{% block body %}
+<div class="debug-container">
+	<div class="debug-header">
+		<h1>🔧
+			{{ title }}</h1>
+		<p>Test des fonctionnalités de modification d'annonces</p>
+	</div>
+
+	{% if error is defined %}
+		<div class="error-section">
+			<h3>❌ Erreur Critique</h3>
+			<p>
+				<strong>{{ error }}</strong>
+			</p>
+			{% if trace is defined %}
+				<details>
+					<summary>Voir la trace complète</summary>
+					<div class="error-trace">{{ trace }}</div>
+				</details>
+			{% endif %}
+		</div>
+	{% else %}
+		<!-- Informations sur l'annonce -->
+		{% if annonce %}
+			<div class="annonce-info">
+				<h3>📄 Informations de l'annonce</h3>
+				<div class="info-grid">
+					<div class="info-item">
+						<div class="info-label">ID</div>
+						<div class="info-value">#{{ annonce.id }}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label">Titre</div>
+						<div class="info-value">{{ annonce.titre }}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label">Type</div>
+						<div class="info-value">{{ annonce.type|title }}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label">Statut</div>
+						<div class="info-value">{{ annonce.statut|title }}</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label">Prix</div>
+						<div class="info-value">{{ annonce.prix }}€</div>
+					</div>
+					<div class="info-item">
+						<div class="info-label">Auteur</div>
+						<div class="info-value">{{ annonce.auteur.prenom }}
+							{{ annonce.auteur.nom }}</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
+
+		<!-- Tests -->
+		{% if tests is defined %}
+			<div class="test-grid">
+				{% for test in tests %}
+					<div class="test-item
+													{% if '✅' in test.result %}success
+													{% elseif '❌' in test.result %}error
+													{% elseif '⚠️' in test.result %}warning
+													{% else %}info{% endif %}">
+						<div class="test-title">{{ test.test }}</div>
+						<div class="test-result">{{ test.result }}</div>
+						{% if test.details %}
+							<div class="test-details">{{ test.details }}</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+			</div>
+		{% endif %}
+	{% endif %}
+
+	<!-- Liens d'action -->
+	{% if test_links is defined %}
+		<div class="action-links">
+			{% for link in test_links %}
+				{% if 'Modifier' in link.label and annonce and annonce.statut == 'active' %}
+					<a href="{{ link.url }}" class="btn btn-primary">{{ link.label }}</a>
+				{% elseif 'Modifier' in link.label %}
+					<span class="btn btn-secondary" style="opacity: 0.5;" title="Modification impossible - Annonce non active">{{ link.label }}
+						(Désactivé)</span>
+				{% else %}
+					<a href="{{ link.url }}" class="btn btn-secondary">{{ link.label }}</a>
+				{% endif %}
+			{% endfor %}
+		</div>
+	{% endif %}
+
+	<!-- Instructions -->
+	<div style="margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+		<h4>📋 Instructions de test :</h4>
+		<ol>
+			<li>
+				<strong>Vérifier le statut :</strong>
+				Seules les annonces avec le statut "active" peuvent être modifiées</li>
+			<li>
+				<strong>Tester l'accès :</strong>
+				Cliquer sur "Modifier l'annonce" si disponible</li>
+			<li>
+				<strong>Vérifier les permissions :</strong>
+				Seul l'auteur de l'annonce peut la modifier</li>
+			<li>
+				<strong>Tester la modification :</strong>
+				Changer quelques champs et enregistrer</li>
+			<li>
+				<strong>Vérifier les résultats :</strong>
+				Retourner voir l'annonce pour confirmer les changements</li>
+		</ol>
+	</div>
+</div>{% endblock %}
