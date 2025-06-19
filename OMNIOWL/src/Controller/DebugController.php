@@ -69,6 +69,7 @@ class DebugController extends AbstractController
 				$results['annonces_show_test']['annonce_id'] = $firstAnnonceId;
 				$results['annonces_show_test']['response'] = $showData;
 				$results['annonces_show_test']['raw_response'] = $showResponse->getContent();
+				$results['annonces_show_test']['test_url'] = "/annonces/{$firstAnnonceId}";
 			} else {
 				$results['annonces_show_test']['message'] = 'Aucune annonce trouvée pour tester show';
 			}
@@ -123,6 +124,11 @@ class DebugController extends AbstractController
 				if (isset($testData['response'])) {
 					$html .= '<h3>Réponse structurée:</h3>';
 					$html .= '<pre>' . htmlspecialchars(json_encode($testData['response'], JSON_PRETTY_PRINT)) . '</pre>';
+				}
+
+				if (isset($testData['test_url'])) {
+					$html .= '<h3>Test URL:</h3>';
+					$html .= '<p><a href="' . $testData['test_url'] . '" target="_blank" style="color: #007bff; text-decoration: underline;">🔗 Tester ' . $testData['test_url'] . '</a></p>';
 				}
 
 				if (isset($testData['raw_response'])) {

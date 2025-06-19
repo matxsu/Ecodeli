@@ -270,20 +270,31 @@ class AnnoncesController extends AbstractController
 		}
 
 		try {
+			// 🔍 DEBUG: Log de début
+			error_log("🔍 DEBUG AnnoncesController::show - ID: $id");
+
 			// Récupérer l'annonce via API
 			$response = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
-			$data = json_decode($response->getContent(), true);
+			$responseContent = $response->getContent();
+			$data = json_decode($responseContent, true);
 
-			if ($data['status'] === 'success') {
+			// 🔍 DEBUG: Log de la réponse API
+			error_log("🔍 DEBUG API Response: " . substr($responseContent, 0, 200) . "...");
+			error_log("🔍 DEBUG Data parsed: " . json_encode(['status' => $data['status'] ?? 'null']));
+
+			if ($data && $data['status'] === 'success') {
+				error_log("🔍 DEBUG: Rendering template with data");
 				return $this->render('annonces/show.html.twig', [
 					'annonce' => $data['data']
 				]);
 			} else {
-				$this->addFlash('error', 'Annonce non trouvée');
+				error_log("🔍 DEBUG: API returned error - " . ($data['message'] ?? 'unknown'));
+				$this->addFlash('error', 'Annonce non trouvée - ' . ($data['message'] ?? 'Erreur API'));
 				return $this->redirectToRoute('annonces_list');
 			}
 		} catch (\Exception $e) {
-			$this->addFlash('error', 'Erreur lors de la récupération de l\'annonce');
+			error_log("🔍 DEBUG: Exception caught - " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
+			$this->addFlash('error', 'Erreur lors de la récupération de l\'annonce: ' . $e->getMessage());
 			return $this->redirectToRoute('annonces_list');
 		}
 	}
