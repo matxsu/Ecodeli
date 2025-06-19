@@ -290,16 +290,16 @@ class AnnoncesController extends AbstractController
 				if ($annonce['type'] === 'prestation' && $annonce['statut'] === 'acceptee') {
 					error_log("🔍 DEBUG: Prestation acceptée détectée, récupération des détails...");
 
-					// Utiliser l'API pour récupérer les détails de la prestation acceptée
-					// L'ID de l'annonce correspond à l'ID de l'ANNONCESPRESTATAIRE
-					$prestationResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', ['id' => $id]);
+					// Utiliser la nouvelle API pour récupérer les détails de la prestation acceptée
+					// Cette API utilise l'ID de l'annonce générale
+					$prestationResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getPrestationAcceptee', ['id' => $id]);
 					$prestationData = json_decode($prestationResponse->getContent(), true);
 
-					if ($prestationData && $prestationData['status'] === 'success' && isset($prestationData['data']['prestation'])) {
-						$prestationAcceptee = $prestationData['data']['prestation'];
+					if ($prestationData && $prestationData['status'] === 'success') {
+						$prestationAcceptee = $prestationData['data'];
 						error_log("🔍 DEBUG: Prestation détails récupérés: " . json_encode($prestationAcceptee));
 					} else {
-						error_log("🔍 DEBUG: Échec de la récupération des détails de la prestation");
+						error_log("🔍 DEBUG: Échec de la récupération des détails de la prestation: " . ($prestationData['message'] ?? 'Erreur inconnue'));
 					}
 				}
 

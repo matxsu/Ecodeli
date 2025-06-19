@@ -250,4 +250,38 @@ class DebugController extends AbstractController
 		}
 		return rmdir($dir);
 	}
+
+	#[Route('/debug/prestation-acceptee/{id}', name: 'debug_prestation_acceptee')]
+	public function debugPrestationAcceptee(int $id): Response
+	{
+		try {
+			// Test de l'API de prestation acceptée
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::getPrestationAcceptee', ['id' => $id]);
+			$data = json_decode($response->getContent(), true);
+
+			return $this->render('debug/api_test.html.twig', [
+				'title' => "Test API Prestation Acceptée - Annonce #$id",
+				'endpoint' => "/api/annonces/$id/prestation-acceptee",
+				'method' => 'GET',
+				'response' => $data,
+				'raw_response' => $response->getContent(),
+				'status_code' => $response->getStatusCode(),
+				'test_links' => [
+					['url' => "/annonces/$id", 'label' => "Voir l'annonce $id"],
+					['url' => "/debug/annonces-api", 'label' => 'Retour aux tests API'],
+				]
+			]);
+		} catch (\Exception $e) {
+			return $this->render('debug/api_test.html.twig', [
+				'title' => "Test API Prestation Acceptée - ERREUR",
+				'endpoint' => "/api/annonces/$id/prestation-acceptee",
+				'method' => 'GET',
+				'error' => $e->getMessage(),
+				'trace' => $e->getTraceAsString(),
+				'test_links' => [
+					['url' => "/debug/annonces-api", 'label' => 'Retour aux tests API'],
+				]
+			]);
+		}
+	}
 }

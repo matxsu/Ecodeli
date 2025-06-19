@@ -1214,6 +1214,113 @@ class AnnoncesApiController extends AbstractController
 		}
 	}
 
+	#[Route('/{id}/prestation-acceptee', name: 'api_annonces_prestation_acceptee', methods: ['GET'])]
+	public function getPrestationAcceptee(int $id): JsonResponse
+	{
+		try {
+			// Récupérer l'annonce générale
+			$annonce = $this->annoncesRepository->find($id);
+
+			if (!$annonce) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Annonce non trouvée'
+				], Response::HTTP_NOT_FOUND);
+			}
+
+			// Vérifier que c'est bien une annonce de prestation
+			if ($annonce->getStatut() !== \App\Enum\StatutAnnonce::ACCEPTEE) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Cette annonce n\'est pas acceptée'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Trouver l'ANNONCESPRESTATAIRE liée à cette annonce
+			$annoncePrestataire = $this->annoncesPrestataireRepository->findOneBy([
+				'annonce_parent' => $annonce
+			]);
+
+			if (!$annoncePrestataire) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Annonce de prestataire non trouvée'
+				], Response::HTTP_NOT_FOUND);
+			}
+
+			// Récupérer la prestation acceptée avec ses relations
+			$prestation = $this->entityManager->createQueryBuilder()
+				->select('p, prestataire, compte')
+				->from('App\Entity\PRESTATIONS', 'p')
+				->leftJoin('p.id_prestataire', 'prestataire')
+				->leftJoin('prestataire.compte', 'compte')
+				->where('p.annonce_prestation_parent = :annoncePrestataire')
+				->setParameter('annoncePrestataire', $annoncePrestataire)
+				->getQuery()
+				->getOneOrNullResult();
+
+			if (!$prestation) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Aucune prestation trouvée pour cette annonce'
+				], Response::HTTP_NOT_FOUND);
+			}
+
+			// Construire les détails de la prestation acceptée
+			$prestationData = [
+				'id' => $prestation->getId(),
+				'date_heure_rdv' => $prestation->getDateHeureRdv()?->format('Y-m-d H:i:s'),
+				'duree_prevu' => $prestation->getDureePrevu()?->format('H:i:s'),
+				'note' => $prestation->getNote(),
+				'commentaire' => $prestation->getCommentaire(),
+				'prestataire' => null
+			];
+
+			// Récupérer les informations du prestataire
+			$prestataire = $prestation->getIdPrestataire();
+			if ($prestataire) {
+				$compte = $prestataire->getCompte();
+				if ($compte) {
+					$prestationData['prestataire'] = [
+						'id' => $prestataire->getId(),
+						'nom' => $compte->getNom(),
+						'prenom' => $compte->getPrenom(),
+						'email' => $compte->getEmail(),
+						'note_moyenne' => $prestataire->getNoteMoyenne()
+					];
+				} else {
+					$prestationData['prestataire'] = [
+						'id' => $prestataire->getId(),
+						'nom' => 'Compte non trouvé',
+						'prenom' => '',
+						'email' => 'N/A',
+						'note_moyenne' => null,
+						'error' => 'Compte associé au prestataire introuvable'
+					];
+				}
+			} else {
+				$prestationData['prestataire'] = [
+					'id' => null,
+					'nom' => 'Prestataire non trouvé',
+					'prenom' => '',
+					'email' => 'N/A',
+					'note_moyenne' => null,
+					'error' => 'Aucun prestataire associé à cette prestation'
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $prestationData
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des détails de prestation : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('/debug/prestataires', name: 'api_annonces_debug_prestataires', methods: ['GET'])]
 	public function debugPrestataires(Request $request): JsonResponse
 	{
