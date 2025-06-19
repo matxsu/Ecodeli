@@ -436,16 +436,68 @@
 					</div>
 
 
-					<!-- Section Statut -->
-					<div class="details-section" style="background: #f8f9fa; border: 2px solid #e9ecef;">
-						<h3 class="section-title" style="color: #495057;">📋 Statut de l'annonce</h3>
-						<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #17a2b8;">
-							<p style="margin: 0; color: #495057; font-weight: 500;">
-								📌 Statut actuel :
-								<strong>{{ annonce.statut|title }}</strong>
-							</p>
+					<!-- Section Prestation Acceptée -->
+					{% if prestation_acceptee %}
+						<div class="details-section" style="background: #d4edda; border: 2px solid #c3e6cb;">
+							<h3 class="section-title" style="color: #155724;">✅ Prestation acceptée</h3>
+							<div class="details-grid">
+								{% if prestation_acceptee.prestataire %}
+									<div class="detail-item">
+										<span class="detail-label">👤 Prestataire</span>
+										<span class="detail-value">
+											<strong>{{ prestation_acceptee.prestataire.prenom }}
+												{{ prestation_acceptee.prestataire.nom }}</strong>
+										</span>
+									</div>
+									<div class="detail-item">
+										<span class="detail-label">📧 Email du prestataire</span>
+										<span class="detail-value">{{ prestation_acceptee.prestataire.email }}</span>
+									</div>
+								{% else %}
+									<div class="detail-item">
+										<span class="detail-label">👤 Prestataire</span>
+										<span class="detail-value">
+											<em>Informations du prestataire non disponibles</em>
+										</span>
+									</div>
+								{% endif %}
+								<div class="detail-item">
+									<span class="detail-label">📅 Date/heure de RDV</span>
+									<span class="detail-value">
+										<strong>{{ prestation_acceptee.date_heure_rdv|date('d/m/Y à H:i') }}</strong>
+									</span>
+								</div>
+								<div class="detail-item">
+									<span class="detail-label">⏱️ Durée prévue</span>
+									<span class="detail-value">{{ prestation_acceptee.duree_prevu }}</span>
+								</div>
+							</div>
+							<div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #28a745;">
+								<p style="margin: 0; color: #155724; font-weight: 500;">
+									🎉
+									<strong>Félicitations !</strong>
+									Votre annonce a été acceptée par un prestataire. 
+																																																															Vous pouvez maintenant le contacter pour finaliser les détails.
+								</p>
+							</div>
 						</div>
-					</div>
+					{% else %}
+						<!-- Section Statut -->
+						<div class="details-section" style="background: #f8f9fa; border: 2px solid #e9ecef;">
+							<h3 class="section-title" style="color: #495057;">📋 Statut de l'annonce</h3>
+							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #17a2b8;">
+								<p style="margin: 0; color: #495057; font-weight: 500;">
+									📌 Statut actuel :
+									<strong>{{ annonce.statut|title }}</strong>
+								</p>
+								{% if annonce.type == 'prestation' and annonce.statut == 'active' %}
+									<p style="margin: 10px 0 0 0; color: #856404; font-weight: 500;">
+										⏱️ Votre annonce est en ligne et visible par les prestataires.
+									</p>
+								{% endif %}
+							</div>
+						</div>
+					{% endif %}
 				{% elseif annonce.type == 'trajet' and annonce.details %}
 					<div class="details-section">
 						<h3 class="section-title">🚗 Détails du trajet</h3>
@@ -544,14 +596,36 @@
 			</div>
 		{% endif %}
 
+		{% if prestation_acceptee %}
+			<div class="timeline-item">
+				<div class="timeline-icon" style="background: #28a745;">🤝</div>
+				<div class="timeline-content">
+					<div class="timeline-title">Prestation acceptée</div>
+					<div class="timeline-date">
+						{% if prestation_acceptee.prestataire %}
+							Par
+							{{ prestation_acceptee.prestataire.prenom }}
+							{{ prestation_acceptee.prestataire.nom }}
+						{% else %}
+							Par un prestataire
+						{% endif %}
+					</div>
+					<div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
+						RDV prévu le
+						{{ prestation_acceptee.date_heure_rdv|date('d/m/Y à H:i') }}
+					</div>
+				</div>
+			</div>
+		{% endif %}
 
 	</div>
 </div>
 
 <script>
 	// 🔍 DEBUG: Affichage des données dans la console
-console.log('🔍 DEBUG: Données de l\'annonce:', {{ annonce|json_encode|raw }});
-console.log('🔍 DEBUG: Page chargée avec succès');
+console.log('🔍 DEBUG: Données de l\'annonce:', {{ annonce|json_encode|raw }});{% if prestation_acceptee %}console.log('🔍 DEBUG: Prestation acceptée:', {{ prestation_acceptee|json_encode|raw }});
+{% else %}
+console.log('🔍 DEBUG: Aucune prestation acceptée');{% endif %}console.log('🔍 DEBUG: Page chargée avec succès');
 
 async function deleteAnnonce(id) {
 console.log('🔍 DEBUG: Tentative de suppression de l\'annonce ID:', id);

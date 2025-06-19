@@ -283,9 +283,30 @@ class AnnoncesController extends AbstractController
 			error_log("🔍 DEBUG Data parsed: " . json_encode(['status' => $data['status'] ?? 'null']));
 
 			if ($data && $data['status'] === 'success') {
+				$annonce = $data['data'];
+				$prestationAcceptee = null;
+
+				// Si c'est une prestation acceptée, récupérer les détails
+				if ($annonce['type'] === 'prestation' && $annonce['statut'] === 'acceptee') {
+					error_log("🔍 DEBUG: Prestation acceptée détectée, récupération des détails...");
+
+					// Utiliser l'API pour récupérer les détails de la prestation acceptée
+					// L'ID de l'annonce correspond à l'ID de l'ANNONCESPRESTATAIRE
+					$prestationResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', ['id' => $id]);
+					$prestationData = json_decode($prestationResponse->getContent(), true);
+
+					if ($prestationData && $prestationData['status'] === 'success' && isset($prestationData['data']['prestation'])) {
+						$prestationAcceptee = $prestationData['data']['prestation'];
+						error_log("🔍 DEBUG: Prestation détails récupérés: " . json_encode($prestationAcceptee));
+					} else {
+						error_log("🔍 DEBUG: Échec de la récupération des détails de la prestation");
+					}
+				}
+
 				error_log("🔍 DEBUG: Rendering template with data");
 				return $this->render('annonces/show.html.twig', [
-					'annonce' => $data['data']
+					'annonce' => $annonce,
+					'prestation_acceptee' => $prestationAcceptee
 				]);
 			} else {
 				error_log("🔍 DEBUG: API returned error - " . ($data['message'] ?? 'unknown'));
