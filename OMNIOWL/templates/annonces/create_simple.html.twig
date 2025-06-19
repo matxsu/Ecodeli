@@ -563,7 +563,7 @@ data[key] = value;
 console.log('🔍 DEBUG: Envoi des données:', data);
 
 // Envoyer la requête
-const response = await fetch (`/annonces/nouvelle/${type}`, {
+const response = await fetch (`/nouvelle/${type}`, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/x-www-form-urlencoded',
@@ -576,6 +576,9 @@ const result = await response.json();
 console.log('🔍 DEBUG: Réponse reçue:', result);
 
 if (result.status === 'success') {
+console.log('🔍 DEBUG: Création réussie, result:', result);
+console.log('🔍 DEBUG: annonce_id:', result.annonce_id);
+
 messageArea.innerHTML = `
 				<div class="alert alert-success">
 					✅ ${
@@ -584,12 +587,23 @@ result.message
 				</div>
 			`;
 
+// Vérifier que annonce_id existe
+if (result.annonce_id) {
+console.log('🔍 DEBUG: Redirection vers /annonces/' + result.annonce_id);
 // Rediriger vers l'annonce créée après 2 secondes
 setTimeout(() => {
 window.location.href = `/annonces/${
 result.annonce_id
 }`;
 }, 2000);
+} else {
+console.error('🔍 DEBUG: annonce_id manquant dans la réponse');
+messageArea.innerHTML += `
+					<div class="alert alert-warning">
+						⚠️ Annonce créée mais ID manquant. <a href="/annonces/">Retour à la liste</a>
+					</div>
+				`;
+}
 } else {
 messageArea.innerHTML = `
 				<div class="alert alert-error">

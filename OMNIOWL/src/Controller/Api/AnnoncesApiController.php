@@ -348,11 +348,24 @@ class AnnoncesApiController extends AbstractController
 				'enable_max_depth' => true
 			];
 
+			// Logger la création
+			$this->apiLogger->logCreate('ANNONCES', $annonce->getId(), $auteur, [
+				'type' => 'livraison',
+				'titre' => $annonce->getTitre(),
+				'prix' => $annonce->getPrix()
+			]);
+
 			return $this->json([
 				'status' => 'success',
 				'message' => 'Annonce de livraison created successfully',
-				'data' => $annonceLivraison,
-			], Response::HTTP_CREATED, [], $context);
+				'data' => [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'type' => 'livraison'
+				]
+			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
@@ -366,27 +379,100 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// In a real implementation, you would validate the data and handle errors
-		$annoncePrestataire = new ANNONCESPRESTATAIRE();
-		// Set properties based on $data
+		// Validate required fields
+		if (
+			!isset($data['titre']) || !isset($data['description']) || !isset($data['prix']) ||
+			!isset($data['date_heure_debut']) || !isset($data['auteur_id']) ||
+			!isset($data['lieu_depart_id']) || !isset($data['type_prestation_id'])
+		) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Missing required fields',
+			], Response::HTTP_BAD_REQUEST);
+		}
 
-		$this->entityManager->persist($annoncePrestataire);
-		$this->entityManager->flush();
+		try {
+			$entityManager = $this->entityManager;
 
-		// Configuration du contexte pour éviter les références circulaires
-		$context = [
-			'groups' => ['annonce:read'],
-			'circular_reference_handler' => function ($object) {
-				return $object->getId();
-			},
-			'enable_max_depth' => true
-		];
+			// Create parent Annonce first
+			$annonce = new ANNONCES();
+			$annonce->setTitre($data['titre']);
+			$annonce->setDescription($data['description']);
+			$annonce->setPrix($data['prix']);
+			$annonce->setTimestampUpload(new \DateTimeImmutable());
+			$annonce->setDateHeureDebutIntervalle(new \DateTime($data['date_heure_debut']));
 
-		return $this->json([
-			'status' => 'success',
-			'message' => 'Annonce de prestataire created successfully',
-			'data' => $annoncePrestataire,
-		], Response::HTTP_CREATED, [], $context);
+			if (isset($data['date_heure_fin'])) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($data['date_heure_fin']));
+			}
+
+			// Set statut to ACTIVE by default
+			$annonce->setStatut(\App\Enum\StatutAnnonce::ACTIVE);
+
+			// Set relationships
+			$auteur = $entityManager->getRepository(COMPTE::class)->find($data['auteur_id']);
+			if (!$auteur) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Auteur not found',
+				], Response::HTTP_BAD_REQUEST);
+			}
+			$annonce->setAuteur($auteur);
+
+			$lieuDepart = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_depart_id']);
+			if (!$lieuDepart) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Lieu de départ not found',
+				], Response::HTTP_BAD_REQUEST);
+			}
+			$annonce->setLieuDepartConnu($lieuDepart);
+
+			// Create AnnoncePrestataire
+			$annoncePrestataire = new ANNONCESPRESTATAIRE();
+
+			// Set relationships for AnnoncePrestataire
+			$typePrestation = $entityManager->getRepository(\App\Entity\TYPESPRESTATION::class)->find($data['type_prestation_id']);
+			if (!$typePrestation) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Type de prestation not found',
+				], Response::HTTP_BAD_REQUEST);
+			}
+			$annoncePrestataire->setTypePresta($typePrestation);
+
+			// Set annonce_parent last to ensure bidirectional relationship
+			$annoncePrestataire->setAnnonceParent($annonce);
+
+			// Persist both entities
+			$entityManager->persist($annonce);
+			$entityManager->persist($annoncePrestataire);
+			$entityManager->flush();
+
+			// Logger la création
+			$this->apiLogger->logCreate('ANNONCES', $annonce->getId(), $auteur, [
+				'type' => 'prestation',
+				'titre' => $annonce->getTitre(),
+				'prix' => $annonce->getPrix()
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de prestataire created successfully',
+				'data' => [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'type' => 'prestation'
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Error creating annonce de prestataire: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[Route('/trajets', name: 'api_annonces_trajets_create', methods: ['POST'])]
@@ -394,27 +480,101 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// In a real implementation, you would validate the data and handle errors
-		$annonceTrajet = new ANNONCESTRAJETS();
-		// Set properties based on $data
+		// Validate required fields
+		if (
+			!isset($data['titre']) || !isset($data['description']) || !isset($data['prix']) ||
+			!isset($data['date_heure_debut']) || !isset($data['auteur_id']) ||
+			!isset($data['lieu_depart_id']) || !isset($data['lieu_destination_id']) || !isset($data['nombre_passager'])
+		) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Missing required fields',
+			], Response::HTTP_BAD_REQUEST);
+		}
 
-		$this->entityManager->persist($annonceTrajet);
-		$this->entityManager->flush();
+		try {
+			$entityManager = $this->entityManager;
 
-		// Configuration du contexte pour éviter les références circulaires
-		$context = [
-			'groups' => ['annonce:read'],
-			'circular_reference_handler' => function ($object) {
-				return $object->getId();
-			},
-			'enable_max_depth' => true
-		];
+			// Create parent Annonce first
+			$annonce = new ANNONCES();
+			$annonce->setTitre($data['titre']);
+			$annonce->setDescription($data['description']);
+			$annonce->setPrix($data['prix']);
+			$annonce->setTimestampUpload(new \DateTimeImmutable());
+			$annonce->setDateHeureDebutIntervalle(new \DateTime($data['date_heure_debut']));
 
-		return $this->json([
-			'status' => 'success',
-			'message' => 'Annonce de trajet created successfully',
-			'data' => $annonceTrajet,
-		], Response::HTTP_CREATED, [], $context);
+			if (isset($data['date_heure_fin'])) {
+				$annonce->setDateHeureFinIntervalle(new \DateTime($data['date_heure_fin']));
+			}
+
+			// Set statut to ACTIVE by default
+			$annonce->setStatut(\App\Enum\StatutAnnonce::ACTIVE);
+
+			// Set relationships
+			$auteur = $entityManager->getRepository(COMPTE::class)->find($data['auteur_id']);
+			if (!$auteur) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Auteur not found',
+				], Response::HTTP_BAD_REQUEST);
+			}
+			$annonce->setAuteur($auteur);
+
+			$lieuDepart = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_depart_id']);
+			if (!$lieuDepart) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Lieu de départ not found',
+				], Response::HTTP_BAD_REQUEST);
+			}
+			$annonce->setLieuDepartConnu($lieuDepart);
+
+			// Create AnnonceTrajet
+			$annonceTrajet = new ANNONCESTRAJETS();
+
+			// Set relationships for AnnonceTrajet
+			$lieuDestination = $entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_destination_id']);
+			if (!$lieuDestination) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Lieu de destination not found',
+				], Response::HTTP_BAD_REQUEST);
+			}
+			$annonceTrajet->setLieuDestination($lieuDestination);
+			$annonceTrajet->setNombrePassager((int)$data['nombre_passager']);
+
+			// Set annonce_parent last to ensure bidirectional relationship
+			$annonceTrajet->setAnnonceParent($annonce);
+
+			// Persist both entities
+			$entityManager->persist($annonce);
+			$entityManager->persist($annonceTrajet);
+			$entityManager->flush();
+
+			// Logger la création
+			$this->apiLogger->logCreate('ANNONCES', $annonce->getId(), $auteur, [
+				'type' => 'trajet',
+				'titre' => $annonce->getTitre(),
+				'prix' => $annonce->getPrix()
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce de trajet created successfully',
+				'data' => [
+					'id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'type' => 'trajet'
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Error creating annonce de trajet: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[Route('/{id}', name: 'api_annonces_show', methods: ['GET'])]

@@ -61,7 +61,8 @@ class ColisPersonalApiController extends AbstractController
 					'largeur' => $c->getLargeur(),
 					'poids' => $c->getPoids(),
 					'infos' => $c->getInfos(),
-					'fragile' => $c->isFragile()
+					'fragile' => $c->isFragile(),
+					'compte_submit_id' => $c->getCompteSubmit()->getId()
 				];
 			}, $colis);
 
@@ -100,8 +101,9 @@ class ColisPersonalApiController extends AbstractController
 			$qb = $this->entityManager->createQueryBuilder();
 
 			// Récupérer les colis avec le nombre d'utilisations dans les annonces
-			$colisWithStats = $qb->select('c.id, c.nom, c.hauteur, c.longueur, c.largeur, c.poids, c.infos, c.fragile, COUNT(al.id) as usage_count')
+			$colisWithStats = $qb->select('c.id, c.nom, c.hauteur, c.longueur, c.largeur, c.poids, c.infos, c.fragile, cs.id as compte_submit_id, COUNT(al.id) as usage_count')
 				->from(COLIS::class, 'c')
+				->leftJoin('c.compte_submit', 'cs')
 				->leftJoin('App\Entity\ANNONCESLIVRAISONS', 'al', 'WITH', 'al.colis = c.id')
 				->where('c.compte_submit = :user')
 				->setParameter('user', $user)
@@ -198,7 +200,8 @@ class ColisPersonalApiController extends AbstractController
 					'largeur' => $colis->getLargeur(),
 					'poids' => $colis->getPoids(),
 					'infos' => $colis->getInfos(),
-					'fragile' => $colis->isFragile()
+					'fragile' => $colis->isFragile(),
+					'compte_submit_id' => $colis->getCompteSubmit()->getId()
 				]
 			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {
@@ -293,7 +296,8 @@ class ColisPersonalApiController extends AbstractController
 					'largeur' => $colis->getLargeur(),
 					'poids' => $colis->getPoids(),
 					'infos' => $colis->getInfos(),
-					'fragile' => $colis->isFragile()
+					'fragile' => $colis->isFragile(),
+					'compte_submit_id' => $colis->getCompteSubmit()->getId()
 				]
 			]);
 		} catch (\Exception $e) {
