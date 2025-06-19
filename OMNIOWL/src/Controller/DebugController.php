@@ -143,4 +143,83 @@ class DebugController extends AbstractController
 			]);
 		}
 	}
+
+	#[Route('/clear-cache', name: 'debug_clear_cache')]
+	public function clearCache(): Response
+	{
+		$results = [];
+
+		try {
+			// Utiliser le cache clearer de Symfony
+			$kernel = $this->container->get('kernel');
+			$environment = $kernel->getEnvironment();
+
+			// Clear cache via les commandes Symfony
+			$cacheDir = $kernel->getProjectDir() . '/var/cache/' . $environment;
+
+			if (is_dir($cacheDir)) {
+				$this->removeDirectory($cacheDir);
+				$results['cache_dir'] = "✅ Répertoire cache supprimé: $cacheDir";
+			} else {
+				$results['cache_dir'] = "⚠️ Répertoire cache non trouvé: $cacheDir";
+			}
+
+			$results['status'] = 'success';
+			$results['message'] = 'Cache nettoyé avec succès';
+		} catch (\Exception $e) {
+			$results['status'] = 'error';
+			$results['message'] = $e->getMessage();
+			$results['trace'] = $e->getTraceAsString();
+		}
+
+		$html = '<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Cache</title>
+    <style>
+        body { font-family: monospace; margin: 20px; background: #f5f5f5; }
+        .result { margin: 20px 0; padding: 15px; background: white; border-radius: 5px; }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🧹 Clear Cache Results</h1>
+    <div class="result ' . ($results['status'] === 'success' ? 'success' : 'error') . '">
+        <h3>Status: ' . strtoupper($results['status']) . '</h3>
+        <pre>' . htmlspecialchars(json_encode($results, JSON_PRETTY_PRINT)) . '</pre>
+    </div>
+    <a href="/debug/annonces-api" class="btn">🔍 Test API Again</a>
+    <script>
+        setTimeout(function() {
+            if (confirm("Cache cleared! Redirect to API test?")) {
+                window.location.href = "/debug/annonces-api";
+            }
+        }, 1000);
+    </script>
+</body>
+</html>';
+
+		return new Response($html);
+	}
+
+	private function removeDirectory($dir)
+	{
+		if (!is_dir($dir)) {
+			return false;
+		}
+
+		$files = array_diff(scandir($dir), array('.', '..'));
+		foreach ($files as $file) {
+			$path = $dir . DIRECTORY_SEPARATOR . $file;
+			if (is_dir($path)) {
+				$this->removeDirectory($path);
+			} else {
+				unlink($path);
+			}
+		}
+		return rmdir($dir);
+	}
 }
