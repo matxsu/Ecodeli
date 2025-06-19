@@ -436,68 +436,16 @@
 					</div>
 
 
-					<!-- Section Prestation Acceptée -->
-					{% if prestation_acceptee %}
-						<div class="details-section" style="background: #d4edda; border: 2px solid #c3e6cb;">
-							<h3 class="section-title" style="color: #155724;">✅ Prestation acceptée</h3>
-							<div class="details-grid">
-								{% if prestation_acceptee.idPrestataire and prestation_acceptee.idPrestataire.compte %}
-									<div class="detail-item">
-										<span class="detail-label">👤 Prestataire</span>
-										<span class="detail-value">
-											<strong>{{ prestation_acceptee.idPrestataire.compte.prenom }}
-												{{ prestation_acceptee.idPrestataire.compte.nom }}</strong>
-										</span>
-									</div>
-									<div class="detail-item">
-										<span class="detail-label">📧 Email du prestataire</span>
-										<span class="detail-value">{{ prestation_acceptee.idPrestataire.compte.email }}</span>
-									</div>
-									{% if prestation_acceptee.idPrestataire.noteMoyenne %}
-										<div class="detail-item">
-											<span class="detail-label">⭐ Note moyenne</span>
-											<span class="detail-value">{{ prestation_acceptee.idPrestataire.noteMoyenne|number_format(1) }}/5</span>
-										</div>
-									{% endif %}
-								{% else %}
-									<div class="detail-item">
-										<span class="detail-label">👤 Prestataire</span>
-										<span class="detail-value">
-											<em>Informations du prestataire non disponibles</em>
-										</span>
-									</div>
-								{% endif %}
-								<div class="detail-item">
-									<span class="detail-label">📅 Date/heure de RDV</span>
-									<span class="detail-value">
-										<strong>{{ prestation_acceptee.dateHeureRdv|date('d/m/Y à H:i') }}</strong>
-									</span>
-								</div>
-								<div class="detail-item">
-									<span class="detail-label">⏱️ Durée prévue</span>
-									<span class="detail-value">{{ prestation_acceptee.dureePrevu|date('H:i') }}</span>
-								</div>
-							</div>
-							<div style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #28a745;">
-								<p style="margin: 0; color: #155724; font-weight: 500;">
-									🎉
-									<strong>Félicitations !</strong>
-									Votre annonce a été acceptée par un prestataire. 
-																																																																																																																																																																																																																																																			Vous pouvez maintenant le contacter pour finaliser les détails.
-								</p>
-							</div>
+					<!-- Section Statut -->
+					<div class="details-section" style="background: #f8f9fa; border: 2px solid #e9ecef;">
+						<h3 class="section-title" style="color: #495057;">📋 Statut de l'annonce</h3>
+						<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #17a2b8;">
+							<p style="margin: 0; color: #495057; font-weight: 500;">
+								📌 Statut actuel :
+								<strong>{{ annonce.statut|title }}</strong>
+							</p>
 						</div>
-					{% else %}
-						<div class="details-section" style="background: #fff3cd; border: 2px solid #ffeaa7;">
-							<h3 class="section-title" style="color: #856404;">⏳ En attente d'acceptation</h3>
-							<div style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ffc107;">
-								<p style="margin: 0; color: #856404; font-weight: 500;">
-									⏱️ Votre annonce est en ligne et visible par les prestataires. 
-																																																																																																																																																																																																																																										Vous recevrez une notification dès qu'un prestataire l'acceptera.
-								</p>
-							</div>
-						</div>
-					{% endif %}
+					</div>
 				{% elseif annonce.type == 'trajet' and annonce.details %}
 					<div class="details-section">
 						<h3 class="section-title">🚗 Détails du trajet</h3>
@@ -596,37 +544,25 @@
 			</div>
 		{% endif %}
 
-		{% if prestation_acceptee %}
-			<div class="timeline-item">
-				<div class="timeline-icon" style="background: #28a745;">🤝</div>
-				<div class="timeline-content">
-					<div class="timeline-title">Prestation acceptée</div>
-					<div class="timeline-date">
-						{% if prestation_acceptee.idPrestataire and prestation_acceptee.idPrestataire.compte %}
-							Par
-							{{ prestation_acceptee.idPrestataire.compte.prenom }}
-							{{ prestation_acceptee.idPrestataire.compte.nom }}
-						{% else %}
-							Par un prestataire
-						{% endif %}
-					</div>
-					<div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">
-						RDV prévu le
-						{{ prestation_acceptee.dateHeureRdv|date('d/m/Y à H:i') }}
-					</div>
-				</div>
-			</div>
-		{% endif %}
+
 	</div>
 </div>
 
 <script>
-	async function deleteAnnonce(id) {
+	// 🔍 DEBUG: Affichage des données dans la console
+console.log('🔍 DEBUG: Données de l\'annonce:', {{ annonce|json_encode|raw }});
+console.log('🔍 DEBUG: Page chargée avec succès');
+
+async function deleteAnnonce(id) {
+console.log('🔍 DEBUG: Tentative de suppression de l\'annonce ID:', id);
+
 if (!confirm('Êtes-vous sûr de vouloir supprimer cette annonce ? Cette action est irréversible.')) {
+console.log('🔍 DEBUG: Suppression annulée par l\'utilisateur');
 return;
 }
 
 try {
+console.log('🔍 DEBUG: Envoi de la requête DELETE...');
 const response = await fetch (`/annonces/${id}/delete`, {
 method: 'DELETE',
 headers: {
@@ -635,17 +571,34 @@ headers: {
 }
 });
 
+console.log('🔍 DEBUG: Réponse reçue:', response.status, response.statusText);
 const result = await response.json();
+console.log('🔍 DEBUG: Résultat JSON:', result);
 
 if (result.status === 'success') {
+console.log('🔍 DEBUG: Suppression réussie, redirection...');
 alert('Annonce supprimée avec succès');
 window.location.href = '{{ path('annonces_list') }}';
 } else {
+console.error('🔍 DEBUG: Erreur de suppression:', result.message);
 alert('Erreur: ' + result.message);
 }
 } catch (error) {
-console.error('Erreur lors de la suppression:', error);
+console.error('🔍 DEBUG: Exception lors de la suppression:', error);
 alert('Erreur lors de la suppression de l\'annonce');
 }
 }
+
+// 🔍 DEBUG: Gestion des erreurs globales
+window.addEventListener('error', function (event) {
+console.error('🔍 DEBUG: Erreur JavaScript globale:', event.error);
+console.error('🔍 DEBUG: Message:', event.message);
+console.error('🔍 DEBUG: Fichier:', event.filename);
+console.error('🔍 DEBUG: Ligne:', event.lineno);
+});
+
+// 🔍 DEBUG: Gestion des promesses rejetées
+window.addEventListener('unhandledrejection', function (event) {
+console.error('🔍 DEBUG: Promesse rejetée non gérée:', event.reason);
+});
 </script>{% endblock %}
