@@ -632,9 +632,10 @@ class AnnoncesApiController extends AbstractController
 			$data['lieu_depart'] = null;
 		}
 
-		// Déterminer le type et les détails
+		// ✅ Déterminer le type et les détails + ajouter l'ID spécialisé pour la modification
 		if ($annonce->getAnnonceLivraison()) {
 			$data['type'] = 'livraison';
+			$data['specialized_id'] = $annonce->getAnnonceLivraison()->getId(); // ✅ ID pour la modification
 			$data['details'] = [];
 
 			if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
@@ -661,6 +662,7 @@ class AnnoncesApiController extends AbstractController
 			}
 		} elseif ($annonce->getAnnoncePrestataire()) {
 			$data['type'] = 'prestation';
+			$data['specialized_id'] = $annonce->getAnnoncePrestataire()->getId(); // ✅ ID pour la modification
 			$data['details'] = [];
 
 			if ($annonce->getAnnoncePrestataire()->getTypePresta()) {
@@ -671,6 +673,7 @@ class AnnoncesApiController extends AbstractController
 			}
 		} elseif ($annonce->getAnnonceTrajet()) {
 			$data['type'] = 'trajet';
+			$data['specialized_id'] = $annonce->getAnnonceTrajet()->getId(); // ✅ ID pour la modification
 			$data['details'] = [];
 
 			if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
@@ -692,6 +695,7 @@ class AnnoncesApiController extends AbstractController
 			$data['details']['nb_places'] = $annonce->getAnnonceTrajet()->getNombrePassager();
 		} else {
 			$data['type'] = 'unknown';
+			$data['specialized_id'] = null;
 			$data['details'] = null;
 		}
 
@@ -706,7 +710,7 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Find the existing AnnonceLivraison
+		// Find the existing AnnonceLivraison by its ID
 		$annonceLivraison = $this->annoncesLivraisonsRepository->find($id);
 		if (!$annonceLivraison) {
 			return $this->json([
@@ -794,7 +798,7 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Find the existing AnnoncePrestataire
+		// Find the existing AnnoncePrestataire by its ID
 		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
 		if (!$annoncePrestataire) {
 			return $this->json([
@@ -875,7 +879,7 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Find the existing AnnonceTrajet
+		// Find the existing AnnonceTrajet by its ID
 		$annonceTrajet = $this->annoncesTrajetsRepository->find($id);
 		if (!$annonceTrajet) {
 			return $this->json([

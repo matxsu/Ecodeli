@@ -7,16 +7,35 @@
 **Date :** Janvier 2025  
 **Problème identifié :** Certains contrôleurs utilisent encore Doctrine directement au lieu de l'API
 
-#### Contrôleurs à corriger :
+#### Contrôleurs corrigés :
 
-- `AnnoncesController::list()` - Ligne 37-44 : Utilise EntityManager et Repository directement
-- Templates dashboard qui pourraient dépendre de données non-API
+- ✅ `AnnoncesController::list()` - Migré vers l'API
+- ✅ Suppression des dépendances Doctrine inutiles
+- ✅ Cohérence totale de l'architecture API-first
 
-#### Actions prévues :
+### ✅ Fix - Problèmes de modification d'annonces
 
-- Migrer `AnnoncesController::list()` vers l'API
-- Vérifier les dashboards particulier et prestataire
-- Assurer la cohérence totale de l'architecture API-first
+**Date :** Janvier 2025  
+**Problèmes identifiés et corrigés :**
+
+1. **Erreur "Annonce de prestataire not found"**
+
+   - **Cause :** Les API `updatePrestataire()`, `updateLivraison()`, `updateTrajet()` attendaient l'ID de l'entité spécialisée mais recevaient l'ID de l'annonce générale
+   - **Solution :** Modification de l'API `show()` pour inclure `specialized_id` et mise à jour d'`AnnoncesController` pour utiliser cet ID spécialisé
+   - **Fichiers modifiés :** `AnnoncesApiController.php`, `AnnoncesController.php`
+
+2. **Ajout de nouveaux lieux depuis les formulaires**
+
+   - **Statut :** ✅ API fonctionnelle, JavaScript correctement configuré
+
+3. **Ajout de nouveaux types de prestations**
+   - **Statut :** ✅ API fonctionnelle, JavaScript correctement configuré
+
+#### Approche technique :
+
+- L'API `show()` retourne maintenant `specialized_id` pour chaque type d'annonce
+- Les contrôleurs web utilisent `specialized_id` au lieu de l'ID de l'annonce générale
+- Architecture propre respectant la logique métier
 
 ---
 
@@ -25,23 +44,28 @@
 ### ✨ Nouvelles fonctionnalités
 
 - Architecture API-first complète implementée
-- Service `ApiLoggerService` pour traçabilité automatique
-- Dashboards spécialisés par type d'utilisateur
-- Système multi-rôles flexible
+- Service `ApiLoggerService` pour le logging automatique
+- Endpoints standardisés pour toutes les entités
 
-### 🏗️ Architecture
+### 🔧 Améliorations techniques
 
-- Tous les contrôleurs web utilisent exclusivement les APIs
-- Doctrine ORM réservé aux contrôleurs API uniquement
-- Logging automatique de toutes les opérations CUD
-- Format de réponse API standardisé
+- Séparation nette entre contrôleurs web et API
+- Gestion d'erreurs unifiée
+- Format de réponses standardisé
 
-### 🚀 Améliorations
+### 📊 Entités supportées
 
-- Gestion complète des annonces (livraisons, prestations, trajets)
-- API endpoints pour tous les types de données
-- Validation et sécurité renforcées
-- Performance optimisée avec pagination
+- Annonces (Prestations, Livraisons, Trajets)
+- Utilisateurs et comptes
+- Lieux personnalisés
+- Colis personnalisés
+- Types de prestations
+
+### 🛡️ Sécurité
+
+- Validation des permissions utilisateur
+- Logging des actions sensibles
+- Gestion des sessions sécurisée
 
 ---
 

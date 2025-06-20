@@ -481,6 +481,15 @@ class AnnoncesController extends AbstractController
 				'lieu_depart_id' => intval($request->request->get('lieu_depart')),
 			];
 
+			// ✅ Déterminer l'ID spécialisé à utiliser pour la modification
+			$specializedId = $annonce['specialized_id'] ?? null;
+			if (!$specializedId) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'ID spécialisé non trouvé pour cette annonce'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
 			// Ajouter les champs spécifiques selon le type
 			if ($type === 'livraison') {
 				$updateData['lieu_arrivee_id'] = intval($request->request->get('lieu_arrivee'));
@@ -495,10 +504,10 @@ class AnnoncesController extends AbstractController
 				$methodName = 'updateTrajet';
 			}
 
-			// Mettre à jour l'annonce via API
+			// ✅ Utiliser l'ID spécialisé pour la modification
 			$updateRequest = new Request([], [], [], [], [], [], json_encode($updateData));
 			$updateRequest->headers->set('Content-Type', 'application/json');
-			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $id], [], $updateRequest);
+			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $specializedId], [], $updateRequest);
 
 			$data = json_decode($response->getContent(), true);
 
