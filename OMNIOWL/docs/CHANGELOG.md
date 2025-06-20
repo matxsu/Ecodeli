@@ -37,6 +37,31 @@
 - Les contrôleurs web utilisent `specialized_id` au lieu de l'ID de l'annonce générale
 - Architecture propre respectant la logique métier
 
+### ✨ Amélioration - Boutons de création dans les formulaires de modification
+
+**Date :** Janvier 2025  
+**Fonctionnalité ajoutée :** Possibilité de créer de nouveaux lieux et types de prestations directement depuis la page de modification d'annonce
+
+#### Améliorations apportées :
+
+- ✅ **Bouton "Nouveau lieu"** ajouté pour tous les champs de sélection de lieu :
+  - Lieu de départ (toutes les annonces)
+  - Lieu d'arrivée (livraisons)
+  - Lieu de destination (trajets)
+- ✅ **Bouton "Nouveau type"** déjà présent pour les prestations
+- ✅ **Sélection automatique** du nouvel élément créé après ajout
+- ✅ **Interface cohérente** avec la page de création d'annonces
+
+#### Fichiers modifiés :
+
+- `templates/annonces/edit_simple.html.twig` - Ajout des boutons et amélioration UX
+
+#### Impact utilisateur :
+
+- Plus besoin de quitter la modification pour créer un nouveau lieu
+- Workflow plus fluide et intuitif
+- Cohérence avec l'interface de création
+
 ---
 
 ## [v3.0] - Architecture API-First
