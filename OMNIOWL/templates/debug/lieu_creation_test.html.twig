@@ -97,7 +97,7 @@
 					{{ current_user_id ?? 'NON DÉFINI' }}</p>
 				<p>
 					<strong>Type de variable:</strong>
-					{{ current_user_id is defined ? (current_user_id is number ? 'NUMBER' : 'STRING') : 'UNDEFINED' }}</p>
+					{{ current_user_id is defined ? 'DEFINED' : 'UNDEFINED' }}</p>
 				<p>
 					<strong>Valeur JSON:</strong>
 					{{ current_user_id|json_encode|raw }}</p>
@@ -182,8 +182,8 @@ logCount = 0;
 // Test des variables au chargement de la page
 document.addEventListener('DOMContentLoaded', function () {
 log('🚀 Page de debug chargée', 'success');
-log('📊 current_user_id (raw):   {{ current_user_id ?? "UNDEFINED" }}', 'info');
-log('📊 current_user_id (JSON):   {{ current_user_id|json_encode|raw }}', 'info');
+log('📊 current_user_id (raw):                   {{ current_user_id ?? "UNDEFINED" }}', 'info');
+log('📊 current_user_id (JSON):                   {{ current_user_id|json_encode|raw }}', 'info');
 
 const userId = {{ current_user_id|json_encode|raw }};
 log(`📊 Variable JavaScript userId: ${userId} (type: ${
