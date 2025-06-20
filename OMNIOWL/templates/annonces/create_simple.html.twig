@@ -629,12 +629,29 @@ submitBtn.textContent = originalText;
 }
 }
 
+// Variables globales pour les modales
+let currentTargetSelect = null;
+
 // Fonctions pour les modales
-function openNewTypeModal() {
+function openNewTypeModal() { // Trouver quel select de type est actuellement visible/actif
+const activeForm = document.querySelector('.form-section.active');
+if (activeForm) {
+const typeSelect = activeForm.querySelector('select[name="type_prestation"]');
+if (typeSelect) {
+currentTargetSelect = typeSelect.id;
+}
+}
 document.getElementById('typeModal').style.display = 'block';
 }
 
-function openNewLieuModal() {
+function openNewLieuModal() { // Trouver quel select de lieu est actuellement visible/actif
+const activeForm = document.querySelector('.form-section.active');
+if (activeForm) { // Chercher le dernier select de lieu utilisé ou le premier disponible
+const lieuSelects = activeForm.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]');
+if (lieuSelects.length > 0) {
+currentTargetSelect = lieuSelects[0].id; // Prendre le premier par défaut
+}
+}
 document.getElementById('lieuModal').style.display = 'block';
 }
 
@@ -713,17 +730,27 @@ body: JSON.stringify(data)
 
 const result = await response.json();
 
-if (result.status === 'success') { // Ajouter le nouveau lieu à toutes les listes de sélection
-const selects = [
-'livraison_lieu_depart',
-'livraison_lieu_arrivee',
-'prestation_lieu_depart',
-'trajet_lieu_depart',
-'trajet_lieu_arrivee'
-];
-selects.forEach(selectId => {
-const select = document.getElementById(selectId);
-if (select) {
+if (result.status === 'success') {
+// Ajouter le nouveau lieu à toutes les listes de sélection
+// D'abord ajouter à la liste actuellement ciblée et la sélectionner
+const targetSelect = document.getElementById(currentTargetSelect);
+if (targetSelect) {
+const targetOption = document.createElement('option');
+targetOption.value = result.data.id;
+targetOption.textContent = `${
+result.data.ville
+} - ${
+result.data.nom_rue
+} ${
+result.data.num_rue
+} (Votre lieu)`;
+targetOption.selected = true;
+targetSelect.appendChild(targetOption);
+}
+
+// Puis ajouter à toutes les autres listes de lieux sans les sélectionner
+document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
+if (select.id !== currentTargetSelect) {
 const option = document.createElement('option');
 option.value = result.data.id;
 option.textContent = `${
@@ -733,6 +760,7 @@ result.data.nom_rue
 } ${
 result.data.num_rue
 } (Votre lieu)`;
+option.selected = false;
 select.appendChild(option);
 }
 });
