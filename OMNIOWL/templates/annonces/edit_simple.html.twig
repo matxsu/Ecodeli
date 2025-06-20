@@ -514,8 +514,10 @@ nom_rue: formData.get('nom_rue'),
 num_rue: formData.get('num_rue'),
 code_postal: formData.get('code_postal'),
 description: formData.get('description'),
-compte_submit_id: {{ current_user_id }}
+compte_submit_id: {{ current_user_id|json_encode|raw }}
 };
+
+console.log('🔍 DEBUG: Données à envoyer pour créer le lieu:', data);
 
 try {
 const response = await fetch('/api/lieux', {
@@ -528,6 +530,7 @@ body: JSON.stringify(data)
 });
 
 const result = await response.json();
+console.log('🔍 DEBUG: Réponse de l\'API pour créer le lieu:', result);
 
 if (result.status === 'success') { // ✅ Ajouter le nouveau lieu à toutes les listes de sélection pertinentes
 const selects = ['lieu_depart', 'lieu_arrivee', 'lieu_destination'];

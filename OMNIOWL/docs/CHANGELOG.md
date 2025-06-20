@@ -62,6 +62,32 @@
 - Workflow plus fluide et intuitif
 - Cohérence avec l'interface de création
 
+### 🐛 Fix - Création de lieux impossible depuis la page de modification
+
+**Date :** Janvier 2025  
+**Problème identifié :** Lors de la création d'un nouveau lieu depuis la page de modification d'annonce, le lieu n'était pas créé et n'apparaissait pas dans la base de données.
+
+#### Cause racine :
+
+- Variable `current_user_id` mal échappée dans le JavaScript
+- Twig ne pouvait pas injecter directement la variable PHP dans le JavaScript sans échappement approprié
+
+#### Solution :
+
+- Utilisation du filtre Twig `|json_encode|raw` pour correctement échapper la variable
+- Ajout de logs de debug console pour faciliter le diagnostic
+
+#### Fichiers modifiés :
+
+- `templates/annonces/edit_simple.html.twig` - Correction de l'échappement de `current_user_id` et ajout de debug
+
+#### Impact utilisateur :
+
+- ✅ Création de lieux maintenant fonctionnelle depuis la page de modification
+- ✅ Lieux correctement sauvegardés en base de données
+- ✅ Sélection automatique du nouveau lieu après création
+- ✅ Debug amélioré pour faciliter la maintenance
+
 ---
 
 ## [v3.0] - Architecture API-First
