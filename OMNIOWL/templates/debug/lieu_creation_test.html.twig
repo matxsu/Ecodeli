@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>🔍 Debug - Test Création de Lieu</title>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				max-width: 1000px;
+				margin: 0 auto;
+				padding: 20px;
+				background: #f5f5f5;
+			}
+			.debug-container {
+				background: white;
+				padding: 30px;
+				border-radius: 10px;
+				box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+				margin-bottom: 20px;
+			}
+			.debug-info {
+				background: #e3f2fd;
+				padding: 15px;
+				border-radius: 5px;
+				margin-bottom: 20px;
+				border-left: 4px solid #2196f3;
+			}
+			.form-group {
+				margin-bottom: 15px;
+			}
+			.form-label {
+				display: block;
+				margin-bottom: 5px;
+				font-weight: bold;
+			}
+			.form-input,
+			.form-textarea {
+				width: 100%;
+				padding: 10px;
+				border: 1px solid #ddd;
+				border-radius: 5px;
+				box-sizing: border-box;
+			}
+			.btn {
+				padding: 10px 20px;
+				border: none;
+				border-radius: 5px;
+				cursor: pointer;
+				font-size: 16px;
+			}
+			.btn-primary {
+				background: #2196f3;
+				color: white;
+			}
+			.btn-secondary {
+				background: #666;
+				color: white;
+			}
+			.grid-2 {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 15px;
+			}
+			.log-container {
+				background: #000;
+				color: #0f0;
+				padding: 15px;
+				border-radius: 5px;
+				font-family: monospace;
+				height: 300px;
+				overflow-y: auto;
+				margin-top: 20px;
+			}
+			.success {
+				color: #4caf50;
+			}
+			.error {
+				color: #f44336;
+			}
+			.warning {
+				color: #ff9800;
+			}
+			.info {
+				color: #2196f3;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="debug-container">
+			<h1>🔍 Debug - Test Création de Lieu</h1>
+
+			<div class="debug-info">
+				<h3>📊 Informations de session</h3>
+				<p>
+					<strong>User ID:</strong>
+					{{ current_user_id ?? 'NON DÉFINI' }}</p>
+				<p>
+					<strong>Type de variable:</strong>
+					{{ current_user_id is defined ? (current_user_id is number ? 'NUMBER' : 'STRING') : 'UNDEFINED' }}</p>
+				<p>
+					<strong>Valeur JSON:</strong>
+					{{ current_user_id|json_encode|raw }}</p>
+			</div>
+
+			<form id="debugLieuForm">
+				<h3>🏠 Formulaire de test de création de lieu</h3>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label" for="pays">Pays *</label>
+						<input type="text" id="pays" name="pays" class="form-input" value="France" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="region">Région *</label>
+						<input type="text" id="region" name="region" class="form-input" value="Île-de-France" required>
+					</div>
+				</div>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label" for="ville">Ville *</label>
+						<input type="text" id="ville" name="ville" class="form-input" value="Paris" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="code_postal">Code postal *</label>
+						<input type="text" id="code_postal" name="code_postal" class="form-input" value="75001" pattern="[0-9]{5}" required>
+					</div>
+				</div>
+
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label" for="nom_rue">Nom de la rue *</label>
+						<input type="text" id="nom_rue" name="nom_rue" class="form-input" value="Rue de Debug" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label" for="num_rue">Numéro *</label>
+						<input type="number" id="num_rue" name="num_rue" class="form-input" value="123" min="1" required>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="description">Description</label>
+					<textarea id="description" name="description" class="form-textarea" placeholder="Lieu de test pour le debug">Lieu de test créé depuis la page de debug</textarea>
+				</div>
+
+				<div style="display: flex; gap: 15px;">
+					<button type="submit" class="btn btn-primary">🧪 Tester la création</button>
+					<button type="button" class="btn btn-secondary" onclick="clearLogs()">🗑️ Effacer les logs</button>
+				</div>
+			</form>
+
+			<div class="log-container" id="logContainer">
+				<div class="info">🔍 Console de debug - Prêt pour les tests...</div>
+			</div>
+		</div>
+
+		<script>
+			let logCount = 0;
+
+function log(message, type = 'info') {
+logCount++;
+const timestamp = new Date().toLocaleTimeString();
+const logContainer = document.getElementById('logContainer');
+const logEntry = document.createElement('div');
+logEntry.className = type;
+logEntry.innerHTML = `[${timestamp}] ${
+logCount.toString().padStart(3, '0')
+} - ${message}`;
+logContainer.appendChild(logEntry);
+logContainer.scrollTop = logContainer.scrollHeight;
+
+// Aussi dans la console du navigateur
+console.log(`[DEBUG] ${message}`);
+}
+
+function clearLogs() {
+document.getElementById('logContainer').innerHTML = '<div class="info">🔍 Console de debug - Logs effacés...</div>';
+logCount = 0;
+}
+
+// Test des variables au chargement de la page
+document.addEventListener('DOMContentLoaded', function () {
+log('🚀 Page de debug chargée', 'success');
+log('📊 current_user_id (raw):   {{ current_user_id ?? "UNDEFINED" }}', 'info');
+log('📊 current_user_id (JSON):   {{ current_user_id|json_encode|raw }}', 'info');
+
+const userId = {{ current_user_id|json_encode|raw }};
+log(`📊 Variable JavaScript userId: ${userId} (type: ${
+typeof userId
+})`, 'info');
+
+if (userId === null || userId === undefined) {
+log('❌ PROBLÈME: current_user_id est null ou undefined !', 'error');
+} else if (typeof userId !== 'number') {
+log(`⚠️ ATTENTION: current_user_id devrait être un nombre, mais c'est un ${
+typeof userId
+}`, 'warning');
+} else {
+log('✅ current_user_id est correctement défini comme nombre', 'success');
+}
+});
+
+// Gestionnaire du formulaire
+document.getElementById('debugLieuForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+log('🎯 Soumission du formulaire détectée', 'info');
+
+const formData = new FormData(this);
+const userId = {{ current_user_id|json_encode|raw }};
+
+const data = {
+pays: formData.get('pays'),
+region: formData.get('region'),
+ville: formData.get('ville'),
+nom_rue: formData.get('nom_rue'),
+num_rue: formData.get('num_rue'),
+code_postal: formData.get('code_postal'),
+description: formData.get('description'),
+compte_submit_id: userId
+};
+
+log('📦 Données à envoyer:', 'info');
+log(JSON.stringify(data, null, 2), 'info');
+
+try {
+log('🌐 Envoi de la requête vers /api/lieux...', 'info');
+
+const response = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: JSON.stringify(data)
+});
+
+log(`📡 Réponse reçue - Status: ${
+response.status
+} ${
+response.statusText
+}`, response.ok ? 'success' : 'error');
+
+const result = await response.json();
+log('📋 Contenu de la réponse:', 'info');
+log(JSON.stringify(result, null, 2), result.status === 'success' ? 'success' : 'error');
+
+if (result.status === 'success') {
+log('🎉 SUCCÈS: Lieu créé avec succès !', 'success');
+log(`🆔 ID du nouveau lieu: ${
+result.data.id
+}`, 'success');
+log(`📍 Adresse complète: ${
+result.data.adresse_complete
+}`, 'success');
+} else {
+log(`❌ ÉCHEC: ${
+result.message
+}`, 'error');
+}
+
+} catch (error) {
+log(`💥 ERREUR JAVASCRIPT: ${
+error.message
+}`, 'error');
+log(`📍 Stack trace: ${
+error.stack
+}`, 'error');
+}
+});
+		</script>
+	</body>
+</html>

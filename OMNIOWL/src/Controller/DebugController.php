@@ -364,4 +364,20 @@ class DebugController extends AbstractController
 			]);
 		}
 	}
+
+	#[Route('/lieu-creation', name: 'debug_lieu_creation')]
+	public function testLieuCreation(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		return $this->render('debug/lieu_creation_test.html.twig', [
+			'current_user_id' => $userId,
+		]);
+	}
 }
