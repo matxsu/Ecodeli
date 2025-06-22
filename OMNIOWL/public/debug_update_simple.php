@@ -19,7 +19,7 @@ echo "<h3>Données à envoyer:</h3>";
 echo "<pre>" . json_encode($data, JSON_PRETTY_PRINT) . "</pre>";
 
 // Utiliser cURL pour appeler l'API
-$url = 'http://localhost:8000/api/annonces/' . $annonceId; // Adaptez l'URL
+$url = 'http://192.168.1.212:727/api/annonces/' . $annonceId;
 $ch = curl_init();
 
 curl_setopt($ch, CURLOPT_URL, $url);
@@ -47,7 +47,7 @@ if ($error) {
 
 // Test aussi avec une requête GET pour voir l'état actuel
 echo "<h3>État actuel de l'annonce (GET):</h3>";
-$getUrl = 'http://localhost:8000/api/annonces/' . $annonceId;
+$getUrl = 'http://192.168.1.212:727/api/annonces/' . $annonceId;
 $getCh = curl_init();
 curl_setopt($getCh, CURLOPT_URL, $getUrl);
 curl_setopt($getCh, CURLOPT_RETURNTRANSFER, true);
