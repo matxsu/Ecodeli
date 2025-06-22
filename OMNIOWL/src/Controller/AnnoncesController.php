@@ -507,6 +507,8 @@ class AnnoncesController extends AbstractController
 			error_log("🔥 DEBUG CONTROLLER: Specialized ID = $specializedId");
 			error_log("🔥 DEBUG CONTROLLER: Update data = " . json_encode($updateData));
 			error_log("🔥 DEBUG CONTROLLER: JSON data original = " . json_encode($jsonData));
+			error_log("🔥 DEBUG CONTROLLER: Request content = " . $request->getContent());
+			error_log("🔥 DEBUG CONTROLLER: About to call API with data: " . json_encode($updateData));
 
 			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $specializedId], [], $updateRequest);
 

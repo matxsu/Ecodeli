@@ -417,8 +417,20 @@ const id = this.dataset.id;
 
 // Préparer les données pour l'API
 const data = {};
-for (let [key, value] of formData.entries()) {
+for (let [key, value] of formData.entries()) { // Transformer les noms de champs pour correspondre à l'API
+if (key === 'type_prestation') {
+data['type_prestation_id'] = value;
+} else if (key === 'lieu_depart') {
+data['lieu_depart_id'] = value;
+} else if (key === 'lieu_arrivee') {
+data['lieu_arrivee_id'] = value;
+} else if (key === 'lieu_destination') {
+data['lieu_destination_id'] = value;
+} else if (key === 'colis_personnel') {
+data['colis_personnel_id'] = value;
+} else {
 data[key] = value;
+}
 }
 
 // Debug temporaire - URL complète

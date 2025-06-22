@@ -802,6 +802,7 @@ class AnnoncesApiController extends AbstractController
 		error_log("🚀 DEBUG API PRESTATAIRE: Méthode appelée avec ID = $id");
 		error_log("🚀 DEBUG API PRESTATAIRE: Données reçues = " . json_encode($data));
 		error_log("🚀 DEBUG API PRESTATAIRE: Content-Type = " . $request->headers->get('Content-Type'));
+		error_log("🚀 DEBUG API PRESTATAIRE: Raw content = " . $request->getContent());
 
 
 
