@@ -264,66 +264,7 @@ class AnnoncesController extends AbstractController
 		}
 	}
 
-	#[Route('/{id}', name: 'annonces_show')]
-	public function show(int $id, Request $request): Response
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->redirectToRoute('login_page');
-		}
-
-		try {
-			// 🔍 DEBUG: Log de début
-			error_log("🔍 DEBUG AnnoncesController::show - ID: $id");
-
-			// Récupérer l'annonce via API
-			$response = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
-			$responseContent = $response->getContent();
-			$data = json_decode($responseContent, true);
-
-			// 🔍 DEBUG: Log de la réponse API
-			error_log("🔍 DEBUG API Response: " . substr($responseContent, 0, 200) . "...");
-			error_log("🔍 DEBUG Data parsed: " . json_encode(['status' => $data['status'] ?? 'null']));
-
-			if ($data && $data['status'] === 'success') {
-				$annonce = $data['data'];
-				$prestationAcceptee = null;
-
-				// Si c'est une prestation acceptée, récupérer les détails
-				if ($annonce['type'] === 'prestation' && $annonce['statut'] === 'acceptee') {
-					error_log("🔍 DEBUG: Prestation acceptée détectée, récupération des détails...");
-
-					// Utiliser la nouvelle API pour récupérer les détails de la prestation acceptée
-					// Cette API utilise l'ID de l'annonce générale
-					$prestationResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getPrestationAcceptee', ['id' => $id]);
-					$prestationData = json_decode($prestationResponse->getContent(), true);
-
-					if ($prestationData && $prestationData['status'] === 'success') {
-						$prestationAcceptee = $prestationData['data'];
-						error_log("🔍 DEBUG: Prestation détails récupérés: " . json_encode($prestationAcceptee));
-					} else {
-						error_log("🔍 DEBUG: Échec de la récupération des détails de la prestation: " . ($prestationData['message'] ?? 'Erreur inconnue'));
-					}
-				}
-
-				error_log("🔍 DEBUG: Rendering template with data");
-				return $this->render('annonces/show.html.twig', [
-					'annonce' => $annonce,
-					'prestation_acceptee' => $prestationAcceptee
-				]);
-			} else {
-				error_log("🔍 DEBUG: API returned error - " . ($data['message'] ?? 'unknown'));
-				$this->addFlash('error', 'Annonce non trouvée - ' . ($data['message'] ?? 'Erreur API'));
-				return $this->redirectToRoute('annonces_list');
-			}
-		} catch (\Exception $e) {
-			error_log("🔍 DEBUG: Exception caught - " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
-			$this->addFlash('error', 'Erreur lors de la récupération de l\'annonce: ' . $e->getMessage());
-			return $this->redirectToRoute('annonces_list');
-		}
-	}
-
+	// ⚠️ ROUTES SPÉCIFIQUES D'ABORD - AVANT LA ROUTE GÉNÉRALE /{id}
 	#[Route('/{id}/edit', name: 'annonces_edit')]
 	public function edit(int $id, Request $request): Response
 	{
@@ -452,6 +393,67 @@ class AnnoncesController extends AbstractController
 				'status' => 'error',
 				'message' => 'Erreur de connexion: ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	// ⚠️ ROUTE GÉNÉRALE EN DERNIER - APRÈS TOUTES LES ROUTES SPÉCIFIQUES
+	#[Route('/{id}', name: 'annonces_show')]
+	public function show(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		try {
+			// 🔍 DEBUG: Log de début
+			error_log("🔍 DEBUG AnnoncesController::show - ID: $id");
+
+			// Récupérer l'annonce via API
+			$response = $this->forward('App\Controller\Api\AnnoncesApiController::show', ['id' => $id]);
+			$responseContent = $response->getContent();
+			$data = json_decode($responseContent, true);
+
+			// 🔍 DEBUG: Log de la réponse API
+			error_log("🔍 DEBUG API Response: " . substr($responseContent, 0, 200) . "...");
+			error_log("🔍 DEBUG Data parsed: " . json_encode(['status' => $data['status'] ?? 'null']));
+
+			if ($data && $data['status'] === 'success') {
+				$annonce = $data['data'];
+				$prestationAcceptee = null;
+
+				// Si c'est une prestation acceptée, récupérer les détails
+				if ($annonce['type'] === 'prestation' && $annonce['statut'] === 'acceptee') {
+					error_log("🔍 DEBUG: Prestation acceptée détectée, récupération des détails...");
+
+					// Utiliser la nouvelle API pour récupérer les détails de la prestation acceptée
+					// Cette API utilise l'ID de l'annonce générale
+					$prestationResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getPrestationAcceptee', ['id' => $id]);
+					$prestationData = json_decode($prestationResponse->getContent(), true);
+
+					if ($prestationData && $prestationData['status'] === 'success') {
+						$prestationAcceptee = $prestationData['data'];
+						error_log("🔍 DEBUG: Prestation détails récupérés: " . json_encode($prestationAcceptee));
+					} else {
+						error_log("🔍 DEBUG: Échec de la récupération des détails de la prestation: " . ($prestationData['message'] ?? 'Erreur inconnue'));
+					}
+				}
+
+				error_log("🔍 DEBUG: Rendering template with data");
+				return $this->render('annonces/show.html.twig', [
+					'annonce' => $annonce,
+					'prestation_acceptee' => $prestationAcceptee
+				]);
+			} else {
+				error_log("🔍 DEBUG: API returned error - " . ($data['message'] ?? 'unknown'));
+				$this->addFlash('error', 'Annonce non trouvée - ' . ($data['message'] ?? 'Erreur API'));
+				return $this->redirectToRoute('annonces_list');
+			}
+		} catch (\Exception $e) {
+			error_log("🔍 DEBUG: Exception caught - " . $e->getMessage() . " in " . $e->getFile() . ":" . $e->getLine());
+			$this->addFlash('error', 'Erreur lors de la récupération de l\'annonce: ' . $e->getMessage());
+			return $this->redirectToRoute('annonces_list');
 		}
 	}
 
