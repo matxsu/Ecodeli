@@ -424,10 +424,10 @@ console.log('🔍 DEBUG JS: Response result =', result);
 if (result.status === 'success') {
 messageArea.innerHTML = '<div class="alert alert-success">✅ Annonce modifiée avec succès !</div>';
 
-// Rediriger vers la page de l'annonce après un court délai
+// Rediriger vers la page de l'annonce après un délai plus long pour debug
 setTimeout(() => {
 window.location.href = `/annonces/${id}`;
-}, 1500);
+}, 10000); // 10 secondes pour avoir le temps de voir les logs
 } else {
 messageArea.innerHTML = `<div class="alert alert-error">❌ Erreur : ${
 result.message

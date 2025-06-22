@@ -798,6 +798,11 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
+		// Debug temporaire
+		error_log("🔍 DEBUG API PRESTATAIRE: ID reçu = " . $id);
+		error_log("🔍 DEBUG API PRESTATAIRE: Données reçues = " . json_encode($data));
+		error_log("🔍 DEBUG API PRESTATAIRE: Méthode HTTP = " . $request->getMethod());
+
 		// Find the existing AnnoncePrestataire by its ID
 		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
 		if (!$annoncePrestataire) {
@@ -851,6 +856,11 @@ class AnnoncesApiController extends AbstractController
 			}
 
 			$entityManager->flush();
+
+			// Debug temporaire
+			error_log("🔍 DEBUG API PRESTATAIRE: flush() exécuté avec succès");
+			error_log("🔍 DEBUG API PRESTATAIRE: Titre après modification = " . $annonce->getTitre());
+			error_log("🔍 DEBUG API PRESTATAIRE: Prix après modification = " . $annonce->getPrix());
 
 			// Configuration du contexte pour éviter les références circulaires
 			$context = [
