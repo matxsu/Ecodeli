@@ -292,19 +292,24 @@
 
 				<div class="form-group">
 					<label class="form-label required" for="colis">Colis à livrer</label>
-					<select id="colis" name="colis" class="form-select" required>
-						<option value="">Sélectionnez un colis</option>
-						{% for col in colis %}
-							<option value="{{ col.id }}" {% if annonce.details.colis and col.id == annonce.details.colis.id %} selected {% endif %}>
-								{{ col.nom }}
-								-
-								{{ col.poids }}kg
-								{% if col.compte_submit_id == current_user_id %}
-									(Votre colis)
-								{% endif %}
-							</option>
-						{% endfor %}
-					</select>
+					<div style="display: flex; gap: 10px;">
+						<select id="colis" name="colis" class="form-select" required style="flex: 1;">
+							<option value="">Sélectionnez un colis</option>
+							{% for col in colis %}
+								<option value="{{ col.id }}" {% if annonce.details.colis and col.id == annonce.details.colis.id %} selected {% endif %}>
+									{{ col.nom }}
+									-
+									{{ col.poids }}kg
+									{% if col.compte_submit_id == current_user_id %}
+										(Votre colis)
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+						<button type="button" class="btn btn-secondary" onclick="openNewColisModal()" style="white-space: nowrap;">
+							+ Nouveau colis
+						</button>
+					</div>
 				</div>
 
 			{% elseif annonce.type == 'prestation' %}
@@ -465,6 +470,10 @@ currentTargetSelect = lieuSelects[0].id; // Prendre le premier par défaut
 document.getElementById('lieuModal').style.display = 'block';
 }
 
+function openNewColisModal() {
+document.getElementById('colisModal').style.display = 'block';
+}
+
 function closeModal(modalId) {
 document.getElementById(modalId).style.display = 'none';
 }
@@ -486,6 +495,7 @@ headers: {
 'Content-Type': 'application/x-www-form-urlencoded',
 'X-Requested-With': 'XMLHttpRequest'
 },
+credentials: 'same-origin', // ✅ Inclure les cookies de session
 body: new URLSearchParams(data)
 });
 
@@ -537,6 +547,7 @@ headers: {
 'Content-Type': 'application/json',
 'X-Requested-With': 'XMLHttpRequest'
 },
+credentials: 'same-origin', // ✅ Inclure les cookies de session
 body: JSON.stringify(data)
 });
 
@@ -591,16 +602,78 @@ alert('❌ Erreur de connexion : ' + error.message);
 }
 });
 
+// Gestionnaire pour créer un nouveau colis
+document.getElementById('createColisForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const data = {
+nom: formData.get('nom'),
+hauteur: formData.get('hauteur'),
+longueur: formData.get('longueur'),
+largeur: formData.get('largeur'),
+poids: formData.get('poids'),
+infos: formData.get('infos'),
+fragile: formData.get('fragile') === 'on'
+};
+
+console.log('🔍 DEBUG: Données à envoyer pour créer le colis:', data);
+
+try {
+const response = await fetch('/api/colis-personal', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/x-www-form-urlencoded',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'same-origin', // ✅ Inclure les cookies de session
+body: new URLSearchParams(data)
+});
+
+const result = await response.json();
+console.log('🔍 DEBUG: Réponse de l\'API pour créer le colis:', result);
+
+if (result.status === 'success') { // Ajouter le nouveau colis à la liste
+const select = document.getElementById('colis');
+if (select) {
+const option = document.createElement('option');
+option.value = result.data.id;
+option.textContent = `${
+result.data.nom
+} (${
+result.data.poids
+}kg) - Votre colis`;
+option.selected = true;
+select.appendChild(option);
+}
+
+// Fermer la modale et réinitialiser le formulaire
+closeModal('colisModal');
+this.reset();
+
+alert('✅ Colis créé avec succès !');
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+alert('❌ Erreur de connexion : ' + error.message);
+}
+});
+
 // Fermer les modales en cliquant à l'extérieur
 window.onclick = function (event) {
 const typeModal = document.getElementById('typeModal');
 const lieuModal = document.getElementById('lieuModal');
+const colisModal = document.getElementById('colisModal');
 
 if (event.target === typeModal) {
 typeModal.style.display = 'none';
 }
 if (event.target === lieuModal) {
 lieuModal.style.display = 'none';
+}
+if (event.target === colisModal) {
+colisModal.style.display = 'none';
 }
 }
 </script>
@@ -679,6 +752,56 @@ lieuModal.style.display = 'none';
 	</div>
 </div>
 
+<!-- Modale pour créer un nouveau colis -->
+<div id="colisModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3>📦 Nouveau Colis</h3>
+			<span class="close" onclick="closeModal('colisModal')">&times;</span>
+		</div>
+		<form id="createColisForm">
+			<div class="form-group">
+				<label class="form-label required" for="colis_nom">Nom du colis</label>
+				<input type="text" id="colis_nom" name="nom" class="form-input" placeholder="Ex: Ordinateur portable" required>
+			</div>
+			<div class="grid-2">
+				<div class="form-group">
+					<label class="form-label required" for="colis_longueur">Longueur (cm)</label>
+					<input type="number" id="colis_longueur" name="longueur" class="form-input" placeholder="50" min="1" step="0.1" required>
+				</div>
+				<div class="form-group">
+					<label class="form-label required" for="colis_largeur">Largeur (cm)</label>
+					<input type="number" id="colis_largeur" name="largeur" class="form-input" placeholder="30" min="1" step="0.1" required>
+				</div>
+			</div>
+			<div class="grid-2">
+				<div class="form-group">
+					<label class="form-label required" for="colis_hauteur">Hauteur (cm)</label>
+					<input type="number" id="colis_hauteur" name="hauteur" class="form-input" placeholder="20" min="1" step="0.1" required>
+				</div>
+				<div class="form-group">
+					<label class="form-label required" for="colis_poids">Poids (kg)</label>
+					<input type="number" id="colis_poids" name="poids" class="form-input" placeholder="2.5" min="0.1" step="0.1" required>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_infos">Informations complémentaires</label>
+				<textarea id="colis_infos" name="infos" class="form-textarea" placeholder="Précisions sur le colis..."></textarea>
+			</div>
+			<div class="form-group">
+				<div class="checkbox-group">
+					<input type="checkbox" id="colis_fragile" name="fragile" class="form-checkbox">
+					<label for="colis_fragile" class="form-label">Colis fragile</label>
+				</div>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn btn-secondary" onclick="closeModal('colisModal')">Annuler</button>
+				<button type="submit" class="btn btn-primary">✅ Créer le colis</button>
+			</div>
+		</form>
+	</div>
+</div>
+
 <style>
 	/* Styles pour les modales */
 	.modal {
@@ -751,6 +874,19 @@ lieuModal.style.display = 'none';
 		margin-top: 30px;
 		padding-top: 20px;
 		border-top: 1px solid #eee;
+	}
+
+	/* Styles pour les checkboxes */
+	.checkbox-group {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.form-checkbox {
+		width: 18px;
+		height: 18px;
+		accent-color: var(--primary-color);
 	}
 
 	/* Amélioration responsive */
