@@ -378,6 +378,16 @@
 <script>
 	console.log('🔧 SCRIPT CHARGÉ : Le JavaScript est exécuté');
 
+// Test de log côté PHP via une requête immédiate
+fetch('/test_debug_simple.php', {
+method: 'GET',
+cache: 'no-cache'
+}).then(response => response.text()).then(data => {
+console.log('🧪 Réponse du test PHP:', data);
+}).catch(error => {
+console.error('🧪 Erreur du test PHP:', error);
+});
+
 // Vérifier si le formulaire existe
 const form = document.getElementById('edit-form');
 console.log('🔧 FORMULAIRE TROUVÉ :', form);

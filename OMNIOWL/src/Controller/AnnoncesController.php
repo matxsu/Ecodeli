@@ -144,6 +144,9 @@ class AnnoncesController extends AbstractController
 	public function edit(int $id, Request $request): Response
 	{
 		error_log("🔍 Route appelée: annonces_edit avec ID = $id");
+		error_log("🔍 EDIT: Méthode HTTP = " . $request->getMethod());
+		error_log("🔍 EDIT: URI = " . $request->getUri());
+		error_log("🔍 EDIT: Path Info = " . $request->getPathInfo());
 
 		$session = $request->getSession();
 
