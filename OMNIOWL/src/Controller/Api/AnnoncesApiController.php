@@ -705,6 +705,42 @@ class AnnoncesApiController extends AbstractController
 		]);
 	}
 
+	#[Route('/{id}', name: 'api_annonces_update', methods: ['PUT'])]
+	public function update(int $id, Request $request): JsonResponse
+	{
+		error_log("DEBUG API: Recherche annonce ID: $id");
+
+		$annonce = $this->annoncesRepository->find($id);
+		if (!$annonce) {
+			error_log("DEBUG API: Annonce $id non trouvée");
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$data = json_decode($request->getContent(), true);
+		error_log("DEBUG API: Tentative de mise à jour avec: " . json_encode($data));
+
+		// Déterminer le type d'annonce et rediriger vers la bonne méthode
+		if ($annonce->getAnnonceLivraison()) {
+			error_log("DEBUG API: Type détecté: livraison");
+			return $this->updateLivraison($id, $request);
+		} elseif ($annonce->getAnnoncePrestataire()) {
+			error_log("DEBUG API: Type détecté: prestation");
+			return $this->updatePrestataire($id, $request);
+		} elseif ($annonce->getAnnonceTrajet()) {
+			error_log("DEBUG API: Type détecté: trajet");
+			return $this->updateTrajet($id, $request);
+		} else {
+			error_log("DEBUG API: Type d'annonce non reconnu");
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Type d\'annonce non reconnu',
+			], Response::HTTP_BAD_REQUEST);
+		}
+	}
+
 	#[Route('/livraisons/{id}', name: 'api_annonces_livraisons_update', methods: ['PUT'])]
 	public function updateLivraison(int $id, Request $request): JsonResponse
 	{
