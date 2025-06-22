@@ -259,7 +259,7 @@
 							</option>
 						{% endfor %}
 					</select>
-					<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+					<button type="button" class="btn btn-secondary" onclick="openNewLieuModal('lieu_depart')" style="white-space: nowrap;">
 						+ Nouveau lieu
 					</button>
 				</div>
@@ -284,7 +284,7 @@
 								</option>
 							{% endfor %}
 						</select>
-						<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+						<button type="button" class="btn btn-secondary" onclick="openNewLieuModal('lieu_arrivee')" style="white-space: nowrap;">
 							+ Nouveau lieu
 						</button>
 					</div>
@@ -349,7 +349,7 @@
 									</option>
 								{% endfor %}
 							</select>
-							<button type="button" class="btn btn-secondary" onclick="openNewLieuModal()" style="white-space: nowrap;">
+							<button type="button" class="btn btn-secondary" onclick="openNewLieuModal('lieu_destination')" style="white-space: nowrap;">
 								+ Nouveau lieu
 							</button>
 						</div>
@@ -462,10 +462,18 @@ currentTargetSelect = typeSelect.id;
 document.getElementById('typeModal').style.display = 'block';
 }
 
-function openNewLieuModal() { // En mode édition, on ne sait pas quel lieu va être ajouté, donc on cible le premier visible
-const lieuSelects = document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]');
+function openNewLieuModal(targetSelectId = null) { // Si un ID spécifique est fourni, l'utiliser
+if (targetSelectId) {
+currentTargetSelect = targetSelectId;
+} else { // Sinon, chercher le premier select de lieu visible
+const lieuSelects = document.querySelectorAll('#lieu_depart, #lieu_arrivee, #lieu_destination');
+console.log('🔍 DEBUG: Selects de lieux trouvés:', lieuSelects);
 if (lieuSelects.length > 0) {
-currentTargetSelect = lieuSelects[0].id; // Prendre le premier par défaut
+currentTargetSelect = lieuSelects[0].id;
+console.log('🔍 DEBUG: Target select défini sur:', currentTargetSelect);
+} else {
+console.log('❌ DEBUG: Aucun select de lieu trouvé');
+}
 }
 document.getElementById('lieuModal').style.display = 'block';
 }
@@ -555,9 +563,13 @@ const result = await response.json();
 console.log('🔍 DEBUG: Réponse de l\'API pour créer le lieu:', result);
 
 if (result.status === 'success') {
+console.log('✅ DEBUG: Lieu créé avec succès, ajout aux selects...');
+console.log('🔍 DEBUG: currentTargetSelect =', currentTargetSelect);
+
 // ✅ Ajouter le nouveau lieu à toutes les listes de sélection pertinentes
 // D'abord ajouter à la liste actuellement ciblée et la sélectionner
 const targetSelect = document.getElementById(currentTargetSelect);
+console.log('🔍 DEBUG: targetSelect trouvé =', targetSelect);
 if (targetSelect) {
 const targetOption = document.createElement('option');
 targetOption.value = result.data.id;
@@ -570,10 +582,16 @@ result.data.num_rue
 } (Votre lieu)`;
 targetOption.selected = true;
 targetSelect.appendChild(targetOption);
+console.log('✅ DEBUG: Option ajoutée au select ciblé');
+} else {
+console.log('❌ DEBUG: targetSelect non trouvé pour ID:', currentTargetSelect);
 }
 
 // Puis ajouter à toutes les autres listes de lieux sans les sélectionner
-document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
+const allLieuSelects = document.querySelectorAll('#lieu_depart, #lieu_arrivee, #lieu_destination');
+console.log('🔍 DEBUG: Tous les selects de lieux trouvés:', allLieuSelects);
+allLieuSelects.forEach(select => {
+console.log('🔍 DEBUG: Traitement du select:', select.id, 'vs currentTarget:', currentTargetSelect);
 if (select.id !== currentTargetSelect) {
 const option = document.createElement('option');
 option.value = result.data.id;
@@ -586,6 +604,9 @@ result.data.num_rue
 } (Votre lieu)`;
 option.selected = false;
 select.appendChild(option);
+console.log('✅ DEBUG: Option ajoutée au select:', select.id);
+} else {
+console.log('⏭️ DEBUG: Select ignoré (déjà traité):', select.id);
 }
 });
 
