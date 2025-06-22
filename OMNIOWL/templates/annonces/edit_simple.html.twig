@@ -400,9 +400,11 @@ data[key] = value;
 }
 
 // Debug temporaire
+console.log('🔍 DEBUG JS: Formulaire soumis !');
 console.log('🔍 DEBUG JS: Données à envoyer =', data);
 console.log('🔍 DEBUG JS: Type =', type);
 console.log('🔍 DEBUG JS: ID =', id);
+console.log('🔍 DEBUG JS: URL cible =', `/annonces/${id}/update/${type}`);
 
 // Envoyer la requête
 const response = await fetch(`/annonces/${id}/update/${type}`, {
@@ -420,6 +422,7 @@ const result = await response.json();
 // Debug temporaire
 console.log('🔍 DEBUG JS: Response status =', response.status);
 console.log('🔍 DEBUG JS: Response result =', result);
+console.log('🔍 DEBUG JS: Response URL =', response.url);
 
 if (result.status === 'success') {
 messageArea.innerHTML = '<div class="alert alert-success">✅ Annonce modifiée avec succès !</div>';
