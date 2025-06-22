@@ -521,9 +521,21 @@ class AnnoncesController extends AbstractController
 			$updateRequest = new Request([], [], [], [], [], ['REQUEST_METHOD' => 'PUT'], json_encode($updateData));
 			$updateRequest->headers->set('Content-Type', 'application/json');
 			$updateRequest->setMethod('PUT');
+
+			// DEBUG TEMPORAIRE
+			error_log("🔥 DEBUG CONTROLLER: Type = $type");
+			error_log("🔥 DEBUG CONTROLLER: Method = $methodName");
+			error_log("🔥 DEBUG CONTROLLER: Specialized ID = $specializedId");
+			error_log("🔥 DEBUG CONTROLLER: Update data = " . json_encode($updateData));
+			error_log("🔥 DEBUG CONTROLLER: JSON data original = " . json_encode($jsonData));
+
 			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $specializedId], [], $updateRequest);
 
 			$data = json_decode($response->getContent(), true);
+
+			// DEBUG TEMPORAIRE
+			error_log("🔥 DEBUG CONTROLLER: Response status = " . $response->getStatusCode());
+			error_log("🔥 DEBUG CONTROLLER: Response data = " . json_encode($data));
 
 
 

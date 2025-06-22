@@ -798,6 +798,11 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
+		// DEBUG TEMPORAIRE
+		error_log("🚀 DEBUG API PRESTATAIRE: Méthode appelée avec ID = $id");
+		error_log("🚀 DEBUG API PRESTATAIRE: Données reçues = " . json_encode($data));
+		error_log("🚀 DEBUG API PRESTATAIRE: Content-Type = " . $request->headers->get('Content-Type'));
+
 
 
 		// Find the existing AnnoncePrestataire by its ID
@@ -846,13 +851,24 @@ class AnnoncesApiController extends AbstractController
 			}
 
 			if (isset($data['type_prestation_id'])) {
+				error_log("🚀 DEBUG API PRESTATAIRE: Recherche type_prestation_id = " . $data['type_prestation_id']);
 				$typePrestation = $entityManager->getRepository(\App\Entity\TYPESPRESTATION::class)->find($data['type_prestation_id']);
 				if ($typePrestation) {
+					error_log("🚀 DEBUG API PRESTATAIRE: Type trouvé = " . $typePrestation->getNom() . " (ID: " . $typePrestation->getId() . ")");
 					$annoncePrestataire->setTypePresta($typePrestation);
+					error_log("🚀 DEBUG API PRESTATAIRE: setTypePresta() appelé");
+				} else {
+					error_log("❌ DEBUG API PRESTATAIRE: Type prestation NON TROUVÉ pour ID = " . $data['type_prestation_id']);
 				}
+			} else {
+				error_log("❌ DEBUG API PRESTATAIRE: type_prestation_id NON PRÉSENT dans les données");
 			}
 
 			$entityManager->flush();
+
+			// DEBUG TEMPORAIRE - Vérifier l'état après flush
+			$annoncePrestataire = $this->annoncesPrestataireRepository->find($id); // Recharger depuis la DB
+			error_log("🚀 DEBUG API PRESTATAIRE: Après flush - Type = " . ($annoncePrestataire->getTypePresta() ? $annoncePrestataire->getTypePresta()->getNom() . " (ID: " . $annoncePrestataire->getTypePresta()->getId() . ")" : "NULL"));
 
 			// Configuration du contexte pour éviter les références circulaires
 			$context = [
