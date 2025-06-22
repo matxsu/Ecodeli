@@ -824,10 +824,7 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Debug temporaire
-		error_log("🔍 DEBUG API PRESTATAIRE: ID reçu = " . $id);
-		error_log("🔍 DEBUG API PRESTATAIRE: Données reçues = " . json_encode($data));
-		error_log("🔍 DEBUG API PRESTATAIRE: Méthode HTTP = " . $request->getMethod());
+
 
 		// Find the existing AnnoncePrestataire by its ID
 		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
@@ -875,26 +872,13 @@ class AnnoncesApiController extends AbstractController
 			}
 
 			if (isset($data['type_prestation_id'])) {
-				error_log("🔍 DEBUG API PRESTATAIRE: Recherche type_prestation_id = " . $data['type_prestation_id']);
 				$typePrestation = $entityManager->getRepository(\App\Entity\TYPESPRESTATION::class)->find($data['type_prestation_id']);
 				if ($typePrestation) {
-					error_log("🔍 DEBUG API PRESTATAIRE: Type prestation trouvé = " . $typePrestation->getNom());
 					$annoncePrestataire->setTypePresta($typePrestation);
-					error_log("🔍 DEBUG API PRESTATAIRE: setTypePresta() appelé");
-				} else {
-					error_log("❌ DEBUG API PRESTATAIRE: Type prestation NON TROUVÉ pour ID = " . $data['type_prestation_id']);
 				}
-			} else {
-				error_log("❌ DEBUG API PRESTATAIRE: type_prestation_id NON PRÉSENT dans les données");
 			}
 
 			$entityManager->flush();
-
-			// Debug temporaire
-			error_log("🔍 DEBUG API PRESTATAIRE: flush() exécuté avec succès");
-			error_log("🔍 DEBUG API PRESTATAIRE: Titre après modification = " . $annonce->getTitre());
-			error_log("🔍 DEBUG API PRESTATAIRE: Prix après modification = " . $annonce->getPrix());
-			error_log("🔍 DEBUG API PRESTATAIRE: Type prestation après modification = " . ($annoncePrestataire->getTypePresta() ? $annoncePrestataire->getTypePresta()->getNom() . " (ID: " . $annoncePrestataire->getTypePresta()->getId() . ")" : "NULL"));
 
 			// Configuration du contexte pour éviter les références circulaires
 			$context = [
