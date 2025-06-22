@@ -780,6 +780,8 @@ colisModal.style.display = 'none';
 	<!-- Modale pour créer un nouveau type de prestation -->
 	<!-- Modale pour créer un nouveau type de prestation -->
 	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
 		<div id="typeModal" class="modal"> <div class="modal-content">
 			<div class="modal-header">
 				<h3>🔧 Nouveau Type de Prestation</h3>
@@ -1255,8 +1257,204 @@ console.log('🔍 DEBUG: Traitement terminé, flag remis à false');
 }
 });
 
-// Autres event listeners pour types et colis...
-// (à ajouter ici si nécessaire)
+// Event listener pour créer un nouveau type de prestation
+const createTypeForm = document.getElementById('createTypeForm');
+if (createTypeForm) {
+console.log('✅ DEBUG: Formulaire createTypeForm trouvé, ajout de l\'event listener');
+
+createTypeForm.addEventListener('submit', async function (e) {
+console.log('🚨 DEBUG: EVENT LISTENER TYPE DÉCLENCHÉ !');
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+
+// Protection contre les doublons
+if (this.dataset.processing === 'true') {
+console.log('⏳ DEBUG: Traitement type déjà en cours, ignorer');
+return;
+}
+this.dataset.processing = 'true';
+
+// Message de debug
+const oldMessage = document.getElementById('debug-message');
+if (oldMessage) 
+oldMessage.remove();
+
+
+
+const messageDiv = document.createElement('div');
+messageDiv.id = 'debug-message';
+messageDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: lightblue; padding: 10px; z-index: 9999; border: 2px solid blue; max-width: 300px; word-wrap: break-word;';
+messageDiv.textContent = '🔧 DEBUG: Création type en cours...';
+document.body.appendChild(messageDiv);
+
+setTimeout(() => {
+if (messageDiv && messageDiv.parentNode) {
+messageDiv.remove();
+}
+}, 10000);
+
+try {
+const formData = new FormData(this);
+const data = {
+nom: formData.get('nom'),
+description: formData.get('description')
+};
+
+console.log('🔍 DEBUG: Données type à envoyer:', data);
+messageDiv.textContent = '🔧 DEBUG: Envoi données type...';
+
+const response = await fetch('/api/types-prestation', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/x-www-form-urlencoded',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'same-origin',
+body: new URLSearchParams(data)
+});
+
+const result = await response.json();
+console.log('🔍 DEBUG: Réponse API type:', result);
+messageDiv.textContent = '🔧 DEBUG: Réponse type: ' + result.status;
+
+if (result.status === 'success') { // Ajouter le nouveau type à la liste
+const select = document.getElementById('type_prestation');
+if (select) {
+const option = document.createElement('option');
+option.value = result.data.id;
+option.textContent = result.data.nom;
+option.selected = true;
+select.appendChild(option);
+console.log('✅ DEBUG: Type ajouté au select');
+}
+
+// Fermer la modale et réinitialiser le formulaire
+closeModal('typeModal');
+this.reset();
+
+messageDiv.textContent = '✅ DEBUG: Type créé avec succès !';
+alert('✅ Type de prestation créé avec succès !');
+} else {
+messageDiv.textContent = '❌ DEBUG: Erreur type - ' + result.message;
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+messageDiv.textContent = '❌ DEBUG: Erreur connexion type - ' + error.message;
+console.error('🔍 DEBUG: Erreur complète type:', error);
+alert('❌ Erreur de connexion : ' + error.message);
+} finally {
+this.dataset.processing = 'false';
+console.log('🔍 DEBUG: Traitement type terminé');
+}
+});
+} else {
+console.log('⚠️ DEBUG: Formulaire createTypeForm non trouvé');
+}
+
+// Event listener pour créer un nouveau colis
+const createColisForm = document.getElementById('createColisForm');
+if (createColisForm) {
+console.log('✅ DEBUG: Formulaire createColisForm trouvé, ajout de l\'event listener');
+
+createColisForm.addEventListener('submit', async function (e) {
+console.log('🚨 DEBUG: EVENT LISTENER COLIS DÉCLENCHÉ !');
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+
+// Protection contre les doublons
+if (this.dataset.processing === 'true') {
+console.log('⏳ DEBUG: Traitement colis déjà en cours, ignorer');
+return;
+}
+this.dataset.processing = 'true';
+
+// Message de debug
+const oldMessage = document.getElementById('debug-message');
+if (oldMessage) 
+oldMessage.remove();
+
+
+
+const messageDiv = document.createElement('div');
+messageDiv.id = 'debug-message';
+messageDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: lightgreen; padding: 10px; z-index: 9999; border: 2px solid green; max-width: 300px; word-wrap: break-word;';
+messageDiv.textContent = '📦 DEBUG: Création colis en cours...';
+document.body.appendChild(messageDiv);
+
+setTimeout(() => {
+if (messageDiv && messageDiv.parentNode) {
+messageDiv.remove();
+}
+}, 10000);
+
+try {
+const formData = new FormData(this);
+const data = {
+nom: formData.get('nom'),
+hauteur: formData.get('hauteur'),
+longueur: formData.get('longueur'),
+largeur: formData.get('largeur'),
+poids: formData.get('poids'),
+infos: formData.get('infos'),
+fragile: formData.get('fragile') === 'on'
+};
+
+console.log('🔍 DEBUG: Données colis à envoyer:', data);
+messageDiv.textContent = '📦 DEBUG: Envoi données colis...';
+
+const response = await fetch('/api/colis-personal', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/x-www-form-urlencoded',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'same-origin',
+body: new URLSearchParams(data)
+});
+
+const result = await response.json();
+console.log('🔍 DEBUG: Réponse API colis:', result);
+messageDiv.textContent = '📦 DEBUG: Réponse colis: ' + result.status;
+
+if (result.status === 'success') { // Ajouter le nouveau colis à la liste
+const select = document.getElementById('colis');
+if (select) {
+const option = document.createElement('option');
+option.value = result.data.id;
+option.textContent = `${
+result.data.nom
+} (${
+result.data.poids
+}kg) - Votre colis`;
+option.selected = true;
+select.appendChild(option);
+console.log('✅ DEBUG: Colis ajouté au select');
+}
+
+// Fermer la modale et réinitialiser le formulaire
+closeModal('colisModal');
+this.reset();
+
+messageDiv.textContent = '✅ DEBUG: Colis créé avec succès !';
+alert('✅ Colis créé avec succès !');
+} else {
+messageDiv.textContent = '❌ DEBUG: Erreur colis - ' + result.message;
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+messageDiv.textContent = '❌ DEBUG: Erreur connexion colis - ' + error.message;
+console.error('🔍 DEBUG: Erreur complète colis:', error);
+alert('❌ Erreur de connexion : ' + error.message);
+} finally {
+this.dataset.processing = 'false';
+console.log('🔍 DEBUG: Traitement colis terminé');
+}
+});
+} else {
+console.log('⚠️ DEBUG: Formulaire createColisForm non trouvé');
+}
 
 // Fermer les modales en cliquant à l'extérieur
 window.onclick = function (event) {
