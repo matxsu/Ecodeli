@@ -486,9 +486,13 @@ class AnnoncesController extends AbstractController
 				'description' => $jsonData['description'] ?? null,
 				'prix' => isset($jsonData['prix']) ? floatval($jsonData['prix']) : null,
 				'date_heure_debut' => $jsonData['date_debut'] ?? null,
-				'date_heure_fin' => $jsonData['date_fin'] ?? null,
 				'lieu_depart_id' => isset($jsonData['lieu_depart']) ? intval($jsonData['lieu_depart']) : null,
 			];
+
+			// Ajouter date_fin seulement si elle n'est pas vide
+			if (!empty($jsonData['date_fin'])) {
+				$updateData['date_heure_fin'] = $jsonData['date_fin'];
+			}
 
 			// ✅ Déterminer l'ID spécialisé à utiliser pour la modification
 			$specializedId = $annonce['specialized_id'] ?? null;
@@ -522,10 +526,12 @@ class AnnoncesController extends AbstractController
 			$data = json_decode($response->getContent(), true);
 
 			// Debug temporaire
+			error_log("🔍 DEBUG ANNONCE UPDATE: JSON Data from request = " . json_encode($jsonData));
 			error_log("🔍 DEBUG ANNONCE UPDATE: Response = " . json_encode($data));
 			error_log("🔍 DEBUG ANNONCE UPDATE: Specialized ID = " . $specializedId);
 			error_log("🔍 DEBUG ANNONCE UPDATE: Method = " . $methodName);
 			error_log("🔍 DEBUG ANNONCE UPDATE: Update Data = " . json_encode($updateData));
+			error_log("🔍 DEBUG ANNONCE UPDATE: Response Status Code = " . $response->getStatusCode());
 
 			if ($data['status'] === 'success') {
 				return $this->json([

@@ -399,6 +399,11 @@ for (let [key, value] of formData.entries()) {
 data[key] = value;
 }
 
+// Debug temporaire
+console.log('🔍 DEBUG JS: Données à envoyer =', data);
+console.log('🔍 DEBUG JS: Type =', type);
+console.log('🔍 DEBUG JS: ID =', id);
+
 // Envoyer la requête
 const response = await fetch(`/annonces/${id}/update/${type}`, {
 method: 'POST',
@@ -411,6 +416,10 @@ body: JSON.stringify(data)
 });
 
 const result = await response.json();
+
+// Debug temporaire
+console.log('🔍 DEBUG JS: Response status =', response.status);
+console.log('🔍 DEBUG JS: Response result =', result);
 
 if (result.status === 'success') {
 messageArea.innerHTML = '<div class="alert alert-success">✅ Annonce modifiée avec succès !</div>';
