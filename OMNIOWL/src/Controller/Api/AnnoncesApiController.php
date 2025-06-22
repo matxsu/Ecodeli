@@ -705,32 +705,6 @@ class AnnoncesApiController extends AbstractController
 		]);
 	}
 
-	#[Route('/{id}', name: 'api_annonces_update', methods: ['PUT'])]
-	public function update(int $id, Request $request): JsonResponse
-	{
-		$annonce = $this->annoncesRepository->find($id);
-		if (!$annonce) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Annonce not found',
-			], Response::HTTP_NOT_FOUND);
-		}
-
-		// Déterminer le type d'annonce et rediriger vers la bonne méthode
-		if ($annonce->getAnnonceLivraison()) {
-			return $this->updateLivraison($id, $request);
-		} elseif ($annonce->getAnnoncePrestataire()) {
-			return $this->updatePrestataire($id, $request);
-		} elseif ($annonce->getAnnonceTrajet()) {
-			return $this->updateTrajet($id, $request);
-		} else {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Type d\'annonce non reconnu',
-			], Response::HTTP_BAD_REQUEST);
-		}
-	}
-
 	#[Route('/livraisons/{id}', name: 'api_annonces_livraisons_update', methods: ['PUT'])]
 	public function updateLivraison(int $id, Request $request): JsonResponse
 	{
@@ -984,6 +958,32 @@ class AnnoncesApiController extends AbstractController
 				'status' => 'error',
 				'message' => 'Error updating annonce de trajet: ' . $e->getMessage(),
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/{id}', name: 'api_annonces_update', methods: ['PUT'])]
+	public function update(int $id, Request $request): JsonResponse
+	{
+		$annonce = $this->annoncesRepository->find($id);
+		if (!$annonce) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Déterminer le type d'annonce et rediriger vers la bonne méthode
+		if ($annonce->getAnnonceLivraison()) {
+			return $this->updateLivraison($id, $request);
+		} elseif ($annonce->getAnnoncePrestataire()) {
+			return $this->updatePrestataire($id, $request);
+		} elseif ($annonce->getAnnonceTrajet()) {
+			return $this->updateTrajet($id, $request);
+		} else {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Type d\'annonce non reconnu',
+			], Response::HTTP_BAD_REQUEST);
 		}
 	}
 
