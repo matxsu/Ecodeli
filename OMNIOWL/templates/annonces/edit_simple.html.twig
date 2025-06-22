@@ -530,19 +530,40 @@ alert('❌ Erreur de connexion : ' + error.message);
 }
 });
 
+// Attendre que le DOM soit complètement chargé
+document.addEventListener('DOMContentLoaded', function () {
+console.log('✅ DEBUG: DOM chargé, attachement des event listeners...');
+
+// Attacher les event listeners pour les formulaires de modales
+attachModalEventListeners();
+});
+
+function attachModalEventListeners() {
+console.log('🔧 DEBUG: Attachement des event listeners...');
+
+// Test simple pour voir si nous arrivons ici
+console.log('🔧 DEBUG: Fonction attachModalEventListeners appelée');
+
 // Vérifier si le formulaire existe avant d'ajouter l'event listener
 const createLieuForm = document.getElementById('createLieuForm');
 if (! createLieuForm) {
 console.error('❌ DEBUG: Formulaire createLieuForm non trouvé !');
+return;
 } else {
 console.log('✅ DEBUG: Formulaire createLieuForm trouvé, ajout de l\'event listener');
 }
 
 // Gestionnaire pour créer un nouveau lieu (avec protection contre les doublons)
 document.getElementById('createLieuForm').addEventListener('submit', async function (e) {
+console.log('🚨 DEBUG: EVENT LISTENER DÉCLENCHÉ !');
 console.log('🔍 DEBUG: Formulaire lieu soumis - début du traitement');
+
+// FORCER la prévention de la soumission
 e.preventDefault();
 e.stopPropagation();
+e.stopImmediatePropagation();
+
+console.log('✅ DEBUG: preventDefault() appelé');
 
 // Vérifier si un traitement est déjà en cours
 if (this.dataset.processing === 'true') {
@@ -743,282 +764,291 @@ lieuModal.style.display = 'none';
 if (event.target === colisModal) {
 colisModal.style.display = 'none';
 }
-}
+} // Fin de attachModalEventListeners
 </script>
 
-<!-- Modale pour créer un nouveau type de prestation -->
-<!-- Modale pour créer un nouveau type de prestation -->
-<!-- Modale pour créer un nouveau type de prestation -->
-	<div id="typeModal" class="modal"> <div class="modal-content">
-		<div class="modal-header">
-			<h3>🔧 Nouveau Type de Prestation</h3>
-			<span class="close" onclick="closeModal('typeModal')">&times;</span>
+		<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+		<div id="typeModal" class="modal"> <div class="modal-content">
+			<div class="modal-header">
+				<h3>🔧 Nouveau Type de Prestation</h3>
+				<span class="close" onclick="closeModal('typeModal')">&times;</span>
+			</div>
+			<form id="createTypeForm" method="post" action="javascript:void(0);">
+				<div class="form-group">
+					<label class="form-label required" for="type_nom">Nom du type</label>
+					<input type="text" id="type_nom" name="nom" class="form-input" placeholder="Ex: Plomberie" required>
+				</div>
+				<div class="form-group">
+					<label class="form-label required" for="type_description">Description</label>
+					<textarea id="type_description" name="description" class="form-textarea" placeholder="Décrivez ce type de prestation..." required></textarea>
+				</div>
+				<div class="modal-actions">
+					<button type="button" class="btn btn-secondary" onclick="closeModal('typeModal')">Annuler</button>
+					<button type="submit" class="btn btn-primary">✅ Créer le type</button>
+				</div>
+			</form>
 		</div>
-		<form id="createTypeForm">
-			<div class="form-group">
-				<label class="form-label required" for="type_nom">Nom du type</label>
-				<input type="text" id="type_nom" name="nom" class="form-input" placeholder="Ex: Plomberie" required>
-			</div>
-			<div class="form-group">
-				<label class="form-label required" for="type_description">Description</label>
-				<textarea id="type_description" name="description" class="form-textarea" placeholder="Décrivez ce type de prestation..." required></textarea>
-			</div>
-			<div class="modal-actions">
-				<button type="button" class="btn btn-secondary" onclick="closeModal('typeModal')">Annuler</button>
-				<button type="submit" class="btn btn-primary">✅ Créer le type</button>
-			</div>
-		</form>
 	</div>
-</div>
 
-<!-- Modale pour créer un nouveau lieu -->
-<div id="lieuModal" class="modal">
-	<div class="modal-content">
-		<div class="modal-header">
-			<h3>📍 Nouveau Lieu</h3>
-			<span class="close" onclick="closeModal('lieuModal')">&times;</span>
+	<!-- Modale pour créer un nouveau lieu -->
+	<div id="lieuModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3>📍 Nouveau Lieu</h3>
+				<span class="close" onclick="closeModal('lieuModal')">&times;</span>
+			</div>
+			<form id="createLieuForm" method="post" action="javascript:void(0);">
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="lieu_pays">Pays</label>
+						<input type="text" id="lieu_pays" name="pays" class="form-input" value="France" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label required" for="lieu_region">Région</label>
+						<input type="text" id="lieu_region" name="region" class="form-input" placeholder="Ex: Île-de-France" required>
+					</div>
+				</div>
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="lieu_ville">Ville</label>
+						<input type="text" id="lieu_ville" name="ville" class="form-input" placeholder="Ex: Paris" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label required" for="lieu_code_postal">Code postal</label>
+						<input type="text" id="lieu_code_postal" name="code_postal" class="form-input" placeholder="75001" pattern="[0-9]{5}" required>
+					</div>
+				</div>
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="lieu_nom_rue">Nom de la rue</label>
+						<input type="text" id="lieu_nom_rue" name="nom_rue" class="form-input" placeholder="Ex: Rue de Rivoli" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label required" for="lieu_num_rue">Numéro</label>
+						<input type="number" id="lieu_num_rue" name="num_rue" class="form-input" placeholder="123" min="1" required>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="form-label" for="lieu_description">Description (optionnel)</label>
+					<textarea id="lieu_description" name="description" class="form-textarea" placeholder="Informations complémentaires..."></textarea>
+				</div>
+				<div class="modal-actions">
+					<button type="button" class="btn btn-secondary" onclick="closeModal('lieuModal')">Annuler</button>
+					<button type="submit" class="btn btn-primary">✅ Créer le lieu</button>
+				</div>
+			</form>
 		</div>
-		<form id="createLieuForm">
-			<div class="grid-2">
-				<div class="form-group">
-					<label class="form-label required" for="lieu_pays">Pays</label>
-					<input type="text" id="lieu_pays" name="pays" class="form-input" value="France" required>
-				</div>
-				<div class="form-group">
-					<label class="form-label required" for="lieu_region">Région</label>
-					<input type="text" id="lieu_region" name="region" class="form-input" placeholder="Ex: Île-de-France" required>
-				</div>
-			</div>
-			<div class="grid-2">
-				<div class="form-group">
-					<label class="form-label required" for="lieu_ville">Ville</label>
-					<input type="text" id="lieu_ville" name="ville" class="form-input" placeholder="Ex: Paris" required>
-				</div>
-				<div class="form-group">
-					<label class="form-label required" for="lieu_code_postal">Code postal</label>
-					<input type="text" id="lieu_code_postal" name="code_postal" class="form-input" placeholder="75001" pattern="[0-9]{5}" required>
-				</div>
-			</div>
-			<div class="grid-2">
-				<div class="form-group">
-					<label class="form-label required" for="lieu_nom_rue">Nom de la rue</label>
-					<input type="text" id="lieu_nom_rue" name="nom_rue" class="form-input" placeholder="Ex: Rue de Rivoli" required>
-				</div>
-				<div class="form-group">
-					<label class="form-label required" for="lieu_num_rue">Numéro</label>
-					<input type="number" id="lieu_num_rue" name="num_rue" class="form-input" placeholder="123" min="1" required>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="lieu_description">Description (optionnel)</label>
-				<textarea id="lieu_description" name="description" class="form-textarea" placeholder="Informations complémentaires..."></textarea>
-			</div>
-			<div class="modal-actions">
-				<button type="button" class="btn btn-secondary" onclick="closeModal('lieuModal')">Annuler</button>
-				<button type="submit" class="btn btn-primary">✅ Créer le lieu</button>
-			</div>
-		</form>
 	</div>
-</div>
 
-<!-- Modale pour créer un nouveau colis -->
-<div id="colisModal" class="modal">
-	<div class="modal-content">
-		<div class="modal-header">
-			<h3>📦 Nouveau Colis</h3>
-			<span class="close" onclick="closeModal('colisModal')">&times;</span>
+	<!-- Modale pour créer un nouveau colis -->
+	<div id="colisModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3>📦 Nouveau Colis</h3>
+				<span class="close" onclick="closeModal('colisModal')">&times;</span>
+			</div>
+			<form id="createColisForm" method="post" action="javascript:void(0);">
+				<div class="form-group">
+					<label class="form-label required" for="colis_nom">Nom du colis</label>
+					<input type="text" id="colis_nom" name="nom" class="form-input" placeholder="Ex: Ordinateur portable" required>
+				</div>
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="colis_longueur">Longueur (cm)</label>
+						<input type="number" id="colis_longueur" name="longueur" class="form-input" placeholder="50" min="1" step="0.1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label required" for="colis_largeur">Largeur (cm)</label>
+						<input type="number" id="colis_largeur" name="largeur" class="form-input" placeholder="30" min="1" step="0.1" required>
+					</div>
+				</div>
+				<div class="grid-2">
+					<div class="form-group">
+						<label class="form-label required" for="colis_hauteur">Hauteur (cm)</label>
+						<input type="number" id="colis_hauteur" name="hauteur" class="form-input" placeholder="20" min="1" step="0.1" required>
+					</div>
+					<div class="form-group">
+						<label class="form-label required" for="colis_poids">Poids (kg)</label>
+						<input type="number" id="colis_poids" name="poids" class="form-input" placeholder="2.5" min="0.1" step="0.1" required>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="form-label" for="colis_infos">Informations complémentaires</label>
+					<textarea id="colis_infos" name="infos" class="form-textarea" placeholder="Précisions sur le colis..."></textarea>
+				</div>
+				<div class="form-group">
+					<div class="checkbox-group">
+						<input type="checkbox" id="colis_fragile" name="fragile" class="form-checkbox">
+						<label for="colis_fragile" class="form-label">Colis fragile</label>
+					</div>
+				</div>
+				<div class="modal-actions">
+					<button type="button" class="btn btn-secondary" onclick="closeModal('colisModal')">Annuler</button>
+					<button type="submit" class="btn btn-primary">✅ Créer le colis</button>
+				</div>
+			</form>
 		</div>
-		<form id="createColisForm">
-			<div class="form-group">
-				<label class="form-label required" for="colis_nom">Nom du colis</label>
-				<input type="text" id="colis_nom" name="nom" class="form-input" placeholder="Ex: Ordinateur portable" required>
-			</div>
-			<div class="grid-2">
-				<div class="form-group">
-					<label class="form-label required" for="colis_longueur">Longueur (cm)</label>
-					<input type="number" id="colis_longueur" name="longueur" class="form-input" placeholder="50" min="1" step="0.1" required>
-				</div>
-				<div class="form-group">
-					<label class="form-label required" for="colis_largeur">Largeur (cm)</label>
-					<input type="number" id="colis_largeur" name="largeur" class="form-input" placeholder="30" min="1" step="0.1" required>
-				</div>
-			</div>
-			<div class="grid-2">
-				<div class="form-group">
-					<label class="form-label required" for="colis_hauteur">Hauteur (cm)</label>
-					<input type="number" id="colis_hauteur" name="hauteur" class="form-input" placeholder="20" min="1" step="0.1" required>
-				</div>
-				<div class="form-group">
-					<label class="form-label required" for="colis_poids">Poids (kg)</label>
-					<input type="number" id="colis_poids" name="poids" class="form-input" placeholder="2.5" min="0.1" step="0.1" required>
-				</div>
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_infos">Informations complémentaires</label>
-				<textarea id="colis_infos" name="infos" class="form-textarea" placeholder="Précisions sur le colis..."></textarea>
-			</div>
-			<div class="form-group">
-				<div class="checkbox-group">
-					<input type="checkbox" id="colis_fragile" name="fragile" class="form-checkbox">
-					<label for="colis_fragile" class="form-label">Colis fragile</label>
-				</div>
-			</div>
-			<div class="modal-actions">
-				<button type="button" class="btn btn-secondary" onclick="closeModal('colisModal')">Annuler</button>
-				<button type="submit" class="btn btn-primary">✅ Créer le colis</button>
-			</div>
-		</form>
 	</div>
-</div>
 
-<style>
-	/* Styles pour les modales */
-	.modal {
-		display: none;
-		position: fixed;
-		z-index: 1000;
-		left: 0;
-		top: 0;
-		width: 100%;
-		height: 100%;
-		overflow: auto;
-		background-color: rgba(0, 0, 0, 0.5);
-	}
-
-	.modal-content {
-		background-color: white;
-		margin: 5% auto;
-		padding: 0;
-		border-radius: 15px;
-		width: 90%;
-		max-width: 600px;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-		animation: modalSlideIn 0.3s ease;
-	}
-
-	@keyframes modalSlideIn {
-		from {
-			transform: translateY(-50px);
-			opacity: 0;
+	<style>
+		/* Styles pour les modales */
+		.modal {
+			display: none;
+			position: fixed;
+			z-index: 1000;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			overflow: auto;
+			background-color: rgba(0, 0, 0, 0.5);
 		}
-		to {
-			transform: translateY(0);
-			opacity: 1;
-		}
-	}
 
-	.modal-header {
-		padding: 20px 30px;
-		border-bottom: 1px solid #eee;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.modal-header h3 {
-		margin: 0;
-		color: var(--primary-color);
-	}
-
-	.close {
-		color: #aaa;
-		font-size: 28px;
-		font-weight: bold;
-		cursor: pointer;
-		line-height: 1;
-	}
-
-	.close:hover {
-		color: var(--error-color);
-	}
-
-	.modal-content form {
-		padding: 30px;
-	}
-
-	.modal-actions {
-		display: flex;
-		gap: 15px;
-		justify-content: flex-end;
-		margin-top: 30px;
-		padding-top: 20px;
-		border-top: 1px solid #eee;
-	}
-
-	/* Styles pour les checkboxes */
-	.checkbox-group {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-
-	.form-checkbox {
-		width: 18px;
-		height: 18px;
-		accent-color: var(--primary-color);
-	}
-
-	/* Amélioration responsive */
-	@media(max-width: 768px) {
 		.modal-content {
-			margin: 10% auto;
-			width: 95%;
+			background-color: white;
+			margin: 5% auto;
+			padding: 0;
+			border-radius: 15px;
+			width: 90%;
+			max-width: 600px;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+			animation: modalSlideIn 0.3s ease;
 		}
 
-		.modal-content form {
-			padding: 20px;
+		@keyframes modalSlideIn {
+			from {
+				transform: translateY(-50px);
+				opacity: 0;
+			}
+			to {
+				transform: translateY(0);
+				opacity: 1;
+			}
 		}
 
 		.modal-header {
-			padding: 15px 20px;
+			padding: 20px 30px;
+			border-bottom: 1px solid #eee;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.modal-header h3 {
+			margin: 0;
+			color: var(--primary-color);
+		}
+
+		.close {
+			color: #aaa;
+			font-size: 28px;
+			font-weight: bold;
+			cursor: pointer;
+			line-height: 1;
+		}
+
+		.close:hover {
+			color: var(--error-color);
+		}
+
+		.modal-content form {
+			padding: 30px;
 		}
 
 		.modal-actions {
-			flex-direction: column;
+			display: flex;
+			gap: 15px;
+			justify-content: flex-end;
+			margin-top: 30px;
+			padding-top: 20px;
+			border-top: 1px solid #eee;
 		}
-	}
 
-	/* Amélioration du style général */
-	.form-container {
-		max-width: 800px;
-		margin: 0 auto;
-		padding: 20px;
-	}
+		/* Styles pour les checkboxes */
+		.checkbox-group {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
 
-	.form-card {
-		background: white;
-		border-radius: 15px;
-		box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-		overflow: hidden;
-	}
+		.form-checkbox {
+			width: 18px;
+			height: 18px;
+			accent-color: var(--primary-color);
+		}
 
-	.card-header {
-		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-		color: white;
-		padding: 30px;
-		text-align: center;
-	}
+		/* Amélioration responsive */
+		@media(max-width: 768px) {
+			.modal-content {
+				margin: 10% auto;
+				width: 95%;
+			}
 
-	.card-body {
-		padding: 40px;
-	}
+			.modal-content form {
+				padding: 20px;
+			}
 
-	@media(max-width: 768px) {
+			.modal-header {
+				padding: 15px 20px;
+			}
+
+			.modal-actions {
+				flex-direction: column;
+			}
+		}
+
+		/* Amélioration du style général */
 		.form-container {
-			padding: 10px;
+			max-width: 800px;
+			margin: 0 auto;
+			padding: 20px;
 		}
 
-		.card-body {
-			padding: 20px;
+		.form-card {
+			background: white;
+			border-radius: 15px;
+			box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+			overflow: hidden;
 		}
 
 		.card-header {
-			padding: 20px;
+			background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+			color: white;
+			padding: 30px;
+			text-align: center;
 		}
 
-		.grid-2 {
-			grid-template-columns: 1fr;
-			gap: 15px;
+		.card-body {
+			padding: 40px;
 		}
-	}
-</style>{% endblock %}
+
+		@media(max-width: 768px) {
+			.form-container {
+				padding: 10px;
+			}
+
+			.card-body {
+				padding: 20px;
+			}
+
+			.card-header {
+				padding: 20px;
+			}
+
+			.grid-2 {
+				grid-template-columns: 1fr;
+				gap: 15px;
+			}
+		}
+	</style>
+{% endblock %}
