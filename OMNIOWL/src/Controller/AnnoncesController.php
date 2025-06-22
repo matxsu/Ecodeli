@@ -12,6 +12,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/annonces')]
 class AnnoncesController extends AbstractController
 {
+	public function __construct()
+	{
+		error_log("🎯 CONTRÔLEUR ANNONCES CHARGÉ");
+	}
 	// ✅ Plus de dépendances Doctrine dans les contrôleurs web
 	// Tout passe par l'API maintenant
 
@@ -390,13 +394,24 @@ class AnnoncesController extends AbstractController
 		return $this->updateAnnonce($id, $request, 'livraison');
 	}
 
-	#[Route('/{id}/update/prestation', name: 'annonces_update_prestation', methods: ['POST'])]
+	#[Route('/{id}/update/prestation', name: 'annonces_update_prestation', methods: ['GET', 'POST'])]
 	public function updatePrestation(int $id, Request $request): JsonResponse
 	{
 		error_log("🎯 ROUTE APPELÉE: updatePrestation avec ID = $id");
 		error_log("🎯 MÉTHODE HTTP: " . $request->getMethod());
 		error_log("🎯 CONTENT-TYPE: " . $request->headers->get('Content-Type'));
 		error_log("🎯 BODY: " . $request->getContent());
+		error_log("🎯 QUERY PARAMS: " . json_encode($request->query->all()));
+		error_log("🎯 POST PARAMS: " . json_encode($request->request->all()));
+
+		if ($request->getMethod() === 'GET') {
+			return $this->json([
+				'status' => 'info',
+				'message' => 'Route accessible en GET - ID: ' . $id,
+				'method' => $request->getMethod(),
+				'url' => $request->getUri()
+			]);
+		}
 
 		return $this->updateAnnonce($id, $request, 'prestation');
 	}

@@ -411,15 +411,34 @@ for (let [key, value] of formData.entries()) {
 data[key] = value;
 }
 
-// Debug temporaire
+// Debug temporaire - URL complète
+const targetUrl = `/annonces/${id}/update/${type}`;
+const fullUrl = window.location.origin + targetUrl;
 console.log('🔍 DEBUG JS: Formulaire soumis !');
 console.log('🔍 DEBUG JS: Données à envoyer =', data);
 console.log('🔍 DEBUG JS: Type =', type);
 console.log('🔍 DEBUG JS: ID =', id);
-console.log('🔍 DEBUG JS: URL cible =', `/annonces/${id}/update/${type}`);
+console.log('🔍 DEBUG JS: URL cible =', targetUrl);
+console.log('🔍 DEBUG JS: URL complète =', fullUrl);
+
+// Test de la route avant l'envoi
+console.log('🔍 DEBUG JS: Test de connectivité...');
+try {
+const testResponse = await fetch(targetUrl, {
+method: 'GET',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'same-origin'
+});
+console.log('🔍 DEBUG JS: Test GET status =', testResponse.status);
+console.log('🔍 DEBUG JS: Test GET URL =', testResponse.url);
+} catch (testError) {
+console.log('🔍 DEBUG JS: Test GET error =', testError.message);
+}
 
 // Envoyer la requête
-const response = await fetch(`/annonces/${id}/update/${type}`, {
+const response = await fetch(targetUrl, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',
