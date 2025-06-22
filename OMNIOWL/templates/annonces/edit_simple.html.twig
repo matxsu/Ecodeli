@@ -778,6 +778,8 @@ colisModal.style.display = 'none';
 	<!-- Modale pour créer un nouveau type de prestation -->
 	<!-- Modale pour créer un nouveau type de prestation -->
 	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
+	<!-- Modale pour créer un nouveau type de prestation -->
 		<div id="typeModal" class="modal"> <div class="modal-content">
 			<div class="modal-header">
 				<h3>🔧 Nouveau Type de Prestation</h3>
@@ -1051,4 +1053,228 @@ colisModal.style.display = 'none';
 			}
 		}
 	</style>
+
+	<script>
+		// Variables globales pour les modales
+let currentTargetSelect = null;
+
+// Fonctions globales pour les modales (accessibles depuis onclick)
+function openNewTypeModal() { // Trouver quel select de type est actuellement visible
+const typeSelect = document.getElementById('type_prestation');
+if (typeSelect) {
+currentTargetSelect = typeSelect.id;
+}
+document.getElementById('typeModal').style.display = 'block';
+}
+
+function openNewLieuModal(targetSelectId = null) {
+console.log('🔧 DEBUG: openNewLieuModal appelée avec targetSelectId:', targetSelectId);
+
+// Si un ID spécifique est fourni, l'utiliser
+if (targetSelectId) {
+currentTargetSelect = targetSelectId;
+} else { // Sinon, chercher le premier select de lieu visible
+const lieuSelects = document.querySelectorAll('#lieu_depart, #lieu_arrivee, #lieu_destination');
+console.log('🔍 DEBUG: Selects de lieux trouvés:', lieuSelects);
+if (lieuSelects.length > 0) {
+currentTargetSelect = lieuSelects[0].id;
+console.log('🔍 DEBUG: Target select défini sur:', currentTargetSelect);
+} else {
+console.log('❌ DEBUG: Aucun select de lieu trouvé');
+}
+}
+document.getElementById('lieuModal').style.display = 'block';
+}
+
+function openNewColisModal() {
+document.getElementById('colisModal').style.display = 'block';
+}
+
+function closeModal(modalId) {
+document.getElementById(modalId).style.display = 'none';
+}
+
+// Attendre que le DOM soit complètement chargé
+document.addEventListener('DOMContentLoaded', function () {
+console.log('✅ DEBUG: DOM chargé, attachement des event listeners...');
+
+// Attacher les event listeners pour les formulaires de modales
+attachModalEventListeners();
+});
+
+function attachModalEventListeners() {
+console.log('🔧 DEBUG: Attachement des event listeners...');
+
+// Test simple pour voir si nous arrivons ici
+console.log('🔧 DEBUG: Fonction attachModalEventListeners appelée');
+
+// Vérifier si le formulaire existe avant d'ajouter l'event listener
+const createLieuForm = document.getElementById('createLieuForm');
+if (! createLieuForm) {
+console.error('❌ DEBUG: Formulaire createLieuForm non trouvé !');
+return;
+} else {
+console.log('✅ DEBUG: Formulaire createLieuForm trouvé, ajout de l\'event listener');
+}
+
+// Gestionnaire pour créer un nouveau lieu (avec protection contre les doublons)
+createLieuForm.addEventListener('submit', async function (e) {
+console.log('🚨 DEBUG: EVENT LISTENER DÉCLENCHÉ !');
+console.log('🔍 DEBUG: Formulaire lieu soumis - début du traitement');
+
+// FORCER la prévention de la soumission
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+
+console.log('✅ DEBUG: preventDefault() appelé');
+
+// Vérifier si un traitement est déjà en cours
+if (this.dataset.processing === 'true') {
+console.log('⏳ DEBUG: Traitement déjà en cours, ignorer');
+return;
+}
+this.dataset.processing = 'true';
+
+// Supprimer l'ancien message de debug s'il existe
+const oldMessage = document.getElementById('debug-message');
+if (oldMessage) 
+oldMessage.remove();
+
+
+
+// Afficher un message persistant
+const messageDiv = document.createElement('div');
+messageDiv.id = 'debug-message';
+messageDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: yellow; padding: 10px; z-index: 9999; border: 2px solid red; max-width: 300px; word-wrap: break-word;';
+messageDiv.textContent = '🔍 DEBUG: Traitement en cours...';
+document.body.appendChild(messageDiv);
+
+// Supprimer le message après 10 secondes
+setTimeout(() => {
+if (messageDiv && messageDiv.parentNode) {
+messageDiv.remove();
+}
+}, 10000);
+
+try {
+const formData = new FormData(this);
+const data = {
+pays: formData.get('pays'),
+region: formData.get('region'),
+ville: formData.get('ville'),
+nom_rue: formData.get('nom_rue'),
+num_rue: formData.get('num_rue'),
+code_postal: formData.get('code_postal'),
+description: formData.get('description'),
+compte_submit_id: {{ current_user_id|json_encode|raw }}
+};
+
+console.log('🔍 DEBUG: Données à envoyer pour créer le lieu:', data);
+messageDiv.textContent = '🔍 DEBUG: Données préparées, envoi en cours...';
+
+const response = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'same-origin', // ✅ Inclure les cookies de session
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+console.log('🔍 DEBUG: Réponse de l\'API pour créer le lieu:', result);
+messageDiv.textContent = '🔍 DEBUG: Réponse reçue: ' + result.status;
+
+if (result.status === 'success') {
+console.log('✅ DEBUG: Lieu créé avec succès, ajout aux selects...');
+console.log('🔍 DEBUG: currentTargetSelect =', currentTargetSelect);
+
+// ✅ Ajouter le nouveau lieu à toutes les listes de sélection pertinentes
+// D'abord ajouter à la liste actuellement ciblée et la sélectionner
+const targetSelect = document.getElementById(currentTargetSelect);
+console.log('🔍 DEBUG: targetSelect trouvé =', targetSelect);
+if (targetSelect) {
+const targetOption = document.createElement('option');
+targetOption.value = result.data.id;
+targetOption.textContent = `${
+result.data.ville
+} - ${
+result.data.nom_rue
+} ${
+result.data.num_rue
+} (Votre lieu)`;
+targetOption.selected = true;
+targetSelect.appendChild(targetOption);
+console.log('✅ DEBUG: Option ajoutée au select ciblé');
+} else {
+console.log('❌ DEBUG: targetSelect non trouvé pour ID:', currentTargetSelect);
+}
+
+// Puis ajouter à toutes les autres listes de lieux sans les sélectionner
+const allLieuSelects = document.querySelectorAll('#lieu_depart, #lieu_arrivee, #lieu_destination');
+console.log('🔍 DEBUG: Tous les selects de lieux trouvés:', allLieuSelects);
+allLieuSelects.forEach(select => {
+console.log('🔍 DEBUG: Traitement du select:', select.id, 'vs currentTarget:', currentTargetSelect);
+if (select.id !== currentTargetSelect) {
+const option = document.createElement('option');
+option.value = result.data.id;
+option.textContent = `${
+result.data.ville
+} - ${
+result.data.nom_rue
+} ${
+result.data.num_rue
+} (Votre lieu)`;
+option.selected = false;
+select.appendChild(option);
+console.log('✅ DEBUG: Option ajoutée au select:', select.id);
+} else {
+console.log('⏭️ DEBUG: Select ignoré (déjà traité):', select.id);
+}
+});
+
+// Fermer la modale et réinitialiser le formulaire
+closeModal('lieuModal');
+this.reset();
+
+messageDiv.textContent = '✅ DEBUG: Lieu créé avec succès !';
+alert('✅ Lieu créé avec succès !');
+} else {
+messageDiv.textContent = '❌ DEBUG: Erreur - ' + result.message;
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+messageDiv.textContent = '❌ DEBUG: Erreur de connexion - ' + error.message;
+console.error('🔍 DEBUG: Erreur complète:', error);
+alert('❌ Erreur de connexion : ' + error.message);
+} finally { // Remettre le flag de traitement à false
+this.dataset.processing = 'false';
+console.log('🔍 DEBUG: Traitement terminé, flag remis à false');
+}
+});
+
+// Autres event listeners pour types et colis...
+// (à ajouter ici si nécessaire)
+
+// Fermer les modales en cliquant à l'extérieur
+window.onclick = function (event) {
+const typeModal = document.getElementById('typeModal');
+const lieuModal = document.getElementById('lieuModal');
+const colisModal = document.getElementById('colisModal');
+
+if (event.target === typeModal) {
+typeModal.style.display = 'none';
+}
+if (event.target === lieuModal) {
+lieuModal.style.display = 'none';
+}
+if (event.target === colisModal) {
+colisModal.style.display = 'none';
+}
+}
+}
+	</script>
+
 {% endblock %}
