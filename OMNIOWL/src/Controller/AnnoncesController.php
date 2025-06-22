@@ -525,13 +525,7 @@ class AnnoncesController extends AbstractController
 
 			$data = json_decode($response->getContent(), true);
 
-			// Debug temporaire
-			error_log("🔍 DEBUG ANNONCE UPDATE: JSON Data from request = " . json_encode($jsonData));
-			error_log("🔍 DEBUG ANNONCE UPDATE: Response = " . json_encode($data));
-			error_log("🔍 DEBUG ANNONCE UPDATE: Specialized ID = " . $specializedId);
-			error_log("🔍 DEBUG ANNONCE UPDATE: Method = " . $methodName);
-			error_log("🔍 DEBUG ANNONCE UPDATE: Update Data = " . json_encode($updateData));
-			error_log("🔍 DEBUG ANNONCE UPDATE: Response Status Code = " . $response->getStatusCode());
+
 
 			if ($data['status'] === 'success') {
 				return $this->json([

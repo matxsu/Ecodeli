@@ -427,7 +427,7 @@ messageArea.innerHTML = '<div class="alert alert-success">✅ Annonce modifiée 
 // Rediriger vers la page de l'annonce après un délai plus long pour debug
 setTimeout(() => {
 window.location.href = `/annonces/${id}`;
-}, 10000); // 10 secondes pour avoir le temps de voir les logs
+}, 2000); // 2 secondes
 } else {
 messageArea.innerHTML = `<div class="alert alert-error">❌ Erreur : ${
 result.message
