@@ -393,6 +393,11 @@ class AnnoncesController extends AbstractController
 	#[Route('/{id}/update/prestation', name: 'annonces_update_prestation', methods: ['POST'])]
 	public function updatePrestation(int $id, Request $request): JsonResponse
 	{
+		error_log("🎯 ROUTE APPELÉE: updatePrestation avec ID = $id");
+		error_log("🎯 MÉTHODE HTTP: " . $request->getMethod());
+		error_log("🎯 CONTENT-TYPE: " . $request->headers->get('Content-Type'));
+		error_log("🎯 BODY: " . $request->getContent());
+
 		return $this->updateAnnonce($id, $request, 'prestation');
 	}
 
