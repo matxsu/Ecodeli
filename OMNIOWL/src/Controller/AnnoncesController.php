@@ -471,14 +471,23 @@ class AnnoncesController extends AbstractController
 					'message' => 'Vous ne pouvez modifier que vos propres annonces'
 				], Response::HTTP_FORBIDDEN);
 			}
+			// Parser les données JSON du body de la requête
+			$jsonData = json_decode($request->getContent(), true);
+			if (!$jsonData) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Données JSON invalides'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
 			// Préparer les données de mise à jour selon le type
 			$updateData = [
-				'titre' => $request->request->get('titre'),
-				'description' => $request->request->get('description'),
-				'prix' => floatval($request->request->get('prix')),
-				'date_heure_debut' => $request->request->get('date_debut'),
-				'date_heure_fin' => $request->request->get('date_fin'),
-				'lieu_depart_id' => intval($request->request->get('lieu_depart')),
+				'titre' => $jsonData['titre'] ?? null,
+				'description' => $jsonData['description'] ?? null,
+				'prix' => isset($jsonData['prix']) ? floatval($jsonData['prix']) : null,
+				'date_heure_debut' => $jsonData['date_debut'] ?? null,
+				'date_heure_fin' => $jsonData['date_fin'] ?? null,
+				'lieu_depart_id' => isset($jsonData['lieu_depart']) ? intval($jsonData['lieu_depart']) : null,
 			];
 
 			// ✅ Déterminer l'ID spécialisé à utiliser pour la modification
@@ -492,24 +501,31 @@ class AnnoncesController extends AbstractController
 
 			// Ajouter les champs spécifiques selon le type
 			if ($type === 'livraison') {
-				$updateData['lieu_arrivee_id'] = intval($request->request->get('lieu_arrivee'));
-				$updateData['colis_id'] = intval($request->request->get('colis'));
+				$updateData['lieu_arrivee_id'] = isset($jsonData['lieu_arrivee']) ? intval($jsonData['lieu_arrivee']) : null;
+				$updateData['colis_id'] = isset($jsonData['colis']) ? intval($jsonData['colis']) : null;
 				$methodName = 'updateLivraison';
 			} elseif ($type === 'prestation') {
-				$updateData['type_prestation_id'] = intval($request->request->get('type_prestation'));
+				$updateData['type_prestation_id'] = isset($jsonData['type_prestation']) ? intval($jsonData['type_prestation']) : null;
 				$methodName = 'updatePrestataire';
 			} elseif ($type === 'trajet') {
-				$updateData['lieu_destination_id'] = intval($request->request->get('lieu_destination'));
-				$updateData['nombre_passager'] = intval($request->request->get('nb_places'));
+				$updateData['lieu_destination_id'] = isset($jsonData['lieu_destination']) ? intval($jsonData['lieu_destination']) : null;
+				$updateData['nombre_passager'] = isset($jsonData['nb_places']) ? intval($jsonData['nb_places']) : null;
 				$methodName = 'updateTrajet';
 			}
 
 			// ✅ Utiliser l'ID spécialisé pour la modification
-			$updateRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$updateRequest = new Request([], [], [], [], [], ['REQUEST_METHOD' => 'PUT'], json_encode($updateData));
 			$updateRequest->headers->set('Content-Type', 'application/json');
+			$updateRequest->setMethod('PUT');
 			$response = $this->forward("App\Controller\Api\AnnoncesApiController::{$methodName}", ['id' => $specializedId], [], $updateRequest);
 
 			$data = json_decode($response->getContent(), true);
+
+			// Debug temporaire
+			error_log("🔍 DEBUG ANNONCE UPDATE: Response = " . json_encode($data));
+			error_log("🔍 DEBUG ANNONCE UPDATE: Specialized ID = " . $specializedId);
+			error_log("🔍 DEBUG ANNONCE UPDATE: Method = " . $methodName);
+			error_log("🔍 DEBUG ANNONCE UPDATE: Update Data = " . json_encode($updateData));
 
 			if ($data['status'] === 'success') {
 				return $this->json([
