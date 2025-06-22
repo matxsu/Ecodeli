@@ -530,10 +530,49 @@ alert('❌ Erreur de connexion : ' + error.message);
 }
 });
 
-// Gestionnaire pour créer un nouveau lieu
-document.getElementById('createLieuForm').addEventListener('submit', async function (e) {
-e.preventDefault();
+// Vérifier si le formulaire existe avant d'ajouter l'event listener
+const createLieuForm = document.getElementById('createLieuForm');
+if (! createLieuForm) {
+console.error('❌ DEBUG: Formulaire createLieuForm non trouvé !');
+} else {
+console.log('✅ DEBUG: Formulaire createLieuForm trouvé, ajout de l\'event listener');
+}
 
+// Gestionnaire pour créer un nouveau lieu (avec protection contre les doublons)
+document.getElementById('createLieuForm').addEventListener('submit', async function (e) {
+console.log('🔍 DEBUG: Formulaire lieu soumis - début du traitement');
+e.preventDefault();
+e.stopPropagation();
+
+// Vérifier si un traitement est déjà en cours
+if (this.dataset.processing === 'true') {
+console.log('⏳ DEBUG: Traitement déjà en cours, ignorer');
+return;
+}
+this.dataset.processing = 'true';
+
+// Supprimer l'ancien message de debug s'il existe
+const oldMessage = document.getElementById('debug-message');
+if (oldMessage) 
+oldMessage.remove();
+
+
+
+// Afficher un message persistant
+const messageDiv = document.createElement('div');
+messageDiv.id = 'debug-message';
+messageDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: yellow; padding: 10px; z-index: 9999; border: 2px solid red; max-width: 300px; word-wrap: break-word;';
+messageDiv.textContent = '🔍 DEBUG: Traitement en cours...';
+document.body.appendChild(messageDiv);
+
+// Supprimer le message après 10 secondes
+setTimeout(() => {
+if (messageDiv && messageDiv.parentNode) {
+messageDiv.remove();
+}
+}, 10000);
+
+try {
 const formData = new FormData(this);
 const data = {
 pays: formData.get('pays'),
@@ -547,8 +586,8 @@ compte_submit_id: {{ current_user_id|json_encode|raw }}
 };
 
 console.log('🔍 DEBUG: Données à envoyer pour créer le lieu:', data);
+messageDiv.textContent = '🔍 DEBUG: Données préparées, envoi en cours...';
 
-try {
 const response = await fetch('/api/lieux', {
 method: 'POST',
 headers: {
@@ -561,6 +600,7 @@ body: JSON.stringify(data)
 
 const result = await response.json();
 console.log('🔍 DEBUG: Réponse de l\'API pour créer le lieu:', result);
+messageDiv.textContent = '🔍 DEBUG: Réponse reçue: ' + result.status;
 
 if (result.status === 'success') {
 console.log('✅ DEBUG: Lieu créé avec succès, ajout aux selects...');
@@ -614,12 +654,19 @@ console.log('⏭️ DEBUG: Select ignoré (déjà traité):', select.id);
 closeModal('lieuModal');
 this.reset();
 
+messageDiv.textContent = '✅ DEBUG: Lieu créé avec succès !';
 alert('✅ Lieu créé avec succès !');
 } else {
+messageDiv.textContent = '❌ DEBUG: Erreur - ' + result.message;
 alert('❌ Erreur : ' + result.message);
 }
 } catch (error) {
+messageDiv.textContent = '❌ DEBUG: Erreur de connexion - ' + error.message;
+console.error('🔍 DEBUG: Erreur complète:', error);
 alert('❌ Erreur de connexion : ' + error.message);
+} finally { // Remettre le flag de traitement à false
+this.dataset.processing = 'false';
+console.log('🔍 DEBUG: Traitement terminé, flag remis à false');
 }
 });
 
@@ -700,8 +747,9 @@ colisModal.style.display = 'none';
 </script>
 
 <!-- Modale pour créer un nouveau type de prestation -->
-<div id="typeModal" class="modal">
-	<div class="modal-content">
+<!-- Modale pour créer un nouveau type de prestation -->
+<!-- Modale pour créer un nouveau type de prestation -->
+	<div id="typeModal" class="modal"> <div class="modal-content">
 		<div class="modal-header">
 			<h3>🔧 Nouveau Type de Prestation</h3>
 			<span class="close" onclick="closeModal('typeModal')">&times;</span>
