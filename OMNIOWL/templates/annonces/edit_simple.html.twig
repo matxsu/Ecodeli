@@ -376,7 +376,19 @@
 </div>
 
 <script>
-	document.getElementById('edit-form').addEventListener('submit', async function (e) {
+	console.log('🔧 SCRIPT CHARGÉ : Le JavaScript est exécuté');
+
+// Vérifier si le formulaire existe
+const form = document.getElementById('edit-form');
+console.log('🔧 FORMULAIRE TROUVÉ :', form);
+
+if (! form) {
+console.error('❌ ERREUR : Formulaire edit-form non trouvé !');
+} else {
+console.log('✅ Formulaire trouvé, ajout de l\'event listener...');
+}
+
+document.getElementById('edit-form').addEventListener('submit', async function (e) {
 e.preventDefault();
 e.stopPropagation();
 e.stopImmediatePropagation();
