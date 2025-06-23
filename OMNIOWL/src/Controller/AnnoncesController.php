@@ -95,7 +95,62 @@ class AnnoncesController extends AbstractController
 			return $this->redirectToRoute('login_page');
 		}
 
-		return $this->render('annonces/create.html.twig');
+		$userId = $session->get('user_id');
+
+		try {
+			// Récupérer les données nécessaires pour le formulaire
+			$lieuxRequest = new Request();
+			$lieuxRequest->query->set('user_id', $userId);
+			$lieuxRequest->query->set('limit', 100);
+			$lieuxResponse = $this->forward('App\Controller\Api\LieuxApiController::index', [], $lieuxRequest->query->all());
+			$lieuxData = json_decode($lieuxResponse->getContent(), true);
+
+			$colisRequest = new Request();
+			$colisRequest->query->set('user_id', $userId);
+			$colisRequest->query->set('limit', 100);
+			$colisResponse = $this->forward('App\Controller\Api\ColisPersonalApiController::list', [], $colisRequest->query->all());
+			$colisData = json_decode($colisResponse->getContent(), true);
+
+			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
+			$typesData = json_decode($typesResponse->getContent(), true);
+
+			// Transformer les données pour qu'elles correspondent au format attendu par le template
+			$lieux = array_map(function ($lieu) {
+				return [
+					'id' => $lieu['id'],
+					'ville' => $lieu['ville'],
+					'nomRue' => $lieu['nom_rue'],
+					'numRue' => $lieu['num_rue'],
+					'codePostal' => $lieu['code_postal'],
+					'compteSubmit' => ['id' => $lieu['compte_submit_id']]
+				];
+			}, $lieuxData['data'] ?? []);
+
+			$colis = array_map(function ($col) {
+				return [
+					'id' => $col['id'],
+					'nom' => $col['nom'],
+					'poids' => $col['poids'],
+					'fragile' => $col['fragile'],
+					'compteSubmit' => ['id' => $col['compte_submit_id']]
+				];
+			}, $colisData['data'] ?? []);
+
+			return $this->render('annonces/create.html.twig', [
+				'lieux' => $lieux,
+				'colis' => $colis,
+				'types_prestation' => $typesData['data'] ?? [],
+				'user' => ['id' => $userId],
+			]);
+		} catch (\Exception $e) {
+			$this->addFlash('error', 'Erreur lors du chargement des données : ' . $e->getMessage());
+			return $this->render('annonces/create.html.twig', [
+				'lieux' => [],
+				'colis' => [],
+				'types_prestation' => [],
+				'user' => ['id' => $userId],
+			]);
+		}
 	}
 
 	// ==========================================
