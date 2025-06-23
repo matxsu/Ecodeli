@@ -576,7 +576,6 @@
 						<th>ID</th>
 						<th>Nom</th>
 						<th>Description</th>
-						<th>Date création</th>
 						<th>Actions</th>
 					</tr>
 				</thead>
@@ -592,7 +591,6 @@
 									{{ type.description }}
 								{% endif %}
 							</td>
-							<td>{{ type.timestamp_upload|date('d/m/Y H:i') }}</td>
 							<td>
 								<div class="action-buttons">
 									<button class="btn btn-warning btn-sm" onclick="editType({{ type.id }}, '{{ type.nom|e('js') }}', '{{ type.description|e('js') }}')">
