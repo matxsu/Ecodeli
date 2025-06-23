@@ -153,9 +153,16 @@ class TypesPrestationApiController extends AbstractController
 			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
 		}
 
-		// Récupérer les données depuis le formulaire
-		$nom = $request->request->get('nom');
-		$description = $request->request->get('description');
+		// Récupérer les données depuis JSON ou formulaire
+		$data = json_decode($request->getContent(), true);
+		if (!$data) {
+			// Fallback vers les données de formulaire
+			$nom = $request->request->get('nom');
+			$description = $request->request->get('description');
+		} else {
+			$nom = $data['nom'] ?? null;
+			$description = $data['description'] ?? null;
+		}
 
 		// Validation
 		if (empty($nom) || empty($description)) {
@@ -231,9 +238,24 @@ class TypesPrestationApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Récupérer les données depuis le formulaire
-		$nom = $request->request->get('nom');
-		$description = $request->request->get('description');
+		// Vérifier que l'utilisateur est propriétaire du type
+		if ($type->getCompteSubmit()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous n\'êtes pas autorisé à modifier ce type de prestation'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Récupérer les données depuis JSON ou formulaire
+		$data = json_decode($request->getContent(), true);
+		if (!$data) {
+			// Fallback vers les données de formulaire
+			$nom = $request->request->get('nom');
+			$description = $request->request->get('description');
+		} else {
+			$nom = $data['nom'] ?? null;
+			$description = $data['description'] ?? null;
+		}
 
 		// Validation
 		if (empty($nom) || empty($description)) {

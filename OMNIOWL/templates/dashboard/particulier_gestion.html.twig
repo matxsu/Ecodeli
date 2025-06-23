@@ -897,7 +897,39 @@ const formData = new FormData(this);
 const data = Object.fromEntries(formData.entries());
 data.compte_submit_id = {{ user.id }};
 
-try {
+try { // Vérifier les dépendances avant modification
+if (currentEditType === 'edit') {
+const dependencyResponse = await fetch (`/api/dependencies/lieu/${currentEditId}`);
+const dependencyResult = await dependencyResponse.json();
+
+if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
+const annoncesText = [
+... dependencyResult.data.annonces_depart.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Lieu de départ`),
+... dependencyResult.data.annonces_arrivee.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Lieu d'arrivée`),
+... dependencyResult.data.annonces_destination.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Lieu de destination`)
+].join('\n');
+
+const confirmed = confirm (`⚠️ ATTENTION!\n\n${
+dependencyResult.data.warning_message
+}\n\n` + `Annonces impactées:\n${annoncesText}\n\nVoulez-vous vraiment continuer?`);
+if (! confirmed) {
+return;
+}
+}
+}
+
 const url = currentEditType === 'edit' ? `/api/lieux/${currentEditId}` : '/api/lieux';
 const method = currentEditType === 'edit' ? 'PUT' : 'POST';
 
@@ -940,16 +972,37 @@ const data = Object.fromEntries(formData.entries());
 data.compte_submit_id = {{ user.id }};
 data.fragile = document.getElementById('colis_fragile').checked;
 
-try {
-const url = currentEditType === 'edit' ? `/api/colis/${currentEditId}` : '/api/colis';
+try { // Vérifier les dépendances avant modification
+if (currentEditType === 'edit') {
+const dependencyResponse = await fetch (`/api/dependencies/colis/${currentEditId}`);
+const dependencyResult = await dependencyResponse.json();
+
+if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
+const confirmed = confirm (`⚠️ ATTENTION!\n\n${
+dependencyResult.data.warning_message
+}\n\n` + `Annonces impactées:\n` + dependencyResult.data.annonces_livraison.map(a => `• ${
+a.titre
+} (${
+a.statut
+})`).join('\n') + `\n\nVoulez-vous vraiment continuer?`);
+if (! confirmed) {
+return;
+}
+}
+}
+
+const url = currentEditType === 'edit' ? `/api/colis-personal/${currentEditId}` : '/api/colis-personal';
 const method = currentEditType === 'edit' ? 'PUT' : 'POST';
+
+// Convertir en FormData pour l'API colis-personal
+const formData = new FormData();
+for (const [key, value] of Object.entries(data)) {
+formData.append(key, value);
+}
 
 const response = await fetch(url, {
 method: method,
-headers: {
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(data)
+body: formData
 });
 
 const result = await response.json();
@@ -981,7 +1034,25 @@ submitBtn.disabled = true;
 const formData = new FormData(this);
 const data = Object.fromEntries(formData.entries());
 
-try {
+try { // Vérifier les dépendances avant modification
+if (currentEditType === 'edit') {
+const dependencyResponse = await fetch (`/api/dependencies/type-prestation/${currentEditId}`);
+const dependencyResult = await dependencyResponse.json();
+
+if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
+const confirmed = confirm (`⚠️ ATTENTION!\n\n${
+dependencyResult.data.warning_message
+}\n\n` + `Annonces impactées:\n` + dependencyResult.data.annonces_prestation.map(a => `• ${
+a.titre
+} (${
+a.statut
+})`).join('\n') + `\n\nVoulez-vous vraiment continuer?`);
+if (! confirmed) {
+return;
+}
+}
+}
+
 const url = currentEditType === 'edit' ? `/api/types-prestation/${currentEditId}` : '/api/types-prestation';
 const method = currentEditType === 'edit' ? 'PUT' : 'POST';
 
@@ -1015,13 +1086,40 @@ submitBtn.disabled = false;
 // ==========================================
 
 async function deleteLieu(id, ville) {
+try { // Vérifier les dépendances avant suppression
+const dependencyResponse = await fetch (`/api/dependencies/lieu/${id}`);
+const dependencyResult = await dependencyResponse.json();
+
+if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
+const annoncesText = [
+... dependencyResult.data.annonces_depart.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Lieu de départ`),
+... dependencyResult.data.annonces_arrivee.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Lieu d'arrivée`),
+... dependencyResult.data.annonces_destination.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Lieu de destination`)
+].join('\n');
+
+alert (`❌ SUPPRESSION IMPOSSIBLE!\n\n${
+dependencyResult.data.warning_message
+}\n\n` + `Annonces utilisant ce lieu:\n${annoncesText}\n\n` + `Vous devez d'abord supprimer ou modifier ces annonces.`);
+return;
+}
+
 if (!confirm (`Êtes-vous sûr de vouloir supprimer le lieu "${ville}" ?`)) {
 return;
 }
 
-try {
 const response = await fetch (`/api/lieux/${id}`, {method: 'DELETE'});
-
 const result = await response.json();
 
 if (result.status === 'success') {
@@ -1036,13 +1134,28 @@ alert('Erreur lors de la suppression : ' + error.message);
 }
 
 async function deleteColis(id, nom) {
+try { // Vérifier les dépendances avant suppression
+const dependencyResponse = await fetch (`/api/dependencies/colis/${id}`);
+const dependencyResult = await dependencyResponse.json();
+
+if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
+const annoncesText = dependencyResult.data.annonces_livraison.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Livraison`).join('\n');
+
+alert (`❌ SUPPRESSION IMPOSSIBLE!\n\n${
+dependencyResult.data.warning_message
+}\n\n` + `Annonces utilisant ce colis:\n${annoncesText}\n\n` + `Vous devez d'abord supprimer ou modifier ces annonces.`);
+return;
+}
+
 if (!confirm (`Êtes-vous sûr de vouloir supprimer le colis "${nom}" ?`)) {
 return;
 }
 
-try {
-const response = await fetch (`/api/colis/${id}`, {method: 'DELETE'});
-
+const response = await fetch (`/api/colis-personal/${id}`, {method: 'DELETE'});
 const result = await response.json();
 
 if (result.status === 'success') {
@@ -1057,13 +1170,28 @@ alert('Erreur lors de la suppression : ' + error.message);
 }
 
 async function deleteType(id, nom) {
+try { // Vérifier les dépendances avant suppression
+const dependencyResponse = await fetch (`/api/dependencies/type-prestation/${id}`);
+const dependencyResult = await dependencyResponse.json();
+
+if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
+const annoncesText = dependencyResult.data.annonces_prestation.map(a => `• ${
+a.titre
+} (${
+a.statut
+}) - Prestation`).join('\n');
+
+alert (`❌ SUPPRESSION IMPOSSIBLE!\n\n${
+dependencyResult.data.warning_message
+}\n\n` + `Annonces utilisant ce type:\n${annoncesText}\n\n` + `Vous devez d'abord supprimer ou modifier ces annonces.`);
+return;
+}
+
 if (!confirm (`Êtes-vous sûr de vouloir supprimer le type "${nom}" ?`)) {
 return;
 }
 
-try {
 const response = await fetch (`/api/types-prestation/${id}`, {method: 'DELETE'});
-
 const result = await response.json();
 
 if (result.status === 'success') {
@@ -1085,11 +1213,17 @@ if (e.target.classList.contains('modal')) {
 if (e.target.id === 'lieuModal') 
 closeLieuModal();
 
+
+
 if (e.target.id === 'colisModal') 
 closeColisModal();
 
+
+
 if (e.target.id === 'typeModal') 
 closeTypeModal();
+
+
 
 }
 });
