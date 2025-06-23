@@ -39,10 +39,58 @@ class UserApiController extends AbstractController
 	{
 		$users = $this->compteRepository->findAll();
 
+		// Formater les données pour l'administration
+		$usersData = [];
+		foreach ($users as $user) {
+			$userData = [
+				'id' => $user->getId(),
+				'email' => $user->getEmail(),
+				'nom' => $user->getNom(),
+				'prenom' => $user->getPrenom(),
+				'date_creation' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
+			];
+
+			// Ajouter les informations de rôles si elles existent
+			if ($user->getParticulier()) {
+				$userData['particulier'] = [
+					'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
+					'code_postal' => $user->getParticulier()->getCodePostal()
+				];
+			}
+
+			if ($user->getLivreur()) {
+				$userData['livreur'] = [
+					'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
+					'numero_permis' => $user->getLivreur()->getNumeroPermis()
+				];
+			}
+
+			if ($user->getPrestataire()) {
+				$userData['prestataire'] = [
+					'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
+				];
+			}
+
+			if ($user->getCommercant()) {
+				$userData['commercant'] = [
+					'nom_societe' => $user->getCommercant()->getNomSociete(),
+					'siren' => $user->getCommercant()->getSIREN()
+				];
+			}
+
+			if ($user->getAdmin()) {
+				$userData['admin'] = [
+					'niveau_acces' => 'administrateur'
+				];
+			}
+
+			$usersData[] = $userData;
+		}
+
 		return $this->json([
 			'status' => 'success',
-			'data' => $users,
-		], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			'data' => $usersData,
+		], Response::HTTP_OK);
 	}
 
 	#[Route('/{id}', name: 'api_users_show', methods: ['GET'])]

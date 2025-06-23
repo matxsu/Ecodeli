@@ -321,7 +321,7 @@ class DashboardController extends AbstractController
 		}
 
 		// Récupérer les statistiques administrateur via APIs
-		$usersResponse = $this->forward('App\Controller\Api\UserApiController::list');
+		$usersResponse = $this->forward('App\Controller\Api\UserApiController::index');
 		$usersData = json_decode($usersResponse->getContent(), true);
 		$users = $usersData && isset($usersData['status']) && $usersData['status'] === 'success' ? $usersData['data'] : [];
 
@@ -373,7 +373,7 @@ class DashboardController extends AbstractController
 		$user = $userData['data'];
 
 		// Récupérer tous les utilisateurs
-		$usersResponse = $this->forward('App\Controller\Api\UserApiController::list');
+		$usersResponse = $this->forward('App\Controller\Api\UserApiController::index');
 		$usersData = json_decode($usersResponse->getContent(), true);
 		$users = $usersData && isset($usersData['status']) && $usersData['status'] === 'success' ? $usersData['data'] : [];
 
@@ -435,7 +435,8 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$userData = json_decode($userResponse->getContent(), true);
 
-		if ($userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+		// Vérification de sécurité pour éviter l'erreur null
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
 			return $this->json(['status' => 'error', 'message' => 'Accès refusé'], Response::HTTP_FORBIDDEN);
 		}
 

@@ -670,6 +670,12 @@ function filterUsers() {
 const searchTerm = document.getElementById('userSearch').value.toLowerCase();
 const roleFilter = document.getElementById('roleFilter').value;
 const table = document.getElementById('usersTable');
+
+// Vérification de sécurité - si le tableau n'existe pas, arrêter
+if (! table) {
+return;
+}
+
 const rows = table.getElementsByTagName('tr');
 
 for (let i = 1; i < rows.length; i++) {
