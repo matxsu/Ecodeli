@@ -313,10 +313,159 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
+		// Récupérer les statistiques administrateur via APIs
+		$usersResponse = $this->forward('App\Controller\Api\UserApiController::list');
+		$usersData = json_decode($usersResponse->getContent(), true);
+		$users = $usersData['status'] === 'success' ? $usersData['data'] : [];
+
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
+		$typesData = json_decode($typesResponse->getContent(), true);
+		$types = $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		// Calculer les statistiques
+		$stats = [
+			'total_users' => count($users),
+			'particuliers' => count(array_filter($users, fn($u) => isset($u['particulier']))),
+			'prestataires' => count(array_filter($users, fn($u) => isset($u['prestataire']))),
+			'livreurs' => count(array_filter($users, fn($u) => isset($u['livreur']))),
+			'commercants' => count(array_filter($users, fn($u) => isset($u['commercant']))),
+			'admins' => count(array_filter($users, fn($u) => isset($u['admin']))),
+			'types_prestation' => count($types)
+		];
+
 		return $this->render('dashboard/admin.html.twig', [
 			'user' => $user,
 			'admin' => $user['admin'] ?? null,
+			'users' => $users,
+			'types_prestation' => $types,
+			'stats' => $stats
 		]);
+	}
+
+	#[Route('/admin/users', name: 'dashboard_admin_users')]
+	public function adminUsers(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté et est admin
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+			return $this->redirectToRoute('dashboard_selection');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer tous les utilisateurs
+		$usersResponse = $this->forward('App\Controller\Api\UserApiController::list');
+		$usersData = json_decode($usersResponse->getContent(), true);
+		$users = $usersData['status'] === 'success' ? $usersData['data'] : [];
+
+		return $this->render('dashboard/admin_users.html.twig', [
+			'user' => $user,
+			'admin' => $user['admin'],
+			'users' => $users
+		]);
+	}
+
+	#[Route('/admin/types', name: 'dashboard_admin_types')]
+	public function adminTypes(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté et est admin
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+			return $this->redirectToRoute('dashboard_selection');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer tous les types de prestation
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
+		$typesData = json_decode($typesResponse->getContent(), true);
+		$types = $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		return $this->render('dashboard/admin_types.html.twig', [
+			'user' => $user,
+			'admin' => $user['admin'],
+			'types_prestation' => $types
+		]);
+	}
+
+	#[Route('/admin/user/{id}/toggle-role/{role}', name: 'dashboard_admin_toggle_role', methods: ['POST'])]
+	public function toggleUserRole(int $id, string $role, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté et est admin
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur admin
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
+
+		if ($userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+			return $this->json(['status' => 'error', 'message' => 'Accès refusé'], Response::HTTP_FORBIDDEN);
+		}
+
+		// Validation du rôle
+		if (!in_array($role, ['prestataire', 'livreur', 'commercant'])) {
+			return $this->json(['status' => 'error', 'message' => 'Rôle invalide'], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Utiliser l'API UserApiController pour gérer les rôles
+			$action = $request->request->get('action'); // 'activate' ou 'deactivate'
+
+			// Préparer les données pour l'API
+			$updateData = [];
+			if ($action === 'activate') {
+				$updateData["create_{$role}"] = true;
+			} else {
+				$updateData["delete_{$role}"] = true;
+			}
+
+			// Créer une nouvelle request avec le JSON pour l'API
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+
+			$apiResponse = $this->forward(
+				'App\Controller\Api\UserApiController::update',
+				['id' => $id],
+				[],
+				$jsonRequest
+			);
+
+			$result = json_decode($apiResponse->getContent(), true);
+			return $this->json($result);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la modification du rôle : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[Route('/update-password', name: 'update_password', methods: ['POST'])]

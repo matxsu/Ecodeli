@@ -284,6 +284,61 @@ class UserApiController extends AbstractController
 				$hasChanges = true;
 			}
 
+			// Handle role management (admin functionality)
+			if (isset($data['create_prestataire']) && $data['create_prestataire']) {
+				if (!$user->getPrestataire()) {
+					$prestataire = new \App\Entity\PRESTATAIRE();
+					$prestataire->setCompte($user);
+					$user->setPrestataire($prestataire);
+					$this->entityManager->persist($prestataire);
+					$hasChanges = true;
+				}
+			}
+
+			if (isset($data['delete_prestataire']) && $data['delete_prestataire']) {
+				if ($user->getPrestataire()) {
+					$this->entityManager->remove($user->getPrestataire());
+					$user->setPrestataire(null);
+					$hasChanges = true;
+				}
+			}
+
+			if (isset($data['create_livreur']) && $data['create_livreur']) {
+				if (!$user->getLivreur()) {
+					$livreur = new \App\Entity\LIVREUR();
+					$livreur->setCompte($user);
+					$user->setLivreur($livreur);
+					$this->entityManager->persist($livreur);
+					$hasChanges = true;
+				}
+			}
+
+			if (isset($data['delete_livreur']) && $data['delete_livreur']) {
+				if ($user->getLivreur()) {
+					$this->entityManager->remove($user->getLivreur());
+					$user->setLivreur(null);
+					$hasChanges = true;
+				}
+			}
+
+			if (isset($data['create_commercant']) && $data['create_commercant']) {
+				if (!$user->getCommercant()) {
+					$commercant = new \App\Entity\COMMERCANT();
+					$commercant->setCompte($user);
+					$user->setCommercant($commercant);
+					$this->entityManager->persist($commercant);
+					$hasChanges = true;
+				}
+			}
+
+			if (isset($data['delete_commercant']) && $data['delete_commercant']) {
+				if ($user->getCommercant()) {
+					$this->entityManager->remove($user->getCommercant());
+					$user->setCommercant(null);
+					$hasChanges = true;
+				}
+			}
+
 			// Update particulier specific data if provided
 			if (isset($data['particulier'])) {
 				// Ensure user has a PARTICULIER entity (create if doesn't exist)
