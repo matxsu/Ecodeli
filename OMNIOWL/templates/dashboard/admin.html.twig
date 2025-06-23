@@ -726,9 +726,15 @@ const result = await response.json();
 console.log('Résultat API:', result);
 
 if (result.status === 'success') {
+if (result.message === 'No changes detected') {
+alert(`L'utilisateur a déjà le rôle ${role} ${
+action === 'activate' ? 'activé' : 'désactivé'
+}. Aucun changement nécessaire.`);
+} else {
 alert(`Rôle ${role} ${
 action === 'activate' ? 'activé' : 'désactivé'
 } avec succès !`);
+}
 window.location.reload();
 } else {
 alert('Erreur : ' + result.message);
