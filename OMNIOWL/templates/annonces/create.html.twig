@@ -878,18 +878,19 @@ selectType(type);
 });
 });
 
-function selectType(type) { // Remove active class from all cards and forms
-document.querySelectorAll('.type-card').forEach(card => card.classList.remove('active'));
-document.querySelectorAll('.form-section').forEach(form => form.classList.remove('active'));
+function selectType(type) { // Hide all forms
+document.querySelectorAll('.form-section').forEach(section => {
+section.classList.remove('active');
+});
 
-// Add active class to selected card and form
-document.querySelector (`[data-type="${type}"]`).classList.add('active');
+// Remove active class from all cards
+document.querySelectorAll('.type-card').forEach(card => card.classList.remove('active'));
+
+// Show selected form
 document.getElementById (`${type}-form`).classList.add('active');
 
-selectedType = type;
-
-// Scroll to form
-document.getElementById (`${type}-form`).scrollIntoView({behavior: 'smooth', block: 'start'});
+// Add active class to selected card
+event.target.closest('.type-card').classList.add('active');
 }
 
 function resetForms() {
@@ -920,18 +921,18 @@ submitForm('trajet', '/annonces/nouvelle/trajet');
 
 // Validation côté client
 function validateClientSide(type, data) {
-	const errors = [];
+const errors = [];
 
-	// Validation commune
-	if (!data.titre || data.titre.trim() === '') {
-		errors.push('Le titre est requis');
-	}
+// Validation commune
+if (! data.titre || data.titre.trim() === '') {
+errors.push('Le titre est requis');
+}
 
-	if (!data.description || data.description.trim() === '') {
-		errors.push('La description est requise');
-	}
+if (! data.description || data.description.trim() === '') {
+errors.push('La description est requise');
+}
 
-	if (!data.prix || data.prix <= 0) {
+if (! data.prix || data.prix<= 0) {
 		errors.push('Le prix doit être supérieur à 0');
 	}
 
@@ -999,16 +1000,12 @@ async function submitForm(type, url) {
 
 	// Show loading state
 	submitButton.disabled = true;
-	spinner.style.display = 'inline-block';
+	if (spinner) spinner.style.display = 'inline-block';
 
 	try {
 		// Convert FormData to JSON object
 		const data = {
-			titre: formData.get('titre'),
-			description: formData.get('description'),
-			prix: parseFloat(formData.get('prix')),
-			date_heure_debut: formData.get('date_debut'),
-			auteur_id: {{ user.id }}
+			titre: formData.get('titre'), description: formData.get('description'), prix: parseFloat(formData.get('prix')), date_heure_debut: formData.get('date_debut'), auteur_id: {{ user.id }}
 		};
 
 		// Add date_fin only if provided
@@ -1040,11 +1037,9 @@ async function submitForm(type, url) {
 		console.log('Données envoyées:', data);
 
 		const response = await fetch(url, {
-			method: 'POST',
-			headers: {
+			method: 'POST', headers: {
 				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify(data)
+			}, body: JSON.stringify(data)
 		});
 
 		const result = await response.json();
@@ -1075,7 +1070,7 @@ async function submitForm(type, url) {
 	} finally {
 		// Hide loading state
 		submitButton.disabled = false;
-		spinner.style.display = 'none';
+		if (spinner) spinner.style.display = 'none';
 	}
 }
 
@@ -1083,33 +1078,48 @@ async function submitForm(type, url) {
 function showSuccess(message) {
 	const alert = document.getElementById('successAlert');
 	const messageSpan = document.getElementById('successMessage');
-	messageSpan.textContent = message;
-	alert.classList.add('show');
+	if (messageSpan) messageSpan.textContent = message;
+	if (alert) alert.classList.add('show');
 
 	setTimeout(() => {
-		alert.classList.remove('show');
-	}, 5000);
+if (alert) 
+alert.classList.remove('show');
+
+
+}, 5000) 
+
+
+
 }
 
 function showError(message) {
-	const alert = document.getElementById('errorAlert');
-	const messageSpan = document.getElementById('errorMessage');
-	messageSpan.textContent = message;
-	alert.classList.add('show');
+const alert = document.getElementById('errorAlert');
+const messageSpan = document.getElementById('errorMessage');
+if (messageSpan) 
+messageSpan.textContent = message;
 
-	setTimeout(() => {
-		alert.classList.remove('show');
-	}, 7000);
+
+if (alert) 
+alert.classList.add('show');
+
+
+
+setTimeout(() => {
+if (alert) 
+alert.classList.remove('show');
+
+
+}, 7000);
 }
 
 // Set minimum datetime to now
 document.addEventListener('DOMContentLoaded', function () {
-	const now = new Date();
-	const minDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const now = new Date();
+const minDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
-	document.querySelectorAll('input[type="datetime-local"]').forEach(input => {
-		input.min = minDateTime;
-	});
+document.querySelectorAll('input[type="datetime-local"]').forEach(input => {
+input.min = minDateTime;
+});
 });
 
 // Variables globales pour les modales
@@ -1117,237 +1127,315 @@ let currentTargetSelect = null;
 
 // Modal functions for Lieu
 function openNewLieuModal(targetSelectId) {
-	currentTargetSelect = targetSelectId;
-	document.getElementById('newLieuModal').classList.add('show');
-	document.getElementById('newLieuForm').reset();
-	document.getElementById('lieu_pays').value = 'France';
+currentTargetSelect = targetSelectId;
+const modal = document.getElementById('newLieuModal');
+const form = document.getElementById('newLieuForm');
+const paysSelect = document.getElementById('lieu_pays');
+
+if (modal) 
+modal.classList.add('show');
+
+
+if (form) 
+form.reset();
+
+
+if (paysSelect) 
+paysSelect.value = 'France';
+
+
 }
 
 function closeNewLieuModal() {
-	document.getElementById('newLieuModal').classList.remove('show');
-	currentTargetSelect = null;
+const modal = document.getElementById('newLieuModal');
+if (modal) 
+modal.classList.remove('show');
+
+
+currentTargetSelect = null;
 }
 
 // Modal functions for Colis
 function openNewColisModal(targetSelectId) {
-	currentTargetSelect = targetSelectId;
-	document.getElementById('newColisModal').classList.add('show');
-	document.getElementById('newColisForm').reset();
+currentTargetSelect = targetSelectId;
+const modal = document.getElementById('newColisModal');
+const form = document.getElementById('newColisForm');
+
+if (modal) 
+modal.classList.add('show');
+
+
+if (form) 
+form.reset();
+
+
 }
 
 function closeNewColisModal() {
-	document.getElementById('newColisModal').classList.remove('show');
-	currentTargetSelect = null;
+const modal = document.getElementById('newColisModal');
+if (modal) 
+modal.classList.remove('show');
+
+
+currentTargetSelect = null;
 }
 
 // Modal functions for Type de prestation
 function openNewTypeModal(targetSelectId) {
-	currentTargetSelect = targetSelectId;
-	document.getElementById('newTypeModal').classList.add('show');
-	document.getElementById('newTypeForm').reset();
+currentTargetSelect = targetSelectId;
+const modal = document.getElementById('newTypeModal');
+const form = document.getElementById('newTypeForm');
+
+if (modal) 
+modal.classList.add('show');
+
+
+if (form) 
+form.reset();
+
+
 }
 
 function closeNewTypeModal() {
-	document.getElementById('newTypeModal').classList.remove('show');
-	currentTargetSelect = null;
+const modal = document.getElementById('newTypeModal');
+if (modal) 
+modal.classList.remove('show');
+
+
+currentTargetSelect = null;
 }
 
 // Handle modal background click
-document.getElementById('newLieuModal').addEventListener('click', function (e) {
-	if (e.target === this) {
-		closeNewLieuModal();
-	}
-});
+const lieuModal = document.getElementById('newLieuModal');
+if (lieuModal) {
+lieuModal.addEventListener('click', function (e) {
+if (e.target === this) 
+closeNewLieuModal();
 
-document.getElementById('newColisModal').addEventListener('click', function (e) {
-	if (e.target === this) {
-		closeNewColisModal();
-	}
-});
 
-document.getElementById('newTypeModal').addEventListener('click', function (e) {
-	if (e.target === this) {
-		closeNewTypeModal();
-	}
 });
+}
+
+const colisModal = document.getElementById('newColisModal');
+if (colisModal) {
+colisModal.addEventListener('click', function (e) {
+if (e.target === this) 
+closeNewColisModal();
+
+
+});
+}
+
+const typeModal = document.getElementById('newTypeModal');
+if (typeModal) {
+typeModal.addEventListener('click', function (e) {
+if (e.target === this) 
+closeNewTypeModal();
+
+
+});
+}
 
 // Form submission for new lieu
-document.getElementById('newLieuForm').addEventListener('submit', async function (e) {
-	e.preventDefault();
+const newLieuForm = document.getElementById('newLieuForm');
+if (newLieuForm) {
+newLieuForm.addEventListener('submit', async function (e) {
+e.preventDefault();
 
-	const formData = new FormData(this);
-	const submitButton = this.querySelector('button[type="submit"]');
-	const spinner = document.getElementById('lieuSpinner');
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('lieuSpinner');
 
-	// Show loading state
-	submitButton.disabled = true;
-	spinner.style.display = 'inline-block';
+// Show loading state
+submitButton.disabled = true;
+if (spinner) 
+spinner.style.display = 'inline-block';
 
-	try {
-		const data = {
-			pays: formData.get('pays'),
-			region: formData.get('region'),
-			ville: formData.get('ville'),
-			nom_rue: formData.get('nom_rue'),
-			num_rue: parseInt(formData.get('num_rue')),
-			code_postal: formData.get('code_postal'),
-			description: formData.get('description'),
-			compte_submit_id: {{ user.id }}
-		};
 
-		const response = await fetch('/api/lieux', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify(data)
-		});
 
-		const result = await response.json();
+try {
+const data = {
+pays: formData.get('pays'),
+region: formData.get('region'),
+ville: formData.get('ville'),
+nom_rue: formData.get('nom_rue'),
+num_rue: parseInt(formData.get('num_rue')),
+code_postal: formData.get('code_postal'),
+description: formData.get('description'),
+compte_submit_id: {{ user.id }}
+};
 
-		if (result.status === 'success') { // Add new option to the target select
-			const targetSelect = document.getElementById(currentTargetSelect);
-			const newOption = document.createElement('option');
-			newOption.value = result.data.id;
-			newOption.textContent = `🏠 ${
-				result.data.ville
-			} - ${
-				result.data.nom_rue
-			} ${
-				result.data.num_rue
-			}`;
-			newOption.setAttribute('data-user-lieu', 'true');
-			newOption.selected = true;
-
-			// Insert at the beginning (after the default option)
-			targetSelect.insertBefore(newOption, targetSelect.children[1]);
-
-			// Also add to all other lieu selects
-			document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
-				if (select.id !== currentTargetSelect) {
-					const option = newOption.cloneNode(true);
-					option.selected = false;
-					select.insertBefore(option, select.children[1]);
-				}
-			});
-
-			showSuccess('Lieu créé avec succès !');
-			closeNewLieuModal();
-		} else {
-			showError(result.message);
-		}
-	} catch (error) {
-		console.error('Erreur lors de la création du lieu:', error);
-		showError('Erreur lors de la création du lieu. Veuillez réessayer.');
-	} finally {
-		submitButton.disabled = false;
-		spinner.style.display = 'none';
-	}
+const response = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
 });
 
-// Form submission for new colis
-document.getElementById('newColisForm').addEventListener('submit', async function (e) {
-	e.preventDefault();
+const result = await response.json();
 
-	const formData = new FormData(this);
-	const submitButton = this.querySelector('button[type="submit"]');
-	const spinner = document.getElementById('colisSpinner');
-
-	// Show loading state
-	submitButton.disabled = true;
-	spinner.style.display = 'inline-block';
-
-	try {
-		const data = {
-			nom: formData.get('nom'),
-			hauteur: parseFloat(formData.get('hauteur')),
-			longueur: parseFloat(formData.get('longueur')),
-			largeur: parseFloat(formData.get('largeur')),
-			poids: parseFloat(formData.get('poids')),
-			couleur_maj: formData.get('couleur_maj') || null,
-			materiau_maj: formData.get('materiau_maj') || null,
-			fragile: formData.has('fragile'),
-			infos: formData.get('infos') || null,
-			compte_submit_id: {{ user.id }}
-		};
-
-		const response = await fetch('/api/colis', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify(data)
-		});
-
-		const result = await response.json();
-
-		if (result.status === 'success') { // Add new option to the target select
-			const targetSelect = document.getElementById(currentTargetSelect);
-			const newOption = document.createElement('option');
-			newOption.value = result.data.id;
-			newOption.textContent = `📦 ${
-				result.data.nom
-			} (${
-				result.data.poids
-			}kg${
-				result.data.fragile ? ', fragile' : ''
-			})`;
-			newOption.setAttribute('data-user-colis', 'true');
-			newOption.selected = true;
-
-			// Insert at the beginning (after the default option)
-			targetSelect.insertBefore(newOption, targetSelect.children[1]);
-
-			// Also add to all other colis selects
-			document.querySelectorAll('select[name="colis"]').forEach(select => {
-				if (select.id !== currentTargetSelect) {
-					const option = newOption.cloneNode(true);
-					option.selected = false;
-					select.insertBefore(option, select.children[1]);
-				}
-			});
-
-			showSuccess('Colis créé avec succès !');
-			closeNewColisModal();
-		} else {
-			showError(result.message);
-		}
-	} catch (error) {
-		console.error('Erreur lors de la création du colis:', error);
-		showError('Erreur lors de la création du colis. Veuillez réessayer.');
-	} finally {
-		submitButton.disabled = false;
-		spinner.style.display = 'none';
-	}
-});
-
-// Form submission for new type de prestation
-document.getElementById('newTypeForm').addEventListener('submit', async function (e) {
-	e.preventDefault();
-
-	const formData = new FormData(this);
-	const submitButton = this.querySelector('button[type="submit"]');
-	const spinner = document.getElementById('typeSpinner');
-
-	// Show loading state
-	submitButton.disabled = true;
-	spinner.style.display = 'inline-block';
-
-	try {
-		const response = await fetch('/api/types-prestation', {
-			method: 'POST',
-			body: formData
-		});
-
-		const result = await response.json();
-
-		if (result.status === 'success') { // Add new option to the target select
-			const targetSelect = document.getElementById(currentTargetSelect);
-			const newOption = document.createElement('option');
-			newOption.value = result.data.id;
-			newOption.textContent = result.data.nom;
 if (result.status === 'success') { // Add new option to the target select
 const targetSelect = document.getElementById(currentTargetSelect);
+if (targetSelect) {
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = `🏠 ${
+result.data.ville
+} - ${
+result.data.nom_rue
+} ${
+result.data.num_rue
+}`;
+newOption.setAttribute('data-user-lieu', 'true');
+newOption.selected = true;
+
+// Insert at the beginning (after the default option)
+targetSelect.insertBefore(newOption, targetSelect.children[1]);
+
+// Also add to all other lieu selects
+document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
+if (select.id !== currentTargetSelect) {
+const option = newOption.cloneNode(true);
+option.selected = false;
+select.insertBefore(option, select.children[1]);
+}
+});
+}
+
+showSuccess('Lieu créé avec succès !');
+closeNewLieuModal();
+} else {
+showError(result.message);
+}
+} catch (error) {
+console.error('Erreur lors de la création du lieu:', error);
+showError('Erreur lors de la création du lieu. Veuillez réessayer.');
+} finally {
+submitButton.disabled = false;
+if (spinner) 
+spinner.style.display = 'none';
+
+
+}
+});
+}
+
+// Form submission for new colis
+const newColisForm = document.getElementById('newColisForm');
+if (newColisForm) {
+newColisForm.addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('colisSpinner');
+
+// Show loading state
+submitButton.disabled = true;
+if (spinner) 
+spinner.style.display = 'inline-block';
+
+
+
+try {
+const data = {
+nom: formData.get('nom'),
+hauteur: parseFloat(formData.get('hauteur')),
+longueur: parseFloat(formData.get('longueur')),
+largeur: parseFloat(formData.get('largeur')),
+poids: parseFloat(formData.get('poids')),
+couleur_maj: formData.get('couleur_maj') || null,
+materiau_maj: formData.get('materiau_maj') || null,
+fragile: formData.has('fragile'),
+infos: formData.get('infos') || null,
+compte_submit_id: {{ user.id }}
+};
+
+const response = await fetch('/api/colis', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Add new option to the target select
+const targetSelect = document.getElementById(currentTargetSelect);
+if (targetSelect) {
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = `📦 ${
+result.data.nom
+} (${
+result.data.poids
+}kg${
+result.data.fragile ? ', fragile' : ''
+})`;
+newOption.setAttribute('data-user-colis', 'true');
+newOption.selected = true;
+
+// Insert at the beginning (after the default option)
+targetSelect.insertBefore(newOption, targetSelect.children[1]);
+
+// Also add to all other colis selects
+document.querySelectorAll('select[name="colis"]').forEach(select => {
+if (select.id !== currentTargetSelect) {
+const option = newOption.cloneNode(true);
+option.selected = false;
+select.insertBefore(option, select.children[1]);
+}
+});
+}
+
+showSuccess('Colis créé avec succès !');
+closeNewColisModal();
+} else {
+showError(result.message);
+}
+} catch (error) {
+console.error('Erreur lors de la création du colis:', error);
+showError('Erreur lors de la création du colis. Veuillez réessayer.');
+} finally {
+submitButton.disabled = false;
+if (spinner) 
+spinner.style.display = 'none';
+
+
+}
+});
+}
+
+// Form submission for new type de prestation
+const newTypeForm = document.getElementById('newTypeForm');
+if (newTypeForm) {
+newTypeForm.addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const formData = new FormData(this);
+const submitButton = this.querySelector('button[type="submit"]');
+const spinner = document.getElementById('typeSpinner');
+
+// Show loading state
+submitButton.disabled = true;
+if (spinner) 
+spinner.style.display = 'inline-block';
+
+
+
+try {
+const response = await fetch('/api/types-prestation', {
+method: 'POST',
+body: formData
+});
+
+const result = await response.json();
+
+if (result.status === 'success') { // Add new option to the target select
+const targetSelect = document.getElementById(currentTargetSelect);
+if (targetSelect) {
 const newOption = document.createElement('option');
 newOption.value = result.data.id;
 newOption.textContent = result.data.nom;
@@ -1364,6 +1452,7 @@ option.selected = false;
 select.insertBefore(option, select.children[1]);
 }
 });
+}
 
 showSuccess('Type de prestation créé avec succès !');
 closeNewTypeModal();
@@ -1375,7 +1464,11 @@ console.error('Erreur lors de la création du type:', error);
 showError('Erreur lors de la création du type. Veuillez réessayer.');
 } finally {
 submitButton.disabled = false;
+if (spinner) 
 spinner.style.display = 'none';
+
+
 }
 });
+}
 </script>{% endblock %}
