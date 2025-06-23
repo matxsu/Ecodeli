@@ -115,6 +115,7 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
+		justify-content: space-between;
 	}
 
 	.tabs {
@@ -241,6 +242,150 @@
 		opacity: 0.9;
 	}
 
+	/* Modal Styles */
+	.modal {
+		display: none;
+		position: fixed;
+		z-index: 1000;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		background-color: rgba(0, 0, 0, 0.5);
+		animation: fadeIn 0.3s ease;
+	}
+
+	.modal.show {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.modal-content {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		max-width: 600px;
+		width: 90%;
+		max-height: 80vh;
+		overflow-y: auto;
+		position: relative;
+		animation: slideIn 0.3s ease;
+	}
+
+	.modal-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20px;
+	}
+
+	.modal-title {
+		font-size: 1.5rem;
+		font-weight: bold;
+		color: var(--text-dark);
+		margin: 0;
+	}
+
+	.close {
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: var(--text-muted);
+		padding: 0;
+		width: 30px;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.close:hover {
+		color: var(--danger-color);
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 5px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-input,
+	.form-select,
+	.form-textarea {
+		width: 100%;
+		padding: 12px;
+		border: 2px solid var(--border-light);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-input:focus,
+	.form-select:focus,
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+	}
+
+	.form-textarea {
+		resize: vertical;
+		min-height: 100px;
+	}
+
+	.form-checkbox {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.form-checkbox input[type="checkbox"] {
+		width: auto;
+	}
+
+	.modal-actions {
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+		margin-top: 20px;
+	}
+
+	.btn-cancel {
+		background: var(--text-muted);
+		color: white;
+	}
+
+	.loading {
+		opacity: 0.6;
+		pointer-events: none;
+	}
+
+	@keyframes fadeIn {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes slideIn {
+		from {
+			transform: translateY(-20px);
+			opacity: 0;
+		}
+		to {
+			transform: translateY(0);
+			opacity: 1;
+		}
+	}
+
 	@media(max-width: 768px) {
 		.header {
 			flex-direction: column;
@@ -266,6 +411,17 @@
 
 		.item-actions {
 			flex-direction: column;
+		}
+
+		.modal-content {
+			margin: 20px;
+			width: calc(100% - 40px);
+		}
+
+		.section-title {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 10px;
 		}
 	}
 </style>{% endblock %}{% block body %}
@@ -314,8 +470,8 @@
 		<div id="lieux-tab" class="tab-content active">
 			<div class="section">
 				<div class="section-title">
-					📍 Mes Lieux Connus
-					<a href="{{ path('annonces_create') }}" class="btn btn-primary btn-sm">+ Créer un nouveau lieu</a>
+					<span>📍 Mes Lieux Connus</span>
+					<button class="btn btn-primary btn-sm" onclick="openCreateLieuModal()">+ Créer un nouveau lieu</button>
 				</div>
 
 				{% if lieux|length > 0 %}
@@ -337,10 +493,10 @@
 									{% endif %}
 								</div>
 								<div class="item-actions">
-									<button class="btn btn-warning btn-sm" onclick="editLieu({{ lieu.id }})">
+									<button class="btn btn-warning btn-sm" onclick="editLieu({{ lieu.id }}, '{{ lieu.pays|e('js') }}', '{{ lieu.region|e('js') }}', '{{ lieu.ville|e('js') }}', '{{ lieu.nom_rue|e('js') }}', {{ lieu.num_rue }}, '{{ lieu.code_postal }}', '{{ lieu.description|e('js') }}')">
 										✏️ Modifier
 									</button>
-									<button class="btn btn-danger btn-sm" onclick="deleteLieu({{ lieu.id }})">
+									<button class="btn btn-danger btn-sm" onclick="deleteLieu({{ lieu.id }}, '{{ lieu.ville|e('js') }}')">
 										🗑️ Supprimer
 									</button>
 								</div>
@@ -351,10 +507,10 @@
 					<div class="empty-state">
 						<div class="empty-state-icon">🏠</div>
 						<h3>Aucun lieu créé</h3>
-						<p>Vous n'avez pas encore créé de lieux. Créez votre premier lieu lors de la création d'une annonce.</p>
-						<a href="{{ path('annonces_create') }}" class="btn btn-primary">
-							+ Créer une annonce
-						</a>
+						<p>Vous n'avez pas encore créé de lieux. Créez votre premier lieu maintenant.</p>
+						<button class="btn btn-primary" onclick="openCreateLieuModal()">
+							+ Créer un lieu
+						</button>
 					</div>
 				{% endif %}
 			</div>
@@ -364,8 +520,8 @@
 		<div id="colis-tab" class="tab-content">
 			<div class="section">
 				<div class="section-title">
-					📦 Mes Colis
-					<a href="{{ path('annonces_create') }}" class="btn btn-primary btn-sm">+ Créer un nouveau colis</a>
+					<span>📦 Mes Colis</span>
+					<button class="btn btn-primary btn-sm" onclick="openCreateColisModal()">+ Créer un nouveau colis</button>
 				</div>
 
 				{% if colis|length > 0 %}
@@ -400,10 +556,10 @@
 									{% endif %}
 								</div>
 								<div class="item-actions">
-									<button class="btn btn-warning btn-sm" onclick="editColis({{ c.id }})">
+									<button class="btn btn-warning btn-sm" onclick="editColis({{ c.id }}, '{{ c.nom|e('js') }}', {{ c.hauteur }}, {{ c.longueur }}, {{ c.largeur }}, {{ c.poids }}, '{{ c.couleur_maj|e('js') }}', '{{ c.materiau_maj|e('js') }}', {{ c.fragile ? 'true' : 'false' }}, '{{ c.infos|e('js') }}')">
 										✏️ Modifier
 									</button>
-									<button class="btn btn-danger btn-sm" onclick="deleteColis({{ c.id }})">
+									<button class="btn btn-danger btn-sm" onclick="deleteColis({{ c.id }}, '{{ c.nom|e('js') }}')">
 										🗑️ Supprimer
 									</button>
 								</div>
@@ -414,10 +570,10 @@
 					<div class="empty-state">
 						<div class="empty-state-icon">📦</div>
 						<h3>Aucun colis créé</h3>
-						<p>Vous n'avez pas encore créé de colis. Créez votre premier colis lors de la création d'une annonce de livraison.</p>
-						<a href="{{ path('annonces_create') }}" class="btn btn-primary">
-							+ Créer une annonce
-						</a>
+						<p>Vous n'avez pas encore créé de colis. Créez votre premier colis maintenant.</p>
+						<button class="btn btn-primary" onclick="openCreateColisModal()">
+							+ Créer un colis
+						</button>
 					</div>
 				{% endif %}
 			</div>
@@ -427,7 +583,8 @@
 		<div id="types-tab" class="tab-content">
 			<div class="section">
 				<div class="section-title">
-					🔧 Types de Prestations Disponibles
+					<span>🔧 Types de Prestations</span>
+					<button class="btn btn-primary btn-sm" onclick="openCreateTypeModal()">+ Créer un nouveau type</button>
 				</div>
 
 				{% if types_prestation|length > 0 %}
@@ -442,7 +599,16 @@
 									{{ type.description }}
 								</div>
 								<div class="item-actions">
-									<span class="btn btn-secondary btn-sm">📋 Type global</span>
+									{% if type.id_createur_particulier is defined and type.id_createur_particulier == user.particulier.id %}
+										<button class="btn btn-warning btn-sm" onclick="editType({{ type.id }}, '{{ type.nom|e('js') }}', '{{ type.description|e('js') }}')">
+											✏️ Modifier
+										</button>
+										<button class="btn btn-danger btn-sm" onclick="deleteType({{ type.id }}, '{{ type.nom|e('js') }}')">
+											🗑️ Supprimer
+										</button>
+									{% else %}
+										<span class="btn btn-secondary btn-sm">📋 Type global</span>
+									{% endif %}
 								</div>
 							</div>
 						{% endfor %}
@@ -451,7 +617,10 @@
 					<div class="empty-state">
 						<div class="empty-state-icon">🔧</div>
 						<h3>Aucun type de prestation</h3>
-						<p>Aucun type de prestation n'est disponible dans le système.</p>
+						<p>Aucun type de prestation n'est disponible. Créez votre premier type maintenant.</p>
+						<button class="btn btn-primary" onclick="openCreateTypeModal()">
+							+ Créer un type
+						</button>
 					</div>
 				{% endif %}
 			</div>
@@ -459,8 +628,137 @@
 	</div>
 </div>
 
+<!-- Modal Lieu -->
+<div id="lieuModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title" id="lieuModalTitle">Créer un nouveau lieu</h2>
+			<button class="close" onclick="closeLieuModal()">×</button>
+		</div>
+		<form id="lieuForm">
+			<div class="form-group">
+				<label class="form-label" for="lieu_pays">Pays *</label>
+				<input type="text" id="lieu_pays" name="pays" class="form-input" required placeholder="France">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_region">Région *</label>
+				<input type="text" id="lieu_region" name="region" class="form-input" required placeholder="Île-de-France">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_ville">Ville *</label>
+				<input type="text" id="lieu_ville" name="ville" class="form-input" required placeholder="Paris">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_nom_rue">Nom de rue *</label>
+				<input type="text" id="lieu_nom_rue" name="nom_rue" class="form-input" required placeholder="Rue de la Paix">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_num_rue">Numéro *</label>
+				<input type="number" id="lieu_num_rue" name="num_rue" class="form-input" required placeholder="123" min="1">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_code_postal">Code postal *</label>
+				<input type="text" id="lieu_code_postal" name="code_postal" class="form-input" required placeholder="75001" pattern="[0-9]{5}">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="lieu_description">Description</label>
+				<textarea id="lieu_description" name="description" class="form-textarea" placeholder="Description optionnelle"></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn btn-cancel" onclick="closeLieuModal()">Annuler</button>
+				<button type="submit" class="btn btn-primary" id="lieuSubmitBtn">Créer</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Modal Colis -->
+<div id="colisModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title" id="colisModalTitle">Créer un nouveau colis</h2>
+			<button class="close" onclick="closeColisModal()">×</button>
+		</div>
+		<form id="colisForm">
+			<div class="form-group">
+				<label class="form-label" for="colis_nom">Nom *</label>
+				<input type="text" id="colis_nom" name="nom" class="form-input" required placeholder="Mon colis">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_hauteur">Hauteur (cm) *</label>
+				<input type="number" id="colis_hauteur" name="hauteur" class="form-input" required placeholder="10" min="0.1" step="0.1">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_longueur">Longueur (cm) *</label>
+				<input type="number" id="colis_longueur" name="longueur" class="form-input" required placeholder="20" min="0.1" step="0.1">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_largeur">Largeur (cm) *</label>
+				<input type="number" id="colis_largeur" name="largeur" class="form-input" required placeholder="15" min="0.1" step="0.1">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_poids">Poids (kg) *</label>
+				<input type="number" id="colis_poids" name="poids" class="form-input" required placeholder="2.5" min="0.1" step="0.1">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_couleur">Couleur</label>
+				<input type="text" id="colis_couleur" name="couleur_maj" class="form-input" placeholder="Rouge">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_materiau">Matériau</label>
+				<input type="text" id="colis_materiau" name="materiau_maj" class="form-input" placeholder="Plastique">
+			</div>
+			<div class="form-group">
+				<div class="form-checkbox">
+					<input type="checkbox" id="colis_fragile" name="fragile">
+					<label for="colis_fragile">Fragile</label>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis_infos">Informations supplémentaires</label>
+				<textarea id="colis_infos" name="infos" class="form-textarea" placeholder="Informations additionnelles"></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn btn-cancel" onclick="closeColisModal()">Annuler</button>
+				<button type="submit" class="btn btn-primary" id="colisSubmitBtn">Créer</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Modal Type -->
+<div id="typeModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title" id="typeModalTitle">Créer un nouveau type</h2>
+			<button class="close" onclick="closeTypeModal()">×</button>
+		</div>
+		<form id="typeForm">
+			<div class="form-group">
+				<label class="form-label" for="type_nom">Nom *</label>
+				<input type="text" id="type_nom" name="nom" class="form-input" required placeholder="Plomberie">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="type_description">Description *</label>
+				<textarea id="type_description" name="description" class="form-textarea" required placeholder="Description du service"></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" class="btn btn-cancel" onclick="closeTypeModal()">Annuler</button>
+				<button type="submit" class="btn btn-primary" id="typeSubmitBtn">Créer</button>
+			</div>
+		</form>
+	</div>
+</div>
+
 <script>
-	function showTab(tabName) { // Hide all tab contents
+	// Variables globales
+let currentEditId = null;
+let currentEditType = null;
+
+// ==========================================
+// GESTION DES ONGLETS
+// ==========================================
+function showTab(tabName) { // Hide all tab contents
 document.querySelectorAll('.tab-content').forEach(content => {
 content.classList.remove('active');
 });
@@ -477,14 +775,247 @@ document.getElementById(tabName + '-tab').classList.add('active');
 event.target.classList.add('active');
 }
 
-async function editLieu(id) {
-// Pour l'instant, rediriger vers la page de création d'annonce
-// Plus tard, nous pourrons créer un modal d'édition
-alert('Fonctionnalité d\'édition à venir. Pour l\'instant, vous pouvez créer un nouveau lieu.');
+// ==========================================
+// GESTION MODALES LIEUX
+// ==========================================
+function openCreateLieuModal() {
+currentEditId = null;
+currentEditType = 'create';
+document.getElementById('lieuModalTitle').textContent = 'Créer un nouveau lieu';
+document.getElementById('lieuSubmitBtn').textContent = 'Créer';
+document.getElementById('lieuForm').reset();
+document.getElementById('lieuModal').classList.add('show');
 }
 
-async function deleteLieu(id) {
-if (!confirm('Êtes-vous sûr de vouloir supprimer ce lieu ?')) {
+function editLieu(id, pays, region, ville, nomRue, numRue, codePostal, description) {
+currentEditId = id;
+currentEditType = 'edit';
+document.getElementById('lieuModalTitle').textContent = 'Modifier le lieu';
+document.getElementById('lieuSubmitBtn').textContent = 'Modifier';
+
+// Remplir le formulaire
+document.getElementById('lieu_pays').value = pays || '';
+document.getElementById('lieu_region').value = region || '';
+document.getElementById('lieu_ville').value = ville || '';
+document.getElementById('lieu_nom_rue').value = nomRue || '';
+document.getElementById('lieu_num_rue').value = numRue || '';
+document.getElementById('lieu_code_postal').value = codePostal || '';
+document.getElementById('lieu_description').value = description || '';
+
+document.getElementById('lieuModal').classList.add('show');
+}
+
+function closeLieuModal() {
+document.getElementById('lieuModal').classList.remove('show');
+currentEditId = null;
+currentEditType = null;
+}
+
+// ==========================================
+// GESTION MODALES COLIS
+// ==========================================
+function openCreateColisModal() {
+currentEditId = null;
+currentEditType = 'create';
+document.getElementById('colisModalTitle').textContent = 'Créer un nouveau colis';
+document.getElementById('colisSubmitBtn').textContent = 'Créer';
+document.getElementById('colisForm').reset();
+document.getElementById('colisModal').classList.add('show');
+}
+
+function editColis(id, nom, hauteur, longueur, largeur, poids, couleur, materiau, fragile, infos) {
+currentEditId = id;
+currentEditType = 'edit';
+document.getElementById('colisModalTitle').textContent = 'Modifier le colis';
+document.getElementById('colisSubmitBtn').textContent = 'Modifier';
+
+// Remplir le formulaire
+document.getElementById('colis_nom').value = nom || '';
+document.getElementById('colis_hauteur').value = hauteur || '';
+document.getElementById('colis_longueur').value = longueur || '';
+document.getElementById('colis_largeur').value = largeur || '';
+document.getElementById('colis_poids').value = poids || '';
+document.getElementById('colis_couleur').value = couleur || '';
+document.getElementById('colis_materiau').value = materiau || '';
+document.getElementById('colis_fragile').checked = fragile;
+document.getElementById('colis_infos').value = infos || '';
+
+document.getElementById('colisModal').classList.add('show');
+}
+
+function closeColisModal() {
+document.getElementById('colisModal').classList.remove('show');
+currentEditId = null;
+currentEditType = null;
+}
+
+// ==========================================
+// GESTION MODALES TYPES
+// ==========================================
+function openCreateTypeModal() {
+currentEditId = null;
+currentEditType = 'create';
+document.getElementById('typeModalTitle').textContent = 'Créer un nouveau type';
+document.getElementById('typeSubmitBtn').textContent = 'Créer';
+document.getElementById('typeForm').reset();
+document.getElementById('typeModal').classList.add('show');
+}
+
+function editType(id, nom, description) {
+currentEditId = id;
+currentEditType = 'edit';
+document.getElementById('typeModalTitle').textContent = 'Modifier le type';
+document.getElementById('typeSubmitBtn').textContent = 'Modifier';
+
+// Remplir le formulaire
+document.getElementById('type_nom').value = nom || '';
+document.getElementById('type_description').value = description || '';
+
+document.getElementById('typeModal').classList.add('show');
+}
+
+function closeTypeModal() {
+document.getElementById('typeModal').classList.remove('show');
+currentEditId = null;
+currentEditType = null;
+}
+
+// ==========================================
+// GESTION DES FORMULAIRES
+// ==========================================
+
+// Formulaire Lieu
+document.getElementById('lieuForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const submitBtn = document.getElementById('lieuSubmitBtn');
+const originalText = submitBtn.textContent;
+submitBtn.textContent = 'En cours...';
+submitBtn.disabled = true;
+
+const formData = new FormData(this);
+const data = Object.fromEntries(formData.entries());
+data.compte_submit_id = {{ user.id }};
+
+try {
+const url = currentEditType === 'edit' ? `/api/lieux/${currentEditId}` : '/api/lieux';
+const method = currentEditType === 'edit' ? 'PUT' : 'POST';
+
+const response = await fetch(url, {
+method: method,
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert(currentEditType === 'edit' ? 'Lieu modifié avec succès !' : 'Lieu créé avec succès !');
+closeLieuModal();
+window.location.reload();
+} else {
+alert('Erreur : ' + result.message);
+}
+} catch (error) {
+alert('Erreur lors de l\'opération : ' + error.message);
+} finally {
+submitBtn.textContent = originalText;
+submitBtn.disabled = false;
+}
+});
+
+// Formulaire Colis
+document.getElementById('colisForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const submitBtn = document.getElementById('colisSubmitBtn');
+const originalText = submitBtn.textContent;
+submitBtn.textContent = 'En cours...';
+submitBtn.disabled = true;
+
+const formData = new FormData(this);
+const data = Object.fromEntries(formData.entries());
+data.compte_submit_id = {{ user.id }};
+data.fragile = document.getElementById('colis_fragile').checked;
+
+try {
+const url = currentEditType === 'edit' ? `/api/colis/${currentEditId}` : '/api/colis';
+const method = currentEditType === 'edit' ? 'PUT' : 'POST';
+
+const response = await fetch(url, {
+method: method,
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert(currentEditType === 'edit' ? 'Colis modifié avec succès !' : 'Colis créé avec succès !');
+closeColisModal();
+window.location.reload();
+} else {
+alert('Erreur : ' + result.message);
+}
+} catch (error) {
+alert('Erreur lors de l\'opération : ' + error.message);
+} finally {
+submitBtn.textContent = originalText;
+submitBtn.disabled = false;
+}
+});
+
+// Formulaire Type
+document.getElementById('typeForm').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const submitBtn = document.getElementById('typeSubmitBtn');
+const originalText = submitBtn.textContent;
+submitBtn.textContent = 'En cours...';
+submitBtn.disabled = true;
+
+const formData = new FormData(this);
+const data = Object.fromEntries(formData.entries());
+
+try {
+const url = currentEditType === 'edit' ? `/api/types-prestation/${currentEditId}` : '/api/types-prestation';
+const method = currentEditType === 'edit' ? 'PUT' : 'POST';
+
+const response = await fetch(url, {
+method: method,
+headers: {
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert(currentEditType === 'edit' ? 'Type modifié avec succès !' : 'Type créé avec succès !');
+closeTypeModal();
+window.location.reload();
+} else {
+alert('Erreur : ' + result.message);
+}
+} catch (error) {
+alert('Erreur lors de l\'opération : ' + error.message);
+} finally {
+submitBtn.textContent = originalText;
+submitBtn.disabled = false;
+}
+});
+
+// ==========================================
+// FONCTIONS DE SUPPRESSION
+// ==========================================
+
+async function deleteLieu(id, ville) {
+if (!confirm (`Êtes-vous sûr de vouloir supprimer le lieu "${ville}" ?`)) {
 return;
 }
 
@@ -504,12 +1035,8 @@ alert('Erreur lors de la suppression : ' + error.message);
 }
 }
 
-async function editColis(id) {
-alert('Fonctionnalité d\'édition à venir. Pour l\'instant, vous pouvez créer un nouveau colis.');
-}
-
-async function deleteColis(id) {
-if (!confirm('Êtes-vous sûr de vouloir supprimer ce colis ?')) {
+async function deleteColis(id, nom) {
+if (!confirm (`Êtes-vous sûr de vouloir supprimer le colis "${nom}" ?`)) {
 return;
 }
 
@@ -528,4 +1055,51 @@ alert('Erreur : ' + result.message);
 alert('Erreur lors de la suppression : ' + error.message);
 }
 }
+
+async function deleteType(id, nom) {
+if (!confirm (`Êtes-vous sûr de vouloir supprimer le type "${nom}" ?`)) {
+return;
+}
+
+try {
+const response = await fetch (`/api/types-prestation/${id}`, {method: 'DELETE'});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert('Type supprimé avec succès !');
+window.location.reload();
+} else {
+alert('Erreur : ' + result.message);
+}
+} catch (error) {
+alert('Erreur lors de la suppression : ' + error.message);
+}
+}
+
+// ==========================================
+// FERMETURE MODALES SUR CLICK EXTÉRIEUR
+// ==========================================
+window.addEventListener('click', function (e) {
+if (e.target.classList.contains('modal')) {
+if (e.target.id === 'lieuModal') 
+closeLieuModal();
+
+if (e.target.id === 'colisModal') 
+closeColisModal();
+
+if (e.target.id === 'typeModal') 
+closeTypeModal();
+
+}
+});
+
+// Fermeture modales avec touche Escape
+document.addEventListener('keydown', function (e) {
+if (e.key === 'Escape') {
+closeLieuModal();
+closeColisModal();
+closeTypeModal();
+}
+});
 </script>{% endblock %}
