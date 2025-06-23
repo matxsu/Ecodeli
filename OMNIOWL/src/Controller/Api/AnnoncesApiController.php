@@ -21,6 +21,7 @@ use App\Entity\COMPTE;
 use App\Entity\LIEUXCONNU;
 use App\Entity\COLIS;
 use App\Service\ApiLoggerService;
+use App\Service\AnnonceValidationService;
 use Symfony\Component\Serializer\Context\Normalizer\ObjectNormalizerContextBuilder;
 
 #[Route('/api/annonces')]
@@ -33,6 +34,7 @@ class AnnoncesApiController extends AbstractController
 	private $annoncesPrestataireRepository;
 	private $annoncesTrajetsRepository;
 	private ApiLoggerService $apiLogger;
+	private AnnonceValidationService $validationService;
 
 	public function __construct(
 		SerializerInterface $serializer,
@@ -41,7 +43,8 @@ class AnnoncesApiController extends AbstractController
 		ANNONCESLIVRAISONSRepository $annoncesLivraisonsRepository,
 		ANNONCESPRESTATAIRERepository $annoncesPrestataireRepository,
 		ANNONCESTRAJETSRepository $annoncesTrajetsRepository,
-		ApiLoggerService $apiLogger
+		ApiLoggerService $apiLogger,
+		AnnonceValidationService $validationService
 	) {
 		$this->serializer = $serializer;
 		$this->entityManager = $entityManager;
@@ -50,6 +53,7 @@ class AnnoncesApiController extends AbstractController
 		$this->annoncesPrestataireRepository = $annoncesPrestataireRepository;
 		$this->annoncesTrajetsRepository = $annoncesTrajetsRepository;
 		$this->apiLogger = $apiLogger;
+		$this->validationService = $validationService;
 	}
 
 	#[Route('', name: 'api_annonces_index', methods: ['GET'])]
@@ -260,15 +264,20 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Validate required fields
-		if (
-			!isset($data['titre']) || !isset($data['description']) || !isset($data['prix']) ||
-			!isset($data['date_heure_debut']) || !isset($data['auteur_id']) ||
-			!isset($data['lieu_depart_id']) || !isset($data['lieu_arrivee_id']) || !isset($data['colis_id'])
-		) {
+		if (!$data) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Missing required fields',
+				'message' => 'Données JSON invalides',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Utiliser le service de validation
+		$errors = $this->validationService->validateLivraisonData($data);
+		if (!empty($errors)) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Validation échouée',
+				'errors' => $errors
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -379,15 +388,20 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Validate required fields
-		if (
-			!isset($data['titre']) || !isset($data['description']) || !isset($data['prix']) ||
-			!isset($data['date_heure_debut']) || !isset($data['auteur_id']) ||
-			!isset($data['lieu_depart_id']) || !isset($data['type_prestation_id'])
-		) {
+		if (!$data) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Missing required fields',
+				'message' => 'Données JSON invalides',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Utiliser le service de validation
+		$errors = $this->validationService->validatePrestationData($data);
+		if (!empty($errors)) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Validation échouée',
+				'errors' => $errors
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -480,15 +494,20 @@ class AnnoncesApiController extends AbstractController
 	{
 		$data = json_decode($request->getContent(), true);
 
-		// Validate required fields
-		if (
-			!isset($data['titre']) || !isset($data['description']) || !isset($data['prix']) ||
-			!isset($data['date_heure_debut']) || !isset($data['auteur_id']) ||
-			!isset($data['lieu_depart_id']) || !isset($data['lieu_destination_id']) || !isset($data['nombre_passager'])
-		) {
+		if (!$data) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Missing required fields',
+				'message' => 'Données JSON invalides',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Utiliser le service de validation
+		$errors = $this->validationService->validateTrajetData($data);
+		if (!empty($errors)) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Validation échouée',
+				'errors' => $errors
 			], Response::HTTP_BAD_REQUEST);
 		}
 

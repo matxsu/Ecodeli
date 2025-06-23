@@ -918,75 +918,198 @@ e.preventDefault();
 submitForm('trajet', '/annonces/nouvelle/trajet');
 });
 
+// Validation côté client
+function validateClientSide(type, data) {
+	const errors = [];
+
+	// Validation commune
+	if (!data.titre || data.titre.trim() === '') {
+		errors.push('Le titre est requis');
+	}
+
+	if (!data.description || data.description.trim() === '') {
+		errors.push('La description est requise');
+	}
+
+	if (!data.prix || data.prix <= 0) {
+		errors.push('Le prix doit être supérieur à 0');
+	}
+
+	if (!data.date_heure_debut) {
+		errors.push('La date de début est requise');
+	} else {
+		const dateDebut = new Date(data.date_heure_debut);
+		const now = new Date();
+		if (dateDebut <= now) {
+			errors.push('La date de début doit être dans le futur');
+		}
+
+		if (data.date_heure_fin) {
+			const dateFin = new Date(data.date_heure_fin);
+			if (dateFin <= dateDebut) {
+				errors.push('La date de fin doit être postérieure à la date de début');
+			}
+		}
+	}
+
+	// Validations spécifiques par type
+	if (type === 'livraison') {
+		if (!data.lieu_depart_id) {
+			errors.push('Le lieu de départ est requis');
+		}
+		if (!data.lieu_arrivee_id) {
+			errors.push('Le lieu d\'arrivée est requis');
+		}
+		if (!data.colis_id) {
+			errors.push('Le colis est requis');
+		}
+		if (data.lieu_depart_id && data.lieu_arrivee_id && data.lieu_depart_id === data.lieu_arrivee_id) {
+			errors.push('Le lieu de départ et le lieu d\'arrivée ne peuvent pas être identiques');
+		}
+	} else if (type === 'prestation') {
+		if (!data.lieu_depart_id) {
+			errors.push('Le lieu de prestation est requis');
+		}
+		if (!data.type_prestation_id) {
+			errors.push('Le type de prestation est requis');
+		}
+	} else if (type === 'trajet') {
+		if (!data.lieu_depart_id) {
+			errors.push('Le lieu de départ est requis');
+		}
+		if (!data.lieu_destination_id) {
+			errors.push('Le lieu de destination est requis');
+		}
+		if (!data.nombre_passager || data.nombre_passager < 1 || data.nombre_passager > 8) {
+			errors.push('Le nombre de passagers doit être entre 1 et 8');
+		}
+		if (data.lieu_depart_id && data.lieu_destination_id && data.lieu_depart_id === data.lieu_destination_id) {
+			errors.push('Le lieu de départ et le lieu de destination ne peuvent pas être identiques');
+		}
+	}
+
+	return errors;
+}
+
 async function submitForm(type, url) {
-const form = document.getElementById (`${type}Form`);
-const formData = new FormData(form);
-const submitButton = form.querySelector('button[type="submit"]');
-const spinner = document.getElementById (`${type}Spinner`);
+	const form = document.getElementById(`${type}Form`);
+	const formData = new FormData(form);
+	const submitButton = form.querySelector('button[type="submit"]');
+	const spinner = document.getElementById(`${type}Spinner`);
 
-// Show loading state
-submitButton.disabled = true;
-spinner.style.display = 'inline-block';
+	// Show loading state
+	submitButton.disabled = true;
+	spinner.style.display = 'inline-block';
 
-try {
-const response = await fetch(url, {
-method: 'POST',
-body: formData
-});
+	try {
+		// Convert FormData to JSON object
+		const data = {
+			titre: formData.get('titre'),
+			description: formData.get('description'),
+			prix: parseFloat(formData.get('prix')),
+			date_heure_debut: formData.get('date_debut'),
+			auteur_id: {{ user.id }}
+		};
 
-const result = await response.json();
+		// Add date_fin only if provided
+		if (formData.get('date_fin')) {
+			data.date_heure_fin = formData.get('date_fin');
+		}
 
-if (result.status === 'success') {
-showSuccess(result.message);
+		// Add type-specific fields
+		if (type === 'livraison') {
+			data.lieu_depart_id = parseInt(formData.get('lieu_depart'));
+			data.lieu_arrivee_id = parseInt(formData.get('lieu_arrivee'));
+			data.colis_id = parseInt(formData.get('colis'));
+		} else if (type === 'prestation') {
+			data.lieu_depart_id = parseInt(formData.get('lieu_depart'));
+			data.type_prestation_id = parseInt(formData.get('type_prestation'));
+		} else if (type === 'trajet') {
+			data.lieu_depart_id = parseInt(formData.get('lieu_depart'));
+			data.lieu_destination_id = parseInt(formData.get('lieu_destination'));
+			data.nombre_passager = parseInt(formData.get('nombre_passagers'));
+		}
 
-// Redirect after 2 seconds
-setTimeout(() => {
-window.location.href = '/annonces';
-}, 2000);
-} else {
-showError(result.message);
-}
+		// Validation côté client avant envoi
+		const validationErrors = validateClientSide(type, data);
+		if (validationErrors.length > 0) {
+			showError('Erreurs de validation:\n• ' + validationErrors.join('\n• '));
+			return;
+		}
 
-} catch (error) {
-console.error('Erreur lors de la soumission:', error);
-showError('Erreur lors de la création de l\'annonce. Veuillez réessayer.');
-} finally { // Hide loading state
-submitButton.disabled = false;
-spinner.style.display = 'none';
-}
+		console.log('Données envoyées:', data);
+
+		const response = await fetch(url, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify(data)
+		});
+
+		const result = await response.json();
+
+		if (result.status === 'success') {
+			showSuccess(result.message);
+
+			// Redirect after 2 seconds
+			setTimeout(() => {
+				if (result.redirect_url) {
+					window.location.href = result.redirect_url;
+				} else {
+					window.location.href = '/annonces';
+				}
+			}, 2000);
+		} else {
+			// Afficher les erreurs de validation
+			let errorMessage = result.message;
+			if (result.errors && Array.isArray(result.errors)) {
+				errorMessage += ':\n• ' + result.errors.join('\n• ');
+			}
+			showError(errorMessage);
+		}
+
+	} catch (error) {
+		console.error('Erreur lors de la soumission:', error);
+		showError('Erreur lors de la création de l\'annonce. Veuillez réessayer.');
+	} finally {
+		// Hide loading state
+		submitButton.disabled = false;
+		spinner.style.display = 'none';
+	}
 }
 
 // Alert functions
 function showSuccess(message) {
-const alert = document.getElementById('successAlert');
-const messageSpan = document.getElementById('successMessage');
-messageSpan.textContent = message;
-alert.classList.add('show');
+	const alert = document.getElementById('successAlert');
+	const messageSpan = document.getElementById('successMessage');
+	messageSpan.textContent = message;
+	alert.classList.add('show');
 
-setTimeout(() => {
-alert.classList.remove('show');
-}, 5000);
+	setTimeout(() => {
+		alert.classList.remove('show');
+	}, 5000);
 }
 
 function showError(message) {
-const alert = document.getElementById('errorAlert');
-const messageSpan = document.getElementById('errorMessage');
-messageSpan.textContent = message;
-alert.classList.add('show');
+	const alert = document.getElementById('errorAlert');
+	const messageSpan = document.getElementById('errorMessage');
+	messageSpan.textContent = message;
+	alert.classList.add('show');
 
-setTimeout(() => {
-alert.classList.remove('show');
-}, 7000);
+	setTimeout(() => {
+		alert.classList.remove('show');
+	}, 7000);
 }
 
 // Set minimum datetime to now
 document.addEventListener('DOMContentLoaded', function () {
-const now = new Date();
-const minDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+	const now = new Date();
+	const minDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
-document.querySelectorAll('input[type="datetime-local"]').forEach(input => {
-input.min = minDateTime;
-});
+	document.querySelectorAll('input[type="datetime-local"]').forEach(input => {
+		input.min = minDateTime;
+	});
 });
 
 // Variables globales pour les modales
@@ -994,230 +1117,235 @@ let currentTargetSelect = null;
 
 // Modal functions for Lieu
 function openNewLieuModal(targetSelectId) {
-currentTargetSelect = targetSelectId;
-document.getElementById('newLieuModal').classList.add('show');
-document.getElementById('newLieuForm').reset();
-document.getElementById('lieu_pays').value = 'France';
+	currentTargetSelect = targetSelectId;
+	document.getElementById('newLieuModal').classList.add('show');
+	document.getElementById('newLieuForm').reset();
+	document.getElementById('lieu_pays').value = 'France';
 }
 
 function closeNewLieuModal() {
-document.getElementById('newLieuModal').classList.remove('show');
-currentTargetSelect = null;
+	document.getElementById('newLieuModal').classList.remove('show');
+	currentTargetSelect = null;
 }
 
 // Modal functions for Colis
 function openNewColisModal(targetSelectId) {
-currentTargetSelect = targetSelectId;
-document.getElementById('newColisModal').classList.add('show');
-document.getElementById('newColisForm').reset();
+	currentTargetSelect = targetSelectId;
+	document.getElementById('newColisModal').classList.add('show');
+	document.getElementById('newColisForm').reset();
 }
 
 function closeNewColisModal() {
-document.getElementById('newColisModal').classList.remove('show');
-currentTargetSelect = null;
+	document.getElementById('newColisModal').classList.remove('show');
+	currentTargetSelect = null;
 }
 
 // Modal functions for Type de prestation
 function openNewTypeModal(targetSelectId) {
-currentTargetSelect = targetSelectId;
-document.getElementById('newTypeModal').classList.add('show');
-document.getElementById('newTypeForm').reset();
+	currentTargetSelect = targetSelectId;
+	document.getElementById('newTypeModal').classList.add('show');
+	document.getElementById('newTypeForm').reset();
 }
 
 function closeNewTypeModal() {
-document.getElementById('newTypeModal').classList.remove('show');
-currentTargetSelect = null;
+	document.getElementById('newTypeModal').classList.remove('show');
+	currentTargetSelect = null;
 }
 
 // Handle modal background click
 document.getElementById('newLieuModal').addEventListener('click', function (e) {
-if (e.target === this) {
-closeNewLieuModal();
-}
+	if (e.target === this) {
+		closeNewLieuModal();
+	}
 });
 
 document.getElementById('newColisModal').addEventListener('click', function (e) {
-if (e.target === this) {
-closeNewColisModal();
-}
+	if (e.target === this) {
+		closeNewColisModal();
+	}
 });
 
 document.getElementById('newTypeModal').addEventListener('click', function (e) {
-if (e.target === this) {
-closeNewTypeModal();
-}
+	if (e.target === this) {
+		closeNewTypeModal();
+	}
 });
 
 // Form submission for new lieu
 document.getElementById('newLieuForm').addEventListener('submit', async function (e) {
-e.preventDefault();
+	e.preventDefault();
 
-const formData = new FormData(this);
-const submitButton = this.querySelector('button[type="submit"]');
-const spinner = document.getElementById('lieuSpinner');
+	const formData = new FormData(this);
+	const submitButton = this.querySelector('button[type="submit"]');
+	const spinner = document.getElementById('lieuSpinner');
 
-// Show loading state
-submitButton.disabled = true;
-spinner.style.display = 'inline-block';
+	// Show loading state
+	submitButton.disabled = true;
+	spinner.style.display = 'inline-block';
 
-try {
-const data = {
-pays: formData.get('pays'),
-region: formData.get('region'),
-ville: formData.get('ville'),
-nom_rue: formData.get('nom_rue'),
-num_rue: parseInt(formData.get('num_rue')),
-code_postal: formData.get('code_postal'),
-description: formData.get('description'),
-compte_submit_id: {{ user.id }}
-};
+	try {
+		const data = {
+			pays: formData.get('pays'),
+			region: formData.get('region'),
+			ville: formData.get('ville'),
+			nom_rue: formData.get('nom_rue'),
+			num_rue: parseInt(formData.get('num_rue')),
+			code_postal: formData.get('code_postal'),
+			description: formData.get('description'),
+			compte_submit_id: {{ user.id }}
+		};
 
-const response = await fetch('/api/lieux', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(data)
-});
+		const response = await fetch('/api/lieux', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify(data)
+		});
 
-const result = await response.json();
+		const result = await response.json();
 
-if (result.status === 'success') { // Add new option to the target select
-const targetSelect = document.getElementById(currentTargetSelect);
-const newOption = document.createElement('option');
-newOption.value = result.data.id;
-newOption.textContent = `🏠 ${
-result.data.ville
-} - ${
-result.data.nom_rue
-} ${
-result.data.num_rue
-}`;
-newOption.setAttribute('data-user-lieu', 'true');
-newOption.selected = true;
+		if (result.status === 'success') { // Add new option to the target select
+			const targetSelect = document.getElementById(currentTargetSelect);
+			const newOption = document.createElement('option');
+			newOption.value = result.data.id;
+			newOption.textContent = `🏠 ${
+				result.data.ville
+			} - ${
+				result.data.nom_rue
+			} ${
+				result.data.num_rue
+			}`;
+			newOption.setAttribute('data-user-lieu', 'true');
+			newOption.selected = true;
 
-// Insert at the beginning (after the default option)
-targetSelect.insertBefore(newOption, targetSelect.children[1]);
+			// Insert at the beginning (after the default option)
+			targetSelect.insertBefore(newOption, targetSelect.children[1]);
 
-// Also add to all other lieu selects
-document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
-if (select.id !== currentTargetSelect) {
-const option = newOption.cloneNode(true);
-option.selected = false;
-select.insertBefore(option, select.children[1]);
-}
-});
+			// Also add to all other lieu selects
+			document.querySelectorAll('select[name$="lieu_depart"], select[name$="lieu_arrivee"], select[name$="lieu_destination"], select[name="lieu"]').forEach(select => {
+				if (select.id !== currentTargetSelect) {
+					const option = newOption.cloneNode(true);
+					option.selected = false;
+					select.insertBefore(option, select.children[1]);
+				}
+			});
 
-showSuccess('Lieu créé avec succès !');
-closeNewLieuModal();
-} else {
-showError(result.message);
-}
-} catch (error) {
-console.error('Erreur lors de la création du lieu:', error);
-showError('Erreur lors de la création du lieu. Veuillez réessayer.');
-} finally {
-submitButton.disabled = false;
-spinner.style.display = 'none';
-}
+			showSuccess('Lieu créé avec succès !');
+			closeNewLieuModal();
+		} else {
+			showError(result.message);
+		}
+	} catch (error) {
+		console.error('Erreur lors de la création du lieu:', error);
+		showError('Erreur lors de la création du lieu. Veuillez réessayer.');
+	} finally {
+		submitButton.disabled = false;
+		spinner.style.display = 'none';
+	}
 });
 
 // Form submission for new colis
 document.getElementById('newColisForm').addEventListener('submit', async function (e) {
-e.preventDefault();
+	e.preventDefault();
 
-const formData = new FormData(this);
-const submitButton = this.querySelector('button[type="submit"]');
-const spinner = document.getElementById('colisSpinner');
+	const formData = new FormData(this);
+	const submitButton = this.querySelector('button[type="submit"]');
+	const spinner = document.getElementById('colisSpinner');
 
-// Show loading state
-submitButton.disabled = true;
-spinner.style.display = 'inline-block';
+	// Show loading state
+	submitButton.disabled = true;
+	spinner.style.display = 'inline-block';
 
-try {
-const data = {
-nom: formData.get('nom'),
-hauteur: parseFloat(formData.get('hauteur')),
-longueur: parseFloat(formData.get('longueur')),
-largeur: parseFloat(formData.get('largeur')),
-poids: parseFloat(formData.get('poids')),
-couleur_maj: formData.get('couleur_maj') || null,
-materiau_maj: formData.get('materiau_maj') || null,
-fragile: formData.has('fragile'),
-infos: formData.get('infos') || null,
-compte_submit_id: {{ user.id }}
-};
+	try {
+		const data = {
+			nom: formData.get('nom'),
+			hauteur: parseFloat(formData.get('hauteur')),
+			longueur: parseFloat(formData.get('longueur')),
+			largeur: parseFloat(formData.get('largeur')),
+			poids: parseFloat(formData.get('poids')),
+			couleur_maj: formData.get('couleur_maj') || null,
+			materiau_maj: formData.get('materiau_maj') || null,
+			fragile: formData.has('fragile'),
+			infos: formData.get('infos') || null,
+			compte_submit_id: {{ user.id }}
+		};
 
-const response = await fetch('/api/colis', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(data)
-});
+		const response = await fetch('/api/colis', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify(data)
+		});
 
-const result = await response.json();
+		const result = await response.json();
 
-if (result.status === 'success') { // Add new option to the target select
-const targetSelect = document.getElementById(currentTargetSelect);
-const newOption = document.createElement('option');
-newOption.value = result.data.id;
-newOption.textContent = `📦 ${
-result.data.nom
-} (${
-result.data.poids
-}kg${
-result.data.fragile ? ', fragile' : ''
-})`;
-newOption.setAttribute('data-user-colis', 'true');
-newOption.selected = true;
+		if (result.status === 'success') { // Add new option to the target select
+			const targetSelect = document.getElementById(currentTargetSelect);
+			const newOption = document.createElement('option');
+			newOption.value = result.data.id;
+			newOption.textContent = `📦 ${
+				result.data.nom
+			} (${
+				result.data.poids
+			}kg${
+				result.data.fragile ? ', fragile' : ''
+			})`;
+			newOption.setAttribute('data-user-colis', 'true');
+			newOption.selected = true;
 
-// Insert at the beginning (after the default option)
-targetSelect.insertBefore(newOption, targetSelect.children[1]);
+			// Insert at the beginning (after the default option)
+			targetSelect.insertBefore(newOption, targetSelect.children[1]);
 
-// Also add to all other colis selects
-document.querySelectorAll('select[name="colis"]').forEach(select => {
-if (select.id !== currentTargetSelect) {
-const option = newOption.cloneNode(true);
-option.selected = false;
-select.insertBefore(option, select.children[1]);
-}
-});
+			// Also add to all other colis selects
+			document.querySelectorAll('select[name="colis"]').forEach(select => {
+				if (select.id !== currentTargetSelect) {
+					const option = newOption.cloneNode(true);
+					option.selected = false;
+					select.insertBefore(option, select.children[1]);
+				}
+			});
 
-showSuccess('Colis créé avec succès !');
-closeNewColisModal();
-} else {
-showError(result.message);
-}
-} catch (error) {
-console.error('Erreur lors de la création du colis:', error);
-showError('Erreur lors de la création du colis. Veuillez réessayer.');
-} finally {
-submitButton.disabled = false;
-spinner.style.display = 'none';
-}
+			showSuccess('Colis créé avec succès !');
+			closeNewColisModal();
+		} else {
+			showError(result.message);
+		}
+	} catch (error) {
+		console.error('Erreur lors de la création du colis:', error);
+		showError('Erreur lors de la création du colis. Veuillez réessayer.');
+	} finally {
+		submitButton.disabled = false;
+		spinner.style.display = 'none';
+	}
 });
 
 // Form submission for new type de prestation
 document.getElementById('newTypeForm').addEventListener('submit', async function (e) {
-e.preventDefault();
+	e.preventDefault();
 
-const formData = new FormData(this);
-const submitButton = this.querySelector('button[type="submit"]');
-const spinner = document.getElementById('typeSpinner');
+	const formData = new FormData(this);
+	const submitButton = this.querySelector('button[type="submit"]');
+	const spinner = document.getElementById('typeSpinner');
 
-// Show loading state
-submitButton.disabled = true;
-spinner.style.display = 'inline-block';
+	// Show loading state
+	submitButton.disabled = true;
+	spinner.style.display = 'inline-block';
 
-try {
-const response = await fetch('/api/types-prestation', {
-method: 'POST',
-body: formData
-});
+	try {
+		const response = await fetch('/api/types-prestation', {
+			method: 'POST',
+			body: formData
+		});
 
-const result = await response.json();
+		const result = await response.json();
 
+		if (result.status === 'success') { // Add new option to the target select
+			const targetSelect = document.getElementById(currentTargetSelect);
+			const newOption = document.createElement('option');
+			newOption.value = result.data.id;
+			newOption.textContent = result.data.nom;
 if (result.status === 'success') { // Add new option to the target select
 const targetSelect = document.getElementById(currentTargetSelect);
 const newOption = document.createElement('option');
