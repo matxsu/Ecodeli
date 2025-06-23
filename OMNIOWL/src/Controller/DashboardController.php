@@ -74,7 +74,8 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$userData = json_decode($userResponse->getContent(), true);
 
-		if ($userData['status'] !== 'success') {
+		// Vérification de sécurité pour éviter l'erreur null
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
@@ -306,21 +307,27 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$userData = json_decode($userResponse->getContent(), true);
 
-		if ($userData['status'] !== 'success') {
+		// Vérification de sécurité pour éviter l'erreur null
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
 		$user = $userData['data'];
 
+		// Vérifier que l'utilisateur est bien admin
+		if (!isset($user['admin'])) {
+			return $this->redirectToRoute('dashboard_selection');
+		}
+
 		// Récupérer les statistiques administrateur via APIs
 		$usersResponse = $this->forward('App\Controller\Api\UserApiController::list');
 		$usersData = json_decode($usersResponse->getContent(), true);
-		$users = $usersData['status'] === 'success' ? $usersData['data'] : [];
+		$users = $usersData && isset($usersData['status']) && $usersData['status'] === 'success' ? $usersData['data'] : [];
 
 		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
 		$typesData = json_decode($typesResponse->getContent(), true);
-		$types = $typesData['status'] === 'success' ? $typesData['data'] : [];
+		$types = $typesData && isset($typesData['status']) && $typesData['status'] === 'success' ? $typesData['data'] : [];
 
 		// Calculer les statistiques
 		$stats = [
@@ -358,7 +365,8 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$userData = json_decode($userResponse->getContent(), true);
 
-		if ($userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+		// Vérification de sécurité pour éviter l'erreur null
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
 			return $this->redirectToRoute('dashboard_selection');
 		}
 
@@ -367,7 +375,7 @@ class DashboardController extends AbstractController
 		// Récupérer tous les utilisateurs
 		$usersResponse = $this->forward('App\Controller\Api\UserApiController::list');
 		$usersData = json_decode($usersResponse->getContent(), true);
-		$users = $usersData['status'] === 'success' ? $usersData['data'] : [];
+		$users = $usersData && isset($usersData['status']) && $usersData['status'] === 'success' ? $usersData['data'] : [];
 
 		return $this->render('dashboard/admin_users.html.twig', [
 			'user' => $user,
@@ -392,7 +400,8 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$userData = json_decode($userResponse->getContent(), true);
 
-		if ($userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+		// Vérification de sécurité pour éviter l'erreur null
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
 			return $this->redirectToRoute('dashboard_selection');
 		}
 
@@ -401,7 +410,7 @@ class DashboardController extends AbstractController
 		// Récupérer tous les types de prestation
 		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
 		$typesData = json_decode($typesResponse->getContent(), true);
-		$types = $typesData['status'] === 'success' ? $typesData['data'] : [];
+		$types = $typesData && isset($typesData['status']) && $typesData['status'] === 'success' ? $typesData['data'] : [];
 
 		return $this->render('dashboard/admin_types.html.twig', [
 			'user' => $user,
