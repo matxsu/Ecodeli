@@ -585,7 +585,13 @@
 						<tr>
 							<td>{{ type.id }}</td>
 							<td>{{ type.nom }}</td>
-							<td>{{ type.description|truncate(100) }}</td>
+							<td>
+								{% if type.description|length > 100 %}
+									{{ type.description|slice(0, 100) }}...
+								{% else %}
+									{{ type.description }}
+								{% endif %}
+							</td>
 							<td>{{ type.timestamp_upload|date('d/m/Y H:i') }}</td>
 							<td>
 								<div class="action-buttons">
