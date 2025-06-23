@@ -390,17 +390,13 @@
 
 				<div class="form-group">
 					<label class="form-label required" for="prestation_type">Type de prestation</label>
-					<div style="display: flex; gap: 10px;">
-						<select id="prestation_type" name="type_prestation" class="form-select" required style="flex: 1;">
-							<option value="">Sélectionnez un type</option>
-							{% for type in types_prestation %}
-								<option value="{{ type.id }}">{{ type.nom }}</option>
-							{% endfor %}
-						</select>
-						<button type="button" class="btn btn-secondary" onclick="openNewTypeModal()" style="white-space: nowrap;">
-							+ Nouveau type
-						</button>
-					</div>
+					<select id="prestation_type" name="type_prestation" class="form-select" required>
+						<option value="">Sélectionnez un type</option>
+						{% for type in types_prestation %}
+							<option value="{{ type.id }}">{{ type.nom }}</option>
+						{% endfor %}
+					</select>
+					<small class="form-text">ℹ️ La création de nouveaux types de prestation est réservée aux administrateurs. Contactez-nous si vous avez besoin d'un nouveau type.</small>
 				</div>
 
 				<div class="actions">

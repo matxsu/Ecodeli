@@ -315,19 +315,15 @@
 			{% elseif annonce.type == 'prestation' %}
 				<div class="form-group">
 					<label class="form-label required" for="type_prestation">Type de prestation</label>
-					<div style="display: flex; gap: 10px;">
-						<select id="type_prestation" name="type_prestation" class="form-select" required style="flex: 1;">
-							<option value="">Sélectionnez un type</option>
-							{% for type in types_prestation %}
-								<option value="{{ type.id }}" {% if annonce.details.type_prestation and type.id == annonce.details.type_prestation.id %} selected {% endif %}>
-									{{ type.nom }}
-								</option>
-							{% endfor %}
-						</select>
-						<button type="button" class="btn btn-secondary" onclick="openNewTypeModal()" style="white-space: nowrap;">
-							+ Nouveau type
-						</button>
-					</div>
+					<select id="type_prestation" name="type_prestation" class="form-select" required>
+						<option value="">Sélectionnez un type</option>
+						{% for type in types_prestation %}
+							<option value="{{ type.id }}" {% if annonce.details.type_prestation and type.id == annonce.details.type_prestation.id %} selected {% endif %}>
+								{{ type.nom }}
+							</option>
+						{% endfor %}
+					</select>
+					<small class="form-text">ℹ️ La création de nouveaux types de prestation est réservée aux administrateurs. Contactez-nous si vous avez besoin d'un nouveau type.</small>
 				</div>
 
 			{% elseif annonce.type == 'trajet' %}
@@ -426,8 +422,8 @@ data['lieu_depart_id'] = value;
 data['lieu_arrivee_id'] = value;
 } else if (key === 'lieu_destination') {
 data['lieu_destination_id'] = value;
-} else if (key === 'colis_personnel') {
-data['colis_personnel_id'] = value;
+} else if (key === 'colis') {
+data['colis_id'] = value;
 } else {
 data[key] = value;
 }
@@ -503,13 +499,6 @@ submitBtn.textContent = '💾 Enregistrer les modifications';
 let currentTargetSelect = null;
 
 // Fonctions pour ouvrir les modales
-function openNewTypeModal() {
-const typeSelect = document.getElementById('type_prestation');
-if (typeSelect) {
-currentTargetSelect = typeSelect.id;
-}
-document.getElementById('typeModal').style.display = 'block';
-}
 
 function openNewLieuModal(targetSelectId = null) { // Si un ID spécifique est fourni, l'utiliser
 if (targetSelectId) {
@@ -624,63 +613,6 @@ this.dataset.processing = 'false';
 });
 }
 
-// Event listener pour créer un nouveau type de prestation
-const createTypeForm = document.getElementById('createTypeForm');
-if (createTypeForm) {
-createTypeForm.addEventListener('submit', async function (e) {
-e.preventDefault();
-e.stopPropagation();
-e.stopImmediatePropagation();
-
-// Protection contre les doublons
-if (this.dataset.processing === 'true') {
-return;
-}
-this.dataset.processing = 'true';
-
-try {
-const formData = new FormData(this);
-const data = {
-nom: formData.get('nom'),
-description: formData.get('description')
-};
-
-const response = await fetch('/api/types-prestation', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/x-www-form-urlencoded',
-'X-Requested-With': 'XMLHttpRequest'
-},
-credentials: 'same-origin',
-body: new URLSearchParams(data)
-});
-
-const result = await response.json();
-
-if (result.status === 'success') { // Ajouter le nouveau type à la liste
-const select = document.getElementById('type_prestation');
-if (select) {
-const option = document.createElement('option');
-option.value = result.data.id;
-option.textContent = result.data.nom;
-option.selected = true;
-select.appendChild(option);
-}
-
-// Fermer la modale et réinitialiser le formulaire
-closeModal('typeModal');
-this.reset();
-alert('✅ Type de prestation créé avec succès !');
-} else {
-alert('❌ Erreur : ' + result.message);
-}
-} catch (error) {
-alert('❌ Erreur de connexion : ' + error.message);
-} finally {
-this.dataset.processing = 'false';
-}
-});
-}
 
 // Event listener pour créer un nouveau colis
 const createColisForm = document.getElementById('createColisForm');
@@ -768,31 +700,10 @@ this.dataset.processing = 'false';
 <!-- Modale pour créer un nouveau type de prestation -->
 <!-- Modale pour créer un nouveau type de prestation -->
 <!-- Modale pour créer un nouveau type de prestation -->
-	<div id="typeModal" class="modal"> <div class="modal-content">
-		<div class="modal-header">
-			<h3>🔧 Nouveau Type de Prestation</h3>
-			<span class="close" onclick="closeModal('typeModal')">&times;</span>
-		</div>
-		<form id="createTypeForm" method="post" action="javascript:void(0);">
-			<div class="form-group">
-				<label class="form-label required" for="type_nom">Nom du type</label>
-				<input type="text" id="type_nom" name="nom" class="form-input" placeholder="Ex: Plomberie" required>
-			</div>
-			<div class="form-group">
-				<label class="form-label required" for="type_description">Description</label>
-				<textarea id="type_description" name="description" class="form-textarea" placeholder="Décrivez ce type de prestation..." required></textarea>
-			</div>
-			<div class="modal-actions">
-				<button type="button" class="btn btn-secondary" onclick="closeModal('typeModal')">Annuler</button>
-				<button type="submit" class="btn btn-primary">✅ Créer le type</button>
-			</div>
-		</form>
-	</div>
-</div>
+
 
 <!-- Modale pour créer un nouveau lieu -->
-<div id="lieuModal" class="modal">
-	<div class="modal-content">
+	<div id="lieuModal" class="modal"> <div class="modal-content">
 		<div class="modal-header">
 			<h3>📍 Nouveau Lieu</h3>
 			<span class="close" onclick="closeModal('lieuModal')">&times;</span>
