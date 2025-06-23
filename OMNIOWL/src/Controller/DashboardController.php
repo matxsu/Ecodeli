@@ -449,6 +449,9 @@ class DashboardController extends AbstractController
 			// Utiliser l'API UserApiController pour gérer les rôles
 			$action = $request->request->get('action'); // 'activate' ou 'deactivate'
 
+			// Debug logging
+			error_log("DEBUG - toggleUserRole appelée avec role: $role, action: $action, id: $id");
+
 			// Préparer les données pour l'API
 			$updateData = [];
 			if ($action === 'activate') {
@@ -456,6 +459,8 @@ class DashboardController extends AbstractController
 			} else {
 				$updateData["delete_{$role}"] = true;
 			}
+
+			error_log("DEBUG - updateData préparées: " . json_encode($updateData));
 
 			// Créer une nouvelle request avec le JSON pour l'API
 			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
@@ -469,8 +474,11 @@ class DashboardController extends AbstractController
 			);
 
 			$result = json_decode($apiResponse->getContent(), true);
+			error_log("toggleUserRole - API result: " . json_encode($result));
+
 			return $this->json($result);
 		} catch (\Exception $e) {
+			error_log("toggleUserRole - Exception: " . $e->getMessage());
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la modification du rôle : ' . $e->getMessage()

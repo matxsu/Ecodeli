@@ -697,11 +697,16 @@ row.style.display = 'none';
 
 // Gestion des rôles
 async function toggleRole(userId, role, action) {
+console.log('toggleRole appelée avec:', {userId, role, action});
+
 try {
 const formData = new FormData();
 formData.append('action', action);
 
-const response = await fetch(`/dashboard/admin/user/${userId}/toggle-role/${role}`, {
+const url = `/dashboard/admin/user/${userId}/toggle-role/${role}`;
+console.log('URL appelée:', url);
+
+const response = await fetch(url, {
 method: 'POST',
 body: formData,
 headers: {
@@ -709,7 +714,16 @@ headers: {
 }
 });
 
+console.log('Response status:', response.status);
+
+if (! response.ok) {
+throw new Error (`HTTP error! status: ${
+response.status
+}`);
+}
+
 const result = await response.json();
+console.log('Résultat API:', result);
 
 if (result.status === 'success') {
 alert(`Rôle ${role} ${
@@ -720,6 +734,7 @@ window.location.reload();
 alert('Erreur : ' + result.message);
 }
 } catch (error) {
+console.error('Erreur dans toggleRole:', error);
 alert('Erreur lors de la modification : ' + error.message);
 }
 }
