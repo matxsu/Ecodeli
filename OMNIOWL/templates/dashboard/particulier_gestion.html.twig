@@ -463,7 +463,6 @@
 		<div class="tabs">
 			<button class="tab active" onclick="showTab('lieux')">📍 Mes Lieux ({{ lieux|length }})</button>
 			<button class="tab" onclick="showTab('colis')">📦 Mes Colis ({{ colis|length }})</button>
-			<button class="tab" onclick="showTab('types')">🔧 Types de Prestations ({{ types_prestation|length }})</button>
 		</div>
 
 		<!-- Lieux Tab -->
@@ -579,52 +578,7 @@
 			</div>
 		</div>
 
-		<!-- Types Tab -->
-		<div id="types-tab" class="tab-content">
-			<div class="section">
-				<div class="section-title">
-					<span>🔧 Types de Prestations</span>
-					<button class="btn btn-primary btn-sm" onclick="openCreateTypeModal()">+ Créer un nouveau type</button>
-				</div>
 
-				{% if types_prestation|length > 0 %}
-					<div class="items-grid">
-						{% for type in types_prestation %}
-							<div class="item-card">
-								<div class="item-header">
-									<h3 class="item-title">{{ type.nom }}</h3>
-								</div>
-								<div class="item-info">
-									<strong>Description:</strong>
-									{{ type.description }}
-								</div>
-								<div class="item-actions">
-									{% if type.id_createur_particulier is defined and type.id_createur_particulier == user.particulier.id %}
-										<button class="btn btn-warning btn-sm" onclick="editType({{ type.id }}, '{{ type.nom|e('js') }}', '{{ type.description|e('js') }}')">
-											✏️ Modifier
-										</button>
-										<button class="btn btn-danger btn-sm" onclick="deleteType({{ type.id }}, '{{ type.nom|e('js') }}')">
-											🗑️ Supprimer
-										</button>
-									{% else %}
-										<span class="btn btn-secondary btn-sm">📋 Type global</span>
-									{% endif %}
-								</div>
-							</div>
-						{% endfor %}
-					</div>
-				{% else %}
-					<div class="empty-state">
-						<div class="empty-state-icon">🔧</div>
-						<h3>Aucun type de prestation</h3>
-						<p>Aucun type de prestation n'est disponible. Créez votre premier type maintenant.</p>
-						<button class="btn btn-primary" onclick="openCreateTypeModal()">
-							+ Créer un type
-						</button>
-					</div>
-				{% endif %}
-			</div>
-		</div>
 	</div>
 </div>
 
@@ -726,29 +680,6 @@
 	</div>
 </div>
 
-<!-- Modal Type -->
-<div id="typeModal" class="modal">
-	<div class="modal-content">
-		<div class="modal-header">
-			<h2 class="modal-title" id="typeModalTitle">Créer un nouveau type</h2>
-			<button class="close" onclick="closeTypeModal()">×</button>
-		</div>
-		<form id="typeForm">
-			<div class="form-group">
-				<label class="form-label" for="type_nom">Nom *</label>
-				<input type="text" id="type_nom" name="nom" class="form-input" required placeholder="Plomberie">
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="type_description">Description *</label>
-				<textarea id="type_description" name="description" class="form-textarea" required placeholder="Description du service"></textarea>
-			</div>
-			<div class="modal-actions">
-				<button type="button" class="btn btn-cancel" onclick="closeTypeModal()">Annuler</button>
-				<button type="submit" class="btn btn-primary" id="typeSubmitBtn">Créer</button>
-			</div>
-		</form>
-	</div>
-</div>
 
 <script>
 	// Variables globales
@@ -849,36 +780,6 @@ currentEditId = null;
 currentEditType = null;
 }
 
-// ==========================================
-// GESTION MODALES TYPES
-// ==========================================
-function openCreateTypeModal() {
-currentEditId = null;
-currentEditType = 'create';
-document.getElementById('typeModalTitle').textContent = 'Créer un nouveau type';
-document.getElementById('typeSubmitBtn').textContent = 'Créer';
-document.getElementById('typeForm').reset();
-document.getElementById('typeModal').classList.add('show');
-}
-
-function editType(id, nom, description) {
-currentEditId = id;
-currentEditType = 'edit';
-document.getElementById('typeModalTitle').textContent = 'Modifier le type';
-document.getElementById('typeSubmitBtn').textContent = 'Modifier';
-
-// Remplir le formulaire
-document.getElementById('type_nom').value = nom || '';
-document.getElementById('type_description').value = description || '';
-
-document.getElementById('typeModal').classList.add('show');
-}
-
-function closeTypeModal() {
-document.getElementById('typeModal').classList.remove('show');
-currentEditId = null;
-currentEditType = null;
-}
 
 // ==========================================
 // GESTION DES FORMULAIRES
@@ -1022,64 +923,6 @@ submitBtn.disabled = false;
 }
 });
 
-// Formulaire Type
-document.getElementById('typeForm').addEventListener('submit', async function (e) {
-e.preventDefault();
-
-const submitBtn = document.getElementById('typeSubmitBtn');
-const originalText = submitBtn.textContent;
-submitBtn.textContent = 'En cours...';
-submitBtn.disabled = true;
-
-const formData = new FormData(this);
-const data = Object.fromEntries(formData.entries());
-
-try { // Vérifier les dépendances avant modification
-if (currentEditType === 'edit') {
-const dependencyResponse = await fetch (`/api/dependencies/type-prestation/${currentEditId}`);
-const dependencyResult = await dependencyResponse.json();
-
-if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
-const confirmed = confirm (`⚠️ ATTENTION!\n\n${
-dependencyResult.data.warning_message
-}\n\n` + `Annonces impactées:\n` + dependencyResult.data.annonces_prestation.map(a => `• ${
-a.titre
-} (${
-a.statut
-})`).join('\n') + `\n\nVoulez-vous vraiment continuer?`);
-if (! confirmed) {
-return;
-}
-}
-}
-
-const url = currentEditType === 'edit' ? `/api/types-prestation/${currentEditId}` : '/api/types-prestation';
-const method = currentEditType === 'edit' ? 'PUT' : 'POST';
-
-const response = await fetch(url, {
-method: method,
-headers: {
-'Content-Type': 'application/json'
-},
-body: JSON.stringify(data)
-});
-
-const result = await response.json();
-
-if (result.status === 'success') {
-alert(currentEditType === 'edit' ? 'Type modifié avec succès !' : 'Type créé avec succès !');
-closeTypeModal();
-window.location.reload();
-} else {
-alert('Erreur : ' + result.message);
-}
-} catch (error) {
-alert('Erreur lors de l\'opération : ' + error.message);
-} finally {
-submitBtn.textContent = originalText;
-submitBtn.disabled = false;
-}
-});
 
 // ==========================================
 // FONCTIONS DE SUPPRESSION
@@ -1169,41 +1012,6 @@ alert('Erreur lors de la suppression : ' + error.message);
 }
 }
 
-async function deleteType(id, nom) {
-try { // Vérifier les dépendances avant suppression
-const dependencyResponse = await fetch (`/api/dependencies/type-prestation/${id}`);
-const dependencyResult = await dependencyResponse.json();
-
-if (dependencyResult.status === 'success' && dependencyResult.data.has_dependencies) {
-const annoncesText = dependencyResult.data.annonces_prestation.map(a => `• ${
-a.titre
-} (${
-a.statut
-}) - Prestation`).join('\n');
-
-alert (`❌ SUPPRESSION IMPOSSIBLE!\n\n${
-dependencyResult.data.warning_message
-}\n\n` + `Annonces utilisant ce type:\n${annoncesText}\n\n` + `Vous devez d'abord supprimer ou modifier ces annonces.`);
-return;
-}
-
-if (!confirm (`Êtes-vous sûr de vouloir supprimer le type "${nom}" ?`)) {
-return;
-}
-
-const response = await fetch (`/api/types-prestation/${id}`, {method: 'DELETE'});
-const result = await response.json();
-
-if (result.status === 'success') {
-alert('Type supprimé avec succès !');
-window.location.reload();
-} else {
-alert('Erreur : ' + result.message);
-}
-} catch (error) {
-alert('Erreur lors de la suppression : ' + error.message);
-}
-}
 
 // ==========================================
 // FERMETURE MODALES SUR CLICK EXTÉRIEUR
@@ -1220,11 +1028,6 @@ closeColisModal();
 
 
 
-if (e.target.id === 'typeModal') 
-closeTypeModal();
-
-
-
 }
 });
 
@@ -1233,7 +1036,6 @@ document.addEventListener('keydown', function (e) {
 if (e.key === 'Escape') {
 closeLieuModal();
 closeColisModal();
-closeTypeModal();
 }
 });
 </script>{% endblock %}

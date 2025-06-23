@@ -533,16 +533,11 @@ class DashboardController extends AbstractController
 		$colisData = json_decode($colisResponse->getContent(), true);
 		$colis = $colisData['status'] === 'success' ? $colisData['data'] : [];
 
-		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::getByUser', ['userId' => $userId]);
-		$typesData = json_decode($typesResponse->getContent(), true);
-		$typesPrestation = $typesData['status'] === 'success' ? $typesData['data'] : [];
-
 		return $this->render('dashboard/particulier_gestion.html.twig', [
 			'user' => $user,
 			'particulier' => $user['particulier'] ?? null,
 			'lieux' => $lieux,
-			'colis' => $colis,
-			'types_prestation' => $typesPrestation
+			'colis' => $colis
 		]);
 	}
 }
