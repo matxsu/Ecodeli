@@ -397,7 +397,6 @@ class UserApiController extends AbstractController
 				if (!$user->getCommercant()) {
 					$commercant = new \App\Entity\COMMERCANT();
 					$commercant->setCompte($user);
-					// Champs obligatoires : nom_societe et SIREN
 					$commercant->setNomSociete('À remplir');
 					$commercant->setSIREN('000000000');
 					$user->setCommercant($commercant);
@@ -422,6 +421,37 @@ class UserApiController extends AbstractController
 					return $this->json([
 						'status' => 'error',
 						'message' => 'L\'utilisateur n\'a pas le rôle commercant',
+					], Response::HTTP_BAD_REQUEST);
+				}
+			}
+
+			// Gestion du rôle particulier
+			if (isset($data['create_particulier']) && $data['create_particulier']) {
+				if (!$user->getParticulier()) {
+					$particulier = new \App\Entity\PARTICULIER();
+					$particulier->setCompte($user);
+					$user->setParticulier($particulier);
+					$this->entityManager->persist($particulier);
+					$hasChanges = true;
+				} else {
+					// L'utilisateur a déjà le rôle particulier
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur a déjà le rôle particulier',
+					], Response::HTTP_BAD_REQUEST);
+				}
+			}
+
+			if (isset($data['delete_particulier']) && $data['delete_particulier']) {
+				if ($user->getParticulier()) {
+					$this->entityManager->remove($user->getParticulier());
+					$user->setParticulier(null);
+					$hasChanges = true;
+				} else {
+					// L'utilisateur n'a pas le rôle particulier
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur n\'a pas le rôle particulier',
 					], Response::HTTP_BAD_REQUEST);
 				}
 			}

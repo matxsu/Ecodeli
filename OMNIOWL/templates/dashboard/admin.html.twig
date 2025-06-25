@@ -518,6 +518,16 @@
 							<td>{{ u.date_creation|date('d/m/Y H:i') }}</td>
 							<td>
 								<div class="action-buttons">
+									{% if u.particulier is not defined %}
+										<button class="btn btn-success btn-sm" onclick="toggleRole({{ u.id }}, 'particulier', 'activate')">
+											+ Particulier
+										</button>
+									{% else %}
+										<button class="btn btn-danger btn-sm" onclick="toggleRole({{ u.id }}, 'particulier', 'deactivate')">
+											- Particulier
+										</button>
+									{% endif %}
+
 									{% if u.prestataire is not defined %}
 										<button class="btn btn-success btn-sm" onclick="toggleRole({{ u.id }}, 'prestataire', 'activate')">
 											+ Prestataire
@@ -697,14 +707,20 @@ row.style.display = 'none';
 
 // Gestion des rôles
 async function toggleRole(userId, role, action) {
-console.log('toggleRole appelée avec:', {userId, role, action});
+console.log('🔧 [ROLE DEBUG] toggleRole appelée avec:', {
+userId: userId,
+role: role,
+action: action,
+timestamp: new Date().toISOString()
+});
 
 try {
 const formData = new FormData();
 formData.append('action', action);
 
 const url = `/dashboard/admin/user/${userId}/toggle-role/${role}`;
-console.log('URL appelée:', url);
+console.log('🌐 [ROLE DEBUG] URL appelée:', url);
+console.log('📤 [ROLE DEBUG] FormData envoyée:', {action: formData.get('action')});
 
 const response = await fetch(url, {
 method: 'POST',
@@ -714,33 +730,64 @@ headers: {
 }
 });
 
-console.log('Response status:', response.status);
+console.log('📡 [ROLE DEBUG] Response reçue:', {
+status: response.status,
+statusText: response.statusText,
+ok: response.ok,
+headers: Object.fromEntries(response.headers.entries())
+});
 
 if (! response.ok) {
-throw new Error (`HTTP error! status: ${
+const errorText = await response.text();
+console.error('❌ [ROLE DEBUG] Erreur HTTP:', {
+status: response.status,
+statusText: response.statusText,
+errorText: errorText
+});
+throw new Error(`HTTP error! status: ${
 response.status
-}`);
+} - ${errorText}`);
 }
 
-const result = await response.json();
-console.log('Résultat API:', result);
+const contentType = response.headers.get('content-type');
+console.log('📋 [ROLE DEBUG] Content-Type:', contentType);
+
+let result;
+if (contentType && contentType.includes('application/json')) {
+result = await response.json();
+} else {
+const textResult = await response.text();
+console.warn('⚠️ [ROLE DEBUG] Réponse non-JSON reçue:', textResult);
+throw new Error('Réponse non-JSON reçue du serveur');
+}
+
+console.log('✅ [ROLE DEBUG] Résultat API parsé:', result);
 
 if (result.status === 'success') {
 if (result.message === 'No changes detected') {
+console.log('ℹ️ [ROLE DEBUG] Aucun changement détecté');
 alert(`L'utilisateur a déjà le rôle ${role} ${
 action === 'activate' ? 'activé' : 'désactivé'
 }. Aucun changement nécessaire.`);
 } else {
+console.log('🎉 [ROLE DEBUG] Succès!');
 alert(`Rôle ${role} ${
 action === 'activate' ? 'activé' : 'désactivé'
 } avec succès !`);
 }
+console.log('🔄 [ROLE DEBUG] Rechargement de la page...');
 window.location.reload();
-} else { // Messages d'erreur plus explicites de l'API
+} else {
+console.error('❌ [ROLE DEBUG] Erreur API:', result);
+// Messages d'erreur plus explicites de l'API
 alert('Erreur : ' + result.message);
 }
 } catch (error) {
-console.error('Erreur dans toggleRole:', error);
+console.error('💥 [ROLE DEBUG] Exception catchée:', {
+name: error.name,
+message: error.message,
+stack: error.stack
+});
 alert('Erreur lors de la modification : ' + error.message);
 }
 }

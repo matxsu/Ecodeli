@@ -441,7 +441,7 @@ class DashboardController extends AbstractController
 		}
 
 		// Validation du rôle
-		if (!in_array($role, ['prestataire', 'livreur', 'commercant'])) {
+		if (!in_array($role, ['particulier', 'prestataire', 'livreur', 'commercant'])) {
 			return $this->json(['status' => 'error', 'message' => 'Rôle invalide'], Response::HTTP_BAD_REQUEST);
 		}
 
