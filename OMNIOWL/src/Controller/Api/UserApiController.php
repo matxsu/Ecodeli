@@ -126,7 +126,6 @@ class UserApiController extends AbstractController
 			$prestataire->setCompte($user);
 			$user->setPrestataire($prestataire);
 			$this->entityManager->persist($prestataire);
-			$this->entityManager->flush();
 			$availableDashboards['prestataire'] = true;
 		}
 
@@ -340,6 +339,12 @@ class UserApiController extends AbstractController
 					$user->setPrestataire($prestataire);
 					$this->entityManager->persist($prestataire);
 					$hasChanges = true;
+				} else {
+					// L'utilisateur a déjà le rôle prestataire
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur a déjà le rôle prestataire',
+					], Response::HTTP_BAD_REQUEST);
 				}
 			}
 
@@ -348,6 +353,12 @@ class UserApiController extends AbstractController
 					$this->entityManager->remove($user->getPrestataire());
 					$user->setPrestataire(null);
 					$hasChanges = true;
+				} else {
+					// L'utilisateur n'a pas le rôle prestataire
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur n\'a pas le rôle prestataire',
+					], Response::HTTP_BAD_REQUEST);
 				}
 			}
 
@@ -355,9 +366,16 @@ class UserApiController extends AbstractController
 				if (!$user->getLivreur()) {
 					$livreur = new \App\Entity\LIVREUR();
 					$livreur->setCompte($user);
+					$livreur->setNumeroPermis('À remplir');
 					$user->setLivreur($livreur);
 					$this->entityManager->persist($livreur);
 					$hasChanges = true;
+				} else {
+					// L'utilisateur a déjà le rôle livreur
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur a déjà le rôle livreur',
+					], Response::HTTP_BAD_REQUEST);
 				}
 			}
 
@@ -366,6 +384,12 @@ class UserApiController extends AbstractController
 					$this->entityManager->remove($user->getLivreur());
 					$user->setLivreur(null);
 					$hasChanges = true;
+				} else {
+					// L'utilisateur n'a pas le rôle livreur
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur n\'a pas le rôle livreur',
+					], Response::HTTP_BAD_REQUEST);
 				}
 			}
 
@@ -373,9 +397,18 @@ class UserApiController extends AbstractController
 				if (!$user->getCommercant()) {
 					$commercant = new \App\Entity\COMMERCANT();
 					$commercant->setCompte($user);
+					// Champs obligatoires : nom_societe et SIREN
+					$commercant->setNomSociete('À remplir');
+					$commercant->setSIREN('000000000');
 					$user->setCommercant($commercant);
 					$this->entityManager->persist($commercant);
 					$hasChanges = true;
+				} else {
+					// L'utilisateur a déjà le rôle commercant
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur a déjà le rôle commercant',
+					], Response::HTTP_BAD_REQUEST);
 				}
 			}
 
@@ -384,6 +417,12 @@ class UserApiController extends AbstractController
 					$this->entityManager->remove($user->getCommercant());
 					$user->setCommercant(null);
 					$hasChanges = true;
+				} else {
+					// L'utilisateur n'a pas le rôle commercant
+					return $this->json([
+						'status' => 'error',
+						'message' => 'L\'utilisateur n\'a pas le rôle commercant',
+					], Response::HTTP_BAD_REQUEST);
 				}
 			}
 

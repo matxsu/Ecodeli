@@ -736,7 +736,7 @@ action === 'activate' ? 'activé' : 'désactivé'
 } avec succès !`);
 }
 window.location.reload();
-} else {
+} else { // Messages d'erreur plus explicites de l'API
 alert('Erreur : ' + result.message);
 }
 } catch (error) {
