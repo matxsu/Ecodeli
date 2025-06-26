@@ -1057,8 +1057,8 @@ class UserApiController extends AbstractController
 			$this->entityManager->remove($user->getParticulier());
 			$this->entityManager->flush();
 
-			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
-			$this->entityManager->clear();
+			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
+			$this->entityManager->refresh($user);
 
 			error_log("🗑️ [REMOVE PARTICULIER API] Rôle Particulier supprimé avec succès");
 
@@ -1136,8 +1136,8 @@ class UserApiController extends AbstractController
 			$this->entityManager->remove($user->getPrestataire());
 			$this->entityManager->flush();
 
-			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
-			$this->entityManager->clear();
+			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
+			$this->entityManager->refresh($user);
 
 			error_log("🗑️ [REMOVE PRESTATAIRE API] Rôle Prestataire supprimé avec succès");
 
@@ -1216,8 +1216,8 @@ class UserApiController extends AbstractController
 			$this->entityManager->remove($user->getLivreur());
 			$this->entityManager->flush();
 
-			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
-			$this->entityManager->clear();
+			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
+			$this->entityManager->refresh($user);
 
 			error_log("🗑️ [REMOVE LIVREUR API] Rôle Livreur supprimé avec succès");
 
@@ -1280,8 +1280,8 @@ class UserApiController extends AbstractController
 			$this->entityManager->remove($user->getCommercant());
 			$this->entityManager->flush();
 
-			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
-			$this->entityManager->clear();
+			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
+			$this->entityManager->refresh($user);
 
 			error_log("🗑️ [REMOVE COMMERCANT API] Rôle Commerçant supprimé avec succès");
 
