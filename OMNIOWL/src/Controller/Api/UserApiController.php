@@ -1105,6 +1105,22 @@ class UserApiController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
+		// 🚨 VÉRIFICATION CRITIQUE : Vérifier s'il y a des prestations liées à ce prestataire
+		$prestations = $this->entityManager->getRepository(\App\Entity\PRESTATIONS::class)
+			->findBy(['id_prestataire' => $user->getPrestataire()]);
+
+		if (count($prestations) > 0) {
+			error_log("🚨 [REMOVE PRESTATAIRE API] Suppression impossible - " . count($prestations) . " prestations liées au prestataire ID: " . $user->getPrestataire()->getId());
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Impossible de supprimer le rôle Prestataire : ' . count($prestations) . ' prestation(s) sont liées à ce prestataire. Supprimez ou réassignez d\'abord les prestations.',
+				'data' => [
+					'prestations_count' => count($prestations),
+					'prestations_ids' => array_map(fn($p) => $p->getId(), $prestations)
+				]
+			], Response::HTTP_CONFLICT);
+		}
+
 		try {
 			$prestataireId = $user->getPrestataire()->getId();
 			$prestataireData = [
@@ -1164,6 +1180,22 @@ class UserApiController extends AbstractController
 				'status' => 'error',
 				'message' => 'L\'utilisateur n\'a pas le rôle Livreur',
 			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// 🚨 VÉRIFICATION CRITIQUE : Vérifier s'il y a des livraisons liées à ce livreur
+		$livraisons = $this->entityManager->getRepository(\App\Entity\LIVRAISONS::class)
+			->findBy(['livreur' => $user->getLivreur()]);
+
+		if (count($livraisons) > 0) {
+			error_log("🚨 [REMOVE LIVREUR API] Suppression impossible - " . count($livraisons) . " livraisons liées au livreur ID: " . $user->getLivreur()->getId());
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Impossible de supprimer le rôle Livreur : ' . count($livraisons) . ' livraison(s) sont liées à ce livreur. Supprimez ou réassignez d\'abord les livraisons.',
+				'data' => [
+					'livraisons_count' => count($livraisons),
+					'livraisons_ids' => array_map(fn($l) => $l->getId(), $livraisons)
+				]
+			], Response::HTTP_CONFLICT);
 		}
 
 		try {

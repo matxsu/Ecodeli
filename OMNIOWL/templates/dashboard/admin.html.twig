@@ -1666,9 +1666,19 @@ console.log('📡 [REMOVE LIVREUR] Response:', response);
 
 if (! response.ok) {
 const errorText = await response.text();
+console.error('🚨 [REMOVE LIVREUR] Détails erreur HTTP:', {
+status: response.status,
+statusText: response.statusText,
+headers: Object.fromEntries(response.headers.entries()),
+responseText: errorText.substring(0, 500) + (errorText.length > 500 ? '...' : '')
+});
 throw new Error(`HTTP ${
 response.status
-}: ${errorText}`);
+} ${
+response.statusText
+}: ${
+errorText.substring(0, 200)
+}`);
 }
 
 const result = await response.json();
