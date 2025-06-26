@@ -19,7 +19,7 @@ class PARTICULIER
     #[ORM\Column(length: 5, nullable: true)]
     private ?string $code_postal = null;
 
-    #[ORM\OneToOne(inversedBy: 'particulier', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'particulier', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?COMPTE $compte = null;
 

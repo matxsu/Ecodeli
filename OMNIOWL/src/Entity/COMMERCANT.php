@@ -19,7 +19,7 @@ class COMMERCANT
     #[ORM\Column(length: 9)]
     private ?string $SIREN = null;
 
-    #[ORM\OneToOne(inversedBy: 'commercant', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'commercant', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?COMPTE $compte = null;
 

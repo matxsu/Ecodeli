@@ -16,7 +16,7 @@ class PRESTATAIRE
     #[ORM\Column(nullable: true)]
     private ?float $note_moyenne = null;
 
-    #[ORM\OneToOne(inversedBy: 'prestataire', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'prestataire', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?COMPTE $compte = null;
 

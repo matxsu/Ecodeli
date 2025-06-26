@@ -19,7 +19,7 @@ class LIVREUR
     #[ORM\Column(length: 30)]
     private ?string $numero_permis = null;
 
-    #[ORM\OneToOne(inversedBy: 'livreur', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'livreur', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?COMPTE $compte = null;
 
