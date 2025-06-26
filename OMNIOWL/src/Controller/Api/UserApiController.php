@@ -779,6 +779,245 @@ class UserApiController extends AbstractController
 		}
 	}
 
+	/**
+	 * 💼 NOUVELLE ROUTE : Ajouter le rôle Prestataire 
+	 */
+	#[Route('/{id}/add-prestataire', name: 'api_users_add_prestataire', methods: ['POST'])]
+	public function addPrestataire(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier si l'utilisateur a déjà le rôle prestataire
+		if ($user->getPrestataire() !== null) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur a déjà le rôle Prestataire',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Créer la nouvelle entité PRESTATAIRE
+			$prestataire = new \App\Entity\PRESTATAIRE();
+			$prestataire->setCompte($user);
+			// Note moyenne nullable, on laisse null pour commencer
+
+			// Assigner le rôle à l'utilisateur
+			$user->setPrestataire($prestataire);
+
+			// Persister en base
+			$this->entityManager->persist($prestataire);
+			$this->entityManager->flush();
+
+			// Logging de l'action
+			$this->apiLogger->logCreate('PRESTATAIRE', $prestataire->getId(), $user, [
+				'compte_id' => $user->getId(),
+				'note_moyenne' => null,
+				'created_by' => 'ADMIN_DASHBOARD'
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Prestataire créé avec succès',
+				'data' => [
+					'user_id' => $user->getId(),
+					'prestataire_id' => $prestataire->getId(),
+					'note_moyenne' => $prestataire->getNoteMoyenne()
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création du rôle Prestataire: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🚛 NOUVELLE ROUTE : Ajouter le rôle Livreur avec numéro de permis
+	 */
+	#[Route('/{id}/add-livreur', name: 'api_users_add_livreur', methods: ['POST'])]
+	public function addLivreur(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier si l'utilisateur a déjà le rôle livreur
+		if ($user->getLivreur() !== null) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur a déjà le rôle Livreur',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		$data = json_decode($request->getContent(), true);
+
+		if (!$data || !isset($data['numero_permis'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le numéro de permis est requis',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		$numeroPermis = trim($data['numero_permis']);
+
+		// Validation
+		if (empty($numeroPermis)) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le numéro de permis ne peut pas être vide',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		if (strlen($numeroPermis) > 30) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le numéro de permis ne peut pas dépasser 30 caractères',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Créer la nouvelle entité LIVREUR
+			$livreur = new \App\Entity\LIVREUR();
+			$livreur->setCompte($user);
+			$livreur->setNumeroPermis($numeroPermis);
+			// Note moyenne nullable, on laisse null pour commencer
+
+			// Assigner le rôle à l'utilisateur
+			$user->setLivreur($livreur);
+
+			// Persister en base
+			$this->entityManager->persist($livreur);
+			$this->entityManager->flush();
+
+			// Logging de l'action
+			$this->apiLogger->logCreate('LIVREUR', $livreur->getId(), $user, [
+				'compte_id' => $user->getId(),
+				'numero_permis' => $numeroPermis,
+				'note_moyenne' => null,
+				'created_by' => 'ADMIN_DASHBOARD'
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Livreur créé avec succès',
+				'data' => [
+					'user_id' => $user->getId(),
+					'livreur_id' => $livreur->getId(),
+					'numero_permis' => $livreur->getNumeroPermis(),
+					'note_moyenne' => $livreur->getNoteMoyenne()
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création du rôle Livreur: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🏪 NOUVELLE ROUTE : Ajouter le rôle Commerçant avec nom société et SIREN
+	 */
+	#[Route('/{id}/add-commercant', name: 'api_users_add_commercant', methods: ['POST'])]
+	public function addCommercant(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier si l'utilisateur a déjà le rôle commerçant
+		if ($user->getCommercant() !== null) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur a déjà le rôle Commerçant',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		$data = json_decode($request->getContent(), true);
+
+		if (!$data || !isset($data['nom_societe']) || !isset($data['siren'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le nom de société et le SIREN sont requis',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		$nomSociete = trim($data['nom_societe']);
+		$siren = trim($data['siren']);
+
+		// Validation
+		if (empty($nomSociete) || empty($siren)) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le nom de société et le SIREN ne peuvent pas être vides',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		if (!preg_match('/^[0-9]{9}$/', $siren)) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le SIREN doit contenir exactement 9 chiffres',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Créer la nouvelle entité COMMERCANT
+			$commercant = new \App\Entity\COMMERCANT();
+			$commercant->setCompte($user);
+			$commercant->setNomSociete($nomSociete);
+			$commercant->setSIREN($siren);
+
+			// Assigner le rôle à l'utilisateur
+			$user->setCommercant($commercant);
+
+			// Persister en base
+			$this->entityManager->persist($commercant);
+			$this->entityManager->flush();
+
+			// Logging de l'action
+			$this->apiLogger->logCreate('COMMERCANT', $commercant->getId(), $user, [
+				'compte_id' => $user->getId(),
+				'nom_societe' => $nomSociete,
+				'siren' => $siren,
+				'created_by' => 'ADMIN_DASHBOARD'
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Commerçant créé avec succès',
+				'data' => [
+					'user_id' => $user->getId(),
+					'commercant_id' => $commercant->getId(),
+					'nom_societe' => $commercant->getNomSociete(),
+					'siren' => $commercant->getSIREN()
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création du rôle Commerçant: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('/{id}/stats', name: 'api_users_stats', methods: ['GET'])]
 	public function getStats(int $id, Request $request): JsonResponse
 	{

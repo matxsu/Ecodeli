@@ -2,45 +2,70 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
-## [2025-01-26] - 🏠 Modal Création Rôle Particulier
+## [2025-01-26] - 🎭 Système Complet de Modaux pour Création de Rôles
 
-### ✨ Nouvelle Fonctionnalité
+### ✨ Nouvelles Fonctionnalités Complètes
 
-- **Modal spécialisé** pour la création du rôle Particulier avec saisie des données obligatoires
-- **Interface utilisateur** : Modal Bootstrap avec validation côté client
-- **Validation stricte** : Ville habituelle (obligatoire) et code postal (5 chiffres)
-- **API dédiée** : Nouvelle route `/api/users/{id}/add-particulier` pour la création sécurisée
+#### 🏠 Modal Particulier
 
-### 🔧 Modifications Techniques
+- **Données requises** : Ville habituelle (obligatoire) et code postal (5 chiffres)
+- **Route API** : `/api/users/{id}/add-particulier`
+
+#### 💼 Modal Prestataire
+
+- **Données requises** : Aucune (note moyenne calculée automatiquement)
+- **Route API** : `/api/users/{id}/add-prestataire`
+
+#### 🚛 Modal Livreur
+
+- **Données requises** : Numéro de permis de conduire (30 caractères max)
+- **Route API** : `/api/users/{id}/add-livreur`
+- **Validation** : Format et longueur du numéro de permis
+
+#### 🏪 Modal Commerçant
+
+- **Données requises** : Nom de société + SIREN (9 chiffres exactement)
+- **Route API** : `/api/users/{id}/add-commercant`
+- **Validation** : Format SIREN strict avec regex
+
+### 🔧 Architecture Technique
 
 #### Frontend (`templates/dashboard/admin.html.twig`)
 
-- **Nouveau modal** : Interface de saisie pour ville habituelle et code postal
-- **Fonction `openParticulierModal()`** : Ouverture modal avec pré-remplissage utilisateur
-- **Fonction `submitParticulierForm()`** : Validation et envoi des données avec logs détaillés
-- **Bouton modifié** : "+ Particulier" ouvre maintenant le modal au lieu d'un appel direct
+- **4 modaux spécialisés** : Un par type de rôle avec champs adaptés
+- **Système unifié** : Architecture custom cohérente (pas Bootstrap)
+- **Validation JavaScript** : Contrôles côté client avant envoi API
+- **Gestion événements** : Fermeture avec Escape, clic extérieur
+- **UX optimisée** : États de loading, messages d'erreur, boutons adaptatifs
 
 #### Backend (`src/Controller/Api/UserApiController.php`)
 
-- **Nouvelle route** : `POST /api/users/{id}/add-particulier`
-- **Validation complète** : Vérification existence utilisateur, absence rôle, format données
-- **Création sécurisée** : Entité PARTICULIER avec relations bidirectionnelles
-- **Logging automatique** : Traçage via ApiLoggerService
-- **Gestion d'erreurs** : Messages explicites et codes HTTP appropriés
+- **4 routes spécialisées** : Une API dédiée par type de rôle
+- **Validation server-side** : Contrôles spécifiques selon le rôle
+- **Gestion entités Doctrine** : Création et relations OneToOne automatiques
+- **Logging intégré** : Traçage via ApiLoggerService pour audit
+- **Retours structurés** : JSON cohérent avec données créées
 
-### 🎯 Problème Résolu
+### 🎯 Validation & Sécurité
 
-**Avant** : Impossible d'ajouter le rôle particulier car les champs `ville_habituelle` et `code_postal` étaient requis mais non renseignés
+#### Validation Multi-Niveaux
 
-**Maintenant** : Modal permet la saisie des informations obligatoires avant création du rôle
+- **Client-side** : Contrôles immédiats (longueur, format, champs requis)
+- **Server-side** : Validation stricte avec regex et contraintes métier
+- **Database** : Contraintes d'intégrité et relations
 
-### 🚀 Utilisation
+#### Sécurité Renforcée
 
-1. **Admin** clique sur "+ Particulier" pour un utilisateur
-2. **Modal s'ouvre** avec champs de saisie pré-validés
-3. **Saisie** ville habituelle et code postal (5 chiffres)
-4. **Validation** côté client puis envoi API
-5. **Création** automatique du rôle avec rechargement de la page
+- **Prévention doublons** : Vérification rôle existant avant création
+- **Logging complet** : Traçage admin + détails de création
+- **Gestion erreurs** : Messages utilisateur + logs techniques
+
+### 🚀 Impact Métier
+
+- **Plus d'erreurs "No changes detected"** : Données saisies explicitement
+- **Conformité réglementaire** : SIREN obligatoire pour commerçants
+- **Traçabilité** : Audit complet des créations de rôles
+- **Expérience admin** : Interface intuitive et informative
 
 ---
 

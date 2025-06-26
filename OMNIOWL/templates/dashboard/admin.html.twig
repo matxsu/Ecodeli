@@ -421,6 +421,82 @@
 		font-size: 0.9rem;
 	}
 
+	/* Styles pour tous les nouveaux modaux de rôles */
+	#prestataireModal .user-info,
+	#livreurModal .user-info,
+	#commercantModal .user-info {
+		background: #f8f9fa;
+		padding: 15px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		border-left: 4px solid var(--info-color);
+	}
+
+	#prestataireModal .form-group,
+	#livreurModal .form-group,
+	#commercantModal .form-group {
+		margin-bottom: 20px;
+	}
+
+	#prestataireModal .form-group label,
+	#livreurModal .form-group label,
+	#commercantModal .form-group label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	#prestataireModal .form-group input,
+	#livreurModal .form-group input,
+	#commercantModal .form-group input {
+		width: 100%;
+		padding: 12px;
+		border: 2px solid var(--border-light);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+		box-sizing: border-box;
+	}
+
+	#prestataireModal .form-group input:focus,
+	#livreurModal .form-group input:focus,
+	#commercantModal .form-group input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+	}
+
+	#prestataireModal .form-group small,
+	#livreurModal .form-group small,
+	#commercantModal .form-group small {
+		display: block;
+		margin-top: 5px;
+		color: var(--text-muted);
+		font-size: 0.85rem;
+	}
+
+	#prestataireModal .info-note {
+		background: #d1ecf1;
+		border: 1px solid #bee5eb;
+		border-radius: 8px;
+		padding: 15px;
+		margin-top: 20px;
+		color: #0c5460;
+		font-size: 0.9rem;
+	}
+
+	#livreurModal .info-warning,
+	#commercantModal .info-warning {
+		background: #fff3cd;
+		border: 1px solid #ffeaa7;
+		border-radius: 8px;
+		padding: 15px;
+		margin-top: 20px;
+		color: #856404;
+		font-size: 0.9rem;
+	}
+
 	.search-container {
 		display: flex;
 		gap: 15px;
@@ -582,7 +658,7 @@
 									{% endif %}
 
 									{% if u.prestataire is not defined %}
-										<button class="btn btn-success btn-sm" onclick="toggleRole({{ u.id }}, 'prestataire', 'activate')">
+										<button class="btn btn-success btn-sm" onclick="openPrestataireModal({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											+ Prestataire
 										</button>
 									{% else %}
@@ -592,7 +668,7 @@
 									{% endif %}
 
 									{% if u.livreur is not defined %}
-										<button class="btn btn-success btn-sm" onclick="toggleRole({{ u.id }}, 'livreur', 'activate')">
+										<button class="btn btn-success btn-sm" onclick="openLivreurModal({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											+ Livreur
 										</button>
 									{% else %}
@@ -602,7 +678,7 @@
 									{% endif %}
 
 									{% if u.commercant is not defined %}
-										<button class="btn btn-success btn-sm" onclick="toggleRole({{ u.id }}, 'commercant', 'activate')">
+										<button class="btn btn-success btn-sm" onclick="openCommercantModal({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											+ Commerçant
 										</button>
 									{% else %}
@@ -747,6 +823,125 @@
 			</button>
 			<button type="button" class="btn btn-success" onclick="submitParticulierForm()">
 				🏠 Créer le rôle Particulier
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- Modal pour ajouter un rôle Prestataire -->
+<div id="prestataireModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title">💼 Ajouter le rôle Prestataire</h2>
+			<button class="close" onclick="closePrestataireModal()">×</button>
+		</div>
+		<div class="modal-body">
+			<form id="prestataireForm">
+				<div class="user-info">
+					<strong>👤 Utilisateur :</strong>
+					<span id="prestataireModalUserName"></span>
+				</div>
+
+				<input type="hidden" id="prestataireModalUserId" value="">
+
+				<div class="info-note">
+					ℹ️ Le rôle Prestataire sera créé avec une note moyenne initiale vide. Elle sera calculée automatiquement avec les futures évaluations.
+				</div>
+			</form>
+		</div>
+		<div class="modal-actions">
+			<button type="button" class="btn btn-cancel" onclick="closePrestataireModal()">
+				Annuler
+			</button>
+			<button type="button" class="btn btn-success" onclick="submitPrestataireForm()">
+				💼 Créer le rôle Prestataire
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- Modal pour ajouter un rôle Livreur -->
+<div id="livreurModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title">🚛 Ajouter le rôle Livreur</h2>
+			<button class="close" onclick="closeLivreurModal()">×</button>
+		</div>
+		<div class="modal-body">
+			<form id="livreurForm">
+				<div class="user-info">
+					<strong>👤 Utilisateur :</strong>
+					<span id="livreurModalUserName"></span>
+				</div>
+
+				<input type="hidden" id="livreurModalUserId" value="">
+
+				<div class="form-group">
+					<label for="numeroPermis">
+						🚗 Numéro de permis de conduire *
+					</label>
+					<input type="text" id="numeroPermis" name="numero_permis" required placeholder="Ex: 123456789012" maxlength="30">
+					<small>Maximum 30 caractères</small>
+				</div>
+
+				<div class="info-warning">
+					⚠️ Ce numéro de permis sera vérifié lors de la validation des livraisons.
+				</div>
+			</form>
+		</div>
+		<div class="modal-actions">
+			<button type="button" class="btn btn-cancel" onclick="closeLivreurModal()">
+				Annuler
+			</button>
+			<button type="button" class="btn btn-success" onclick="submitLivreurForm()">
+				🚛 Créer le rôle Livreur
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- Modal pour ajouter un rôle Commerçant -->
+<div id="commercantModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title">🏪 Ajouter le rôle Commerçant</h2>
+			<button class="close" onclick="closeCommercantModal()">×</button>
+		</div>
+		<div class="modal-body">
+			<form id="commercantForm">
+				<div class="user-info">
+					<strong>👤 Utilisateur :</strong>
+					<span id="commercantModalUserName"></span>
+				</div>
+
+				<input type="hidden" id="commercantModalUserId" value="">
+
+				<div class="form-group">
+					<label for="nomSociete">
+						🏢 Nom de la société *
+					</label>
+					<input type="text" id="nomSociete" name="nom_societe" required placeholder="Ex: SARL MonCommerce">
+				</div>
+
+				<div class="form-group">
+					<label for="siren">
+						🔢 Numéro SIREN *
+					</label>
+					<input type="text" id="siren" name="siren" required pattern="[0-9]{9}" placeholder="Ex: 123456789" maxlength="9">
+					<small>Format: 9 chiffres exactement (ex: 123456789)</small>
+				</div>
+
+				<div class="info-warning">
+					⚠️ Ces informations sont nécessaires pour la conformité légale du commerce.
+				</div>
+			</form>
+		</div>
+		<div class="modal-actions">
+			<button type="button" class="btn btn-cancel" onclick="closeCommercantModal()">
+				Annuler
+			</button>
+			<button type="button" class="btn btn-success" onclick="submitCommercantForm()">
+				🏪 Créer le rôle Commerçant
 			</button>
 		</div>
 	</div>
@@ -1119,6 +1314,259 @@ submitBtn.disabled = false;
 }
 }
 
+// 💼 NOUVEAU : Gestion du modal Prestataire
+function openPrestataireModal(userId, prenom, nom) {
+console.log('💼 [PRESTATAIRE MODAL] Ouverture modal pour:', {userId, prenom, nom});
+
+// Remplir les informations dans le modal
+document.getElementById('prestataireModalUserId').value = userId;
+document.getElementById('prestataireModalUserName').textContent = `${prenom} ${nom}`;
+
+// Réinitialiser le formulaire
+document.getElementById('prestataireForm').reset();
+document.getElementById('prestataireModalUserId').value = userId;
+// Remettre après reset
+
+// Ouvrir le modal
+document.getElementById('prestataireModal').style.display = 'block';
+}
+
+function closePrestataireModal() {
+document.getElementById('prestataireModal').style.display = 'none';
+}
+
+async function submitPrestataireForm() {
+console.log('📝 [PRESTATAIRE MODAL] Soumission du formulaire');
+
+const userId = document.getElementById('prestataireModalUserId').value;
+
+console.log('✅ [PRESTATAIRE MODAL] Données validées:', {userId});
+
+// Changer le bouton en mode loading
+const submitBtn = document.querySelector('#prestataireModal .btn-success');
+const originalText = submitBtn.innerHTML;
+submitBtn.innerHTML = '⏳ Création en cours...';
+submitBtn.disabled = true;
+
+try { // Appeler la nouvelle route API spécialisée
+const response = await fetch (`/api/users/${userId}/add-prestataire`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+console.log('📡 [PRESTATAIRE MODAL] Réponse reçue:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [PRESTATAIRE MODAL] Résultat:', result);
+
+if (result.status === 'success') { // Fermer le modal
+closePrestataireModal();
+
+// Afficher succès et recharger
+alert('🎉 Rôle Prestataire créé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+
+} catch (error) {
+console.error('💥 [PRESTATAIRE MODAL] Erreur:', error);
+alert('❌ Erreur lors de la création : ' + error.message);
+} finally { // Restaurer le bouton
+submitBtn.innerHTML = originalText;
+submitBtn.disabled = false;
+}
+}
+
+// 🚛 NOUVEAU : Gestion du modal Livreur
+function openLivreurModal(userId, prenom, nom) {
+console.log('🚛 [LIVREUR MODAL] Ouverture modal pour:', {userId, prenom, nom});
+
+// Remplir les informations dans le modal
+document.getElementById('livreurModalUserId').value = userId;
+document.getElementById('livreurModalUserName').textContent = `${prenom} ${nom}`;
+
+// Réinitialiser le formulaire
+document.getElementById('livreurForm').reset();
+document.getElementById('livreurModalUserId').value = userId;
+// Remettre après reset
+
+// Ouvrir le modal
+document.getElementById('livreurModal').style.display = 'block';
+}
+
+function closeLivreurModal() {
+document.getElementById('livreurModal').style.display = 'none';
+}
+
+async function submitLivreurForm() {
+console.log('📝 [LIVREUR MODAL] Soumission du formulaire');
+
+const userId = document.getElementById('livreurModalUserId').value;
+const numeroPermis = document.getElementById('numeroPermis').value.trim();
+
+// Validation côté client
+if (! numeroPermis) {
+alert('❌ Veuillez remplir le numéro de permis de conduire.');
+return;
+}
+
+if (numeroPermis.length > 30) {
+alert('❌ Le numéro de permis ne peut pas dépasser 30 caractères.');
+return;
+}
+
+console.log('✅ [LIVREUR MODAL] Données validées:', {userId, numeroPermis});
+
+// Changer le bouton en mode loading
+const submitBtn = document.querySelector('#livreurModal .btn-success');
+const originalText = submitBtn.innerHTML;
+submitBtn.innerHTML = '⏳ Création en cours...';
+submitBtn.disabled = true;
+
+try { // Appeler la nouvelle route API spécialisée
+const response = await fetch (`/api/users/${userId}/add-livreur`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: JSON.stringify(
+{numero_permis: numeroPermis}
+)
+});
+
+console.log('📡 [LIVREUR MODAL] Réponse reçue:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [LIVREUR MODAL] Résultat:', result);
+
+if (result.status === 'success') { // Fermer le modal
+closeLivreurModal();
+
+// Afficher succès et recharger
+alert('🎉 Rôle Livreur créé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+
+} catch (error) {
+console.error('💥 [LIVREUR MODAL] Erreur:', error);
+alert('❌ Erreur lors de la création : ' + error.message);
+} finally { // Restaurer le bouton
+submitBtn.innerHTML = originalText;
+submitBtn.disabled = false;
+}
+}
+
+// 🏪 NOUVEAU : Gestion du modal Commerçant
+function openCommercantModal(userId, prenom, nom) {
+console.log('🏪 [COMMERCANT MODAL] Ouverture modal pour:', {userId, prenom, nom});
+
+// Remplir les informations dans le modal
+document.getElementById('commercantModalUserId').value = userId;
+document.getElementById('commercantModalUserName').textContent = `${prenom} ${nom}`;
+
+// Réinitialiser le formulaire
+document.getElementById('commercantForm').reset();
+document.getElementById('commercantModalUserId').value = userId;
+// Remettre après reset
+
+// Ouvrir le modal
+document.getElementById('commercantModal').style.display = 'block';
+}
+
+function closeCommercantModal() {
+document.getElementById('commercantModal').style.display = 'none';
+}
+
+async function submitCommercantForm() {
+console.log('📝 [COMMERCANT MODAL] Soumission du formulaire');
+
+const userId = document.getElementById('commercantModalUserId').value;
+const nomSociete = document.getElementById('nomSociete').value.trim();
+const siren = document.getElementById('siren').value.trim();
+
+// Validation côté client
+if (! nomSociete || ! siren) {
+alert('❌ Veuillez remplir tous les champs obligatoires.');
+return;
+}
+
+if (!/^[0-9]{9}$/.test(siren)) {
+alert('❌ Le SIREN doit contenir exactement 9 chiffres.');
+return;
+}
+
+console.log('✅ [COMMERCANT MODAL] Données validées:', {userId, nomSociete, siren});
+
+// Changer le bouton en mode loading
+const submitBtn = document.querySelector('#commercantModal .btn-success');
+const originalText = submitBtn.innerHTML;
+submitBtn.innerHTML = '⏳ Création en cours...';
+submitBtn.disabled = true;
+
+try { // Appeler la nouvelle route API spécialisée
+const response = await fetch (`/api/users/${userId}/add-commercant`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: JSON.stringify(
+{nom_societe: nomSociete, siren: siren}
+)
+});
+
+console.log('📡 [COMMERCANT MODAL] Réponse reçue:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [COMMERCANT MODAL] Résultat:', result);
+
+if (result.status === 'success') { // Fermer le modal
+closeCommercantModal();
+
+// Afficher succès et recharger
+alert('🎉 Rôle Commerçant créé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+
+} catch (error) {
+console.error('💥 [COMMERCANT MODAL] Erreur:', error);
+alert('❌ Erreur lors de la création : ' + error.message);
+} finally { // Restaurer le bouton
+submitBtn.innerHTML = originalText;
+submitBtn.disabled = false;
+}
+}
+
 // Gestion des types de prestation
 function openCreateTypeModal() {
 currentEditId = null;
@@ -1216,6 +1664,12 @@ if (e.target.id === 'typeModal') {
 closeTypeModal();
 } else if (e.target.id === 'particulierModal') {
 closeParticulierModal();
+} else if (e.target.id === 'prestataireModal') {
+closePrestataireModal();
+} else if (e.target.id === 'livreurModal') {
+closeLivreurModal();
+} else if (e.target.id === 'commercantModal') {
+closeCommercantModal();
 }
 }
 });
@@ -1225,6 +1679,9 @@ document.addEventListener('keydown', function (e) {
 if (e.key === 'Escape') {
 closeTypeModal();
 closeParticulierModal();
+closePrestataireModal();
+closeLivreurModal();
+closeCommercantModal();
 }
 });
 </script>{% endblock %}
