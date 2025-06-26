@@ -714,6 +714,57 @@ action: action,
 timestamp: new Date().toISOString()
 });
 
+// NOUVEAU : Récupérer et afficher les données utilisateur AVANT la modification
+try {
+console.log('📋 [ROLE DEBUG] === ÉTAPE 1: Récupération des données utilisateur AVANT modification ===');
+const userDataResponse = await fetch (`/api/users/${userId}`, {
+method: 'GET',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+if (userDataResponse.ok) {
+const userDataResult = await userDataResponse.json();
+console.log('👤 [ROLE DEBUG] Données utilisateur complètes AVANT:', userDataResult);
+
+if (userDataResult.status === 'success' && userDataResult.data) {
+const userData = userDataResult.data;
+console.log('🔍 [ROLE DEBUG] Analyse des rôles actuels:');
+console.log('   - ID utilisateur:', userData.id);
+console.log('   - Email:', userData.email);
+console.log('   - Nom complet:', userData.prenom, userData.nom);
+console.log('   - Particulier actuel:', userData.particulier ? 'OUI' : 'NON', userData.particulier);
+console.log('   - Prestataire actuel:', userData.prestataire ? 'OUI' : 'NON', userData.prestataire);
+console.log('   - Livreur actuel:', userData.livreur ? 'OUI' : 'NON', userData.livreur);
+console.log('   - Commercant actuel:', userData.commercant ? 'OUI' : 'NON', userData.commercant);
+console.log('   - Admin actuel:', userData.admin ? 'OUI' : 'NON', userData.admin);
+
+// Vérification spécifique pour le rôle concerné
+const hasRole = userData[role] !== undefined && userData[role] !== null;
+console.log(`🎯 [ROLE DEBUG] Le rôle "${role}" est-il présent? ${
+hasRole ? 'OUI' : 'NON'
+}`);
+console.log (`🎯 [ROLE DEBUG] Valeur exacte de userData.${role}:`, userData[role]);
+console.log (`🎯 [ROLE DEBUG] Type de userData.${role}:`, typeof userData[role]);
+
+if (action === 'activate' && hasRole) {
+console.warn('⚠️ [ROLE DEBUG] ATTENTION: Tentative d\'activation d\'un rôle déjà présent!');
+} else if (action === 'deactivate' && ! hasRole) {
+console.warn('⚠️ [ROLE DEBUG] ATTENTION: Tentative de désactivation d\'un rôle déjà absent!');
+} else {
+console.log('✅ [ROLE DEBUG] Action cohérente avec l\'état actuel');
+}
+}
+} else {
+console.error('❌ [ROLE DEBUG] Impossible de récupérer les données utilisateur:', userDataResponse.status);
+}
+} catch (preCheckError) {
+console.error('💥 [ROLE DEBUG] Erreur lors de la vérification préliminaire:', preCheckError);
+}
+
+console.log('📋 [ROLE DEBUG] === ÉTAPE 2: Envoi de la modification ===');
+
 try {
 const formData = new FormData();
 formData.append('action', action);
@@ -762,6 +813,41 @@ throw new Error('Réponse non-JSON reçue du serveur');
 }
 
 console.log('✅ [ROLE DEBUG] Résultat API parsé:', result);
+
+// NOUVEAU : Récupérer et afficher les données utilisateur APRÈS la modification
+console.log('📋 [ROLE DEBUG] === ÉTAPE 3: Vérification des données utilisateur APRÈS modification ===');
+try {
+const userDataAfterResponse = await fetch (`/api/users/${userId}`, {
+method: 'GET',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+if (userDataAfterResponse.ok) {
+const userDataAfterResult = await userDataAfterResponse.json();
+console.log('👤 [ROLE DEBUG] Données utilisateur complètes APRÈS:', userDataAfterResult);
+
+if (userDataAfterResult.status === 'success' && userDataAfterResult.data) {
+const userDataAfter = userDataAfterResult.data;
+console.log('🔍 [ROLE DEBUG] Analyse des rôles après modification:');
+console.log('   - Particulier final:', userDataAfter.particulier ? 'OUI' : 'NON', userDataAfter.particulier);
+console.log('   - Prestataire final:', userDataAfter.prestataire ? 'OUI' : 'NON', userDataAfter.prestataire);
+console.log('   - Livreur final:', userDataAfter.livreur ? 'OUI' : 'NON', userDataAfter.livreur);
+console.log('   - Commercant final:', userDataAfter.commercant ? 'OUI' : 'NON', userDataAfter.commercant);
+console.log('   - Admin final:', userDataAfter.admin ? 'OUI' : 'NON', userDataAfter.admin);
+
+// Vérification spécifique pour le rôle concerné après modification
+const hasRoleAfter = userDataAfter[role] !== undefined && userDataAfter[role] !== null;
+console.log(`🎯 [ROLE DEBUG] Le rôle "${role}" après modification: ${
+hasRoleAfter ? 'OUI' : 'NON'
+}`);
+console.log (`🎯 [ROLE DEBUG] Valeur exacte après modification userData.${role}:`, userDataAfter[role]);
+}
+}
+} catch (postCheckError) {
+console.error('💥 [ROLE DEBUG] Erreur lors de la vérification finale:', postCheckError);
+}
 
 if (result.status === 'success') {
 if (result.message === 'No changes detected') {

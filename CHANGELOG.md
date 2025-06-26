@@ -1,5 +1,100 @@
 # Changelog - Projet EcoDeli
 
+Toutes les modifications notables de ce projet seront documentées dans ce fichier.
+
+## [2025-01-15] - Debug Gestion des Rôles Utilisateurs
+
+### 🐛 Debug/Investigation
+
+- **Problème identifié** : Erreur lors de l'ajout de rôles à un utilisateur via l'interface admin
+  - Symptôme : Le système indique que l'utilisateur a déjà le rôle alors qu'il ne l'a pas
+  - Impact : Impossible d'ajouter des rôles aux utilisateurs depuis l'interface admin
+
+### 🔧 Logs de Débogage Ajoutés
+
+#### Frontend JavaScript (`templates/dashboard/admin.html.twig`)
+
+- **Logs pré-modification** : Récupération et affichage des données utilisateur avant tentative de modification
+- **Logs détaillés** : Analyse complète de l'état des rôles (particulier, prestataire, livreur, commercant, admin)
+- **Logs post-modification** : Vérification des données utilisateur après modification
+- **Debug spécifique** : Vérification du type et de la valeur exacte du rôle concerné
+
+#### Backend API (`src/Controller/Api/UserApiController.php`)
+
+- **Logs d'état initial** : Affichage de l'état des rôles avant toute modification
+- **Logs par action** : Logs spécifiques pour création/suppression de chaque type de rôle
+- **Logs d'objets** : Affichage des objets entités existants avec ID pour diagnostic
+- **Logs d'état final** : Comparaison avant/après modification
+
+#### Backend Dashboard (`src/Controller/DashboardController.php`)
+
+- **Logs de requête** : Paramètres reçus et données complètes de la requête
+- **Logs pré-modification** : État utilisateur avant envoi à l'API
+- **Logs post-modification** : Vérification de l'état utilisateur après traitement API
+- **Logs de réponse** : Réponse complète de l'API UserController
+
+### 🎯 Objectif du Debug
+
+Ces logs permettront d'identifier précisément :
+
+1. L'état réel des rôles utilisateur côté base de données
+2. Les données transmises entre frontend/backend
+3. Le point exact où se produit l'incohérence
+4. La différence entre l'affichage frontend et la réalité backend
+
+### 📋 Prochaines Étapes
+
+1. Reproduire le problème pour générer les logs
+2. Analyser les données console JS et logs serveur
+3. Identifier la cause racine de l'incohérence
+4. Corriger le problème identifié
+5. Nettoyer les logs de débogage temporaires
+
+---
+
+## [2025-01-14] - Corrections Modales Annonces
+
+### 🐛 Corrections
+
+- **Annonces/create_simple.html.twig** : Suppression création types prestation (réservé admin)
+- **Annonces/edit_simple.html.twig** :
+  - Ajout modale création colis pour livraisons
+  - Correction paramètres boutons "Nouveau lieu"
+  - Suppression création types prestation (réservé admin)
+  - Amélioration debug JavaScript avec logs détaillés
+
+### ✨ Améliorations
+
+- **Gestion des colis** : Nouvelle modale pour création colis personnels
+- **UX cohérente** : Limitation création types aux administrateurs
+- **Debug renforcé** : Logs JavaScript pour traçage des erreurs
+
+---
+
+## [2025-01-13] - Migration Architecture API-First
+
+### 🔧 Corrections Critiques
+
+- **AnnoncesController::list()** : Suppression utilisation directe EntityManager/Repository
+- **Migration complète** : Remplacement par appels API via `forward()`
+- **Nettoyage dépendances** : Suppression imports Doctrine inutiles
+
+### ✅ Validation
+
+- **Filtrage utilisateur** : API AnnoncesApiController gère déjà `user_id`
+- **Architecture cohérente** : Tous contrôleurs web utilisent exclusivement les APIs
+
+---
+
+## [2025-01-12] - Documentation Architecture
+
+### 📚 Documentation
+
+- **Compréhension_v1.md** : Document complet d'analyse du système EcoDeli
+- **Architecture technique** : Principe API-first, rôles multi-utilisateurs, logging automatique
+- **Priorités développement** : Système acceptation annonces, permissions, mobile/NFC
+- **Questions techniques** : Points à clarifier pour la suite du développement
+
 ## [Non publié] - 2024-01-XX
 
 ### Corrigé

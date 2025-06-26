@@ -446,11 +446,33 @@ class DashboardController extends AbstractController
 		}
 
 		try {
+			// ===== DEBUT DEBUG DASHBOARD =====
+			error_log("=== [DASHBOARD DEBUG] toggleUserRole appelée ===");
+			error_log("[DASHBOARD DEBUG] Paramètres reçus:");
+			error_log("[DASHBOARD DEBUG]   - User ID: $id");
+			error_log("[DASHBOARD DEBUG]   - Role: $role");
+			error_log("[DASHBOARD DEBUG]   - Requête complète: " . json_encode($request->request->all()));
+
+			// Récupérer les données utilisateur AVANT modification
+			$userCheckResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $id]);
+			$userCheckData = json_decode($userCheckResponse->getContent(), true);
+			if ($userCheckData && $userCheckData['status'] === 'success') {
+				$userBeforeData = $userCheckData['data'];
+				error_log("[DASHBOARD DEBUG] Données utilisateur AVANT modification:");
+				error_log("[DASHBOARD DEBUG]   - Particulier: " . ($userBeforeData['particulier'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Prestataire: " . ($userBeforeData['prestataire'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Livreur: " . ($userBeforeData['livreur'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Commercant: " . ($userBeforeData['commercant'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Admin: " . ($userBeforeData['admin'] ? 'OUI' : 'NON'));
+
+				$hasRoleBefore = isset($userBeforeData[$role]) && $userBeforeData[$role] !== null;
+				error_log("[DASHBOARD DEBUG] Le rôle '$role' est-il présent AVANT? " . ($hasRoleBefore ? 'OUI' : 'NON'));
+			}
+
 			// Utiliser l'API UserApiController pour gérer les rôles
 			$action = $request->request->get('action'); // 'activate' ou 'deactivate'
 
-			// Debug logging
-			error_log("DEBUG - toggleUserRole appelée avec role: $role, action: $action, id: $id");
+			error_log("[DASHBOARD DEBUG] Action demandée: $action");
 
 			// Préparer les données pour l'API
 			$updateData = [];
@@ -460,7 +482,7 @@ class DashboardController extends AbstractController
 				$updateData["delete_{$role}"] = true;
 			}
 
-			error_log("DEBUG - updateData préparées: " . json_encode($updateData));
+			error_log("[DASHBOARD DEBUG] updateData préparées: " . json_encode($updateData));
 
 			// Créer une nouvelle request avec le JSON pour l'API
 			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
@@ -474,7 +496,24 @@ class DashboardController extends AbstractController
 			);
 
 			$result = json_decode($apiResponse->getContent(), true);
-			error_log("toggleUserRole - API result: " . json_encode($result));
+			error_log("[DASHBOARD DEBUG] Réponse de l'API UserController: " . json_encode($result));
+
+			// Récupérer les données utilisateur APRÈS modification pour vérification
+			if ($result && $result['status'] === 'success') {
+				$userAfterResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $id]);
+				$userAfterData = json_decode($userAfterResponse->getContent(), true);
+				if ($userAfterData && $userAfterData['status'] === 'success') {
+					$userAfterDataContent = $userAfterData['data'];
+					error_log("[DASHBOARD DEBUG] Données utilisateur APRÈS modification:");
+					error_log("[DASHBOARD DEBUG]   - Particulier: " . ($userAfterDataContent['particulier'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Prestataire: " . ($userAfterDataContent['prestataire'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Livreur: " . ($userAfterDataContent['livreur'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Commercant: " . ($userAfterDataContent['commercant'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Admin: " . ($userAfterDataContent['admin'] ? 'OUI' : 'NON'));
+				}
+			}
+
+			error_log("=== [DASHBOARD DEBUG] Fin toggleUserRole ===");
 
 			return $this->json($result);
 		} catch (\Exception $e) {

@@ -331,15 +331,34 @@ class UserApiController extends AbstractController
 				$hasChanges = true;
 			}
 
+			// ==================== DÉBUGAGE RÔLES - DÉBUT ====================
+			error_log("=== [ROLE DEBUG API] Début gestion des rôles pour utilisateur ID: {$user->getId()} ===");
+			error_log("[ROLE DEBUG API] Données reçues: " . json_encode($data));
+
+			// État actuel des rôles avant modification
+			$currentRoles = [
+				'particulier' => $user->getParticulier() !== null,
+				'prestataire' => $user->getPrestataire() !== null,
+				'livreur' => $user->getLivreur() !== null,
+				'commercant' => $user->getCommercant() !== null,
+				'admin' => $user->getAdmin() !== null
+			];
+			error_log("[ROLE DEBUG API] État actuel des rôles: " . json_encode($currentRoles));
+
 			// Handle role management (admin functionality)
 			if (isset($data['create_prestataire']) && $data['create_prestataire']) {
+				error_log("[ROLE DEBUG API] Tentative de création du rôle PRESTATAIRE");
 				if (!$user->getPrestataire()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur n'a pas le rôle prestataire, création...");
 					$prestataire = new \App\Entity\PRESTATAIRE();
 					$prestataire->setCompte($user);
 					$user->setPrestataire($prestataire);
 					$this->entityManager->persist($prestataire);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle prestataire créé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur a DÉJÀ le rôle prestataire!");
+					error_log("[ROLE DEBUG API] ❌ Objet prestataire existant: " . get_class($user->getPrestataire()) . " ID: " . $user->getPrestataire()->getId());
 					// L'utilisateur a déjà le rôle prestataire
 					return $this->json([
 						'status' => 'error',
@@ -349,11 +368,15 @@ class UserApiController extends AbstractController
 			}
 
 			if (isset($data['delete_prestataire']) && $data['delete_prestataire']) {
+				error_log("[ROLE DEBUG API] Tentative de suppression du rôle PRESTATAIRE");
 				if ($user->getPrestataire()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur a le rôle prestataire, suppression...");
 					$this->entityManager->remove($user->getPrestataire());
 					$user->setPrestataire(null);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle prestataire supprimé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur n'a PAS le rôle prestataire!");
 					// L'utilisateur n'a pas le rôle prestataire
 					return $this->json([
 						'status' => 'error',
@@ -363,14 +386,19 @@ class UserApiController extends AbstractController
 			}
 
 			if (isset($data['create_livreur']) && $data['create_livreur']) {
+				error_log("[ROLE DEBUG API] Tentative de création du rôle LIVREUR");
 				if (!$user->getLivreur()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur n'a pas le rôle livreur, création...");
 					$livreur = new \App\Entity\LIVREUR();
 					$livreur->setCompte($user);
 					$livreur->setNumeroPermis('À remplir');
 					$user->setLivreur($livreur);
 					$this->entityManager->persist($livreur);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle livreur créé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur a DÉJÀ le rôle livreur!");
+					error_log("[ROLE DEBUG API] ❌ Objet livreur existant: " . get_class($user->getLivreur()) . " ID: " . $user->getLivreur()->getId());
 					// L'utilisateur a déjà le rôle livreur
 					return $this->json([
 						'status' => 'error',
@@ -380,11 +408,15 @@ class UserApiController extends AbstractController
 			}
 
 			if (isset($data['delete_livreur']) && $data['delete_livreur']) {
+				error_log("[ROLE DEBUG API] Tentative de suppression du rôle LIVREUR");
 				if ($user->getLivreur()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur a le rôle livreur, suppression...");
 					$this->entityManager->remove($user->getLivreur());
 					$user->setLivreur(null);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle livreur supprimé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur n'a PAS le rôle livreur!");
 					// L'utilisateur n'a pas le rôle livreur
 					return $this->json([
 						'status' => 'error',
@@ -394,7 +426,9 @@ class UserApiController extends AbstractController
 			}
 
 			if (isset($data['create_commercant']) && $data['create_commercant']) {
+				error_log("[ROLE DEBUG API] Tentative de création du rôle COMMERCANT");
 				if (!$user->getCommercant()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur n'a pas le rôle commercant, création...");
 					$commercant = new \App\Entity\COMMERCANT();
 					$commercant->setCompte($user);
 					$commercant->setNomSociete('À remplir');
@@ -402,7 +436,10 @@ class UserApiController extends AbstractController
 					$user->setCommercant($commercant);
 					$this->entityManager->persist($commercant);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle commercant créé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur a DÉJÀ le rôle commercant!");
+					error_log("[ROLE DEBUG API] ❌ Objet commercant existant: " . get_class($user->getCommercant()) . " ID: " . $user->getCommercant()->getId());
 					// L'utilisateur a déjà le rôle commercant
 					return $this->json([
 						'status' => 'error',
@@ -412,11 +449,15 @@ class UserApiController extends AbstractController
 			}
 
 			if (isset($data['delete_commercant']) && $data['delete_commercant']) {
+				error_log("[ROLE DEBUG API] Tentative de suppression du rôle COMMERCANT");
 				if ($user->getCommercant()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur a le rôle commercant, suppression...");
 					$this->entityManager->remove($user->getCommercant());
 					$user->setCommercant(null);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle commercant supprimé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur n'a PAS le rôle commercant!");
 					// L'utilisateur n'a pas le rôle commercant
 					return $this->json([
 						'status' => 'error',
@@ -427,13 +468,18 @@ class UserApiController extends AbstractController
 
 			// Gestion du rôle particulier
 			if (isset($data['create_particulier']) && $data['create_particulier']) {
+				error_log("[ROLE DEBUG API] Tentative de création du rôle PARTICULIER");
 				if (!$user->getParticulier()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur n'a pas le rôle particulier, création...");
 					$particulier = new \App\Entity\PARTICULIER();
 					$particulier->setCompte($user);
 					$user->setParticulier($particulier);
 					$this->entityManager->persist($particulier);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle particulier créé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur a DÉJÀ le rôle particulier!");
+					error_log("[ROLE DEBUG API] ❌ Objet particulier existant: " . get_class($user->getParticulier()) . " ID: " . $user->getParticulier()->getId());
 					// L'utilisateur a déjà le rôle particulier
 					return $this->json([
 						'status' => 'error',
@@ -443,11 +489,15 @@ class UserApiController extends AbstractController
 			}
 
 			if (isset($data['delete_particulier']) && $data['delete_particulier']) {
+				error_log("[ROLE DEBUG API] Tentative de suppression du rôle PARTICULIER");
 				if ($user->getParticulier()) {
+					error_log("[ROLE DEBUG API] ✅ L'utilisateur a le rôle particulier, suppression...");
 					$this->entityManager->remove($user->getParticulier());
 					$user->setParticulier(null);
 					$hasChanges = true;
+					error_log("[ROLE DEBUG API] ✅ Rôle particulier supprimé avec succès");
 				} else {
+					error_log("[ROLE DEBUG API] ❌ L'utilisateur n'a PAS le rôle particulier!");
 					// L'utilisateur n'a pas le rôle particulier
 					return $this->json([
 						'status' => 'error',
@@ -456,11 +506,24 @@ class UserApiController extends AbstractController
 				}
 			}
 
+			// État final des rôles après modifications
+			$finalRoles = [
+				'particulier' => $user->getParticulier() !== null,
+				'prestataire' => $user->getPrestataire() !== null,
+				'livreur' => $user->getLivreur() !== null,
+				'commercant' => $user->getCommercant() !== null,
+				'admin' => $user->getAdmin() !== null
+			];
+			error_log("[ROLE DEBUG API] État final des rôles: " . json_encode($finalRoles));
+			error_log("[ROLE DEBUG API] Has changes: " . ($hasChanges ? 'OUI' : 'NON'));
+			error_log("=== [ROLE DEBUG API] Fin gestion des rôles ===");
+			// ==================== DÉBUGAGE RÔLES - FIN ====================
+
 			// Update particulier specific data if provided
 			if (isset($data['particulier'])) {
 				// Ensure user has a PARTICULIER entity (create if doesn't exist)
 				if (!$user->getParticulier()) {
-					$particulier = new PARTICULIER();
+					$particulier = new \App\Entity\PARTICULIER();
 					$particulier->setCompte($user);
 					$user->setParticulier($particulier);
 					$this->entityManager->persist($particulier);
