@@ -114,29 +114,11 @@ class AnnoncesController extends AbstractController
 			$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
 			$typesData = json_decode($typesResponse->getContent(), true);
 
-			// Transformer les données pour qu'elles correspondent au format attendu par le template
-			$lieux = array_map(function ($lieu) {
-				return [
-					'id' => $lieu['id'],
-					'ville' => $lieu['ville'],
-					'nomRue' => $lieu['nom_rue'],
-					'numRue' => $lieu['num_rue'],
-					'codePostal' => $lieu['code_postal'],
-					'compteSubmit' => ['id' => $lieu['compte_submit_id']]
-				];
-			}, $lieuxData['data'] ?? []);
+			// Les données sont déjà au bon format pour create_simple.html.twig
+			$lieux = $lieuxData['data'] ?? [];
+			$colis = $colisData['data'] ?? [];
 
-			$colis = array_map(function ($col) {
-				return [
-					'id' => $col['id'],
-					'nom' => $col['nom'],
-					'poids' => $col['poids'],
-					'fragile' => $col['fragile'],
-					'compteSubmit' => ['id' => $col['compte_submit_id']]
-				];
-			}, $colisData['data'] ?? []);
-
-			return $this->render('annonces/create.html.twig', [
+			return $this->render('annonces/create_simple.html.twig', [
 				'lieux' => $lieux,
 				'colis' => $colis,
 				'types_prestation' => $typesData['data'] ?? [],
@@ -144,7 +126,7 @@ class AnnoncesController extends AbstractController
 			]);
 		} catch (\Exception $e) {
 			$this->addFlash('error', 'Erreur lors du chargement des données : ' . $e->getMessage());
-			return $this->render('annonces/create.html.twig', [
+			return $this->render('annonces/create_simple.html.twig', [
 				'lieux' => [],
 				'colis' => [],
 				'types_prestation' => [],
