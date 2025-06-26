@@ -1597,8 +1597,12 @@ const result = await response.json();
 console.log('✅ [REMOVE PARTICULIER] Résultat:', result);
 
 if (result.status === 'success') {
+console.log('🎉 [REMOVE PARTICULIER] Suppression réussie, rechargement immédiat...');
 alert('🎉 Rôle Particulier supprimé avec succès !');
+// Forcer le rechargement même si l'alerte est fermée rapidement
+setTimeout(() => {
 window.location.reload();
+}, 100);
 } else {
 alert('❌ Erreur : ' + result.message);
 }
@@ -1636,8 +1640,12 @@ const result = await response.json();
 console.log('✅ [REMOVE PRESTATAIRE] Résultat:', result);
 
 if (result.status === 'success') {
+console.log('🎉 [REMOVE PRESTATAIRE] Suppression réussie, rechargement immédiat...');
 alert('🎉 Rôle Prestataire supprimé avec succès !');
+// Forcer le rechargement même si l'alerte est fermée rapidement
+setTimeout(() => {
 window.location.reload();
+}, 100);
 } else {
 alert('❌ Erreur : ' + result.message);
 }
@@ -1685,8 +1693,12 @@ const result = await response.json();
 console.log('✅ [REMOVE LIVREUR] Résultat:', result);
 
 if (result.status === 'success') {
+console.log('🎉 [REMOVE LIVREUR] Suppression réussie, rechargement immédiat...');
 alert('🎉 Rôle Livreur supprimé avec succès !');
+// Forcer le rechargement même si l'alerte est fermée rapidement
+setTimeout(() => {
 window.location.reload();
+}, 100);
 } else {
 alert('❌ Erreur : ' + result.message);
 }
@@ -1724,8 +1736,12 @@ const result = await response.json();
 console.log('✅ [REMOVE COMMERCANT] Résultat:', result);
 
 if (result.status === 'success') {
+console.log('🎉 [REMOVE COMMERCANT] Suppression réussie, rechargement immédiat...');
 alert('🎉 Rôle Commerçant supprimé avec succès !');
+// Forcer le rechargement même si l'alerte est fermée rapidement
+setTimeout(() => {
 window.location.reload();
+}, 100);
 } else {
 alert('❌ Erreur : ' + result.message);
 }
