@@ -368,6 +368,59 @@
 		color: white;
 	}
 
+	/* Styles spécifiques pour le modal Particulier */
+	#particulierModal .user-info {
+		background: #f8f9fa;
+		padding: 15px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		border-left: 4px solid var(--info-color);
+	}
+
+	#particulierModal .form-group {
+		margin-bottom: 20px;
+	}
+
+	#particulierModal .form-group label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	#particulierModal .form-group input {
+		width: 100%;
+		padding: 12px;
+		border: 2px solid var(--border-light);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+		box-sizing: border-box;
+	}
+
+	#particulierModal .form-group input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+	}
+
+	#particulierModal .form-group small {
+		display: block;
+		margin-top: 5px;
+		color: var(--text-muted);
+		font-size: 0.85rem;
+	}
+
+	#particulierModal .info-warning {
+		background: #fff3cd;
+		border: 1px solid #ffeaa7;
+		border-radius: 8px;
+		padding: 15px;
+		margin-top: 20px;
+		color: #856404;
+		font-size: 0.9rem;
+	}
+
 	.search-container {
 		display: flex;
 		gap: 15px;
@@ -653,56 +706,48 @@
 </div>
 
 <!-- Modal pour ajouter un rôle Particulier -->
-<div class="modal fade" id="particulierModal" tabindex="-1" aria-labelledby="particulierModalLabel" aria-hidden="true">
-	<div class="modal-dialog">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title" id="particulierModalLabel">🏠 Ajouter le rôle Particulier</h5>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body">
-				<form id="particulierForm">
-					<div class="alert alert-info">
-						<i class="fas fa-info-circle"></i>
-						<strong>Utilisateur:</strong>
-						<span id="modalUserName"></span>
-					</div>
+<div id="particulierModal" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2 class="modal-title">🏠 Ajouter le rôle Particulier</h2>
+			<button class="close" onclick="closeParticulierModal()">×</button>
+		</div>
+		<div class="modal-body">
+			<form id="particulierForm">
+				<div class="user-info">
+					<strong>👤 Utilisateur :</strong>
+					<span id="modalUserName"></span>
+				</div>
 
-					<input type="hidden" id="modalUserId" value="">
+				<input type="hidden" id="modalUserId" value="">
 
-					<div class="mb-3">
-						<label for="villeHabituelle" class="form-label">
-							<i class="fas fa-map-marker-alt"></i>
-							Ville habituelle *
-						</label>
-						<input type="text" class="form-control" id="villeHabituelle" name="ville_habituelle" required placeholder="Ex: Paris, Lyon, Marseille...">
-					</div>
+				<div class="form-group">
+					<label for="villeHabituelle">
+						📍 Ville habituelle *
+					</label>
+					<input type="text" id="villeHabituelle" name="ville_habituelle" required placeholder="Ex: Paris, Lyon, Marseille...">
+				</div>
 
-					<div class="mb-3">
-						<label for="codePostal" class="form-label">
-							<i class="fas fa-mail-bulk"></i>
-							Code postal *
-						</label>
-						<input type="text" class="form-control" id="codePostal" name="code_postal" required pattern="[0-9]{5}" placeholder="Ex: 75001" maxlength="5">
-						<div class="form-text">Format: 5 chiffres (ex: 75001)</div>
-					</div>
+				<div class="form-group">
+					<label for="codePostal">
+						📮 Code postal *
+					</label>
+					<input type="text" id="codePostal" name="code_postal" required pattern="[0-9]{5}" placeholder="Ex: 75001" maxlength="5">
+					<small>Format: 5 chiffres (ex: 75001)</small>
+				</div>
 
-					<div class="alert alert-warning">
-						<i class="fas fa-exclamation-triangle"></i>
-						<small>Ces informations sont nécessaires pour créer le profil particulier de l'utilisateur.</small>
-					</div>
-				</form>
-			</div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-					<i class="fas fa-times"></i>
-					Annuler
-				</button>
-				<button type="button" class="btn btn-success" onclick="submitParticulierForm()">
-					<i class="fas fa-user-plus"></i>
-					Créer le rôle Particulier
-				</button>
-			</div>
+				<div class="info-warning">
+					⚠️ Ces informations sont nécessaires pour créer le profil particulier de l'utilisateur.
+				</div>
+			</form>
+		</div>
+		<div class="modal-actions">
+			<button type="button" class="btn btn-cancel" onclick="closeParticulierModal()">
+				Annuler
+			</button>
+			<button type="button" class="btn btn-success" onclick="submitParticulierForm()">
+				🏠 Créer le rôle Particulier
+			</button>
 		</div>
 	</div>
 </div>
@@ -997,9 +1042,12 @@ document.getElementById('particulierForm').reset();
 document.getElementById('modalUserId').value = userId;
 // Remettre après reset
 
-// Ouvrir le modal avec Bootstrap
-const modal = new bootstrap.Modal(document.getElementById('particulierModal'));
-modal.show();
+// Ouvrir le modal avec le système custom (comme les autres modaux)
+document.getElementById('particulierModal').style.display = 'block';
+}
+
+function closeParticulierModal() {
+document.getElementById('particulierModal').style.display = 'none';
 }
 
 async function submitParticulierForm() {
@@ -1025,7 +1073,7 @@ console.log('✅ [PARTICULIER MODAL] Données validées:', {userId, villeHabitue
 // Changer le bouton en mode loading
 const submitBtn = document.querySelector('#particulierModal .btn-success');
 const originalText = submitBtn.innerHTML;
-submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Création en cours...';
+submitBtn.innerHTML = '⏳ Création en cours...';
 submitBtn.disabled = true;
 
 try { // Appeler la nouvelle route API spécialisée
@@ -1053,8 +1101,7 @@ const result = await response.json();
 console.log('✅ [PARTICULIER MODAL] Résultat:', result);
 
 if (result.status === 'success') { // Fermer le modal
-const modal = bootstrap.Modal.getInstance(document.getElementById('particulierModal'));
-modal.hide();
+closeParticulierModal();
 
 // Afficher succès et recharger
 alert('🎉 Rôle Particulier créé avec succès !');
@@ -1167,6 +1214,8 @@ window.addEventListener('click', function (e) {
 if (e.target.classList.contains('modal')) {
 if (e.target.id === 'typeModal') {
 closeTypeModal();
+} else if (e.target.id === 'particulierModal') {
+closeParticulierModal();
 }
 }
 });
@@ -1175,6 +1224,7 @@ closeTypeModal();
 document.addEventListener('keydown', function (e) {
 if (e.key === 'Escape') {
 closeTypeModal();
+closeParticulierModal();
 }
 });
 </script>{% endblock %}
