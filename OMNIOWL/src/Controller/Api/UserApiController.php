@@ -695,11 +695,65 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier si l'utilisateur a déjà le rôle particulier
-		if ($user->getParticulier() !== null) {
+		// 🔄 NOUVELLE LOGIQUE : Chercher d'abord une entité supprimée pour la réactiver
+		error_log("🔄 [ADD PARTICULIER REACTIVATION] Recherche d'entité supprimée pour user ID: {$id}");
+
+		// Chercher une entité PARTICULIER supprimée
+		$particulierSupprime = $this->entityManager->getRepository(\App\Entity\PARTICULIER::class)
+			->createQueryBuilder('p')
+			->where('p.compte = :user')
+			->andWhere('p.status = :status')
+			->setParameter('user', $user)
+			->setParameter('status', 'supprimé')
+			->getQuery()
+			->getOneOrNullResult();
+
+		if ($particulierSupprime) {
+			// 🔄 RÉACTIVATION : Une entité supprimée existe, la réactiver
+			error_log("🔄 [ADD PARTICULIER REACTIVATION] ✅ Entité supprimée trouvée ID: " . $particulierSupprime->getId() . ", réactivation...");
+
+			try {
+				// Log avant réactivation
+				$this->apiLogger->logUpdate(
+					'PARTICULIER',
+					$particulierSupprime->getId(),
+					$user,
+					['status' => 'supprimé', 'action' => 'AVANT_REACTIVATION'],
+					['status' => 'active', 'action' => 'REACTIVATION', 'reactivated_by' => 'ADMIN_DASHBOARD']
+				);
+
+				// Réactiver l'entité
+				$particulierSupprime->setStatus('active');
+				$user->setParticulier($particulierSupprime);
+				$this->entityManager->flush();
+
+				error_log("🔄 [ADD PARTICULIER REACTIVATION] ✅ Rôle particulier réactivé avec succès");
+
+				return $this->json([
+					'status' => 'success',
+					'message' => 'Rôle Particulier réactivé avec succès',
+					'data' => [
+						'particulier_id' => $particulierSupprime->getId(),
+						'ville_habituelle' => $particulierSupprime->getVilleHabituelle(),
+						'code_postal' => $particulierSupprime->getCodePostal(),
+						'action' => 'reactivated',
+						'user' => $user
+					]
+				], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			} catch (\Exception $e) {
+				error_log("🔄 [ADD PARTICULIER REACTIVATION] ❌ ERREUR réactivation: " . $e->getMessage());
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Erreur lors de la réactivation du rôle: ' . $e->getMessage(),
+				], Response::HTTP_INTERNAL_SERVER_ERROR);
+			}
+		}
+
+		// Vérifier si l'utilisateur a déjà le rôle particulier actif
+		if ($user->getParticulier() !== null && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur a déjà le rôle Particulier',
+				'message' => 'L\'utilisateur a déjà le rôle Particulier actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -731,15 +785,16 @@ class UserApiController extends AbstractController
 				], Response::HTTP_BAD_REQUEST);
 			}
 
-			// Logs de debug pour tracer la création
-			error_log("🏠 [ADD PARTICULIER API] Début création rôle particulier pour user ID: {$id}");
-			error_log("🏠 [ADD PARTICULIER API] Données reçues: " . json_encode($data));
+			// 🆕 CRÉATION : Aucune entité trouvée, créer une nouvelle
+			error_log("🆕 [ADD PARTICULIER NEW] Début création nouveau rôle particulier pour user ID: {$id}");
+			error_log("🆕 [ADD PARTICULIER NEW] Données reçues: " . json_encode($data));
 
 			// Créer l'entité PARTICULIER
 			$particulier = new \App\Entity\PARTICULIER();
 			$particulier->setCompte($user);
 			$particulier->setVilleHabituelle($villeHabituelle);
 			$particulier->setCodePostal($codePostal);
+			$particulier->setStatus('active'); // Status explicite
 
 			// Assigner la relation dans les deux sens
 			$user->setParticulier($particulier);
@@ -748,13 +803,14 @@ class UserApiController extends AbstractController
 			$this->entityManager->persist($particulier);
 			$this->entityManager->flush();
 
-			error_log("🏠 [ADD PARTICULIER API] Entité PARTICULIER créée avec succès ID: " . $particulier->getId());
+			error_log("🆕 [ADD PARTICULIER NEW] Entité PARTICULIER créée avec succès ID: " . $particulier->getId());
 
 			// Logging de l'action
 			$this->apiLogger->logCreate('PARTICULIER', $particulier->getId(), $user, [
 				'compte_id' => $user->getId(),
 				'ville_habituelle' => $villeHabituelle,
 				'code_postal' => $codePostal,
+				'status' => 'active',
 				'created_by' => 'ADMIN_DASHBOARD'
 			]);
 
@@ -765,6 +821,7 @@ class UserApiController extends AbstractController
 					'particulier_id' => $particulier->getId(),
 					'ville_habituelle' => $particulier->getVilleHabituelle(),
 					'code_postal' => $particulier->getCodePostal(),
+					'action' => 'created',
 					'user' => $user
 				]
 			], Response::HTTP_CREATED, [], ['groups' => 'user:read']);
@@ -794,18 +851,75 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier si l'utilisateur a déjà le rôle prestataire
-		if ($user->getPrestataire() !== null) {
+		// 🔄 NOUVELLE LOGIQUE : Chercher d'abord une entité supprimée pour la réactiver
+		error_log("🔄 [ADD PRESTATAIRE REACTIVATION] Recherche d'entité supprimée pour user ID: {$id}");
+
+		// Chercher une entité PRESTATAIRE supprimée
+		$prestataireSupprime = $this->entityManager->getRepository(\App\Entity\PRESTATAIRE::class)
+			->createQueryBuilder('p')
+			->where('p.compte = :user')
+			->andWhere('p.status = :status')
+			->setParameter('user', $user)
+			->setParameter('status', 'supprimé')
+			->getQuery()
+			->getOneOrNullResult();
+
+		if ($prestataireSupprime) {
+			// 🔄 RÉACTIVATION : Une entité supprimée existe, la réactiver
+			error_log("🔄 [ADD PRESTATAIRE REACTIVATION] ✅ Entité supprimée trouvée ID: " . $prestataireSupprime->getId() . ", réactivation...");
+
+			try {
+				// Log avant réactivation
+				$this->apiLogger->logUpdate(
+					'PRESTATAIRE',
+					$prestataireSupprime->getId(),
+					$user,
+					['status' => 'supprimé', 'action' => 'AVANT_REACTIVATION'],
+					['status' => 'active', 'action' => 'REACTIVATION', 'reactivated_by' => 'ADMIN_DASHBOARD']
+				);
+
+				// Réactiver l'entité
+				$prestataireSupprime->setStatus('active');
+				$user->setPrestataire($prestataireSupprime);
+				$this->entityManager->flush();
+
+				error_log("🔄 [ADD PRESTATAIRE REACTIVATION] ✅ Rôle prestataire réactivé avec succès");
+
+				return $this->json([
+					'status' => 'success',
+					'message' => 'Rôle Prestataire réactivé avec succès',
+					'data' => [
+						'user_id' => $user->getId(),
+						'prestataire_id' => $prestataireSupprime->getId(),
+						'note_moyenne' => $prestataireSupprime->getNoteMoyenne(),
+						'action' => 'reactivated'
+					]
+				], Response::HTTP_OK);
+			} catch (\Exception $e) {
+				error_log("🔄 [ADD PRESTATAIRE REACTIVATION] ❌ ERREUR réactivation: " . $e->getMessage());
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Erreur lors de la réactivation du rôle: ' . $e->getMessage(),
+				], Response::HTTP_INTERNAL_SERVER_ERROR);
+			}
+		}
+
+		// Vérifier si l'utilisateur a déjà le rôle prestataire actif
+		if ($user->getPrestataire() !== null && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur a déjà le rôle Prestataire',
+				'message' => 'L\'utilisateur a déjà le rôle Prestataire actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
 		try {
+			// 🆕 CRÉATION : Aucune entité trouvée, créer une nouvelle
+			error_log("🆕 [ADD PRESTATAIRE NEW] Début création nouveau rôle prestataire pour user ID: {$id}");
+
 			// Créer la nouvelle entité PRESTATAIRE
 			$prestataire = new \App\Entity\PRESTATAIRE();
 			$prestataire->setCompte($user);
+			$prestataire->setStatus('active'); // Status explicite
 			// Note moyenne nullable, on laisse null pour commencer
 
 			// Assigner le rôle à l'utilisateur
@@ -815,10 +929,13 @@ class UserApiController extends AbstractController
 			$this->entityManager->persist($prestataire);
 			$this->entityManager->flush();
 
+			error_log("🆕 [ADD PRESTATAIRE NEW] Entité PRESTATAIRE créée avec succès ID: " . $prestataire->getId());
+
 			// Logging de l'action
 			$this->apiLogger->logCreate('PRESTATAIRE', $prestataire->getId(), $user, [
 				'compte_id' => $user->getId(),
 				'note_moyenne' => null,
+				'status' => 'active',
 				'created_by' => 'ADMIN_DASHBOARD'
 			]);
 
@@ -828,7 +945,8 @@ class UserApiController extends AbstractController
 				'data' => [
 					'user_id' => $user->getId(),
 					'prestataire_id' => $prestataire->getId(),
-					'note_moyenne' => $prestataire->getNoteMoyenne()
+					'note_moyenne' => $prestataire->getNoteMoyenne(),
+					'action' => 'created'
 				]
 			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {
@@ -854,11 +972,65 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur n'a pas déjà le rôle
-		if ($user->getLivreur()) {
+		// 🔄 NOUVELLE LOGIQUE : Chercher d'abord une entité supprimée pour la réactiver
+		error_log("🔄 [ADD LIVREUR REACTIVATION] Recherche d'entité supprimée pour user ID: {$id}");
+
+		// Chercher une entité LIVREUR supprimée
+		$livreurSupprime = $this->entityManager->getRepository(\App\Entity\LIVREUR::class)
+			->createQueryBuilder('l')
+			->where('l.compte = :user')
+			->andWhere('l.status = :status')
+			->setParameter('user', $user)
+			->setParameter('status', 'supprimé')
+			->getQuery()
+			->getOneOrNullResult();
+
+		if ($livreurSupprime) {
+			// 🔄 RÉACTIVATION : Une entité supprimée existe, la réactiver
+			error_log("🔄 [ADD LIVREUR REACTIVATION] ✅ Entité supprimée trouvée ID: " . $livreurSupprime->getId() . ", réactivation...");
+
+			try {
+				// Log avant réactivation
+				$this->apiLogger->logUpdate(
+					'LIVREUR',
+					$livreurSupprime->getId(),
+					$user,
+					['status' => 'supprimé', 'action' => 'AVANT_REACTIVATION'],
+					['status' => 'active', 'action' => 'REACTIVATION', 'reactivated_by' => 'ADMIN_DASHBOARD']
+				);
+
+				// Réactiver l'entité
+				$livreurSupprime->setStatus('active');
+				$user->setLivreur($livreurSupprime);
+				$this->entityManager->flush();
+
+				error_log("🔄 [ADD LIVREUR REACTIVATION] ✅ Rôle livreur réactivé avec succès");
+
+				return $this->json([
+					'status' => 'success',
+					'message' => 'Rôle Livreur réactivé avec succès',
+					'data' => [
+						'livreur_id' => $livreurSupprime->getId(),
+						'numero_permis' => $livreurSupprime->getNumeroPermis(),
+						'note_moyenne' => $livreurSupprime->getNoteMoyenne(),
+						'action' => 'reactivated',
+						'user' => $user
+					]
+				], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			} catch (\Exception $e) {
+				error_log("🔄 [ADD LIVREUR REACTIVATION] ❌ ERREUR réactivation: " . $e->getMessage());
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Erreur lors de la réactivation du rôle: ' . $e->getMessage(),
+				], Response::HTTP_INTERNAL_SERVER_ERROR);
+			}
+		}
+
+		// Vérifier que l'utilisateur n'a pas déjà le rôle actif
+		if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur a déjà le rôle Livreur',
+				'message' => 'L\'utilisateur a déjà le rôle Livreur actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -882,14 +1054,16 @@ class UserApiController extends AbstractController
 		}
 
 		try {
-			error_log("🚚 [ADD LIVREUR API] Création du rôle Livreur pour l'utilisateur ID: " . $user->getId());
-			error_log("🚚 [ADD LIVREUR API] Numéro de permis: " . $numeroPermis);
+			// 🆕 CRÉATION : Aucune entité trouvée, créer une nouvelle
+			error_log("🆕 [ADD LIVREUR NEW] Début création nouveau rôle livreur pour user ID: {$id}");
+			error_log("🆕 [ADD LIVREUR NEW] Numéro de permis: " . $numeroPermis);
 
 			// Créer l'entité LIVREUR
 			$livreur = new \App\Entity\LIVREUR();
 			$livreur->setCompte($user);
 			$livreur->setNumeroPermis($numeroPermis);
 			$livreur->setNoteMoyenne(null); // Pas de note au début
+			$livreur->setStatus('active'); // Status explicite
 
 			// Assigner à l'utilisateur
 			$user->setLivreur($livreur);
@@ -898,12 +1072,13 @@ class UserApiController extends AbstractController
 			$this->entityManager->persist($livreur);
 			$this->entityManager->flush();
 
-			error_log("🚚 [ADD LIVREUR API] Entité LIVREUR créée avec succès ID: " . $livreur->getId());
+			error_log("🆕 [ADD LIVREUR NEW] Entité LIVREUR créée avec succès ID: " . $livreur->getId());
 
 			// Logging de l'action
 			$this->apiLogger->logCreate('LIVREUR', $livreur->getId(), $user, [
 				'compte_id' => $user->getId(),
 				'numero_permis' => $numeroPermis,
+				'status' => 'active',
 				'created_by' => 'ADMIN_DASHBOARD'
 			]);
 
@@ -914,6 +1089,7 @@ class UserApiController extends AbstractController
 					'livreur_id' => $livreur->getId(),
 					'numero_permis' => $livreur->getNumeroPermis(),
 					'note_moyenne' => $livreur->getNoteMoyenne(),
+					'action' => 'created',
 					'user' => $user
 				]
 			], Response::HTTP_CREATED, [], ['groups' => 'user:read']);
@@ -943,11 +1119,65 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur n'a pas déjà le rôle
-		if ($user->getCommercant()) {
+		// 🔄 NOUVELLE LOGIQUE : Chercher d'abord une entité supprimée pour la réactiver
+		error_log("🔄 [ADD COMMERCANT REACTIVATION] Recherche d'entité supprimée pour user ID: {$id}");
+
+		// Chercher une entité COMMERCANT supprimée
+		$commercantSupprime = $this->entityManager->getRepository(\App\Entity\COMMERCANT::class)
+			->createQueryBuilder('c')
+			->where('c.compte = :user')
+			->andWhere('c.status = :status')
+			->setParameter('user', $user)
+			->setParameter('status', 'supprimé')
+			->getQuery()
+			->getOneOrNullResult();
+
+		if ($commercantSupprime) {
+			// 🔄 RÉACTIVATION : Une entité supprimée existe, la réactiver
+			error_log("🔄 [ADD COMMERCANT REACTIVATION] ✅ Entité supprimée trouvée ID: " . $commercantSupprime->getId() . ", réactivation...");
+
+			try {
+				// Log avant réactivation
+				$this->apiLogger->logUpdate(
+					'COMMERCANT',
+					$commercantSupprime->getId(),
+					$user,
+					['status' => 'supprimé', 'action' => 'AVANT_REACTIVATION'],
+					['status' => 'active', 'action' => 'REACTIVATION', 'reactivated_by' => 'ADMIN_DASHBOARD']
+				);
+
+				// Réactiver l'entité
+				$commercantSupprime->setStatus('active');
+				$user->setCommercant($commercantSupprime);
+				$this->entityManager->flush();
+
+				error_log("🔄 [ADD COMMERCANT REACTIVATION] ✅ Rôle commercant réactivé avec succès");
+
+				return $this->json([
+					'status' => 'success',
+					'message' => 'Rôle Commerçant réactivé avec succès',
+					'data' => [
+						'commercant_id' => $commercantSupprime->getId(),
+						'nom_societe' => $commercantSupprime->getNomSociete(),
+						'siren' => $commercantSupprime->getSIREN(),
+						'action' => 'reactivated',
+						'user' => $user
+					]
+				], Response::HTTP_OK, [], ['groups' => 'user:read']);
+			} catch (\Exception $e) {
+				error_log("🔄 [ADD COMMERCANT REACTIVATION] ❌ ERREUR réactivation: " . $e->getMessage());
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Erreur lors de la réactivation du rôle: ' . $e->getMessage(),
+				], Response::HTTP_INTERNAL_SERVER_ERROR);
+			}
+		}
+
+		// Vérifier que l'utilisateur n'a pas déjà le rôle actif
+		if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur a déjà le rôle Commerçant',
+				'message' => 'L\'utilisateur a déjà le rôle Commerçant actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -972,15 +1202,17 @@ class UserApiController extends AbstractController
 		}
 
 		try {
-			error_log("🏪 [ADD COMMERCANT API] Création du rôle Commerçant pour l'utilisateur ID: " . $user->getId());
-			error_log("🏪 [ADD COMMERCANT API] Nom société: " . $nomSociete);
-			error_log("🏪 [ADD COMMERCANT API] SIREN: " . $siren);
+			// 🆕 CRÉATION : Aucune entité trouvée, créer une nouvelle
+			error_log("🆕 [ADD COMMERCANT NEW] Début création nouveau rôle commercant pour user ID: {$id}");
+			error_log("🆕 [ADD COMMERCANT NEW] Nom société: " . $nomSociete);
+			error_log("🆕 [ADD COMMERCANT NEW] SIREN: " . $siren);
 
 			// Créer l'entité COMMERCANT
 			$commercant = new \App\Entity\COMMERCANT();
 			$commercant->setCompte($user);
 			$commercant->setNomSociete($nomSociete);
 			$commercant->setSIREN($siren);
+			$commercant->setStatus('active'); // Status explicite
 
 			// Assigner à l'utilisateur
 			$user->setCommercant($commercant);
@@ -989,13 +1221,14 @@ class UserApiController extends AbstractController
 			$this->entityManager->persist($commercant);
 			$this->entityManager->flush();
 
-			error_log("🏪 [ADD COMMERCANT API] Entité COMMERCANT créée avec succès ID: " . $commercant->getId());
+			error_log("🆕 [ADD COMMERCANT NEW] Entité COMMERCANT créée avec succès ID: " . $commercant->getId());
 
 			// Logging de l'action
 			$this->apiLogger->logCreate('COMMERCANT', $commercant->getId(), $user, [
 				'compte_id' => $user->getId(),
 				'nom_societe' => $nomSociete,
 				'siren' => $siren,
+				'status' => 'active',
 				'created_by' => 'ADMIN_DASHBOARD'
 			]);
 
@@ -1006,6 +1239,7 @@ class UserApiController extends AbstractController
 					'commercant_id' => $commercant->getId(),
 					'nom_societe' => $commercant->getNomSociete(),
 					'siren' => $commercant->getSIREN(),
+					'action' => 'created',
 					'user' => $user
 				]
 			], Response::HTTP_CREATED, [], ['groups' => 'user:read']);

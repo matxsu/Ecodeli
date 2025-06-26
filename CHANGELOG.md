@@ -2,6 +2,124 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
+## [2025-01-26] - 🔄 Système de Réactivation Intelligente des Rôles
+
+### ✨ **NOUVELLE FONCTIONNALITÉ** : Réactivation Automatique des Rôles Supprimés
+
+Au lieu de créer une nouvelle entité quand on rajoute un rôle à un utilisateur qui l'avait eu puis supprimé, le système **réactive automatiquement** l'ancienne entité.
+
+#### 🧠 Logique Intelligente
+
+**Avant** (problématique) :
+
+1. User a un rôle → ID: 123, ville: "Paris"
+2. Admin supprime le rôle → status = "supprimé"
+3. Admin rajoute le rôle → **NOUVELLE** entité créée ID: 456, perte des données
+
+**Maintenant** (intelligent) :
+
+1. User a un rôle → ID: 123, ville: "Paris", status: "active"
+2. Admin supprime le rôle → status = "supprimé" (données conservées)
+3. Admin rajoute le rôle → **RÉACTIVE** entité ID: 123, ville: "Paris", status: "active"
+
+#### 🔧 Implémentation Technique
+
+##### Routes Modifiées
+
+- **`/api/users/{id}/add-particulier`** : Recherche entité supprimée avant création
+- **`/api/users/{id}/add-prestataire`** : Système de réactivation automatique
+- **`/api/users/{id}/add-livreur`** : Conservation du numéro de permis existant
+- **`/api/users/{id}/add-commercant`** : Préservation SIREN et nom société
+
+##### Algorithme de Réactivation
+
+```php
+// 1. Rechercher entité supprimée
+$entitySupprimee = Repository::createQueryBuilder()
+    ->where('compte = :user')
+    ->andWhere('status = :status')
+    ->setParameter('status', 'supprimé')
+    ->getOneOrNullResult();
+
+// 2. Si trouvée : Réactiver
+if ($entitySupprimee) {
+    $entitySupprimee->setStatus('active');
+    // Log réactivation
+    return "Rôle réactivé avec succès";
+}
+
+// 3. Sinon : Créer nouvelle entité
+$newEntity = new Entity();
+$newEntity->setStatus('active');
+```
+
+### 🎯 Avantages Business
+
+#### 📊 Conservation des Données
+
+- **Historique préservé** : Notes moyennes, numéros permis, SIREN conservés
+- **Continuité métier** : Pas de perte d'informations critiques
+- **Traçabilité complète** : Logs de réactivation pour audit
+
+#### 🚀 Expérience Utilisateur
+
+- **Transparence admin** : Message "Rôle réactivé" vs "Rôle créé"
+- **Pas de ressaisie** : Données précédentes automatiquement restaurées
+- **Cohérence système** : Mêmes IDs conservés dans les relations
+
+### 🔒 Sécurité & Logging
+
+#### 📝 Logging Renforcé
+
+```php
+// Log réactivation avec contexte complet
+$this->apiLogger->logUpdate(
+    'PARTICULIER',
+    $entite->getId(),
+    $user,
+    ['status' => 'supprimé', 'action' => 'AVANT_REACTIVATION'],
+    ['status' => 'active', 'action' => 'REACTIVATION', 'reactivated_by' => 'ADMIN_DASHBOARD']
+);
+```
+
+#### 🛡️ Validation Stricte
+
+- **Vérification propriétaire** : Entité liée au bon compte utilisateur
+- **Contrôle statut** : Seules entités `status = 'supprimé'` réactivables
+- **Gestion erreurs** : Fallback création si réactivation échoue
+
+### 🏗️ Impact Architectural
+
+#### 🔄 Flux de Traitement
+
+1. **Recherche prioritaire** : Entité supprimée d'abord
+2. **Réactivation intelligente** : Restauration avec logging
+3. **Création fallback** : Si aucune entité trouvée
+4. **Validation finale** : Contrôle cohérence après opération
+
+#### 📊 Avantages Performance
+
+- **Réduction CREATE** : Moins de nouvelles entités créées
+- **Conservation IDs** : Relations externes préservées
+- **Optimisation BDD** : Réutilisation enregistrements existants
+
+### ⚡ Tests & Validation
+
+#### 🧪 Scénarios Testés
+
+1. **Réactivation standard** : Entité supprimée → réactivée avec succès
+2. **Création nouvelle** : Aucune entité trouvée → création normale
+3. **Erreur réactivation** : Fallback vers création si problème
+4. **Validation doublons** : Empêcher double activation
+
+#### 📋 Métriques
+
+- **Taux réactivation vs création** : Suivi pour optimisation
+- **Temps réponse** : Performance recherche + réactivation
+- **Logs erreurs** : Monitoring des échecs de réactivation
+
+---
+
 ## [2025-01-26] - 🎭 Système Complet de Modaux pour Création de Rôles
 
 ### ✨ Nouvelles Fonctionnalités Complètes
