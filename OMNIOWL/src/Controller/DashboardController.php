@@ -26,9 +26,17 @@ class DashboardController extends AbstractController
 
 		// Récupérer l'utilisateur via API
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
-		$userData = json_decode($userResponse->getContent(), true);
+		$responseContent = $userResponse->getContent();
 
-		if ($userData['status'] !== 'success') {
+		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] User ID: " . $userId);
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response status: " . $userResponse->getStatusCode());
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response content: " . substr($responseContent, 0, 500));
+
+		$userData = json_decode($responseContent, true);
+
+		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD SELECTION DEBUG] API call failed. UserData: " . print_r($userData, true));
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
@@ -203,9 +211,17 @@ class DashboardController extends AbstractController
 
 		// Récupérer l'utilisateur via API
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
-		$userData = json_decode($userResponse->getContent(), true);
+		$responseContent = $userResponse->getContent();
 
-		if ($userData['status'] !== 'success') {
+		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
+		error_log("🔍 [DASHBOARD LIVREUR DEBUG] User ID: " . $userId);
+		error_log("🔍 [DASHBOARD LIVREUR DEBUG] Response status: " . $userResponse->getStatusCode());
+		error_log("🔍 [DASHBOARD LIVREUR DEBUG] Response content: " . substr($responseContent, 0, 500));
+
+		$userData = json_decode($responseContent, true);
+
+		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD LIVREUR DEBUG] API call failed. UserData: " . print_r($userData, true));
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
