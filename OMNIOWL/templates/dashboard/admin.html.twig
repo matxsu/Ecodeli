@@ -1570,7 +1570,7 @@ submitBtn.disabled = false;
 // 🗑️ NOUVELLES FONCTIONS : Suppression directe des rôles
 
 async function removeParticulierRole(userId, prenom, nom) {
-if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Particulier de ${prenom} ${nom} ?`)) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir désactiver le rôle Particulier de ${prenom} ${nom} ?`)) {
 return;
 }
 
@@ -1597,8 +1597,8 @@ const result = await response.json();
 console.log('✅ [REMOVE PARTICULIER] Résultat:', result);
 
 if (result.status === 'success') {
-console.log('🎉 [REMOVE PARTICULIER] Suppression réussie, rechargement immédiat...');
-alert('🎉 Rôle Particulier supprimé avec succès !');
+console.log('🎉 [REMOVE PARTICULIER] Désactivation réussie, rechargement immédiat...');
+alert('🎉 Rôle Particulier désactivé avec succès !');
 // Forcer le rechargement même si l'alerte est fermée rapidement
 setTimeout(() => {
 window.location.reload();
@@ -1613,7 +1613,7 @@ alert('❌ Erreur lors de la suppression : ' + error.message);
 }
 
 async function removePrestataireRole(userId, prenom, nom) {
-if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Prestataire de ${prenom} ${nom} ?`)) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir désactiver le rôle Prestataire de ${prenom} ${nom} ?`)) {
 return;
 }
 
@@ -1640,8 +1640,8 @@ const result = await response.json();
 console.log('✅ [REMOVE PRESTATAIRE] Résultat:', result);
 
 if (result.status === 'success') {
-console.log('🎉 [REMOVE PRESTATAIRE] Suppression réussie, rechargement immédiat...');
-alert('🎉 Rôle Prestataire supprimé avec succès !');
+console.log('🎉 [REMOVE PRESTATAIRE] Désactivation réussie, rechargement immédiat...');
+alert('🎉 Rôle Prestataire désactivé avec succès !');
 // Forcer le rechargement même si l'alerte est fermée rapidement
 setTimeout(() => {
 window.location.reload();
@@ -1656,7 +1656,7 @@ alert('❌ Erreur lors de la suppression : ' + error.message);
 }
 
 async function removeLivreurRole(userId, prenom, nom) {
-if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Livreur de ${prenom} ${nom} ?`)) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir désactiver le rôle Livreur de ${prenom} ${nom} ?`)) {
 return;
 }
 
@@ -1693,8 +1693,8 @@ const result = await response.json();
 console.log('✅ [REMOVE LIVREUR] Résultat:', result);
 
 if (result.status === 'success') {
-console.log('🎉 [REMOVE LIVREUR] Suppression réussie, rechargement immédiat...');
-alert('🎉 Rôle Livreur supprimé avec succès !');
+console.log('🎉 [REMOVE LIVREUR] Désactivation réussie, rechargement immédiat...');
+alert('🎉 Rôle Livreur désactivé avec succès !');
 // Forcer le rechargement même si l'alerte est fermée rapidement
 setTimeout(() => {
 window.location.reload();
@@ -1709,7 +1709,7 @@ alert('❌ Erreur lors de la suppression : ' + error.message);
 }
 
 async function removeCommercantRole(userId, prenom, nom) {
-if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Commerçant de ${prenom} ${nom} ?`)) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir désactiver le rôle Commerçant de ${prenom} ${nom} ?`)) {
 return;
 }
 
@@ -1736,8 +1736,8 @@ const result = await response.json();
 console.log('✅ [REMOVE COMMERCANT] Résultat:', result);
 
 if (result.status === 'success') {
-console.log('🎉 [REMOVE COMMERCANT] Suppression réussie, rechargement immédiat...');
-alert('🎉 Rôle Commerçant supprimé avec succès !');
+console.log('🎉 [REMOVE COMMERCANT] Désactivation réussie, rechargement immédiat...');
+alert('🎉 Rôle Commerçant désactivé avec succès !');
 // Forcer le rechargement même si l'alerte est fermée rapidement
 setTimeout(() => {
 window.location.reload();

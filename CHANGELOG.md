@@ -195,14 +195,15 @@ Ces logs permettront d'identifier précisément :
 - `templates/annonces/create_simple.html.twig` - Correction du rafraîchissement des listes
 - `templates/annonces/edit_simple.html.twig` - Correction du rafraîchissement des listes
 
-## [2.0.1] - 2025-01-26 - Suppression des Rôles Utilisateur
+## [2.0.1] - 2025-01-26 - Désactivation des Rôles Utilisateur par Statut
 
-### 🗑️ **FONCTIONNALITÉ COMPLÈTE** : Suppression de Rôles via Boutons Rouges
+### 🔄 **FONCTIONNALITÉ COMPLÈTE** : Désactivation de Rôles via Boutons Rouges (Système de Statut)
 
 #### 🎯 Problème Résolu
 
 - **Boutons rouges dysfonctionnels** : Les boutons "- Particulier", "- Prestataire", "- Livreur", "- Commerçant" utilisaient l'ancien `toggleRole()` obsolète
-- **Cache Doctrine persistant** : La suppression réussissait en base mais l'interface ne se rafraîchissait pas
+- **Suppression destructive** : La suppression d'entités cassait l'authentification et créait des boucles de redirection
+- **Architecture inadaptée** : Le rôle PARTICULIER était conçu comme rôle de base obligatoire
 
 #### ✅ **SOLUTION TECHNIQUE COMPLÈTE**
 
@@ -221,19 +222,20 @@ Ces logs permettront d'identifier précisément :
   - Présence du rôle (HTTP 400 si inexistant)
   - **Contraintes base** : Vérification livraisons/prestations liées (HTTP 409 si conflit)
 
-- **Nettoyage cache Doctrine** :
+- **Système de statut non-destructif** :
   ```php
-  $this->entityManager->remove($user->getLivreur());
+  // 🔄 NOUVEAU : Changer le statut à "supprimé" au lieu de supprimer l'entité
+  $user->getLivreur()->setStatus('supprimé');
   $this->entityManager->flush();
-  $this->entityManager->clear(); // 🧹 CRITIQUE pour rafraîchissement
+  $this->entityManager->refresh($user);
   ```
 
 ##### Frontend JavaScript (`templates/dashboard/admin.html.twig`)
 
 - **4 fonctions spécialisées** : `removeParticulierRole()`, `removePrestataireRole()`, `removeLivreurRole()`, `removeCommercantRole()`
-- **Confirmations personnalisées** : Mention nom/prénom utilisateur
+- **Confirmations adaptées** : "Désactiver le rôle" au lieu de "Supprimer"
+- **Messages cohérents** : "Rôle désactivé avec succès" pour clarifier l'action
 - **Rechargement forcé** : `setTimeout(() => window.location.reload(), 100)` pour éviter les problèmes d'alerte
-- **Gestion erreurs complète** : Différenciation contraintes DB vs erreurs techniques
 
 #### 🛡️ **Sécurité & Validation**
 

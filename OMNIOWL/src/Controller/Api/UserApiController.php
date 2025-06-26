@@ -50,28 +50,28 @@ class UserApiController extends AbstractController
 				'date_creation' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
 			];
 
-			// Ajouter les informations de rôles si elles existent
-			if ($user->getParticulier()) {
+			// Ajouter les informations de rôles si elles existent ET sont actives
+			if ($user->getParticulier() && $user->getParticulier()->getStatus() === 'active') {
 				$userData['particulier'] = [
 					'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
 					'code_postal' => $user->getParticulier()->getCodePostal()
 				];
 			}
 
-			if ($user->getLivreur()) {
+			if ($user->getLivreur() && $user->getLivreur()->getStatus() === 'active') {
 				$userData['livreur'] = [
 					'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
 					'numero_permis' => $user->getLivreur()->getNumeroPermis()
 				];
 			}
 
-			if ($user->getPrestataire()) {
+			if ($user->getPrestataire() && $user->getPrestataire()->getStatus() === 'active') {
 				$userData['prestataire'] = [
 					'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
 				];
 			}
 
-			if ($user->getCommercant()) {
+			if ($user->getCommercant() && $user->getCommercant()->getStatus() === 'active') {
 				$userData['commercant'] = [
 					'nom_societe' => $user->getCommercant()->getNomSociete(),
 					'siren' => $user->getCommercant()->getSIREN()
@@ -105,13 +105,13 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Determine available dashboard types based on database entities
+		// Determine available dashboard types based on database entities AND active status
 		$availableDashboards = [
-			'particulier' => $user->getParticulier() !== null,
-			'livreur' => $user->getLivreur() !== null,
-			'prestataire' => $user->getPrestataire() !== null,
-			'commercant' => $user->getCommercant() !== null,
-			'admin' => $user->getAdmin() !== null
+			'particulier' => $user->getParticulier() !== null && $user->getParticulier()->getStatus() === 'active',
+			'livreur' => $user->getLivreur() !== null && $user->getLivreur()->getStatus() === 'active',
+			'prestataire' => $user->getPrestataire() !== null && $user->getPrestataire()->getStatus() === 'active',
+			'commercant' => $user->getCommercant() !== null && $user->getCommercant()->getStatus() === 'active',
+			'admin' => $user->getAdmin() !== null && $user->getAdmin()->getStatus() === 'active'
 		];
 
 		// If no specific types found, default to particulier
@@ -142,35 +142,35 @@ class UserApiController extends AbstractController
 			'available_types' => array_keys(array_filter($availableDashboards))
 		];
 
-		// Add specific type information if available
-		if ($user->getParticulier()) {
+		// Add specific type information if available AND active
+		if ($user->getParticulier() && $user->getParticulier()->getStatus() === 'active') {
 			$userData['particulier'] = [
 				'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
 				'code_postal' => $user->getParticulier()->getCodePostal()
 			];
 		}
 
-		if ($user->getLivreur()) {
+		if ($user->getLivreur() && $user->getLivreur()->getStatus() === 'active') {
 			$userData['livreur'] = [
 				'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
 				'numero_permis' => $user->getLivreur()->getNumeroPermis()
 			];
 		}
 
-		if ($user->getPrestataire()) {
+		if ($user->getPrestataire() && $user->getPrestataire()->getStatus() === 'active') {
 			$userData['prestataire'] = [
 				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
 			];
 		}
 
-		if ($user->getCommercant()) {
+		if ($user->getCommercant() && $user->getCommercant()->getStatus() === 'active') {
 			$userData['commercant'] = [
 				'nom_societe' => $user->getCommercant()->getNomSociete(),
 				'siren' => $user->getCommercant()->getSIREN()
 			];
 		}
 
-		if ($user->getAdmin()) {
+		if ($user->getAdmin() && $user->getAdmin()->getStatus() === 'active') {
 			$userData['admin'] = [
 				'niveau_acces' => 'administrateur'
 			];
@@ -1035,11 +1035,11 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle
-		if (!$user->getParticulier()) {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
+		if (!$user->getParticulier() || $user->getParticulier()->getStatus() !== 'active') {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur n\'a pas le rôle Particulier',
+				'message' => 'L\'utilisateur n\'a pas le rôle Particulier actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -1048,28 +1048,31 @@ class UserApiController extends AbstractController
 			$particulierData = [
 				'id' => $particulierId,
 				'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
-				'code_postal' => $user->getParticulier()->getCodePostal()
+				'code_postal' => $user->getParticulier()->getCodePostal(),
+				'status_before' => $user->getParticulier()->getStatus(),
+				'status_after' => 'supprimé'
 			];
 
-			error_log("🗑️ [REMOVE PARTICULIER API] Suppression du rôle Particulier ID: " . $particulierId . " pour l'utilisateur ID: " . $user->getId());
+			error_log("🗑️ [REMOVE PARTICULIER API] Désactivation du rôle Particulier ID: " . $particulierId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
-			$this->entityManager->remove($user->getParticulier());
+			// 🔄 NOUVEAU : Changer le statut à "supprimé" au lieu de supprimer l'entité
+			$user->getParticulier()->setStatus('supprimé');
 			$this->entityManager->flush();
 
 			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
 			$this->entityManager->refresh($user);
 
-			error_log("🗑️ [REMOVE PARTICULIER API] Rôle Particulier supprimé avec succès");
+			error_log("🗑️ [REMOVE PARTICULIER API] Rôle Particulier désactivé avec succès (statut: supprimé)");
 
 			// Logging de l'action
 			$this->apiLogger->logDelete('PARTICULIER', $particulierId, $user, $particulierData);
 
 			return $this->json([
 				'status' => 'success',
-				'message' => 'Rôle Particulier supprimé avec succès',
+				'message' => 'Rôle Particulier désactivé avec succès',
 				'data' => [
-					'deleted_particulier_id' => $particulierId,
+					'deactivated_particulier_id' => $particulierId,
+					'new_status' => 'supprimé',
 					'user' => $user
 				]
 			], Response::HTTP_OK, [], ['groups' => 'user:read']);
@@ -1099,11 +1102,11 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle
-		if (!$user->getPrestataire()) {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
+		if (!$user->getPrestataire() || $user->getPrestataire()->getStatus() !== 'active') {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur n\'a pas le rôle Prestataire',
+				'message' => 'L\'utilisateur n\'a pas le rôle Prestataire actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -1127,28 +1130,31 @@ class UserApiController extends AbstractController
 			$prestataireId = $user->getPrestataire()->getId();
 			$prestataireData = [
 				'id' => $prestataireId,
-				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
+				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne(),
+				'status_before' => $user->getPrestataire()->getStatus(),
+				'status_after' => 'supprimé'
 			];
 
-			error_log("🗑️ [REMOVE PRESTATAIRE API] Suppression du rôle Prestataire ID: " . $prestataireId . " pour l'utilisateur ID: " . $user->getId());
+			error_log("🗑️ [REMOVE PRESTATAIRE API] Désactivation du rôle Prestataire ID: " . $prestataireId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
-			$this->entityManager->remove($user->getPrestataire());
+			// 🔄 NOUVEAU : Changer le statut à "supprimé" au lieu de supprimer l'entité
+			$user->getPrestataire()->setStatus('supprimé');
 			$this->entityManager->flush();
 
 			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
 			$this->entityManager->refresh($user);
 
-			error_log("🗑️ [REMOVE PRESTATAIRE API] Rôle Prestataire supprimé avec succès");
+			error_log("🗑️ [REMOVE PRESTATAIRE API] Rôle Prestataire désactivé avec succès (statut: supprimé)");
 
 			// Logging de l'action
 			$this->apiLogger->logDelete('PRESTATAIRE', $prestataireId, $user, $prestataireData);
 
 			return $this->json([
 				'status' => 'success',
-				'message' => 'Rôle Prestataire supprimé avec succès',
+				'message' => 'Rôle Prestataire désactivé avec succès',
 				'data' => [
-					'deleted_prestataire_id' => $prestataireId,
+					'deactivated_prestataire_id' => $prestataireId,
+					'new_status' => 'supprimé',
 					'user' => $user
 				]
 			], Response::HTTP_OK, [], ['groups' => 'user:read']);
@@ -1178,11 +1184,11 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle
-		if (!$user->getLivreur()) {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
+		if (!$user->getLivreur() || $user->getLivreur()->getStatus() !== 'active') {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur n\'a pas le rôle Livreur',
+				'message' => 'L\'utilisateur n\'a pas le rôle Livreur actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -1207,28 +1213,31 @@ class UserApiController extends AbstractController
 			$livreurData = [
 				'id' => $livreurId,
 				'numero_permis' => $user->getLivreur()->getNumeroPermis(),
-				'note_moyenne' => $user->getLivreur()->getNoteMoyenne()
+				'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
+				'status_before' => $user->getLivreur()->getStatus(),
+				'status_after' => 'supprimé'
 			];
 
-			error_log("🗑️ [REMOVE LIVREUR API] Suppression du rôle Livreur ID: " . $livreurId . " pour l'utilisateur ID: " . $user->getId());
+			error_log("🗑️ [REMOVE LIVREUR API] Désactivation du rôle Livreur ID: " . $livreurId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
-			$this->entityManager->remove($user->getLivreur());
+			// 🔄 NOUVEAU : Changer le statut à "supprimé" au lieu de supprimer l'entité
+			$user->getLivreur()->setStatus('supprimé');
 			$this->entityManager->flush();
 
 			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
 			$this->entityManager->refresh($user);
 
-			error_log("🗑️ [REMOVE LIVREUR API] Rôle Livreur supprimé avec succès");
+			error_log("🗑️ [REMOVE LIVREUR API] Rôle Livreur désactivé avec succès (statut: supprimé)");
 
 			// Logging de l'action
 			$this->apiLogger->logDelete('LIVREUR', $livreurId, $user, $livreurData);
 
 			return $this->json([
 				'status' => 'success',
-				'message' => 'Rôle Livreur supprimé avec succès',
+				'message' => 'Rôle Livreur désactivé avec succès',
 				'data' => [
-					'deleted_livreur_id' => $livreurId,
+					'deactivated_livreur_id' => $livreurId,
+					'new_status' => 'supprimé',
 					'user' => $user
 				]
 			], Response::HTTP_OK, [], ['groups' => 'user:read']);
@@ -1258,11 +1267,11 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle
-		if (!$user->getCommercant()) {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
+		if (!$user->getCommercant() || $user->getCommercant()->getStatus() !== 'active') {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'L\'utilisateur n\'a pas le rôle Commerçant',
+				'message' => 'L\'utilisateur n\'a pas le rôle Commerçant actif',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -1271,28 +1280,31 @@ class UserApiController extends AbstractController
 			$commercantData = [
 				'id' => $commercantId,
 				'nom_societe' => $user->getCommercant()->getNomSociete(),
-				'siren' => $user->getCommercant()->getSIREN()
+				'siren' => $user->getCommercant()->getSIREN(),
+				'status_before' => $user->getCommercant()->getStatus(),
+				'status_after' => 'supprimé'
 			];
 
-			error_log("🗑️ [REMOVE COMMERCANT API] Suppression du rôle Commerçant ID: " . $commercantId . " pour l'utilisateur ID: " . $user->getId());
+			error_log("🗑️ [REMOVE COMMERCANT API] Désactivation du rôle Commerçant ID: " . $commercantId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
-			$this->entityManager->remove($user->getCommercant());
+			// 🔄 NOUVEAU : Changer le statut à "supprimé" au lieu de supprimer l'entité
+			$user->getCommercant()->setStatus('supprimé');
 			$this->entityManager->flush();
 
 			// 🧹 RECHARGEMENT SPÉCIFIQUE : Recharger l'utilisateur depuis la DB pour refléter les changements
 			$this->entityManager->refresh($user);
 
-			error_log("🗑️ [REMOVE COMMERCANT API] Rôle Commerçant supprimé avec succès");
+			error_log("🗑️ [REMOVE COMMERCANT API] Rôle Commerçant désactivé avec succès (statut: supprimé)");
 
 			// Logging de l'action
 			$this->apiLogger->logDelete('COMMERCANT', $commercantId, $user, $commercantData);
 
 			return $this->json([
 				'status' => 'success',
-				'message' => 'Rôle Commerçant supprimé avec succès',
+				'message' => 'Rôle Commerçant désactivé avec succès',
 				'data' => [
-					'deleted_commercant_id' => $commercantId,
+					'deactivated_commercant_id' => $commercantId,
+					'new_status' => 'supprimé',
 					'user' => $user
 				]
 			], Response::HTTP_OK, [], ['groups' => 'user:read']);
