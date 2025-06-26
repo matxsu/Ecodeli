@@ -50,28 +50,28 @@ class UserApiController extends AbstractController
 				'date_creation' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
 			];
 
-			// Ajouter les informations de rôles si elles existent ET sont actives
-			if ($user->getParticulier() && $user->getParticulier()->getStatus() === 'active') {
+			// Ajouter les informations de rôles si elles existent ET sont actives (ou NULL status = legacy active)
+			if ($user->getParticulier() && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
 				$userData['particulier'] = [
 					'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
 					'code_postal' => $user->getParticulier()->getCodePostal()
 				];
 			}
 
-			if ($user->getLivreur() && $user->getLivreur()->getStatus() === 'active') {
+			if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
 				$userData['livreur'] = [
 					'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
 					'numero_permis' => $user->getLivreur()->getNumeroPermis()
 				];
 			}
 
-			if ($user->getPrestataire() && $user->getPrestataire()->getStatus() === 'active') {
+			if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
 				$userData['prestataire'] = [
 					'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
 				];
 			}
 
-			if ($user->getCommercant() && $user->getCommercant()->getStatus() === 'active') {
+			if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
 				$userData['commercant'] = [
 					'nom_societe' => $user->getCommercant()->getNomSociete(),
 					'siren' => $user->getCommercant()->getSIREN()
@@ -107,11 +107,11 @@ class UserApiController extends AbstractController
 
 		// Determine available dashboard types based on database entities AND active status
 		$availableDashboards = [
-			'particulier' => $user->getParticulier() !== null && $user->getParticulier()->getStatus() === 'active',
-			'livreur' => $user->getLivreur() !== null && $user->getLivreur()->getStatus() === 'active',
-			'prestataire' => $user->getPrestataire() !== null && $user->getPrestataire()->getStatus() === 'active',
-			'commercant' => $user->getCommercant() !== null && $user->getCommercant()->getStatus() === 'active',
-			'admin' => $user->getAdmin() !== null && $user->getAdmin()->getStatus() === 'active'
+			'particulier' => $user->getParticulier() !== null && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null),
+			'livreur' => $user->getLivreur() !== null && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null),
+			'prestataire' => $user->getPrestataire() !== null && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null),
+			'commercant' => $user->getCommercant() !== null && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null),
+			'admin' => $user->getAdmin() !== null && ($user->getAdmin()->getStatus() === 'active' || $user->getAdmin()->getStatus() === null)
 		];
 
 		// If no specific types found, default to particulier
@@ -142,35 +142,35 @@ class UserApiController extends AbstractController
 			'available_types' => array_keys(array_filter($availableDashboards))
 		];
 
-		// Add specific type information if available AND active
-		if ($user->getParticulier() && $user->getParticulier()->getStatus() === 'active') {
+		// Add specific type information if available AND active (or NULL status = legacy active)
+		if ($user->getParticulier() && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
 			$userData['particulier'] = [
 				'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
 				'code_postal' => $user->getParticulier()->getCodePostal()
 			];
 		}
 
-		if ($user->getLivreur() && $user->getLivreur()->getStatus() === 'active') {
+		if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
 			$userData['livreur'] = [
 				'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
 				'numero_permis' => $user->getLivreur()->getNumeroPermis()
 			];
 		}
 
-		if ($user->getPrestataire() && $user->getPrestataire()->getStatus() === 'active') {
+		if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
 			$userData['prestataire'] = [
 				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
 			];
 		}
 
-		if ($user->getCommercant() && $user->getCommercant()->getStatus() === 'active') {
+		if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
 			$userData['commercant'] = [
 				'nom_societe' => $user->getCommercant()->getNomSociete(),
 				'siren' => $user->getCommercant()->getSIREN()
 			];
 		}
 
-		if ($user->getAdmin() && $user->getAdmin()->getStatus() === 'active') {
+		if ($user->getAdmin() && ($user->getAdmin()->getStatus() === 'active' || $user->getAdmin()->getStatus() === null)) {
 			$userData['admin'] = [
 				'niveau_acces' => 'administrateur'
 			];
@@ -1035,8 +1035,8 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
-		if (!$user->getParticulier() || $user->getParticulier()->getStatus() !== 'active') {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif (null = legacy active)
+		if (!$user->getParticulier() || ($user->getParticulier()->getStatus() !== 'active' && $user->getParticulier()->getStatus() !== null)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'L\'utilisateur n\'a pas le rôle Particulier actif',
@@ -1102,8 +1102,8 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
-		if (!$user->getPrestataire() || $user->getPrestataire()->getStatus() !== 'active') {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif (null = legacy active)
+		if (!$user->getPrestataire() || ($user->getPrestataire()->getStatus() !== 'active' && $user->getPrestataire()->getStatus() !== null)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'L\'utilisateur n\'a pas le rôle Prestataire actif',
@@ -1184,8 +1184,8 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
-		if (!$user->getLivreur() || $user->getLivreur()->getStatus() !== 'active') {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif (null = legacy active)
+		if (!$user->getLivreur() || ($user->getLivreur()->getStatus() !== 'active' && $user->getLivreur()->getStatus() !== null)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'L\'utilisateur n\'a pas le rôle Livreur actif',
@@ -1267,8 +1267,8 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif
-		if (!$user->getCommercant() || $user->getCommercant()->getStatus() !== 'active') {
+		// Vérifier que l'utilisateur a bien le rôle ET qu'il est actif (null = legacy active)
+		if (!$user->getCommercant() || ($user->getCommercant()->getStatus() !== 'active' && $user->getCommercant()->getStatus() !== null)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'L\'utilisateur n\'a pas le rôle Commerçant actif',
