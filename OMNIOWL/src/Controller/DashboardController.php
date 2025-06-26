@@ -459,11 +459,11 @@ class DashboardController extends AbstractController
 			if ($userCheckData && $userCheckData['status'] === 'success') {
 				$userBeforeData = $userCheckData['data'];
 				error_log("[DASHBOARD DEBUG] Données utilisateur AVANT modification:");
-				error_log("[DASHBOARD DEBUG]   - Particulier: " . ($userBeforeData['particulier'] ? 'OUI' : 'NON'));
-				error_log("[DASHBOARD DEBUG]   - Prestataire: " . ($userBeforeData['prestataire'] ? 'OUI' : 'NON'));
-				error_log("[DASHBOARD DEBUG]   - Livreur: " . ($userBeforeData['livreur'] ? 'OUI' : 'NON'));
-				error_log("[DASHBOARD DEBUG]   - Commercant: " . ($userBeforeData['commercant'] ? 'OUI' : 'NON'));
-				error_log("[DASHBOARD DEBUG]   - Admin: " . ($userBeforeData['admin'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Particulier: " . (isset($userBeforeData['particulier']) && $userBeforeData['particulier'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Prestataire: " . (isset($userBeforeData['prestataire']) && $userBeforeData['prestataire'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Livreur: " . (isset($userBeforeData['livreur']) && $userBeforeData['livreur'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Commercant: " . (isset($userBeforeData['commercant']) && $userBeforeData['commercant'] ? 'OUI' : 'NON'));
+				error_log("[DASHBOARD DEBUG]   - Admin: " . (isset($userBeforeData['admin']) && $userBeforeData['admin'] ? 'OUI' : 'NON'));
 
 				$hasRoleBefore = isset($userBeforeData[$role]) && $userBeforeData[$role] !== null;
 				error_log("[DASHBOARD DEBUG] Le rôle '$role' est-il présent AVANT? " . ($hasRoleBefore ? 'OUI' : 'NON'));
@@ -505,11 +505,11 @@ class DashboardController extends AbstractController
 				if ($userAfterData && $userAfterData['status'] === 'success') {
 					$userAfterDataContent = $userAfterData['data'];
 					error_log("[DASHBOARD DEBUG] Données utilisateur APRÈS modification:");
-					error_log("[DASHBOARD DEBUG]   - Particulier: " . ($userAfterDataContent['particulier'] ? 'OUI' : 'NON'));
-					error_log("[DASHBOARD DEBUG]   - Prestataire: " . ($userAfterDataContent['prestataire'] ? 'OUI' : 'NON'));
-					error_log("[DASHBOARD DEBUG]   - Livreur: " . ($userAfterDataContent['livreur'] ? 'OUI' : 'NON'));
-					error_log("[DASHBOARD DEBUG]   - Commercant: " . ($userAfterDataContent['commercant'] ? 'OUI' : 'NON'));
-					error_log("[DASHBOARD DEBUG]   - Admin: " . ($userAfterDataContent['admin'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Particulier: " . (isset($userAfterDataContent['particulier']) && $userAfterDataContent['particulier'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Prestataire: " . (isset($userAfterDataContent['prestataire']) && $userAfterDataContent['prestataire'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Livreur: " . (isset($userAfterDataContent['livreur']) && $userAfterDataContent['livreur'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Commercant: " . (isset($userAfterDataContent['commercant']) && $userAfterDataContent['commercant'] ? 'OUI' : 'NON'));
+					error_log("[DASHBOARD DEBUG]   - Admin: " . (isset($userAfterDataContent['admin']) && $userAfterDataContent['admin'] ? 'OUI' : 'NON'));
 				}
 			}
 

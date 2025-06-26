@@ -42,13 +42,26 @@ Ces logs permettront d'identifier précisément :
 3. Le point exact où se produit l'incohérence
 4. La différence entre l'affichage frontend et la réalité backend
 
+### 🐛 **PROBLÈME RÉSOLU**
+
+**Cause identifiée** : Erreur PHP "Undefined array key" dans `DashboardController::toggleUserRole()`
+
+- **Ligne problématique** : Accès direct à `$userBeforeData['particulier']` sans vérifier l'existence de la clé
+- **Impact** : Erreur 500 quand l'utilisateur n'a aucun rôle (clés non présentes dans la réponse API)
+
+### ✅ **CORRECTION APPLIQUÉE**
+
+- **Frontend** : Logs JavaScript détaillés pour diagnostic
+- **Backend** : Ajout `isset()` avant accès aux clés de rôles dans DashboardController
+- **API** : Logs complets de gestion des rôles dans UserApiController
+- **Fix** : Vérification `isset($userData['role']) && $userData['role']` avant évaluation
+
 ### 📋 Prochaines Étapes
 
-1. Reproduire le problème pour générer les logs
-2. Analyser les données console JS et logs serveur
-3. Identifier la cause racine de l'incohérence
-4. Corriger le problème identifié
-5. Nettoyer les logs de débogage temporaires
+1. ✅ **Tester l'ajout de rôle** - devrait maintenant fonctionner
+2. ⏳ **Valider le fonctionnement** avec différents scénarios
+3. ⏳ **Nettoyer les logs de débogage** une fois le test validé
+4. ⏳ **Documenter la solution** pour éviter les régressions futures
 
 ---
 
