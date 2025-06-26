@@ -2,6 +2,48 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
+## [2025-01-26] - 🏠 Modal Création Rôle Particulier
+
+### ✨ Nouvelle Fonctionnalité
+
+- **Modal spécialisé** pour la création du rôle Particulier avec saisie des données obligatoires
+- **Interface utilisateur** : Modal Bootstrap avec validation côté client
+- **Validation stricte** : Ville habituelle (obligatoire) et code postal (5 chiffres)
+- **API dédiée** : Nouvelle route `/api/users/{id}/add-particulier` pour la création sécurisée
+
+### 🔧 Modifications Techniques
+
+#### Frontend (`templates/dashboard/admin.html.twig`)
+
+- **Nouveau modal** : Interface de saisie pour ville habituelle et code postal
+- **Fonction `openParticulierModal()`** : Ouverture modal avec pré-remplissage utilisateur
+- **Fonction `submitParticulierForm()`** : Validation et envoi des données avec logs détaillés
+- **Bouton modifié** : "+ Particulier" ouvre maintenant le modal au lieu d'un appel direct
+
+#### Backend (`src/Controller/Api/UserApiController.php`)
+
+- **Nouvelle route** : `POST /api/users/{id}/add-particulier`
+- **Validation complète** : Vérification existence utilisateur, absence rôle, format données
+- **Création sécurisée** : Entité PARTICULIER avec relations bidirectionnelles
+- **Logging automatique** : Traçage via ApiLoggerService
+- **Gestion d'erreurs** : Messages explicites et codes HTTP appropriés
+
+### 🎯 Problème Résolu
+
+**Avant** : Impossible d'ajouter le rôle particulier car les champs `ville_habituelle` et `code_postal` étaient requis mais non renseignés
+
+**Maintenant** : Modal permet la saisie des informations obligatoires avant création du rôle
+
+### 🚀 Utilisation
+
+1. **Admin** clique sur "+ Particulier" pour un utilisateur
+2. **Modal s'ouvre** avec champs de saisie pré-validés
+3. **Saisie** ville habituelle et code postal (5 chiffres)
+4. **Validation** côté client puis envoi API
+5. **Création** automatique du rôle avec rechargement de la page
+
+---
+
 ## [2025-01-15] - Debug Gestion des Rôles Utilisateurs
 
 ### 🐛 Debug/Investigation

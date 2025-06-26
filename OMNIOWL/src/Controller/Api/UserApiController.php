@@ -680,6 +680,105 @@ class UserApiController extends AbstractController
 		}
 	}
 
+	/**
+	 * 🏠 NOUVELLE ROUTE : Ajouter le rôle Particulier avec les données requises
+	 */
+	#[Route('/{id}/add-particulier', name: 'api_users_add_particulier', methods: ['POST'])]
+	public function addParticulier(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier si l'utilisateur a déjà le rôle particulier
+		if ($user->getParticulier() !== null) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur a déjà le rôle Particulier',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$data = json_decode($request->getContent(), true);
+
+			if (!isset($data['ville_habituelle']) || !isset($data['code_postal'])) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Les champs ville_habituelle et code_postal sont obligatoires',
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			$villeHabituelle = trim($data['ville_habituelle']);
+			$codePostal = trim($data['code_postal']);
+
+			// Validation des données
+			if (empty($villeHabituelle)) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'La ville habituelle ne peut pas être vide',
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			if (!preg_match('/^[0-9]{5}$/', $codePostal)) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Le code postal doit contenir exactement 5 chiffres',
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Logs de debug pour tracer la création
+			error_log("🏠 [ADD PARTICULIER API] Début création rôle particulier pour user ID: {$id}");
+			error_log("🏠 [ADD PARTICULIER API] Données reçues: " . json_encode($data));
+
+			// Créer l'entité PARTICULIER
+			$particulier = new \App\Entity\PARTICULIER();
+			$particulier->setCompte($user);
+			$particulier->setVilleHabituelle($villeHabituelle);
+			$particulier->setCodePostal($codePostal);
+
+			// Assigner la relation dans les deux sens
+			$user->setParticulier($particulier);
+
+			// Persister et flush
+			$this->entityManager->persist($particulier);
+			$this->entityManager->flush();
+
+			error_log("🏠 [ADD PARTICULIER API] Entité PARTICULIER créée avec succès ID: " . $particulier->getId());
+
+			// Logging de l'action
+			$this->apiLogger->logCreate('PARTICULIER', $particulier->getId(), $user, [
+				'compte_id' => $user->getId(),
+				'ville_habituelle' => $villeHabituelle,
+				'code_postal' => $codePostal,
+				'created_by' => 'ADMIN_DASHBOARD'
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Particulier créé avec succès',
+				'data' => [
+					'particulier_id' => $particulier->getId(),
+					'ville_habituelle' => $particulier->getVilleHabituelle(),
+					'code_postal' => $particulier->getCodePostal(),
+					'user' => $user
+				]
+			], Response::HTTP_CREATED, [], ['groups' => 'user:read']);
+		} catch (\Exception $e) {
+			error_log("🏠 [ADD PARTICULIER API] ERREUR: " . $e->getMessage());
+			error_log("🏠 [ADD PARTICULIER API] STACK TRACE: " . $e->getTraceAsString());
+
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création du rôle Particulier: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('/{id}/stats', name: 'api_users_stats', methods: ['GET'])]
 	public function getStats(int $id, Request $request): JsonResponse
 	{
