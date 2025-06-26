@@ -636,11 +636,11 @@ console.error('❌ DEBUG PRESTATION: type_prestation manquant ou vide');
 }
 }
 
-console.log('🔍 DEBUG: URL de soumission:', `/nouvelle/${type}`);
+console.log('🔍 DEBUG: URL de soumission:', `/annonces/nouvelle/${type}`);
 console.log('🔍 DEBUG: Envoi des données:', data);
 
 // Envoyer la requête
-const response = await fetch (`/nouvelle/${type}`, {
+const response = await fetch (`/annonces/nouvelle/${type}`, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/x-www-form-urlencoded',
