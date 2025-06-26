@@ -1057,6 +1057,9 @@ class UserApiController extends AbstractController
 			$this->entityManager->remove($user->getParticulier());
 			$this->entityManager->flush();
 
+			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
+			$this->entityManager->clear();
+
 			error_log("🗑️ [REMOVE PARTICULIER API] Rôle Particulier supprimé avec succès");
 
 			// Logging de l'action
@@ -1132,6 +1135,9 @@ class UserApiController extends AbstractController
 			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
 			$this->entityManager->remove($user->getPrestataire());
 			$this->entityManager->flush();
+
+			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
+			$this->entityManager->clear();
 
 			error_log("🗑️ [REMOVE PRESTATAIRE API] Rôle Prestataire supprimé avec succès");
 
@@ -1210,6 +1216,9 @@ class UserApiController extends AbstractController
 			$this->entityManager->remove($user->getLivreur());
 			$this->entityManager->flush();
 
+			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
+			$this->entityManager->clear();
+
 			error_log("🗑️ [REMOVE LIVREUR API] Rôle Livreur supprimé avec succès");
 
 			// Logging de l'action
@@ -1270,6 +1279,9 @@ class UserApiController extends AbstractController
 			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
 			$this->entityManager->remove($user->getCommercant());
 			$this->entityManager->flush();
+
+			// 🧹 NETTOYAGE DU CACHE : S'assurer que Doctrine recharge les données depuis la DB
+			$this->entityManager->clear();
 
 			error_log("🗑️ [REMOVE COMMERCANT API] Rôle Commerçant supprimé avec succès");
 

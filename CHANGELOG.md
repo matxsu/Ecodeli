@@ -195,9 +195,65 @@ Ces logs permettront d'identifier précisément :
 - `templates/annonces/create_simple.html.twig` - Correction du rafraîchissement des listes
 - `templates/annonces/edit_simple.html.twig` - Correction du rafraîchissement des listes
 
-## [2.0.1] - 2025-01-XX - Suppression des Rôles Utilisateur
+## [2.0.1] - 2025-01-26 - Suppression des Rôles Utilisateur
 
-### 🗑️ Fonctionnalité : Suppression de Rôles via Boutons Rouges
+### 🗑️ **FONCTIONNALITÉ COMPLÈTE** : Suppression de Rôles via Boutons Rouges
+
+#### 🎯 Problème Résolu
+
+- **Boutons rouges dysfonctionnels** : Les boutons "- Particulier", "- Prestataire", "- Livreur", "- Commerçant" utilisaient l'ancien `toggleRole()` obsolète
+- **Cache Doctrine persistant** : La suppression réussissait en base mais l'interface ne se rafraîchissait pas
+
+#### ✅ **SOLUTION TECHNIQUE COMPLÈTE**
+
+##### Backend API (`src/Controller/Api/UserApiController.php`)
+
+- **4 routes DELETE spécialisées** :
+
+  - `DELETE /api/users/{id}/remove-particulier`
+  - `DELETE /api/users/{id}/remove-prestataire`
+  - `DELETE /api/users/{id}/remove-livreur`
+  - `DELETE /api/users/{id}/remove-commercant`
+
+- **Vérifications robustes** :
+
+  - Existence utilisateur (HTTP 404 si absent)
+  - Présence du rôle (HTTP 400 si inexistant)
+  - **Contraintes base** : Vérification livraisons/prestations liées (HTTP 409 si conflit)
+
+- **Nettoyage cache Doctrine** :
+  ```php
+  $this->entityManager->remove($user->getLivreur());
+  $this->entityManager->flush();
+  $this->entityManager->clear(); // 🧹 CRITIQUE pour rafraîchissement
+  ```
+
+##### Frontend JavaScript (`templates/dashboard/admin.html.twig`)
+
+- **4 fonctions spécialisées** : `removeParticulierRole()`, `removePrestataireRole()`, `removeLivreurRole()`, `removeCommercantRole()`
+- **Confirmations personnalisées** : Mention nom/prénom utilisateur
+- **Rechargement forcé** : `setTimeout(() => window.location.reload(), 100)` pour éviter les problèmes d'alerte
+- **Gestion erreurs complète** : Différenciation contraintes DB vs erreurs techniques
+
+#### 🛡️ **Sécurité & Validation**
+
+- **Contraintes critiques** :
+  - LIVREUR avec livraisons → Suppression bloquée
+  - PRESTATAIRE avec prestations → Suppression bloquée
+- **Audit complet** : Logging automatique via `ApiLoggerService`
+- **Messages explicites** : Indication du nombre d'éléments bloquants
+
+#### 🎭 **Interface Utilisateur**
+
+- **Confirmation contextualisée** : "Supprimer le rôle Livreur de Ahmed EL ATTAR ?"
+- **Messages de succès** : Alerte avec émoji + rechargement automatique
+- **Gestion d'erreurs** : Messages clairs pour contraintes vs erreurs système
+
+### 🏗️ **Architecture Maintenue**
+
+- **API-first** : Interface web utilise exclusivement les APIs
+- **OneToOne cascade** : Doctrine gère les relations automatiquement
+- **Audit trail** : Traçage complet pour conformité administrative
 
 #### **Problématique Résolue**
 
