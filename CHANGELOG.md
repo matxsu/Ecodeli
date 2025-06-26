@@ -194,3 +194,173 @@ Ces logs permettront d'identifier précisément :
 - `src/Controller/AnnoncesController.php` - Migration API-first complète
 - `templates/annonces/create_simple.html.twig` - Correction du rafraîchissement des listes
 - `templates/annonces/edit_simple.html.twig` - Correction du rafraîchissement des listes
+
+## [2.0.1] - 2025-01-XX - Suppression des Rôles Utilisateur
+
+### 🗑️ Fonctionnalité : Suppression de Rôles via Boutons Rouges
+
+#### **Problématique Résolue**
+
+- Les boutons rouges "- Particulier", "- Prestataire", "- Livreur", "- Commerçant" utilisaient l'ancienne fonction `toggleRole()` qui passait par un endpoint obsolète
+- L'ancienne méthode était complexe et utilisait encore l'API générique au lieu d'endpoints spécialisés
+- Besoin d'une suppression directe et intuitive des rôles avec confirmation utilisateur
+
+#### **Solution Technique Implémentée**
+
+##### **🔧 Nouveaux Endpoints API (UserApiController.php)**
+
+**4 nouvelles routes DELETE spécialisées :**
+
+1. **`DELETE /api/users/{id}/remove-particulier`**
+
+   - Supprime l'entité PARTICULIER et met à null la relation
+   - Logging automatique avec ApiLoggerService
+   - Validation : vérification que l'utilisateur possède bien le rôle
+
+2. **`DELETE /api/users/{id}/remove-prestataire`**
+
+   - Supprime l'entité PRESTATAIRE
+   - Aucune donnée additionnelle requise (seule note_moyenne nullable)
+
+3. **`DELETE /api/users/{id}/remove-livreur`**
+
+   - Supprime l'entité LIVREUR avec numero_permis
+   - Logging des données permis avant suppression
+
+4. **`DELETE /api/users/{id}/remove-commercant`**
+   - Supprime l'entité COMMERCANT avec nom_societe et SIREN
+   - Logging complet des informations entreprise
+
+**Fonctionnalités communes à tous les endpoints :**
+
+- Validation existence utilisateur et rôle
+- Suppression physique via `entityManager->remove()`
+- Mise à null de la relation sur l'entité COMPTE
+- Logging automatique avec données supprimées pour audit
+- Gestion d'erreurs avec stack trace détaillée
+- Réponse JSON standardisée avec status/message/data
+
+##### **🖱️ Interface Utilisateur Modernisée**
+
+**Nouveaux boutons de suppression :**
+
+```html
+<!-- Avant -->
+<button onclick="toggleRole(userId, 'particulier', 'deactivate')">- Particulier</button>
+
+<!-- Après -->
+<button onclick="removeParticulierRole(userId, prenom, nom)">- Particulier</button>
+```
+
+**4 nouvelles fonctions JavaScript spécialisées :**
+
+- `removeParticulierRole(userId, prenom, nom)`
+- `removePrestataireRole(userId, prenom, nom)`
+- `removeLivreurRole(userId, prenom, nom)`
+- `removeCommercantRole(userId, prenom, nom)`
+
+**Fonctionnalités des nouvelles fonctions :**
+
+- **Confirmation personnalisée** : "Êtes-vous sûr de vouloir supprimer le rôle X de Prénom Nom ?"
+- **Appel direct API** : `fetch()` vers les nouveaux endpoints DELETE
+- **Feedback utilisateur** : Messages de succès/erreur explicites
+- **Rechargement automatique** : `window.location.reload()` après succès
+- **Logging console** : Debug complet pour développement
+- **Gestion d'erreurs** : Try/catch avec messages utilisateur clairs
+
+#### **🔄 Architecture et Flux de Données**
+
+**Flux de suppression simplifié :**
+
+1. **Clic utilisateur** → Confirmation personnalisée
+2. **Frontend** → `DELETE /api/users/{id}/remove-{role}` (direct)
+3. **API** → Validation, suppression DB, logging
+4. **Response** → Message succès + rechargement page
+
+**Comparaison Avant/Après :**
+
+```
+AVANT : Frontend → toggleRole() → DashboardController → UserApiController (générique)
+APRÈS : Frontend → removeXxxRole() → UserApiController (spécialisé) ✅
+```
+
+#### **📊 Impact Technique et Business**
+
+**✅ Avantages Techniques :**
+
+- **Performance améliorée** : Suppression directe sans passage par proxy
+- **Code plus maintenable** : Endpoints spécialisés vs logique générique
+- **Debugging facilité** : Logs spécifiques par type de rôle
+- **Sécurité renforcée** : Validation stricte par endpoint
+
+**✅ Avantages UX :**
+
+- **Feedback immédiat** : Confirmation avec nom utilisateur
+- **Messages explicites** : "Rôle Particulier supprimé avec succès"
+- **Interface cohérente** : Même pattern que la création de rôles
+- **Fiabilité** : Suppression garantie avec gestion d'erreurs
+
+**✅ Avantages Business :**
+
+- **Audit complet** : Toutes les suppressions loggées automatiquement
+- **Intégrité données** : Validation avant suppression
+- **Conformité** : Traçabilité RGPD des suppressions d'informations
+
+#### **🔒 Sécurité et Validation**
+
+**Contrôles de sécurité :**
+
+- Authentification admin obligatoire (via session)
+- Validation existence utilisateur ET rôle avant suppression
+- Protection contre suppression de rôles inexistants
+- Logging automatique pour audit trail
+
+**Gestion d'erreurs robuste :**
+
+```javascript
+try {
+  const response = await fetch(`/api/users/${userId}/remove-particulier`, { method: "DELETE" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  // Succès
+} catch (error) {
+  console.error("[REMOVE] Erreur:", error);
+  alert("Erreur lors de la suppression : " + error.message);
+}
+```
+
+#### **📝 Documentation Technique**
+
+**Endpoints API documentés :**
+
+- Méthodes : DELETE
+- Paramètres : {id} utilisateur en URL
+- Headers : X-Requested-With: XMLHttpRequest
+- Responses : JSON avec status, message, data
+- Codes erreur : 404 (User not found), 400 (Role not found), 500 (Server error)
+
+**Architecture maintenue :**
+
+- Respect du pattern API-first d'EcoDeli
+- Doctrine ORM exclusivement dans les contrôleurs API
+- Logging centralisé via ApiLoggerService
+- Sérialisation avec groupes Symfony
+
+#### **🎯 Résultat Final**
+
+**Transformation complète de l'expérience de suppression :**
+
+- **Avant** : Boutons rouges non-fonctionnels avec erreurs "No changes detected"
+- **Après** : Suppression directe, fiable et tracée avec feedback utilisateur optimal
+
+**Interface admin EcoDeli maintenant complète :**
+
+- ✅ **Création de rôles** : Via modaux spécialisés avec validation
+- ✅ **Suppression de rôles** : Via boutons rouges avec confirmation
+- ✅ **Logging complet** : Toutes les actions admin tracées
+- ✅ **UX optimale** : Messages clairs et rechargement automatique
+
+Cette implémentation finalise le système de gestion des rôles utilisateur d'EcoDeli, offrant aux administrateurs un contrôle total et sécurisé sur les profils utilisateur de la plateforme de crowdshipping.
+
+## [2.0.0] - 2025-01-XX - Système de Gestion des Rôles Utilisateur
+
+### 🎯 Fonctionnalité Majeure : Création de Rôles via Interface Admin

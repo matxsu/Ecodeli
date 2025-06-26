@@ -652,7 +652,7 @@
 											+ Particulier
 										</button>
 									{% else %}
-										<button class="btn btn-danger btn-sm" onclick="toggleRole({{ u.id }}, 'particulier', 'deactivate')">
+										<button class="btn btn-danger btn-sm" onclick="removeParticulierRole({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											- Particulier
 										</button>
 									{% endif %}
@@ -662,7 +662,7 @@
 											+ Prestataire
 										</button>
 									{% else %}
-										<button class="btn btn-danger btn-sm" onclick="toggleRole({{ u.id }}, 'prestataire', 'deactivate')">
+										<button class="btn btn-danger btn-sm" onclick="removePrestataireRole({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											- Prestataire
 										</button>
 									{% endif %}
@@ -672,7 +672,7 @@
 											+ Livreur
 										</button>
 									{% else %}
-										<button class="btn btn-danger btn-sm" onclick="toggleRole({{ u.id }}, 'livreur', 'deactivate')">
+										<button class="btn btn-danger btn-sm" onclick="removeLivreurRole({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											- Livreur
 										</button>
 									{% endif %}
@@ -682,7 +682,7 @@
 											+ Commerçant
 										</button>
 									{% else %}
-										<button class="btn btn-danger btn-sm" onclick="toggleRole({{ u.id }}, 'commercant', 'deactivate')">
+										<button class="btn btn-danger btn-sm" onclick="removeCommercantRole({{ u.id }}, '{{ u.prenom }}', '{{ u.nom }}')">
 											- Commerçant
 										</button>
 									{% endif %}
@@ -1564,6 +1564,164 @@ alert('❌ Erreur lors de la création : ' + error.message);
 } finally { // Restaurer le bouton
 submitBtn.innerHTML = originalText;
 submitBtn.disabled = false;
+}
+}
+
+// 🗑️ NOUVELLES FONCTIONS : Suppression directe des rôles
+
+async function removeParticulierRole(userId, prenom, nom) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Particulier de ${prenom} ${nom} ?`)) {
+return;
+}
+
+try {
+console.log('🗑️ [REMOVE PARTICULIER] Suppression pour utilisateur ID:', userId);
+
+const response = await fetch (`/api/users/${userId}/remove-particulier`, {
+method: 'DELETE',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+console.log('📡 [REMOVE PARTICULIER] Response:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [REMOVE PARTICULIER] Résultat:', result);
+
+if (result.status === 'success') {
+alert('🎉 Rôle Particulier supprimé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+console.error('💥 [REMOVE PARTICULIER] Erreur:', error);
+alert('❌ Erreur lors de la suppression : ' + error.message);
+}
+}
+
+async function removePrestataireRole(userId, prenom, nom) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Prestataire de ${prenom} ${nom} ?`)) {
+return;
+}
+
+try {
+console.log('🗑️ [REMOVE PRESTATAIRE] Suppression pour utilisateur ID:', userId);
+
+const response = await fetch (`/api/users/${userId}/remove-prestataire`, {
+method: 'DELETE',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+console.log('📡 [REMOVE PRESTATAIRE] Response:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [REMOVE PRESTATAIRE] Résultat:', result);
+
+if (result.status === 'success') {
+alert('🎉 Rôle Prestataire supprimé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+console.error('💥 [REMOVE PRESTATAIRE] Erreur:', error);
+alert('❌ Erreur lors de la suppression : ' + error.message);
+}
+}
+
+async function removeLivreurRole(userId, prenom, nom) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Livreur de ${prenom} ${nom} ?`)) {
+return;
+}
+
+try {
+console.log('🗑️ [REMOVE LIVREUR] Suppression pour utilisateur ID:', userId);
+
+const response = await fetch (`/api/users/${userId}/remove-livreur`, {
+method: 'DELETE',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+console.log('📡 [REMOVE LIVREUR] Response:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [REMOVE LIVREUR] Résultat:', result);
+
+if (result.status === 'success') {
+alert('🎉 Rôle Livreur supprimé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+console.error('💥 [REMOVE LIVREUR] Erreur:', error);
+alert('❌ Erreur lors de la suppression : ' + error.message);
+}
+}
+
+async function removeCommercantRole(userId, prenom, nom) {
+if (!confirm(`🗑️ Êtes-vous sûr de vouloir supprimer le rôle Commerçant de ${prenom} ${nom} ?`)) {
+return;
+}
+
+try {
+console.log('🗑️ [REMOVE COMMERCANT] Suppression pour utilisateur ID:', userId);
+
+const response = await fetch (`/api/users/${userId}/remove-commercant`, {
+method: 'DELETE',
+headers: {
+'X-Requested-With': 'XMLHttpRequest'
+}
+});
+
+console.log('📡 [REMOVE COMMERCANT] Response:', response);
+
+if (! response.ok) {
+const errorText = await response.text();
+throw new Error(`HTTP ${
+response.status
+}: ${errorText}`);
+}
+
+const result = await response.json();
+console.log('✅ [REMOVE COMMERCANT] Résultat:', result);
+
+if (result.status === 'success') {
+alert('🎉 Rôle Commerçant supprimé avec succès !');
+window.location.reload();
+} else {
+alert('❌ Erreur : ' + result.message);
+}
+} catch (error) {
+console.error('💥 [REMOVE COMMERCANT] Erreur:', error);
+alert('❌ Erreur lors de la suppression : ' + error.message);
 }
 }
 

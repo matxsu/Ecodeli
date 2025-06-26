@@ -840,7 +840,7 @@ class UserApiController extends AbstractController
 	}
 
 	/**
-	 * 🚛 NOUVELLE ROUTE : Ajouter le rôle Livreur avec numéro de permis
+	 * 🚚 NOUVELLE ROUTE : Ajouter le rôle Livreur avec numéro de permis
 	 */
 	#[Route('/{id}/add-livreur', name: 'api_users_add_livreur', methods: ['POST'])]
 	public function addLivreur(int $id, Request $request): JsonResponse
@@ -850,34 +850,27 @@ class UserApiController extends AbstractController
 		if (!$user) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Utilisateur non trouvé',
+				'message' => 'User not found',
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier si l'utilisateur a déjà le rôle livreur
-		if ($user->getLivreur() !== null) {
+		// Vérifier que l'utilisateur n'a pas déjà le rôle
+		if ($user->getLivreur()) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'L\'utilisateur a déjà le rôle Livreur',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
+		// Récupérer et valider les données
 		$data = json_decode($request->getContent(), true);
-
-		if (!$data || !isset($data['numero_permis'])) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Le numéro de permis est requis',
-			], Response::HTTP_BAD_REQUEST);
-		}
-
-		$numeroPermis = trim($data['numero_permis']);
+		$numeroPermis = trim($data['numero_permis'] ?? '');
 
 		// Validation
 		if (empty($numeroPermis)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Le numéro de permis ne peut pas être vide',
+				'message' => 'Le numéro de permis est obligatoire',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -889,24 +882,28 @@ class UserApiController extends AbstractController
 		}
 
 		try {
-			// Créer la nouvelle entité LIVREUR
+			error_log("🚚 [ADD LIVREUR API] Création du rôle Livreur pour l'utilisateur ID: " . $user->getId());
+			error_log("🚚 [ADD LIVREUR API] Numéro de permis: " . $numeroPermis);
+
+			// Créer l'entité LIVREUR
 			$livreur = new \App\Entity\LIVREUR();
 			$livreur->setCompte($user);
 			$livreur->setNumeroPermis($numeroPermis);
-			// Note moyenne nullable, on laisse null pour commencer
+			$livreur->setNoteMoyenne(null); // Pas de note au début
 
-			// Assigner le rôle à l'utilisateur
+			// Assigner à l'utilisateur
 			$user->setLivreur($livreur);
 
-			// Persister en base
+			// Persister
 			$this->entityManager->persist($livreur);
 			$this->entityManager->flush();
+
+			error_log("🚚 [ADD LIVREUR API] Entité LIVREUR créée avec succès ID: " . $livreur->getId());
 
 			// Logging de l'action
 			$this->apiLogger->logCreate('LIVREUR', $livreur->getId(), $user, [
 				'compte_id' => $user->getId(),
 				'numero_permis' => $numeroPermis,
-				'note_moyenne' => null,
 				'created_by' => 'ADMIN_DASHBOARD'
 			]);
 
@@ -914,13 +911,16 @@ class UserApiController extends AbstractController
 				'status' => 'success',
 				'message' => 'Rôle Livreur créé avec succès',
 				'data' => [
-					'user_id' => $user->getId(),
 					'livreur_id' => $livreur->getId(),
 					'numero_permis' => $livreur->getNumeroPermis(),
-					'note_moyenne' => $livreur->getNoteMoyenne()
+					'note_moyenne' => $livreur->getNoteMoyenne(),
+					'user' => $user
 				]
-			], Response::HTTP_CREATED);
+			], Response::HTTP_CREATED, [], ['groups' => 'user:read']);
 		} catch (\Exception $e) {
+			error_log("🚚 [ADD LIVREUR API] ERREUR: " . $e->getMessage());
+			error_log("🚚 [ADD LIVREUR API] STACK TRACE: " . $e->getTraceAsString());
+
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la création du rôle Livreur: ' . $e->getMessage(),
@@ -939,35 +939,28 @@ class UserApiController extends AbstractController
 		if (!$user) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Utilisateur non trouvé',
+				'message' => 'User not found',
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Vérifier si l'utilisateur a déjà le rôle commerçant
-		if ($user->getCommercant() !== null) {
+		// Vérifier que l'utilisateur n'a pas déjà le rôle
+		if ($user->getCommercant()) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'L\'utilisateur a déjà le rôle Commerçant',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
+		// Récupérer et valider les données
 		$data = json_decode($request->getContent(), true);
-
-		if (!$data || !isset($data['nom_societe']) || !isset($data['siren'])) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Le nom de société et le SIREN sont requis',
-			], Response::HTTP_BAD_REQUEST);
-		}
-
-		$nomSociete = trim($data['nom_societe']);
-		$siren = trim($data['siren']);
+		$nomSociete = trim($data['nom_societe'] ?? '');
+		$siren = trim($data['siren'] ?? '');
 
 		// Validation
 		if (empty($nomSociete) || empty($siren)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Le nom de société et le SIREN ne peuvent pas être vides',
+				'message' => 'Le nom de société et le SIREN sont obligatoires',
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -979,18 +972,24 @@ class UserApiController extends AbstractController
 		}
 
 		try {
-			// Créer la nouvelle entité COMMERCANT
+			error_log("🏪 [ADD COMMERCANT API] Création du rôle Commerçant pour l'utilisateur ID: " . $user->getId());
+			error_log("🏪 [ADD COMMERCANT API] Nom société: " . $nomSociete);
+			error_log("🏪 [ADD COMMERCANT API] SIREN: " . $siren);
+
+			// Créer l'entité COMMERCANT
 			$commercant = new \App\Entity\COMMERCANT();
 			$commercant->setCompte($user);
 			$commercant->setNomSociete($nomSociete);
 			$commercant->setSIREN($siren);
 
-			// Assigner le rôle à l'utilisateur
+			// Assigner à l'utilisateur
 			$user->setCommercant($commercant);
 
-			// Persister en base
+			// Persister
 			$this->entityManager->persist($commercant);
 			$this->entityManager->flush();
+
+			error_log("🏪 [ADD COMMERCANT API] Entité COMMERCANT créée avec succès ID: " . $commercant->getId());
 
 			// Logging de l'action
 			$this->apiLogger->logCreate('COMMERCANT', $commercant->getId(), $user, [
@@ -1004,16 +1003,266 @@ class UserApiController extends AbstractController
 				'status' => 'success',
 				'message' => 'Rôle Commerçant créé avec succès',
 				'data' => [
-					'user_id' => $user->getId(),
 					'commercant_id' => $commercant->getId(),
 					'nom_societe' => $commercant->getNomSociete(),
-					'siren' => $commercant->getSIREN()
+					'siren' => $commercant->getSIREN(),
+					'user' => $user
 				]
-			], Response::HTTP_CREATED);
+			], Response::HTTP_CREATED, [], ['groups' => 'user:read']);
 		} catch (\Exception $e) {
+			error_log("🏪 [ADD COMMERCANT API] ERREUR: " . $e->getMessage());
+			error_log("🏪 [ADD COMMERCANT API] STACK TRACE: " . $e->getTraceAsString());
+
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la création du rôle Commerçant: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🗑️ NOUVELLE ROUTE : Supprimer le rôle Particulier
+	 */
+	#[Route('/{id}/remove-particulier', name: 'api_users_remove_particulier', methods: ['DELETE'])]
+	public function removeParticulier(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'User not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur a bien le rôle
+		if (!$user->getParticulier()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur n\'a pas le rôle Particulier',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$particulierId = $user->getParticulier()->getId();
+			$particulierData = [
+				'id' => $particulierId,
+				'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
+				'code_postal' => $user->getParticulier()->getCodePostal()
+			];
+
+			error_log("🗑️ [REMOVE PARTICULIER API] Suppression du rôle Particulier ID: " . $particulierId . " pour l'utilisateur ID: " . $user->getId());
+
+			// Supprimer l'entité
+			$this->entityManager->remove($user->getParticulier());
+			$user->setParticulier(null);
+			$this->entityManager->flush();
+
+			error_log("🗑️ [REMOVE PARTICULIER API] Rôle Particulier supprimé avec succès");
+
+			// Logging de l'action
+			$this->apiLogger->logDelete('PARTICULIER', $particulierId, $user, $particulierData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Particulier supprimé avec succès',
+				'data' => [
+					'deleted_particulier_id' => $particulierId,
+					'user' => $user
+				]
+			], Response::HTTP_OK, [], ['groups' => 'user:read']);
+		} catch (\Exception $e) {
+			error_log("🗑️ [REMOVE PARTICULIER API] ERREUR: " . $e->getMessage());
+			error_log("🗑️ [REMOVE PARTICULIER API] STACK TRACE: " . $e->getTraceAsString());
+
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la suppression du rôle Particulier: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🗑️ NOUVELLE ROUTE : Supprimer le rôle Prestataire
+	 */
+	#[Route('/{id}/remove-prestataire', name: 'api_users_remove_prestataire', methods: ['DELETE'])]
+	public function removePrestataire(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'User not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur a bien le rôle
+		if (!$user->getPrestataire()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur n\'a pas le rôle Prestataire',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$prestataireId = $user->getPrestataire()->getId();
+			$prestataireData = [
+				'id' => $prestataireId,
+				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
+			];
+
+			error_log("🗑️ [REMOVE PRESTATAIRE API] Suppression du rôle Prestataire ID: " . $prestataireId . " pour l'utilisateur ID: " . $user->getId());
+
+			// Supprimer l'entité
+			$this->entityManager->remove($user->getPrestataire());
+			$user->setPrestataire(null);
+			$this->entityManager->flush();
+
+			error_log("🗑️ [REMOVE PRESTATAIRE API] Rôle Prestataire supprimé avec succès");
+
+			// Logging de l'action
+			$this->apiLogger->logDelete('PRESTATAIRE', $prestataireId, $user, $prestataireData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Prestataire supprimé avec succès',
+				'data' => [
+					'deleted_prestataire_id' => $prestataireId,
+					'user' => $user
+				]
+			], Response::HTTP_OK, [], ['groups' => 'user:read']);
+		} catch (\Exception $e) {
+			error_log("🗑️ [REMOVE PRESTATAIRE API] ERREUR: " . $e->getMessage());
+			error_log("🗑️ [REMOVE PRESTATAIRE API] STACK TRACE: " . $e->getTraceAsString());
+
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la suppression du rôle Prestataire: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🗑️ NOUVELLE ROUTE : Supprimer le rôle Livreur
+	 */
+	#[Route('/{id}/remove-livreur', name: 'api_users_remove_livreur', methods: ['DELETE'])]
+	public function removeLivreur(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'User not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur a bien le rôle
+		if (!$user->getLivreur()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur n\'a pas le rôle Livreur',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$livreurId = $user->getLivreur()->getId();
+			$livreurData = [
+				'id' => $livreurId,
+				'numero_permis' => $user->getLivreur()->getNumeroPermis(),
+				'note_moyenne' => $user->getLivreur()->getNoteMoyenne()
+			];
+
+			error_log("🗑️ [REMOVE LIVREUR API] Suppression du rôle Livreur ID: " . $livreurId . " pour l'utilisateur ID: " . $user->getId());
+
+			// Supprimer l'entité
+			$this->entityManager->remove($user->getLivreur());
+			$user->setLivreur(null);
+			$this->entityManager->flush();
+
+			error_log("🗑️ [REMOVE LIVREUR API] Rôle Livreur supprimé avec succès");
+
+			// Logging de l'action
+			$this->apiLogger->logDelete('LIVREUR', $livreurId, $user, $livreurData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Livreur supprimé avec succès',
+				'data' => [
+					'deleted_livreur_id' => $livreurId,
+					'user' => $user
+				]
+			], Response::HTTP_OK, [], ['groups' => 'user:read']);
+		} catch (\Exception $e) {
+			error_log("🗑️ [REMOVE LIVREUR API] ERREUR: " . $e->getMessage());
+			error_log("🗑️ [REMOVE LIVREUR API] STACK TRACE: " . $e->getTraceAsString());
+
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la suppression du rôle Livreur: ' . $e->getMessage(),
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🗑️ NOUVELLE ROUTE : Supprimer le rôle Commerçant
+	 */
+	#[Route('/{id}/remove-commercant', name: 'api_users_remove_commercant', methods: ['DELETE'])]
+	public function removeCommercant(int $id, Request $request): JsonResponse
+	{
+		$user = $this->compteRepository->find($id);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'User not found',
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'utilisateur a bien le rôle
+		if (!$user->getCommercant()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'L\'utilisateur n\'a pas le rôle Commerçant',
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$commercantId = $user->getCommercant()->getId();
+			$commercantData = [
+				'id' => $commercantId,
+				'nom_societe' => $user->getCommercant()->getNomSociete(),
+				'siren' => $user->getCommercant()->getSIREN()
+			];
+
+			error_log("🗑️ [REMOVE COMMERCANT API] Suppression du rôle Commerçant ID: " . $commercantId . " pour l'utilisateur ID: " . $user->getId());
+
+			// Supprimer l'entité
+			$this->entityManager->remove($user->getCommercant());
+			$user->setCommercant(null);
+			$this->entityManager->flush();
+
+			error_log("🗑️ [REMOVE COMMERCANT API] Rôle Commerçant supprimé avec succès");
+
+			// Logging de l'action
+			$this->apiLogger->logDelete('COMMERCANT', $commercantId, $user, $commercantData);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Rôle Commerçant supprimé avec succès',
+				'data' => [
+					'deleted_commercant_id' => $commercantId,
+					'user' => $user
+				]
+			], Response::HTTP_OK, [], ['groups' => 'user:read']);
+		} catch (\Exception $e) {
+			error_log("🗑️ [REMOVE COMMERCANT API] ERREUR: " . $e->getMessage());
+			error_log("🗑️ [REMOVE COMMERCANT API] STACK TRACE: " . $e->getTraceAsString());
+
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la suppression du rôle Commerçant: ' . $e->getMessage(),
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
