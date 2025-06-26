@@ -469,21 +469,62 @@ class UserApiController extends AbstractController
 			// Gestion du rôle particulier
 			if (isset($data['create_particulier']) && $data['create_particulier']) {
 				error_log("[ROLE DEBUG API] Tentative de création du rôle PARTICULIER");
+
+				// 🐛 DEBUG : Ajouter des infos de debug dans la réponse
+				$debugInfo = [
+					'user_id' => $user->getId(),
+					'user_email' => $user->getEmail(),
+					'current_particulier' => $user->getParticulier(),
+					'has_particulier_before' => $user->getParticulier() !== null,
+					'entity_manager_open' => $this->entityManager->isOpen(),
+					'in_transaction' => $this->entityManager->getConnection()->isTransactionActive()
+				];
+
 				if (!$user->getParticulier()) {
 					error_log("[ROLE DEBUG API] ✅ L'utilisateur n'a pas le rôle particulier, création...");
-					$particulier = new \App\Entity\PARTICULIER();
-					$particulier->setCompte($user);
-					$user->setParticulier($particulier);
-					$this->entityManager->persist($particulier);
-					$hasChanges = true;
-					error_log("[ROLE DEBUG API] ✅ Rôle particulier créé avec succès");
+
+					try {
+						$particulier = new \App\Entity\PARTICULIER();
+						$particulier->setCompte($user);
+						$user->setParticulier($particulier);
+
+						// 🐛 DEBUG : Vérifier l'entité avant persist
+						$debugInfo['particulier_created'] = true;
+						$debugInfo['particulier_compte_set'] = $particulier->getCompte() !== null;
+						$debugInfo['user_particulier_set'] = $user->getParticulier() !== null;
+
+						$this->entityManager->persist($particulier);
+						$debugInfo['entity_persisted'] = true;
+
+						$hasChanges = true;
+						$debugInfo['has_changes_set'] = true;
+
+						error_log("[ROLE DEBUG API] ✅ Rôle particulier créé avec succès");
+
+						// 🐛 DEBUG : Stocker les infos pour la réponse finale (pas de return ici)
+						$roleCreationDebug = $debugInfo;
+					} catch (\Exception $e) {
+						$debugInfo['error'] = $e->getMessage();
+						$debugInfo['error_trace'] = $e->getTraceAsString();
+
+						return $this->json([
+							'status' => 'error',
+							'message' => 'Erreur lors de la création du rôle: ' . $e->getMessage(),
+							'debug_info' => $debugInfo,
+						], Response::HTTP_INTERNAL_SERVER_ERROR);
+					}
 				} else {
 					error_log("[ROLE DEBUG API] ❌ L'utilisateur a DÉJÀ le rôle particulier!");
 					error_log("[ROLE DEBUG API] ❌ Objet particulier existant: " . get_class($user->getParticulier()) . " ID: " . $user->getParticulier()->getId());
+
+					$debugInfo['has_particulier_before'] = true;
+					$debugInfo['existing_particulier_id'] = $user->getParticulier()->getId();
+
 					// L'utilisateur a déjà le rôle particulier
 					return $this->json([
 						'status' => 'error',
 						'message' => 'L\'utilisateur a déjà le rôle particulier',
+						'debug_info' => $debugInfo,
 					], Response::HTTP_BAD_REQUEST);
 				}
 			}
@@ -570,11 +611,20 @@ class UserApiController extends AbstractController
 				// Log the update
 				$this->apiLogger->logUpdate('USERS', $user->getId(), $user, $oldData, $newData);
 
-				return $this->json([
+				// 🐛 DEBUG : Inclure les infos de debug dans la réponse finale
+				$response = [
 					'status' => 'success',
 					'message' => 'User updated successfully',
 					'data' => $user,
-				], Response::HTTP_OK, [], ['groups' => 'user:read']);
+				];
+
+				// Ajouter debug info si disponible
+				if (isset($roleCreationDebug)) {
+					$response['debug_info'] = $roleCreationDebug;
+					$response['debug_info']['final_flush_executed'] = true;
+				}
+
+				return $this->json($response, Response::HTTP_OK, [], ['groups' => 'user:read']);
 			} else {
 				return $this->json([
 					'status' => 'success',

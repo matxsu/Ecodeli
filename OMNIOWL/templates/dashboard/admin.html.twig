@@ -814,6 +814,57 @@ throw new Error('Réponse non-JSON reçue du serveur');
 
 console.log('✅ [ROLE DEBUG] Résultat API parsé:', result);
 
+// 🐛 NOUVEAU DEBUG : Afficher les informations de debug de l'API
+if (result.debug_info) {
+console.log('🔍 [API DEBUG INFO] Informations détaillées de l\'API:');
+console.table(result.debug_info);
+
+// Afficher aussi un résumé lisible
+const debugInfo = result.debug_info;
+console.log('📊 [API DEBUG RÉSUMÉ]:');
+console.log(`   👤 Utilisateur: ${
+debugInfo.user_email
+} (ID: ${
+debugInfo.user_id
+})`);
+console.log (`   📋 A un particulier AVANT: ${
+debugInfo.has_particulier_before ? 'OUI' : 'NON'
+}`);
+console.log (`   🔧 EntityManager ouvert: ${
+debugInfo.entity_manager_open ? 'OUI' : 'NON'
+}`);
+console.log (`   🔄 En transaction: ${
+debugInfo.in_transaction ? 'OUI' : 'NON'
+}`);
+
+if (debugInfo.particulier_created) {
+console.log (`   ✅ Entité PARTICULIER créée: ${
+debugInfo.particulier_created ? 'OUI' : 'NON'
+}`);
+console.log (`   🔗 Compte assigné à l'entité: ${
+debugInfo.particulier_compte_set ? 'OUI' : 'NON'
+}`);
+console.log (`   🔗 Entité assignée au user: ${
+debugInfo.user_particulier_set ? 'OUI' : 'NON'
+}`);
+console.log (`   💾 Entité persistée: ${
+debugInfo.entity_persisted ? 'OUI' : 'NON'
+}`);
+console.log (`   📝 HasChanges défini: ${
+debugInfo.has_changes_set ? 'OUI' : 'NON'
+}`);
+}
+
+if (debugInfo.error) {
+console.error (`   ❌ ERREUR: ${
+debugInfo.error
+}`);
+console.error (`   📜 TRACE: ${
+debugInfo.error_trace
+}`);
+}
+}
+
 // NOUVEAU : Récupérer et afficher les données utilisateur APRÈS la modification
 console.log('📋 [ROLE DEBUG] === ÉTAPE 3: Vérification des données utilisateur APRÈS modification ===');
 try {
