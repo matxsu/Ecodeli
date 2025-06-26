@@ -427,23 +427,34 @@ class AnnoncesController extends AbstractController
 	 */
 	private function createAnnonce(Request $request, string $type): JsonResponse
 	{
+		error_log("🔍 DEBUG createAnnonce: Début avec type = $type");
+		error_log("🔍 DEBUG createAnnonce: Method = " . $request->getMethod());
+		error_log("🔍 DEBUG createAnnonce: Content-Type = " . $request->headers->get('Content-Type'));
+		error_log("🔍 DEBUG createAnnonce: Raw content = " . $request->getContent());
+
 		$session = $request->getSession();
 
 		if (!$session->has('user_id')) {
+			error_log("❌ DEBUG createAnnonce: User not authenticated");
 			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
 		}
 
 		$userId = $session->get('user_id');
+		error_log("🔍 DEBUG createAnnonce: User ID = $userId");
 
 		try {
 			// Récupérer les données du formulaire
 			$formData = [];
 			if ($request->getContentTypeFormat() === 'json') {
 				$formData = json_decode($request->getContent(), true) ?: [];
+				error_log("🔍 DEBUG createAnnonce: JSON data parsed");
 			} else {
 				// Données de formulaire classique (application/x-www-form-urlencoded)
 				$formData = $request->request->all();
+				error_log("🔍 DEBUG createAnnonce: Form data extracted");
 			}
+
+			error_log("🔍 DEBUG createAnnonce: Form data = " . json_encode($formData));
 
 			// Transformer les données selon le format attendu par l'API
 			$apiData = [
@@ -464,17 +475,23 @@ class AnnoncesController extends AbstractController
 				$apiData['lieu_depart_id'] = intval($formData['lieu_depart'] ?? 0);
 				$apiData['lieu_arrivee_id'] = intval($formData['lieu_arrivee'] ?? 0);
 				$apiData['colis_id'] = intval($formData['colis'] ?? 0);
+				error_log("🔍 DEBUG createAnnonce: Livraison data prepared");
 			} elseif ($type === 'prestation') {
 				$apiData['lieu_depart_id'] = intval($formData['lieu_depart'] ?? 0);
 				$apiData['type_prestation_id'] = intval($formData['type_prestation'] ?? 0);
+				error_log("🔍 DEBUG createAnnonce: Prestation data prepared");
+				error_log("🔍 DEBUG createAnnonce: lieu_depart from form = " . ($formData['lieu_depart'] ?? 'MISSING'));
+				error_log("🔍 DEBUG createAnnonce: lieu_depart_id converted = " . $apiData['lieu_depart_id']);
+				error_log("🔍 DEBUG createAnnonce: type_prestation from form = " . ($formData['type_prestation'] ?? 'MISSING'));
+				error_log("🔍 DEBUG createAnnonce: type_prestation_id converted = " . $apiData['type_prestation_id']);
 			} elseif ($type === 'trajet') {
 				$apiData['lieu_depart_id'] = intval($formData['lieu_depart'] ?? 0);
 				$apiData['lieu_destination_id'] = intval($formData['lieu_destination'] ?? 0);
 				$apiData['nombre_passager'] = intval($formData['nb_places'] ?? 1);
+				error_log("🔍 DEBUG createAnnonce: Trajet data prepared");
 			}
 
-			error_log("🔍 DEBUG createAnnonce: Form data = " . json_encode($formData));
-			error_log("🔍 DEBUG createAnnonce: API data = " . json_encode($apiData));
+			error_log("🔍 DEBUG createAnnonce: Final API data = " . json_encode($apiData));
 
 			// Créer une nouvelle requête avec les données transformées
 			$apiRequest = new Request(
@@ -496,12 +513,16 @@ class AnnoncesController extends AbstractController
 				default => throw new \InvalidArgumentException("Type d'annonce invalide: $type")
 			};
 
+			error_log("🔍 DEBUG createAnnonce: Calling API controller = $apiController");
+
 			$response = $this->forward($apiController, [], [], $apiRequest);
 			$data = json_decode($response->getContent(), true);
 
+			error_log("🔍 DEBUG createAnnonce: API response status = " . $response->getStatusCode());
 			error_log("🔍 DEBUG createAnnonce: API response = " . json_encode($data));
 
 			if ($data['status'] === 'success') {
+				error_log("✅ DEBUG createAnnonce: Success, returning ID = " . $data['data']['id']);
 				return $this->json([
 					'status' => 'success',
 					'message' => 'Annonce créée avec succès',
@@ -509,6 +530,8 @@ class AnnoncesController extends AbstractController
 					'redirect_url' => $this->generateUrl('annonces_show', ['id' => $data['data']['id']])
 				]);
 			} else {
+				error_log("❌ DEBUG createAnnonce: API returned error = " . ($data['message'] ?? 'Unknown'));
+				error_log("❌ DEBUG createAnnonce: API errors = " . json_encode($data['errors'] ?? []));
 				return $this->json([
 					'status' => 'error',
 					'message' => $data['message'] ?? 'Erreur lors de la création',
@@ -516,7 +539,8 @@ class AnnoncesController extends AbstractController
 				], Response::HTTP_BAD_REQUEST);
 			}
 		} catch (\Exception $e) {
-			error_log("🔍 DEBUG createAnnonce: Exception = " . $e->getMessage());
+			error_log("❌ DEBUG createAnnonce: Exception = " . $e->getMessage());
+			error_log("❌ DEBUG createAnnonce: Stack trace = " . $e->getTraceAsString());
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur de connexion: ' . $e->getMessage()

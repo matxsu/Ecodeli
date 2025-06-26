@@ -539,6 +539,8 @@ await handleFormSubmit(e, 'trajet');
 async function handleFormSubmit(e, type) {
 e.preventDefault();
 
+console.log('🔍 DEBUG: Début handleFormSubmit, type =', type);
+
 const submitBtn = document.getElementById (`${type}-submit`);
 const messageArea = document.getElementById('message-area');
 
@@ -556,6 +558,29 @@ for (let [key, value] of formData.entries()) {
 data[key] = value;
 }
 
+console.log('🔍 DEBUG: FormData brute:', formData);
+console.log('🔍 DEBUG: Données extraites:', data);
+console.log('🔍 DEBUG: Type de soumission:', type);
+
+// Validation côté frontend pour prestation
+if (type === 'prestation') {
+console.log('🔍 DEBUG PRESTATION: Validation des champs');
+console.log('🔍 DEBUG PRESTATION: lieu_depart =', data.lieu_depart);
+console.log('🔍 DEBUG PRESTATION: type_prestation =', data.type_prestation);
+console.log('🔍 DEBUG PRESTATION: titre =', data.titre);
+console.log('🔍 DEBUG PRESTATION: description =', data.description);
+console.log('🔍 DEBUG PRESTATION: prix =', data.prix);
+console.log('🔍 DEBUG PRESTATION: date_debut =', data.date_debut);
+
+if (! data.lieu_depart || data.lieu_depart === '') {
+console.error('❌ DEBUG PRESTATION: lieu_depart manquant ou vide');
+}
+if (! data.type_prestation || data.type_prestation === '') {
+console.error('❌ DEBUG PRESTATION: type_prestation manquant ou vide');
+}
+}
+
+console.log('🔍 DEBUG: URL de soumission:', `/nouvelle/${type}`);
 console.log('🔍 DEBUG: Envoi des données:', data);
 
 // Envoyer la requête
@@ -567,6 +592,9 @@ headers: {
 },
 body: new URLSearchParams(data)
 });
+
+console.log('🔍 DEBUG: Statut de la réponse:', response.status);
+console.log('🔍 DEBUG: Headers de la réponse:', response.headers);
 
 const result = await response.json();
 console.log('🔍 DEBUG: Réponse reçue:', result);
@@ -601,17 +629,27 @@ messageArea.innerHTML += `
 				`;
 }
 } else {
+console.error('❌ DEBUG: Échec de création:', result);
+console.error('❌ DEBUG: Message d\'erreur:', result.message);
+if (result.errors) {
+console.error('❌ DEBUG: Erreurs de validation:', result.errors);
+}
+
+let errorMessage = result.message;
+if (result.errors && Array.isArray(result.errors)) {
+errorMessage += '<br/>• ' + result.errors.join('<br/>• ');
+}
+
 messageArea.innerHTML = `
 				<div class="alert alert-error">
-					❌ ${
-result.message
-}
+					❌ ${errorMessage}
 				</div>
 			`;
 }
 
 } catch (error) {
-console.error('🔍 DEBUG: Erreur:', error);
+console.error('🔍 DEBUG: Exception capturée:', error);
+console.error('🔍 DEBUG: Stack trace:', error.stack);
 messageArea.innerHTML = `
 			<div class="alert alert-error">
 				❌ Erreur lors de la création: ${
@@ -622,6 +660,7 @@ error.message
 } finally { // Réactiver le bouton
 submitBtn.disabled = false;
 submitBtn.textContent = originalText;
+console.log('🔍 DEBUG: Fin de handleFormSubmit');
 }
 }
 
