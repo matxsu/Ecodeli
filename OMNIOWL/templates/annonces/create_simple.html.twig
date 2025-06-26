@@ -463,9 +463,9 @@
 					</div>
 
 					<div class="form-group">
-						<label class="form-label required" for="trajet_lieu_arrivee">Lieu de destination</label>
+						<label class="form-label required" for="trajet_lieu_destination">Lieu de destination</label>
 						<div style="display: flex; gap: 10px;">
-							<select id="trajet_lieu_arrivee" name="lieu_arrivee" class="form-select" required style="flex: 1;">
+							<select id="trajet_lieu_destination" name="lieu_destination" class="form-select" required style="flex: 1;">
 								<option value="">Sélectionnez un lieu</option>
 								{% for lieu in lieux %}
 									<option value="{{ lieu.id }}">

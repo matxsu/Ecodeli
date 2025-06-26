@@ -433,7 +433,61 @@ class AnnoncesController extends AbstractController
 			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
 		}
 
+		$userId = $session->get('user_id');
+
 		try {
+			// Récupérer les données du formulaire
+			$formData = [];
+			if ($request->getContentTypeFormat() === 'json') {
+				$formData = json_decode($request->getContent(), true) ?: [];
+			} else {
+				// Données de formulaire classique (application/x-www-form-urlencoded)
+				$formData = $request->request->all();
+			}
+
+			// Transformer les données selon le format attendu par l'API
+			$apiData = [
+				'titre' => $formData['titre'] ?? '',
+				'description' => $formData['description'] ?? '',
+				'prix' => floatval($formData['prix'] ?? 0),
+				'date_heure_debut' => $formData['date_debut'] ?? '',
+				'auteur_id' => $userId, // Ajouter l'auteur automatiquement
+			];
+
+			// Ajouter date_fin si elle existe et n'est pas vide
+			if (!empty($formData['date_fin'])) {
+				$apiData['date_heure_fin'] = $formData['date_fin'];
+			}
+
+			// Ajouter les champs spécifiques selon le type
+			if ($type === 'livraison') {
+				$apiData['lieu_depart_id'] = intval($formData['lieu_depart'] ?? 0);
+				$apiData['lieu_arrivee_id'] = intval($formData['lieu_arrivee'] ?? 0);
+				$apiData['colis_id'] = intval($formData['colis'] ?? 0);
+			} elseif ($type === 'prestation') {
+				$apiData['lieu_depart_id'] = intval($formData['lieu_depart'] ?? 0);
+				$apiData['type_prestation_id'] = intval($formData['type_prestation'] ?? 0);
+			} elseif ($type === 'trajet') {
+				$apiData['lieu_depart_id'] = intval($formData['lieu_depart'] ?? 0);
+				$apiData['lieu_destination_id'] = intval($formData['lieu_destination'] ?? 0);
+				$apiData['nombre_passager'] = intval($formData['nb_places'] ?? 1);
+			}
+
+			error_log("🔍 DEBUG createAnnonce: Form data = " . json_encode($formData));
+			error_log("🔍 DEBUG createAnnonce: API data = " . json_encode($apiData));
+
+			// Créer une nouvelle requête avec les données transformées
+			$apiRequest = new Request(
+				[], // query
+				[], // request
+				[], // attributes
+				[], // cookies
+				[], // files
+				['REQUEST_METHOD' => 'POST'], // server
+				json_encode($apiData) // content
+			);
+			$apiRequest->headers->set('Content-Type', 'application/json');
+
 			// Rediriger vers l'API appropriée selon le type
 			$apiController = match ($type) {
 				'livraison' => 'App\Controller\Api\AnnoncesApiController::createLivraison',
@@ -442,22 +496,27 @@ class AnnoncesController extends AbstractController
 				default => throw new \InvalidArgumentException("Type d'annonce invalide: $type")
 			};
 
-			$response = $this->forward($apiController, [], [], $request);
+			$response = $this->forward($apiController, [], [], $apiRequest);
 			$data = json_decode($response->getContent(), true);
+
+			error_log("🔍 DEBUG createAnnonce: API response = " . json_encode($data));
 
 			if ($data['status'] === 'success') {
 				return $this->json([
 					'status' => 'success',
 					'message' => 'Annonce créée avec succès',
+					'annonce_id' => $data['data']['id'], // Ajouter l'ID pour la redirection
 					'redirect_url' => $this->generateUrl('annonces_show', ['id' => $data['data']['id']])
 				]);
 			} else {
 				return $this->json([
 					'status' => 'error',
-					'message' => $data['message'] ?? 'Erreur lors de la création'
+					'message' => $data['message'] ?? 'Erreur lors de la création',
+					'errors' => $data['errors'] ?? []
 				], Response::HTTP_BAD_REQUEST);
 			}
 		} catch (\Exception $e) {
+			error_log("🔍 DEBUG createAnnonce: Exception = " . $e->getMessage());
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur de connexion: ' . $e->getMessage()
