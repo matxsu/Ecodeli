@@ -82,8 +82,9 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$userData = json_decode($userResponse->getContent(), true);
 
-		// Vérification de sécurité pour éviter l'erreur null
-		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
+		// 🔧 CORRECTION : Vérification de sécurité sans forcer l'existence du rôle admin
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD PARTICULIER] API call failed. UserData: " . print_r($userData, true));
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
