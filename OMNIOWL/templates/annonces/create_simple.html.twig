@@ -503,17 +503,49 @@
 </div>
 
 <script>
-	let currentType = null;
+	console.log('🔍 DEBUG: Script chargé!');
+console.log('🔍 DEBUG: DOM ready state:', document.readyState);
 
-function selectType(type) { // Réinitialiser les boutons
+// Test au chargement de la page
+window.addEventListener('load', function () {
+console.log('🔍 DEBUG: Page complètement chargée');
+console.log('🔍 DEBUG: Formulaire prestation existe:', !!document.getElementById('prestationForm'));
+console.log('🔍 DEBUG: Bouton submit existe:', !!document.getElementById('prestation-submit'));
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🔍 DEBUG: DOM Content Loaded');
+console.log('🔍 DEBUG: Attaching event listeners...');
+});
+
+let currentType = null;
+
+function selectType(type) {
+console.log('🔍 DEBUG: selectType appelé avec type =', type);
+
+// Réinitialiser les boutons
 document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
 document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
 
 // Activer le type sélectionné
-document.querySelector (`[data-type="${type}"]`).classList.add('active');
-document.getElementById (`${type}-form`).classList.add('active');
+const typeBtn = document.querySelector (`[data-type="${type}"]`);
+const formSection = document.getElementById (`${type}-form`);
+
+console.log('🔍 DEBUG: Type button found:', !! typeBtn);
+console.log('🔍 DEBUG: Form section found:', !! formSection);
+
+if (typeBtn) 
+typeBtn.classList.add('active');
+
+
+
+if (formSection) 
+formSection.classList.add('active');
+
+
 
 currentType = type;
+console.log('🔍 DEBUG: currentType set to:', currentType);
 }
 
 function resetForm() {
@@ -524,17 +556,41 @@ currentType = null;
 }
 
 // Gestionnaires de soumission des formulaires
-document.getElementById('livraisonForm').addEventListener('submit', async function (e) {
+console.log('🔍 DEBUG: Attaching form event listeners...');
+
+const livraisonForm = document.getElementById('livraisonForm');
+const prestationForm = document.getElementById('prestationForm');
+const trajetForm = document.getElementById('trajetForm');
+
+console.log('🔍 DEBUG: Forms found:', {
+livraison: !! livraisonForm,
+prestation: !! prestationForm,
+trajet: !! trajetForm
+});
+
+if (livraisonForm) {
+livraisonForm.addEventListener('submit', async function (e) {
+console.log('🔍 DEBUG: Livraison form submitted');
 await handleFormSubmit(e, 'livraison');
 });
+console.log('🔍 DEBUG: Livraison form listener attached');
+}
 
-document.getElementById('prestationForm').addEventListener('submit', async function (e) {
+if (prestationForm) {
+prestationForm.addEventListener('submit', async function (e) {
+console.log('🔍 DEBUG: Prestation form submitted');
 await handleFormSubmit(e, 'prestation');
 });
+console.log('🔍 DEBUG: Prestation form listener attached');
+}
 
-document.getElementById('trajetForm').addEventListener('submit', async function (e) {
+if (trajetForm) {
+trajetForm.addEventListener('submit', async function (e) {
+console.log('🔍 DEBUG: Trajet form submitted');
 await handleFormSubmit(e, 'trajet');
 });
+console.log('🔍 DEBUG: Trajet form listener attached');
+}
 
 async function handleFormSubmit(e, type) {
 e.preventDefault();
