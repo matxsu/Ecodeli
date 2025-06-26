@@ -1053,9 +1053,8 @@ class UserApiController extends AbstractController
 
 			error_log("🗑️ [REMOVE PARTICULIER API] Suppression du rôle Particulier ID: " . $particulierId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité
+			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
 			$this->entityManager->remove($user->getParticulier());
-			$user->setParticulier(null);
 			$this->entityManager->flush();
 
 			error_log("🗑️ [REMOVE PARTICULIER API] Rôle Particulier supprimé avec succès");
@@ -1130,9 +1129,8 @@ class UserApiController extends AbstractController
 
 			error_log("🗑️ [REMOVE PRESTATAIRE API] Suppression du rôle Prestataire ID: " . $prestataireId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité
+			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
 			$this->entityManager->remove($user->getPrestataire());
-			$user->setPrestataire(null);
 			$this->entityManager->flush();
 
 			error_log("🗑️ [REMOVE PRESTATAIRE API] Rôle Prestataire supprimé avec succès");
@@ -1208,9 +1206,8 @@ class UserApiController extends AbstractController
 
 			error_log("🗑️ [REMOVE LIVREUR API] Suppression du rôle Livreur ID: " . $livreurId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité
+			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
 			$this->entityManager->remove($user->getLivreur());
-			$user->setLivreur(null);
 			$this->entityManager->flush();
 
 			error_log("🗑️ [REMOVE LIVREUR API] Rôle Livreur supprimé avec succès");
@@ -1270,9 +1267,8 @@ class UserApiController extends AbstractController
 
 			error_log("🗑️ [REMOVE COMMERCANT API] Suppression du rôle Commerçant ID: " . $commercantId . " pour l'utilisateur ID: " . $user->getId());
 
-			// Supprimer l'entité
+			// Supprimer l'entité (Doctrine gère automatiquement la relation grâce au cascade)
 			$this->entityManager->remove($user->getCommercant());
-			$user->setCommercant(null);
 			$this->entityManager->flush();
 
 			error_log("🗑️ [REMOVE COMMERCANT API] Rôle Commerçant supprimé avec succès");
