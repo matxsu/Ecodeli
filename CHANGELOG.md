@@ -2,6 +2,55 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
+## [2025-01-07] - 🔧 Correction APIs Création Annonces - Erreur "Données JSON invalides"
+
+### 🐛 Problème résolu
+
+- **Symptôme** : Erreur 400 "Données JSON invalides" lors de la création d'annonces de prestations, livraisons et trajets
+- **Cause racine** : Les APIs de création n'acceptaient que le format JSON strict et rejetaient les données form-encoded
+- **Impact** : Impossibilité de créer de nouvelles annonces via l'interface web
+
+### ✅ Corrections appliquées
+
+#### AnnoncesApiController - Support dual JSON/Form
+
+- **`createLivraison()`** : Ajout du fallback form data si JSON échoue
+- **`createPrestataire()`** : Support `application/x-www-form-urlencoded` + JSON
+- **`createTrajet()`** : Gestion robuste des deux formats de données
+
+#### Amélioration de la validation
+
+```php
+// Ancien comportement (strict JSON)
+$data = json_decode($request->getContent(), true);
+if (!$data) {
+    return $this->json(['error' => 'Données JSON invalides'], 400);
+}
+
+// Nouveau comportement (dual support)
+$data = json_decode($request->getContent(), true);
+if (!$data) {
+    // Fallback vers form data
+    $data = [
+        'titre' => $request->request->get('titre'),
+        'description' => $request->request->get('description'),
+        // ... autres champs selon le type
+    ];
+}
+```
+
+### 🎯 Amélioration robustesse
+
+- **Messages d'erreur informatifs** : Ajout de `received_data` pour faciliter le débogage
+- **Validation renforcée** : Vérification explicite des champs obligatoires
+- **Compatibilité maximale** : Support JSON pour les appels API directs et form data pour l'interface web
+
+### 🔄 Cohérence architecturale
+
+- **Alignement avec TypesPrestationApiController** : Même logique de fallback form data
+- **Respect API-first** : Le contrôleur web continue de transformer et envoyer en JSON
+- **Backward compatibility** : Aucun changement breaking pour les clients existants
+
 ## [2025-01-26] - 🔄 Système de Réactivation Intelligente des Rôles
 
 ### ✨ **NOUVELLE FONCTIONNALITÉ** : Réactivation Automatique des Rôles Supprimés

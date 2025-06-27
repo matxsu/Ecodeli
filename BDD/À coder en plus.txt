@@ -7,3 +7,10 @@ Créer des espaces différents entre les différents types de comptes et prévoi
 Réfléchire à comment gérer les banissements d'utilisateurs
 Faire en sorte que les annonces n'apparaissent plus quand elle a été traité ou supprimé
 Chaque livraison, prestations ou trajets donnent lieu à un évenement qui sera stocké dans la table EVENEMENT
+
+
+-----------------------------------------------------------------------------
+
+Possibilité pour un prestataire d'avoir des types de prestations préférés
+Suivi du statut d'acceptation d'annonces
+Possibilité de recréer des annonces d'un même type basé sur l'annonce mère (Livraison partielle, deuxième rdv sur la même annonce)

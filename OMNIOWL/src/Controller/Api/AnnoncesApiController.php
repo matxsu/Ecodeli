@@ -262,12 +262,34 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/livraisons', name: 'api_annonces_livraisons_create', methods: ['POST'])]
 	public function createLivraison(Request $request): JsonResponse
 	{
+		// Récupérer les données depuis JSON ou formulaire
 		$data = json_decode($request->getContent(), true);
-
 		if (!$data) {
+			// Fallback vers les données de formulaire si JSON échoue
+			$data = [
+				'titre' => $request->request->get('titre'),
+				'description' => $request->request->get('description'),
+				'prix' => $request->request->get('prix'),
+				'date_heure_debut' => $request->request->get('date_heure_debut'),
+				'date_heure_fin' => $request->request->get('date_heure_fin'),
+				'auteur_id' => $request->request->get('auteur_id'),
+				'lieu_depart_id' => $request->request->get('lieu_depart_id'),
+				'lieu_arrivee_id' => $request->request->get('lieu_arrivee_id'),
+				'colis_id' => $request->request->get('colis_id'),
+			];
+		}
+
+		// Validation basique des champs obligatoires
+		if (
+			empty($data['titre']) || empty($data['description']) || empty($data['prix']) ||
+			empty($data['date_heure_debut']) || empty($data['auteur_id']) ||
+			empty($data['lieu_depart_id']) || empty($data['lieu_arrivee_id']) ||
+			empty($data['colis_id'])
+		) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Données JSON invalides',
+				'message' => 'Champs obligatoires manquants',
+				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -386,12 +408,32 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires', name: 'api_annonces_prestataires_create', methods: ['POST'])]
 	public function createPrestataire(Request $request): JsonResponse
 	{
+		// Récupérer les données depuis JSON ou formulaire
 		$data = json_decode($request->getContent(), true);
-
 		if (!$data) {
+			// Fallback vers les données de formulaire si JSON échoue
+			$data = [
+				'titre' => $request->request->get('titre'),
+				'description' => $request->request->get('description'),
+				'prix' => $request->request->get('prix'),
+				'date_heure_debut' => $request->request->get('date_heure_debut'),
+				'date_heure_fin' => $request->request->get('date_heure_fin'),
+				'auteur_id' => $request->request->get('auteur_id'),
+				'lieu_depart_id' => $request->request->get('lieu_depart_id'),
+				'type_prestation_id' => $request->request->get('type_prestation_id'),
+			];
+		}
+
+		// Validation basique des champs obligatoires
+		if (
+			empty($data['titre']) || empty($data['description']) || empty($data['prix']) ||
+			empty($data['date_heure_debut']) || empty($data['auteur_id']) ||
+			empty($data['lieu_depart_id']) || empty($data['type_prestation_id'])
+		) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Données JSON invalides',
+				'message' => 'Champs obligatoires manquants',
+				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}
 
@@ -492,12 +534,34 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/trajets', name: 'api_annonces_trajets_create', methods: ['POST'])]
 	public function createTrajet(Request $request): JsonResponse
 	{
+		// Récupérer les données depuis JSON ou formulaire
 		$data = json_decode($request->getContent(), true);
-
 		if (!$data) {
+			// Fallback vers les données de formulaire si JSON échoue
+			$data = [
+				'titre' => $request->request->get('titre'),
+				'description' => $request->request->get('description'),
+				'prix' => $request->request->get('prix'),
+				'date_heure_debut' => $request->request->get('date_heure_debut'),
+				'date_heure_fin' => $request->request->get('date_heure_fin'),
+				'auteur_id' => $request->request->get('auteur_id'),
+				'lieu_depart_id' => $request->request->get('lieu_depart_id'),
+				'lieu_destination_id' => $request->request->get('lieu_destination_id'),
+				'nombre_passager' => $request->request->get('nombre_passager'),
+			];
+		}
+
+		// Validation basique des champs obligatoires
+		if (
+			empty($data['titre']) || empty($data['description']) || empty($data['prix']) ||
+			empty($data['date_heure_debut']) || empty($data['auteur_id']) ||
+			empty($data['lieu_depart_id']) || empty($data['lieu_destination_id']) ||
+			empty($data['nombre_passager'])
+		) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Données JSON invalides',
+				'message' => 'Champs obligatoires manquants',
+				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}
 
