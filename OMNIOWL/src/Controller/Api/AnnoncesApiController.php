@@ -265,17 +265,19 @@ class AnnoncesApiController extends AbstractController
 		// Récupérer les données depuis JSON ou formulaire
 		$data = json_decode($request->getContent(), true);
 		if (!$data) {
-			// Fallback vers les données de formulaire si JSON échoue
+			// Fallback vers les données de formulaire avec transformation des noms
+			// Le frontend envoie lieu_depart, lieu_arrivee, colis, date_debut
+			// L'API attend lieu_depart_id, lieu_arrivee_id, colis_id, date_heure_debut
 			$data = [
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => $request->request->get('prix'),
-				'date_heure_debut' => $request->request->get('date_heure_debut'),
-				'date_heure_fin' => $request->request->get('date_heure_fin'),
-				'auteur_id' => $request->request->get('auteur_id'),
-				'lieu_depart_id' => $request->request->get('lieu_depart_id'),
-				'lieu_arrivee_id' => $request->request->get('lieu_arrivee_id'),
-				'colis_id' => $request->request->get('colis_id'),
+				'date_heure_debut' => $request->request->get('date_debut'), // transformation!
+				'date_heure_fin' => $request->request->get('date_fin'), // transformation!
+				'auteur_id' => $request->getSession()->get('user_id'), // depuis la session
+				'lieu_depart_id' => $request->request->get('lieu_depart'), // transformation!
+				'lieu_arrivee_id' => $request->request->get('lieu_arrivee'), // transformation!
+				'colis_id' => $request->request->get('colis'), // transformation!
 			];
 		}
 
@@ -411,16 +413,18 @@ class AnnoncesApiController extends AbstractController
 		// Récupérer les données depuis JSON ou formulaire
 		$data = json_decode($request->getContent(), true);
 		if (!$data) {
-			// Fallback vers les données de formulaire si JSON échoue
+			// Fallback vers les données de formulaire avec transformation des noms
+			// Le frontend envoie lieu_depart, type_prestation, date_debut
+			// L'API attend lieu_depart_id, type_prestation_id, date_heure_debut
 			$data = [
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => $request->request->get('prix'),
-				'date_heure_debut' => $request->request->get('date_heure_debut'),
-				'date_heure_fin' => $request->request->get('date_heure_fin'),
-				'auteur_id' => $request->request->get('auteur_id'),
-				'lieu_depart_id' => $request->request->get('lieu_depart_id'),
-				'type_prestation_id' => $request->request->get('type_prestation_id'),
+				'date_heure_debut' => $request->request->get('date_debut'), // transformation!
+				'date_heure_fin' => $request->request->get('date_fin'), // transformation!
+				'auteur_id' => $request->getSession()->get('user_id'), // depuis la session
+				'lieu_depart_id' => $request->request->get('lieu_depart'), // transformation!
+				'type_prestation_id' => $request->request->get('type_prestation'), // transformation!
 			];
 		}
 
@@ -537,17 +541,19 @@ class AnnoncesApiController extends AbstractController
 		// Récupérer les données depuis JSON ou formulaire
 		$data = json_decode($request->getContent(), true);
 		if (!$data) {
-			// Fallback vers les données de formulaire si JSON échoue
+			// Fallback vers les données de formulaire avec transformation des noms
+			// Le frontend envoie lieu_depart, lieu_destination, nb_places, date_debut
+			// L'API attend lieu_depart_id, lieu_destination_id, nombre_passager, date_heure_debut
 			$data = [
 				'titre' => $request->request->get('titre'),
 				'description' => $request->request->get('description'),
 				'prix' => $request->request->get('prix'),
-				'date_heure_debut' => $request->request->get('date_heure_debut'),
-				'date_heure_fin' => $request->request->get('date_heure_fin'),
-				'auteur_id' => $request->request->get('auteur_id'),
-				'lieu_depart_id' => $request->request->get('lieu_depart_id'),
-				'lieu_destination_id' => $request->request->get('lieu_destination_id'),
-				'nombre_passager' => $request->request->get('nombre_passager'),
+				'date_heure_debut' => $request->request->get('date_debut'), // transformation!
+				'date_heure_fin' => $request->request->get('date_fin'), // transformation!
+				'auteur_id' => $request->getSession()->get('user_id'), // depuis la session
+				'lieu_depart_id' => $request->request->get('lieu_depart'), // transformation!
+				'lieu_destination_id' => $request->request->get('lieu_destination'), // transformation!
+				'nombre_passager' => $request->request->get('nb_places'), // transformation!
 			];
 		}
 

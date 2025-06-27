@@ -2,21 +2,37 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
-## [2025-01-07] - 🔧 Correction APIs Création Annonces - Erreur "Données JSON invalides"
+## [2025-01-07] - 🔧 Correction APIs Création Annonces - Mapping des champs [MISE À JOUR]
 
-### 🐛 Problème résolu
+### 🐛 Problème résolu (mise à jour complète)
 
-- **Symptôme** : Erreur 400 "Données JSON invalides" lors de la création d'annonces de prestations, livraisons et trajets
-- **Cause racine** : Les APIs de création n'acceptaient que le format JSON strict et rejetaient les données form-encoded
+- **Symptôme 1** ✅ : Erreur 400 "Données JSON invalides" → **RÉSOLU** (Phase 1)
+- **Symptôme 2** ✅ : Erreur 400 "Champs obligatoires manquants" → **RÉSOLU** (Phase 2)
+- **Cause racine finale** : Mapping incorrect des noms de champs entre frontend et API fallback
 - **Impact** : Impossibilité de créer de nouvelles annonces via l'interface web
 
 ### ✅ Corrections appliquées
 
-#### AnnoncesApiController - Support dual JSON/Form
+#### Phase 1 : Support dual JSON/Form
 
 - **`createLivraison()`** : Ajout du fallback form data si JSON échoue
 - **`createPrestataire()`** : Support `application/x-www-form-urlencoded` + JSON
 - **`createTrajet()`** : Gestion robuste des deux formats de données
+
+#### Phase 2 : Correction mapping des champs critiques
+
+**Problème identifié** : L'API cherchait des noms de champs transformés mais le frontend envoie les noms originaux
+
+```php
+// ❌ INCORRECT (Phase 1 - cherchait les noms transformés)
+'lieu_depart_id' => $request->request->get('lieu_depart_id'),
+'type_prestation_id' => $request->request->get('type_prestation_id'),
+
+// ✅ CORRECT (Phase 2 - lit les noms frontend et transforme)
+'lieu_depart_id' => $request->request->get('lieu_depart'),        // transformation!
+'type_prestation_id' => $request->request->get('type_prestation'), // transformation!
+'auteur_id' => $request->getSession()->get('user_id'),            // depuis session
+```
 
 #### Amélioration de la validation
 
