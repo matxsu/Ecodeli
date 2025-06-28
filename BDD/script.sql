@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:3306
--- Généré le : mer. 18 juin 2025 à 20:46
+-- Généré le : sam. 28 juin 2025 à 17:04
 -- Version du serveur : 10.11.11-MariaDB-0+deb12u1
 -- Version de PHP : 8.2.28
 
@@ -29,15 +29,16 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `admin` (
   `id` int(11) NOT NULL,
-  `compte_id` int(11) NOT NULL
+  `compte_id` int(11) NOT NULL,
+  `status` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `admin`
 --
 
-INSERT INTO `admin` (`id`, `compte_id`) VALUES
-(1, 4);
+INSERT INTO `admin` (`id`, `compte_id`, `status`) VALUES
+(1, 4, 'active');
 
 -- --------------------------------------------------------
 
@@ -64,9 +65,10 @@ CREATE TABLE `annonces` (
 
 INSERT INTO `annonces` (`id`, `auteur_id`, `lieu_depart_connu_id`, `titre`, `description`, `prix`, `timestamp_upload`, `date_heure_debut_intervalle`, `date_heure_fin_intervalle`, `statut`) VALUES
 (2, 4, 1, 'Rendre la dignité de Pierre Chabrier !', 'Il est important de la lui rendre, car sans elle la RaceBox risque de s\'écrouler', 132, '2025-06-14 18:56:28', '2025-06-20 20:55:00', '2025-07-18 20:55:00', 'active'),
-(3, 4, 1, 'Trajet veto', 'avec un chien', 15, '2025-06-15 12:09:56', '2025-06-15 16:11:00', '2025-06-24 16:14:00', 'active'),
-(7, 4, 1, 'Changer mon ampoule', 'J\'aimerais qu\'on me change mon ampoule ! Elle est trop orange pour moi :)', 13.99, '2025-06-15 20:44:23', '2025-06-22 22:44:00', '2025-06-29 22:44:00', 'active'),
-(8, 1, 1, 'Plomberie urgent !', 'J\'ai besoin qu\'on me vide le tuyau de toutes les saletés.', 25, '2025-06-16 20:08:52', '2025-06-22 22:08:00', '2025-06-29 22:08:00', 'acceptee');
+(3, 4, 1, 'Trajet veto', 'avec un chien', 15.5, '2025-06-15 12:09:56', '2025-06-15 16:11:00', '2025-06-24 16:14:00', 'active'),
+(7, 4, 5, 'Changer mon ampoule', 'Elle est trop orange pour moi ! Venez me la changer :)', 25.99, '2025-06-15 20:44:23', '2024-01-25 10:00:00', '2025-06-29 22:44:00', 'active'),
+(8, 1, 1, 'Plomberie urgent !', 'J\'ai besoin qu\'on me vide le tuyau de toutes les saletés.', 25, '2025-06-16 20:08:52', '2025-06-22 22:08:00', '2025-06-29 22:08:00', 'acceptee'),
+(11, 1, 2, 'TEST', 'TEST', 125, '2025-06-27 15:21:03', '2025-11-11 16:00:00', '2025-06-27 15:21:03', 'active');
 
 -- --------------------------------------------------------
 
@@ -105,8 +107,9 @@ CREATE TABLE `annoncesprestataire` (
 --
 
 INSERT INTO `annoncesprestataire` (`id`, `type_presta_id`, `annonce_parent_id`) VALUES
-(1, 1, 7),
-(2, 2, 8);
+(1, 4, 7),
+(2, 2, 8),
+(4, 4, 11);
 
 -- --------------------------------------------------------
 
@@ -199,7 +202,8 @@ CREATE TABLE `colis` (
 --
 
 INSERT INTO `colis` (`id`, `compte_submit_id`, `nom`, `hauteur`, `longueur`, `largeur`, `poids`, `couleur_maj`, `materiau_maj`, `fragile`, `infos`) VALUES
-(1, 4, 'Chèque', 8, 17.5, 1, 0.1, 'Blanc', 'Papier', 1, NULL);
+(1, 4, 'Chèque', 8, 17.5, 1, 0.1, 'Blanc', 'Papier', 1, NULL),
+(2, 4, 'Ordi', 16, 9, 2, 1, NULL, NULL, 0, 'Un ordi');
 
 -- --------------------------------------------------------
 
@@ -211,15 +215,18 @@ CREATE TABLE `commercant` (
   `id` int(11) NOT NULL,
   `compte_id` int(11) NOT NULL,
   `nom_societe` varchar(255) NOT NULL,
-  `siren` varchar(9) NOT NULL
+  `siren` varchar(9) NOT NULL,
+  `status` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `commercant`
 --
 
-INSERT INTO `commercant` (`id`, `compte_id`, `nom_societe`, `siren`) VALUES
-(1, 4, 'OMNIOWL S.A.S.', '667');
+INSERT INTO `commercant` (`id`, `compte_id`, `nom_societe`, `siren`, `status`) VALUES
+(1, 4, 'OMNIOWL S.A.S.', '667', 'active'),
+(3, 2, 'OMNOIWL S.A.S', '789456123', 'active'),
+(4, 3, 'ARTHUR', '778899445', 'supprimé');
 
 -- --------------------------------------------------------
 
@@ -282,7 +289,9 @@ INSERT INTO `doctrine_migration_versions` (`version`, `executed_at`, `execution_
 ('DoctrineMigrations\\Version20250430215917', '2025-04-30 22:01:02', 47),
 ('DoctrineMigrations\\Version20250511162727', '2025-05-11 16:28:00', 1156),
 ('DoctrineMigrations\\Version20250615215612', '2025-06-15 21:56:24', 45),
-('DoctrineMigrations\\Version20250617194454', '2025-06-17 19:45:07', 52);
+('DoctrineMigrations\\Version20250617194454', '2025-06-17 19:45:07', 52),
+('DoctrineMigrations\\Version20250626102802', '2025-06-26 10:28:17', 35),
+('DoctrineMigrations\\Version20250626105304', '2025-06-26 10:53:15', 10);
 
 -- --------------------------------------------------------
 
@@ -338,7 +347,9 @@ CREATE TABLE `lieuxconnu` (
 
 INSERT INTO `lieuxconnu` (`id`, `compte_submit_id`, `pays`, `region`, `ville`, `nom_rue`, `num_rue`, `code_postal`, `description`) VALUES
 (1, 4, 'France', 'Île de France', 'Paris', 'Faubourg Saint Antoine', 242, '75012', 'ESGI NATION'),
-(2, 4, 'France', 'Île de France', 'Paris', 'Rue Charles V', 14, '75004', 'AMP Holding');
+(2, 4, 'France', 'Île de France', 'Paris', 'Rue Charles V', 14, '75004', 'AMP Holding'),
+(5, 4, 'France', 'Île de France', 'Paris', 'Rue Erard', 21, '75012', 'ESGI - Erard'),
+(7, 4, 'HONGRIE', 'BUDAPEST', 'Budapest', 'Rozsa Utca', 51, '75000', '');
 
 -- --------------------------------------------------------
 
@@ -391,15 +402,18 @@ CREATE TABLE `livreur` (
   `id` int(11) NOT NULL,
   `compte_id` int(11) NOT NULL,
   `note_moyenne` double DEFAULT NULL,
-  `numero_permis` varchar(30) NOT NULL
+  `numero_permis` varchar(30) NOT NULL,
+  `status` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `livreur`
 --
 
-INSERT INTO `livreur` (`id`, `compte_id`, `note_moyenne`, `numero_permis`) VALUES
-(1, 4, 5, '727');
+INSERT INTO `livreur` (`id`, `compte_id`, `note_moyenne`, `numero_permis`, `status`) VALUES
+(1, 4, 5, '727', 'active'),
+(2, 3, NULL, '12345678910', 'active'),
+(6, 2, NULL, '123456789', 'active');
 
 -- --------------------------------------------------------
 
@@ -451,7 +465,45 @@ INSERT INTO `logs` (`id`, `compte_id`, `timestamp`, `description_action`, `actio
 (23, 4, '2025-06-15 20:43:31', 'Création d\'un nouvel enregistrement TYPESPRESTATION (ID: 1)', 'CREATE', 'TYPESPRESTATION', 1, NULL, '{\"nom\":\"\\u00c9lectricit\\u00e9\",\"description\":\"J\'aimerais qu\'on me change mon ampoule, elle est trop orange pour moi\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
 (24, 4, '2025-06-15 20:44:23', 'Création d\'un nouvel enregistrement ANNONCES_PRESTATAIRE (ID: 1)', 'CREATE', 'ANNONCES_PRESTATAIRE', 1, NULL, '{\"titre\":\"Changer mon ampoule\",\"type\":\"prestation\",\"prix\":13.99,\"lieu\":\"Paris\",\"type_prestation\":\"\\u00c9lectricit\\u00e9\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
 (25, 1, '2025-06-16 20:08:21', 'Création d\'un nouvel enregistrement TYPESPRESTATION (ID: 2)', 'CREATE', 'TYPESPRESTATION', 2, NULL, '{\"nom\":\"Plomberie\",\"description\":\"Tout ce qui est en rapport avec la plomberie :)\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
-(26, 1, '2025-06-16 20:08:52', 'Création d\'un nouvel enregistrement ANNONCES_PRESTATAIRE (ID: 2)', 'CREATE', 'ANNONCES_PRESTATAIRE', 2, NULL, '{\"titre\":\"Plomberie urgent !\",\"type\":\"prestation\",\"prix\":25.0,\"lieu\":\"Paris\",\"type_prestation\":\"Plomberie\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36');
+(26, 1, '2025-06-16 20:08:52', 'Création d\'un nouvel enregistrement ANNONCES_PRESTATAIRE (ID: 2)', 'CREATE', 'ANNONCES_PRESTATAIRE', 2, NULL, '{\"titre\":\"Plomberie urgent !\",\"type\":\"prestation\",\"prix\":25.0,\"lieu\":\"Paris\",\"type_prestation\":\"Plomberie\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(27, 4, '2025-06-20 13:25:53', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 3)', 'CREATE', 'LIEUXCONNU', 3, NULL, '{\"pays\":\"France\",\"ville\":\"Paris\",\"adresse\":\"123 Rue de Debug\",\"code_postal\":\"75001\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(28, 1, '2025-06-22 20:31:51', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 4)', 'CREATE', 'LIEUXCONNU', 4, NULL, '{\"pays\":\"France\",\"ville\":\"Paris\",\"adresse\":\"123 Rue de Test\",\"code_postal\":\"75001\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(29, 4, '2025-06-22 20:32:07', 'Création d\'un nouvel enregistrement TYPESPRESTATION (ID: 3)', 'CREATE', 'TYPESPRESTATION', 3, NULL, '{\"nom\":\"Type Test\",\"description\":\"Description du type de test\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(30, 4, '2025-06-22 20:54:41', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 5)', 'CREATE', 'LIEUXCONNU', 5, NULL, '{\"pays\":\"France\",\"ville\":\"Paris\",\"adresse\":\"21 Rue Erard\",\"code_postal\":\"75012\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(31, 4, '2025-06-22 20:58:22', 'Création d\'un nouvel enregistrement TYPESPRESTATION (ID: 4)', 'CREATE', 'TYPESPRESTATION', 4, NULL, '{\"nom\":\"M\\u00e9canique\",\"description\":\"Tout ce qui est li\\u00e9 \\u00e0 la m\\u00e9canique !\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(32, 4, '2025-06-23 11:35:21', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 6)', 'CREATE', 'LIEUXCONNU', 6, NULL, '{\"pays\":\"Hongrie\",\"ville\":\"Budapest\",\"adresse\":\"1 Rozsa \\u00fatca\",\"code_postal\":\"01234\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(33, 4, '2025-06-23 11:36:07', 'Création d\'un nouvel enregistrement COLIS (ID: 2)', 'CREATE', 'COLIS', 2, NULL, '{\"nom\":\"Ordi\",\"dimensions\":\"9x2x16\",\"poids\":1.0,\"fragile\":false}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(34, 4, '2025-06-23 11:48:59', 'Création d\'un nouvel enregistrement ANNONCES (ID: 9)', 'CREATE', 'ANNONCES', 9, NULL, '{\"type\":\"livraison\",\"titre\":\"TEST\",\"prix\":1234.0}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(35, 4, '2025-06-23 12:12:31', 'Modification de l\'enregistrement LIEUXCONNU (ID: 6)', 'UPDATE', 'LIEUXCONNU', 6, '{\"pays\":\"Hongrie\",\"ville\":\"Budapest\",\"adresse\":\"1 Rozsa \\u00fatca\",\"code_postal\":\"01234\"}', '{\"pays\":\"Hongrie\",\"ville\":\"Budapest\",\"adresse\":\"1 Rozsa \\u00fatca\",\"code_postal\":\"01234\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(36, 4, '2025-06-23 12:24:48', 'Modification de l\'enregistrement COLIS (ID: 1)', 'UPDATE', 'COLIS', 1, '{\"nom\":\"Ch\\u00e8que\",\"poids\":0.1,\"dimensions\":\"17.5x1x8\"}', '{\"nom\":\"Ch\\u00e8que\",\"poids\":0.1,\"dimensions\":\"17.5x1x8\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(37, 4, '2025-06-23 13:22:14', 'Modification de l\'enregistrement TYPESPRESTATION (ID: 1)', 'UPDATE', 'TYPESPRESTATION', 1, '{\"nom\":\"\\u00c9lectricit\\u00e9\",\"description\":\"J\'aimerais qu\'on me change mon ampoule, elle est trop orange pour moi\"}', '{\"nom\":\"\\u00c9lectricit\\u00e9\",\"description\":\"J\'aimerais qu\'on me change mon ampoule, elle est trop orange pour moi !\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(38, 4, '2025-06-23 13:34:04', 'Création d\'un nouvel enregistrement TYPESPRESTATION (ID: 5)', 'CREATE', 'TYPESPRESTATION', 5, NULL, '{\"nom\":\"TEST\",\"description\":\"TESTR\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(39, 4, '2025-06-23 13:34:08', 'Suppression de l\'enregistrement TYPESPRESTATION (ID: 5)', 'DELETE', 'TYPESPRESTATION', 5, '{\"nom\":\"TEST\",\"description\":\"TESTR\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(40, 3, '2025-06-26 08:52:07', 'Création d\'un nouvel enregistrement PARTICULIER (ID: 4)', 'CREATE', 'PARTICULIER', 4, NULL, '{\"compte_id\":3,\"ville_habituelle\":\"Paris\",\"code_postal\":\"92000\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(41, 2, '2025-06-26 08:59:02', 'Création d\'un nouvel enregistrement PRESTATAIRE (ID: 2)', 'CREATE', 'PRESTATAIRE', 2, NULL, '{\"compte_id\":2,\"note_moyenne\":null,\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(42, 3, '2025-06-26 08:59:30', 'Création d\'un nouvel enregistrement LIVREUR (ID: 2)', 'CREATE', 'LIVREUR', 2, NULL, '{\"compte_id\":3,\"numero_permis\":\"12345678910\",\"note_moyenne\":null,\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(43, 1, '2025-06-26 09:00:54', 'Création d\'un nouvel enregistrement COMMERCANT (ID: 2)', 'CREATE', 'COMMERCANT', 2, NULL, '{\"compte_id\":1,\"nom_societe\":\"OMNIOWL\",\"siren\":\"123456789\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(44, 1, '2025-06-26 09:07:11', 'Création d\'un nouvel enregistrement LIVREUR (ID: 3)', 'CREATE', 'LIVREUR', 3, NULL, '{\"compte_id\":1,\"numero_permis\":\"123456788\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(45, 1, '2025-06-26 09:52:51', 'Suppression de l\'enregistrement LIVREUR (ID: 3)', 'DELETE', 'LIVREUR', 3, '{\"id\":3,\"numero_permis\":\"123456788\",\"note_moyenne\":null}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(46, 1, '2025-06-26 09:53:09', 'Suppression de l\'enregistrement LIVREUR (ID: 4)', 'DELETE', 'LIVREUR', 4, '{\"id\":4,\"numero_permis\":\"123456788\",\"note_moyenne\":null}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(47, 1, '2025-06-26 10:00:58', 'Création d\'un nouvel enregistrement PRESTATAIRE (ID: 3)', 'CREATE', 'PRESTATAIRE', 3, NULL, '{\"compte_id\":1,\"note_moyenne\":null,\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(48, 2, '2025-06-26 10:01:12', 'Création d\'un nouvel enregistrement COMMERCANT (ID: 3)', 'CREATE', 'COMMERCANT', 3, NULL, '{\"compte_id\":2,\"nom_societe\":\"OMNOIWL S.A.S\",\"siren\":\"789456123\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(49, 2, '2025-06-26 10:01:18', 'Suppression de l\'enregistrement PRESTATAIRE (ID: 2)', 'DELETE', 'PRESTATAIRE', 2, '{\"id\":2,\"note_moyenne\":null}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(50, 1, '2025-06-26 10:02:33', 'Suppression de l\'enregistrement COMMERCANT (ID: 2)', 'DELETE', 'COMMERCANT', 2, '{\"id\":2,\"nom_societe\":\"OMNIOWL\",\"siren\":\"123456789\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(51, 1, '2025-06-26 10:02:55', 'Suppression de l\'enregistrement PARTICULIER (ID: 2)', 'DELETE', 'PARTICULIER', 2, '{\"id\":2,\"ville_habituelle\":null,\"code_postal\":null}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(52, 1, '2025-06-26 10:03:06', 'Création d\'un nouvel enregistrement PARTICULIER (ID: 5)', 'CREATE', 'PARTICULIER', 5, NULL, '{\"compte_id\":1,\"ville_habituelle\":\"Paris\",\"code_postal\":\"75012\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(53, 3, '2025-06-26 10:55:32', 'Création d\'un nouvel enregistrement COMMERCANT (ID: 4)', 'CREATE', 'COMMERCANT', 4, NULL, '{\"compte_id\":3,\"nom_societe\":\"ARTHUR\",\"siren\":\"778899445\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(54, 3, '2025-06-26 10:55:37', 'Suppression de l\'enregistrement COMMERCANT (ID: 4)', 'DELETE', 'COMMERCANT', 4, '{\"id\":4,\"nom_societe\":\"ARTHUR\",\"siren\":\"778899445\",\"status_before\":null,\"status_after\":\"supprim\\u00e9\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(55, 2, '2025-06-26 12:21:50', 'Suppression de l\'enregistrement COMMERCANT (ID: 3)', 'DELETE', 'COMMERCANT', 3, '{\"id\":3,\"nom_societe\":\"OMNOIWL S.A.S\",\"siren\":\"789456123\",\"status_before\":\"active\",\"status_after\":\"supprim\\u00e9\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(56, 2, '2025-06-26 12:22:07', 'Modification de l\'enregistrement COMMERCANT (ID: 3)', 'UPDATE', 'COMMERCANT', 3, '{\"status\":\"supprim\\u00e9\",\"action\":\"AVANT_REACTIVATION\"}', '{\"status\":\"active\",\"action\":\"REACTIVATION\",\"reactivated_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(57, 4, '2025-06-26 12:42:01', 'Modification de l\'enregistrement TYPESPRESTATION (ID: 1)', 'UPDATE', 'TYPESPRESTATION', 1, '{\"nom\":\"\\u00c9lectricit\\u00e9\",\"description\":\"J\'aimerais qu\'on me change mon ampoule, elle est trop orange pour moi !\"}', '{\"nom\":\"\\u00c9lectricit\\u00e9\",\"description\":\"Tout ce qui est li\\u00e9 \\u00e0 l\'\\u00e9lectricit\\u00e9\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(58, 4, '2025-06-26 12:42:16', 'Modification de l\'enregistrement TYPESPRESTATION (ID: 2)', 'UPDATE', 'TYPESPRESTATION', 2, '{\"nom\":\"Plomberie\",\"description\":\"Tout ce qui est en rapport avec la plomberie :)\"}', '{\"nom\":\"Plomberie\",\"description\":\"Tout ce qui est li\\u00e9 \\u00e0 la plomberie\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(59, 2, '2025-06-26 12:52:19', 'Création d\'un nouvel enregistrement PRESTATAIRE (ID: 4)', 'CREATE', 'PRESTATAIRE', 4, NULL, '{\"compte_id\":2,\"note_moyenne\":null,\"status\":\"active\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(60, 2, '2025-06-26 12:52:27', 'Création d\'un nouvel enregistrement LIVREUR (ID: 6)', 'CREATE', 'LIVREUR', 6, NULL, '{\"compte_id\":2,\"numero_permis\":\"123456789\",\"status\":\"active\",\"created_by\":\"ADMIN_DASHBOARD\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(61, 4, '2025-06-26 17:49:30', 'Suppression de l\'enregistrement LIEUXCONNU (ID: 6)', 'DELETE', 'LIEUXCONNU', 6, '{\"pays\":\"Hongrie\",\"ville\":\"Budapest\",\"adresse\":\"1 Rozsa \\u00fatca\",\"code_postal\":\"01234\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(62, 4, '2025-06-26 17:51:43', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 7)', 'CREATE', 'LIEUXCONNU', 7, NULL, '{\"pays\":\"HONGRIE\",\"ville\":\"Budapest\",\"adresse\":\"51 Rozsa Utca\",\"code_postal\":\"75000\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
+(63, 1, '2025-06-27 15:20:29', 'Création d\'un nouvel enregistrement ANNONCES (ID: 10)', 'CREATE', 'ANNONCES', 10, NULL, '{\"type\":\"prestation\",\"titre\":\"TESt\",\"prix\":123.0}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(64, 1, '2025-06-27 15:21:03', 'Création d\'un nouvel enregistrement ANNONCES (ID: 11)', 'CREATE', 'ANNONCES', 11, NULL, '{\"type\":\"prestation\",\"titre\":\"TEST\",\"prix\":125.0}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36');
 
 -- --------------------------------------------------------
 
@@ -530,16 +582,19 @@ CREATE TABLE `particulier` (
   `id` int(11) NOT NULL,
   `compte_id` int(11) NOT NULL,
   `ville_habituelle` varchar(255) DEFAULT NULL,
-  `code_postal` varchar(5) DEFAULT NULL
+  `code_postal` varchar(5) DEFAULT NULL,
+  `status` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `particulier`
 --
 
-INSERT INTO `particulier` (`id`, `compte_id`, `ville_habituelle`, `code_postal`) VALUES
-(1, 4, 'Paris', '75000'),
-(2, 1, NULL, NULL);
+INSERT INTO `particulier` (`id`, `compte_id`, `ville_habituelle`, `code_postal`, `status`) VALUES
+(1, 4, 'Paris', '75000', 'active'),
+(2, 1, 'Paris', '75000', 'active'),
+(3, 2, 'Vincenne', '94300', 'active'),
+(4, 3, 'Paris', '92000', 'active');
 
 -- --------------------------------------------------------
 
@@ -550,15 +605,18 @@ INSERT INTO `particulier` (`id`, `compte_id`, `ville_habituelle`, `code_postal`)
 CREATE TABLE `prestataire` (
   `id` int(11) NOT NULL,
   `compte_id` int(11) NOT NULL,
-  `note_moyenne` double DEFAULT NULL
+  `note_moyenne` double DEFAULT NULL,
+  `status` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `prestataire`
 --
 
-INSERT INTO `prestataire` (`id`, `compte_id`, `note_moyenne`) VALUES
-(1, 4, 4.5);
+INSERT INTO `prestataire` (`id`, `compte_id`, `note_moyenne`, `status`) VALUES
+(1, 4, 4.5, 'active'),
+(3, 1, NULL, 'active'),
+(4, 2, NULL, 'active');
 
 -- --------------------------------------------------------
 
@@ -581,7 +639,7 @@ CREATE TABLE `prestations` (
 --
 
 INSERT INTO `prestations` (`id`, `annonce_prestation_parent_id`, `note`, `commentaire`, `date_heure_rdv`, `duree_prevu`, `id_prestataire_id`) VALUES
-(1, 2, NULL, NULL, '2025-06-23 21:17:00', '01:00:00', NULL);
+(1, 2, NULL, NULL, '2025-06-23 21:17:00', '01:00:00', 1);
 
 -- --------------------------------------------------------
 
@@ -632,8 +690,9 @@ CREATE TABLE `typesprestation` (
 --
 
 INSERT INTO `typesprestation` (`id`, `nom`, `description`, `compte_submit_id`) VALUES
-(1, 'Électricité', 'J\'aimerais qu\'on me change mon ampoule, elle est trop orange pour moi', NULL),
-(2, 'Plomberie', 'Tout ce qui est en rapport avec la plomberie :)', 1);
+(1, 'Électricité', 'Tout ce qui est lié à l\'électricité', 4),
+(2, 'Plomberie', 'Tout ce qui est lié à la plomberie', 4),
+(4, 'Mécanique', 'Tout ce qui est lié à la mécanique !', 4);
 
 -- --------------------------------------------------------
 
@@ -897,19 +956,19 @@ ALTER TABLE `admin`
 -- AUTO_INCREMENT pour la table `annonces`
 --
 ALTER TABLE `annonces`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT pour la table `annonceslivraisons`
 --
 ALTER TABLE `annonceslivraisons`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `annoncesprestataire`
 --
 ALTER TABLE `annoncesprestataire`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `annoncestrajets`
@@ -939,13 +998,13 @@ ALTER TABLE `codecasier`
 -- AUTO_INCREMENT pour la table `colis`
 --
 ALTER TABLE `colis`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT pour la table `commercant`
 --
 ALTER TABLE `commercant`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `compte`
@@ -975,7 +1034,7 @@ ALTER TABLE `lieustockage`
 -- AUTO_INCREMENT pour la table `lieuxconnu`
 --
 ALTER TABLE `lieuxconnu`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT pour la table `livraison`
@@ -993,13 +1052,13 @@ ALTER TABLE `livraisons`
 -- AUTO_INCREMENT pour la table `livreur`
 --
 ALTER TABLE `livreur`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `logs`
 --
 ALTER TABLE `logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
 
 --
 -- AUTO_INCREMENT pour la table `messenger_messages`
@@ -1029,13 +1088,13 @@ ALTER TABLE `paiements`
 -- AUTO_INCREMENT pour la table `particulier`
 --
 ALTER TABLE `particulier`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `prestataire`
 --
 ALTER TABLE `prestataire`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `prestations`
@@ -1059,7 +1118,7 @@ ALTER TABLE `trajets`
 -- AUTO_INCREMENT pour la table `typesprestation`
 --
 ALTER TABLE `typesprestation`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `validations`
