@@ -41,11 +41,14 @@
 		}
 
 		.hero-description {
-			font-size: 1.1rem;
-			max-width: 600px;
-			margin: 0 auto 3rem;
+			font-size: 1.3rem;
+			font-weight: 400;
 			line-height: 1.6;
-			opacity: 0.8;
+			margin-bottom: 3rem;
+			color: rgba(255, 255, 255, 0.9);
+			max-width: 800px;
+			margin-left: auto;
+			margin-right: auto;
 		}
 
 		/* === SECTION SERVICES === */
@@ -70,7 +73,8 @@
 
 		.service-card:hover {
 			transform: translateY(-10px);
-			box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+			box-shadow: 0 25px 50px rgba(75, 0, 130, 0.2);
+			background: rgba(255, 255, 255, 1);
 		}
 
 		.service-icon {
@@ -79,18 +83,31 @@
 			display: block;
 		}
 
+		/* === COULEURS SPÉCIFIQUES DES SERVICES === */
+		.service-card:nth-child(1) .service-icon {
+			color: #9b30ff; /* Violet pour prestations */
+		}
+
+		.service-card:nth-child(2) .service-icon {
+			color: #4ecdc4; /* Turquoise pour livraisons */
+		}
+
+		.service-card:nth-child(3) .service-icon {
+			color: #f7b731; /* Orange pour trajets */
+		}
+
 		.service-title {
 			font-size: 1.5rem;
 			font-weight: 700;
 			margin-bottom: 1rem;
-			color: #333;
+			color: #2d3748;
 		}
 
 		.service-description {
 			font-size: 1rem;
 			line-height: 1.6;
-			opacity: 0.8;
-			color: #666;
+			opacity: 0.9;
+			color: #4a5568;
 		}
 
 		/* === SECTION AVANTAGES === */
@@ -103,7 +120,7 @@
 			font-size: 2.5rem;
 			font-weight: 800;
 			margin-bottom: 3rem;
-			color: #333;
+			color: #2d3748;
 			text-align: center;
 		}
 
@@ -126,7 +143,8 @@
 
 		.avantage-item:hover {
 			transform: translateY(-5px);
-			box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+			box-shadow: 0 15px 30px rgba(75, 0, 130, 0.15);
+			background: rgba(255, 255, 255, 0.95);
 		}
 
 		.avantage-icon {
@@ -139,12 +157,12 @@
 			font-size: 1.3rem;
 			font-weight: 700;
 			margin-bottom: 0.5rem;
-			color: #333;
+			color: #2d3748;
 		}
 
 		.avantage-description {
 			font-size: 0.95rem;
-			color: #666;
+			color: #4a5568;
 			line-height: 1.5;
 		}
 
@@ -159,14 +177,14 @@
 			font-size: 2.2rem;
 			font-weight: 700;
 			margin-bottom: 1.5rem;
-			color: #333;
+			color: #2d3748;
 		}
 
 		.cta-text {
 			font-size: 1.2rem;
 			margin-bottom: 3rem;
 			font-weight: 500;
-			color: #666;
+			color: #4a5568;
 			line-height: 1.6;
 		}
 
@@ -208,12 +226,28 @@
 		}
 
 		.cta-button.secondary:hover {
-			background: #4b0082;
+			background: linear-gradient(135deg, #4b0082, #9b30ff);
 			color: white;
 			transform: translateY(-3px);
 			box-shadow: 0 10px 25px rgba(75, 0, 130, 0.2);
 		}
 
+		/* === COULEURS SPÉCIFIQUES DES ICÔNES === */
+		.avantage-item:nth-child(1) .avantage-icon {
+			color: #38a169; /* Vert pour écologique */
+		}
+
+		.avantage-item:nth-child(2) .avantage-icon {
+			color: #3182ce; /* Bleu pour sécurisé */
+		}
+
+		.avantage-item:nth-child(3) .avantage-icon {
+			color: #d69e2e; /* Jaune pour rapide */
+		}
+
+		.avantage-item:nth-child(4) .avantage-icon {
+			color: #9b30ff; /* Violet pour économique */
+		}
 
 		/* === RESPONSIVE === */
 		@media(max-width: 768px) {
@@ -307,7 +341,7 @@
 			<h2 class="hero-subtitle">La plateforme qui connecte prestataires, livreurs et clients</h2>
 			<p class="hero-description">
 				Découvrez une solution moderne et écologique pour tous vos besoins de services et de livraison. 
-																								EcoDeli facilite les échanges entre professionnels et particuliers dans un environnement de confiance.
+																																								EcoDeli facilite les échanges entre professionnels et particuliers dans un environnement de confiance.
 			</p>
 		</div>
 
@@ -320,7 +354,7 @@
 				<h3 class="service-title">Services de Prestation</h3>
 				<p class="service-description">
 					Trouvez des professionnels qualifiés pour tous vos projets : plomberie, électricité, 
-																														jardinage, bricolage et bien plus encore.
+																																																		jardinage, bricolage et bien plus encore.
 				</p>
 			</div>
 
@@ -330,7 +364,7 @@
 				<h3 class="service-title">Services de Livraison</h3>
 				<p class="service-description">
 					Bénéficiez d'un réseau de livreurs fiables pour vos colis, courses et 
-																														transports en toute sécurité.
+																																																		transports en toute sécurité.
 				</p>
 			</div>
 
@@ -340,7 +374,7 @@
 				<h3 class="service-title">Partage de Trajets</h3>
 				<p class="service-description">
 					Partagez vos trajets ou trouvez des compagnons de route pour des 
-																														déplacements économiques et écologiques.
+																																																		déplacements économiques et écologiques.
 				</p>
 			</div>
 		</div>
@@ -377,7 +411,7 @@
 			<h2 class="cta-title">Rejoignez EcoDeli dès maintenant</h2>
 			<p class="cta-text">
 				Que vous soyez particulier, prestataire ou livreur, EcoDeli vous offre 
-																								les outils pour développer votre activité et simplifier votre quotidien.
+																																								les outils pour développer votre activité et simplifier votre quotidien.
 			</p>
 			<div class="cta-buttons">
 				<a href="{{ path('login_page') }}" class="cta-button primary">
