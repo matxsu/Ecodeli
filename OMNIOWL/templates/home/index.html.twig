@@ -187,7 +187,7 @@
 			<h2 class="hero-subtitle">Votre plateforme de services et livraisons</h2>
 			<p class="hero-description">
 				Connectez-vous en tant que prestataire pour offrir vos services ou en tant que livreur pour effectuer des livraisons. 
-							Une plateforme moderne et efficace pour tous vos besoins.
+											Une plateforme moderne et efficace pour tous vos besoins.
 			</p>
 		</div>
 
@@ -200,7 +200,7 @@
 				<h3 class="service-title">Espace Prestataire</h3>
 				<p class="service-description">
 					Proposez vos services, gérez vos annonces et développez votre activité. 
-									Interface dédiée aux professionnels et artisans.
+														Interface dédiée aux professionnels et artisans.
 				</p>
 				<a href="{{ path('login_page') }}" class="service-button prestataire" data-service="prestataire">
 					Accéder en tant que Prestataire
@@ -213,7 +213,7 @@
 				<h3 class="service-title">Espace Livreur</h3>
 				<p class="service-description">
 					Trouvez des missions de livraison, optimisez vos trajets et maximisez vos revenus. 
-									Dashboard spécialisé pour les livreurs.
+														Dashboard spécialisé pour les livreurs.
 				</p>
 				<a href="{{ path('login_page') }}" class="service-button livreur" data-service="livreur">
 					Accéder en tant que Livreur
@@ -243,70 +243,73 @@ console.log('🏠 [HOME PAGE] URL actuelle:', window.location.href);
 document.addEventListener('DOMContentLoaded', function () {
 console.log('🏠 [HOME PAGE] DOM chargé, initialisation des événements');
 
-// Tracking des clics sur les cartes de service
-const prestataireCard = document.getElementById('prestataire-card');
-const livreurCard = document.getElementById('livreur-card');
+// === GESTION DES CARTES DE SERVICE ===
+document.querySelectorAll('.service-card').forEach(card => {
+card.addEventListener('click', function (e) {
+e.preventDefault();
+const role = this.dataset.role;
+const title = this.querySelector('h3').textContent;
+console.log('🎯 Sélection service:', title, '(' + role + ')');
 
-if (prestataireCard) {
-prestataireCard.addEventListener('click', function (e) {
-if (e.target.tagName !== 'A') {
-console.log('🛠️ [HOME PAGE] Clic sur carte Prestataire');
-// Animation de la carte
-this.style.transform = 'scale(0.95)';
+// Animation de sélection
+this.style.transform = 'scale(0.98)';
 setTimeout(() => {
-this.style.transform = 'scale(1)';
+this.style.transform = '';
+window.location.href = this.href;
 }, 150);
-}
-});
-}
-
-if (livreurCard) {
-livreurCard.addEventListener('click', function (e) {
-if (e.target.tagName !== 'A') {
-console.log('🚚 [HOME PAGE] Clic sur carte Livreur');
-// Animation de la carte
-this.style.transform = 'scale(0.95)';
-setTimeout(() => {
-this.style.transform = 'scale(1)';
-}, 150);
-}
-});
-}
-
-// Tracking des clics sur les boutons
-const serviceButtons = document.querySelectorAll('.service-button');
-serviceButtons.forEach(button => {
-button.addEventListener('click', function (e) {
-const service = this.getAttribute('data-service');
-const action = this.getAttribute('data-action');
-
-if (service) {
-console.log (`🎯 [HOME PAGE] Redirection vers espace ${
-service.toUpperCase()
-}`);
-console.log(`🎯 [HOME PAGE] URL de destination:`, this.href);
-} else if (action) {
-console.log (`🎯 [HOME PAGE] Action: ${action}`);
-console.log(`🎯 [HOME PAGE] URL de destination:`, this.href);
-}
 });
 });
 
-// Animation des cartes au scroll (si nécessaire)
-const observeCards = new IntersectionObserver((entries) => {
+// === ANIMATION DES STATISTIQUES ===
+function animateNumber(element, target, duration = 2000) {
+const start = Date.now();
+const startValue = 0;
+
+function update() {
+const elapsed = Date.now() - start;
+const progress = Math.min(elapsed / duration, 1);
+const current = Math.floor(startValue + (target - startValue) * progress);
+
+element.textContent = current.toLocaleString();
+
+if (progress < 1) {
+requestAnimationFrame(update);
+}
+}
+
+requestAnimationFrame(update);
+}
+
+// Intersection Observer pour démarrer les animations
+const statsObserver = new IntersectionObserver((entries) => {
 entries.forEach(entry => {
 if (entry.isIntersecting) {
-console.log('👁️ [HOME PAGE] Carte visible:', entry.target.id);
-entry.target.style.animationDelay = '0.2s';
+const statElement = entry.target.querySelector('.stat-number');
+const target = parseInt(statElement.getAttribute('data-target'));
+animateNumber(statElement, target);
+statsObserver.unobserve(entry.target);
 }
 });
 });
 
-document.querySelectorAll('.service-card').forEach(card => {
-observeCards.observe(card);
+document.querySelectorAll('.stat-item').forEach(stat => {
+statsObserver.observe(stat);
 });
 
-console.log('✅ [HOME PAGE] Initialisation terminée, page prête');
+// === GESTION DU BOUTON CTA ===
+const ctaButton = document.querySelector('.cta-button');
+if (ctaButton) {
+ctaButton.addEventListener('click', function (e) {
+console.log('🚀 Clic bouton principal CTA');
+});
+}
+
+// === GESTION DES ERREURS ===
+window.addEventListener('error', function (e) {
+console.error('❌ Erreur Homepage:', e.error);
+});
+
+console.log('✅ Homepage initialisée avec succès');
 });
 
 // Logging des erreurs

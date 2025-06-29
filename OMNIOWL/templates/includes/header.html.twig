@@ -362,132 +362,73 @@ document.addEventListener('DOMContentLoaded', function () {
 console.log('🎯 [HEADER] DOM chargé, initialisation des interactions');
 
 // === GESTION DU SCROLL ===
-const header = document.getElementById('main-header');
 let lastScrollY = window.scrollY;
+let isScrolling = false;
 
-window.addEventListener('scroll', function () {
+function handleScroll() {
+if (! isScrolling) {
+isScrolling = true;
+requestAnimationFrame(() => {
 const currentScrollY = window.scrollY;
 
 if (currentScrollY > 50) {
-header.classList.add('scrolled');
+header.classList.add('header-scrolled');
 } else {
-header.classList.remove('scrolled');
-}
-
-// Log scroll si mouvement significatif
-if (Math.abs(currentScrollY - lastScrollY) > 100) {
-console.log(`📜 [HEADER] Scroll à ${currentScrollY}px`);
-lastScrollY = currentScrollY;
-}
-});
-
-// === GESTION DU LOGO ===
-const logoLink = document.getElementById('logo-link');
-if (logoLink) {
-logoLink.addEventListener('click', function (e) {
-console.log('🏠 [HEADER] Clic sur logo - Retour accueil');
-console.log('🏠 [HEADER] URL destination:', this.href);
-});
-
-logoLink.addEventListener('mouseenter', function () {
-console.log('👁️ [HEADER] Survol du logo');
+header.classList.remove('header-scrolled');
+} lastScrollY = currentScrollY;
+isScrolling = false;
 });
 }
+}
 
-// === GESTION DES BOUTONS DESKTOP ===
-const headerButtons = document.querySelectorAll('.header-button');
-headerButtons.forEach(button => {
-button.addEventListener('click', function (e) {
-const action = this.getAttribute('data-header-action');
-console.log(`🔘 [HEADER] Clic bouton: ${
-action.toUpperCase()
-}`);
-console.log(`🔘 [HEADER] URL destination:`, this.href);
-
-// Animation de clic
-this.style.transform = 'scale(0.95)';
-setTimeout(() => {
-this.style.transform = '';
-}, 150);
-});
-
-button.addEventListener('mouseenter', function () {
-const action = this.getAttribute('data-header-action');
-console.log(`👁️ [HEADER] Survol bouton: ${action}`);
-});
-});
+window.addEventListener('scroll', handleScroll, {passive: true});
 
 // === GESTION DU MENU MOBILE ===
-const mobileToggle = document.getElementById('mobile-menu-toggle');
-const mobileMenu = document.getElementById('mobile-menu');
+function toggleMobileMenu() {
+const isOpen = mobileMenu.classList.contains('mobile-menu-open');
+console.log('📱 Toggle menu mobile:', ! isOpen ? 'ouverture' : 'fermeture');
 
-if (mobileToggle && mobileMenu) {
-mobileToggle.addEventListener('click', function () {
-console.log('📱 [HEADER] Toggle menu mobile');
-
-this.classList.toggle('active');
-mobileMenu.classList.toggle('active');
-
-const isActive = mobileMenu.classList.contains('active');
-console.log(`📱 [HEADER] Menu mobile ${
-isActive ? 'ouvert' : 'fermé'
-}`);
-});
+if (isOpen) {
+mobileMenu.classList.remove('mobile-menu-open');
+mobileMenuButton.setAttribute('aria-expanded', 'false');
+document.body.style.overflow = '';
+} else {
+mobileMenu.classList.add('mobile-menu-open');
+mobileMenuButton.setAttribute('aria-expanded', 'true');
+document.body.style.overflow = 'hidden';
+}
 }
 
-// === GESTION DES BOUTONS MOBILE ===
-const mobileMenuItems = document.querySelectorAll('.mobile-menu-item');
-mobileMenuItems.forEach(item => {
-item.addEventListener('click', function (e) {
-const action = this.getAttribute('data-mobile-action');
-console.log(`📱 [HEADER] Clic menu mobile: ${
-action.toUpperCase()
-}`);
-console.log(`📱 [HEADER] URL destination:`, this.href);
+mobileMenuButton.addEventListener('click', toggleMobileMenu);
 
-// Fermer le menu mobile après clic
-if (mobileMenu && mobileToggle) {
-mobileMenu.classList.remove('active');
-mobileToggle.classList.remove('active');
-console.log('📱 [HEADER] Menu mobile fermé après sélection');
-}
-});
-});
-
-// === FERMETURE MENU MOBILE AU CLIC EXTÉRIEUR ===
+// === FERMETURE MENU MOBILE ===
 document.addEventListener('click', function (e) {
-if (mobileMenu && mobileToggle) {
-if (! mobileToggle.contains(e.target) && ! mobileMenu.contains(e.target)) {
-if (mobileMenu.classList.contains('active')) {
-mobileMenu.classList.remove('active');
-mobileToggle.classList.remove('active');
-console.log('📱 [HEADER] Menu mobile fermé (clic extérieur)');
-}
-}
+if (mobileMenu.classList.contains('mobile-menu-open') && !mobileMenu.contains(e.target) && !mobileMenuButton.contains(e.target)) {
+toggleMobileMenu();
 }
 });
 
-// === GESTION RESPONSIVE ===
-const handleResize = () => {
-const width = window.innerWidth;
-console.log(`📏 [HEADER] Resize: ${width}px`);
-
-if (width > 768 && mobileMenu.classList.contains('active')) {
-mobileMenu.classList.remove('active');
-mobileToggle.classList.remove('active');
-console.log('📏 [HEADER] Menu mobile fermé (resize desktop)');
+window.addEventListener('resize', function () {
+if (window.innerWidth > 768 && mobileMenu.classList.contains('mobile-menu-open')) {
+mobileMenu.classList.remove('mobile-menu-open');
+document.body.style.overflow = '';
 }
-};
+});
 
-window.addEventListener('resize', handleResize);
-
-console.log('✅ [HEADER] Initialisation terminée');
+// === GESTION DES LIENS NAVIGATION ===
+document.querySelectorAll('.nav-link, .nav-button').forEach(link => {
+link.addEventListener('click', function (e) {
+const href = this.getAttribute('href');
+const text = this.textContent.trim();
+console.log('🔗 Navigation:', text, '→', href);
+});
 });
 
 // === GESTION DES ERREURS ===
 window.addEventListener('error', function (e) {
-if (e.filename && e.filename.includes('header')) {
-console.error('❌ [HEADER] Erreur JavaScript:', e.error);
-}
+console.error('❌ Erreur Header:', e.error);
+});
+
+console.log('✅ Header initialisé avec succès');
 });
 </script>

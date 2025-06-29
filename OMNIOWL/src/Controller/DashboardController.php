@@ -214,24 +214,29 @@ class DashboardController extends AbstractController
 		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
 		$responseContent = $userResponse->getContent();
 
-		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
-		error_log("🔍 [DASHBOARD LIVREUR DEBUG] User ID: " . $userId);
-		error_log("🔍 [DASHBOARD LIVREUR DEBUG] Response status: " . $userResponse->getStatusCode());
-		error_log("🔍 [DASHBOARD LIVREUR DEBUG] Response content: " . substr($responseContent, 0, 500));
-
 		$userData = json_decode($responseContent, true);
 
 		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
-			error_log("🚨 [DASHBOARD LIVREUR DEBUG] API call failed. UserData: " . print_r($userData, true));
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
 		$user = $userData['data'];
 
+		// Récupérer les annonces de livraison disponibles via API
+		$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::indexLivraisons');
+		$annoncesData = json_decode($annoncesResponse->getContent(), true);
+
+		$annonces = [];
+		if ($annoncesData['status'] === 'success') {
+			$annonces = $annoncesData['data'];
+		}
+
 		return $this->render('dashboard/livreur.html.twig', [
 			'user' => $user,
 			'livreur' => $user['livreur'] ?? null,
+			'annonces' => $annonces,
+			'total_annonces' => count($annonces)
 		]);
 	}
 
