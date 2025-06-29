@@ -215,6 +215,35 @@ console.log("🔗 Navigation:", text, "→", href);
 - Boutons gradient avec animations
 - Gestion scroll dynamique
 
+## [Version 2.2.1] - 2025-01-29
+
+### 🎨 Amélioration de la palette de couleurs
+
+- **Problème résolu** : Remplacement des couleurs grises qui contrastaient mal avec le violet
+- **Nouvelle palette harmonieuse** :
+     - Textes principaux : `#2d3748` (gris-bleu foncé)
+     - Textes secondaires : `#4a5568` (gris-bleu moyen)
+     - Description hero : `rgba(255, 255, 255, 0.9)` (blanc translucide)
+
+### ✨ Couleurs d'accentuation thématiques
+
+- **Icônes de services** :
+     - 🛠️ Prestations : `#9b30ff` (violet)
+     - 🚚 Livraisons : `#4ecdc4` (turquoise)
+     - 🚗 Trajets : `#f7b731` (orange)
+- **Icônes d'avantages** :
+     - 🌱 Écologique : `#38a169` (vert)
+     - 🛡️ Sécurisé : `#3182ce` (bleu)
+     - ⚡ Rapide : `#d69e2e` (jaune)
+     - 💰 Économique : `#9b30ff` (violet)
+
+### 🎯 Améliorations visuelles
+
+- **Effets de survol** : Ombres avec teinte violet pour cohérence
+- **Bouton secondaire** : Dégradé violet au survol au lieu du violet plat
+- **Contraste amélioré** : Lisibilité optimale sur tous les arrière-plans
+- **Harmonie chromatique** : Palette cohérente violet/turquoise/orange
+
 ## [Version 2.2.0] - 2025-01-29
 
 ### 🎨 Refonte complète de la page d'accueil
