@@ -214,3 +214,35 @@ console.log("🔗 Navigation:", text, "→", href);
 - Navigation backdrop-filter
 - Boutons gradient avec animations
 - Gestion scroll dynamique
+
+## [Version 2.2.0] - 2025-01-29
+
+### 🎨 Refonte complète de la page d'accueil
+
+- **Transformation** : Page d'accès aux dashboards → Page de présentation professionnelle
+- **Nouveau contenu** :
+     - Description enrichie d'EcoDeli et de sa mission écologique
+     - Présentation des 3 services : Prestations, Livraisons, Partage de trajets
+     - Section "Pourquoi choisir EcoDeli ?" avec 4 avantages clés
+     - Call-to-action simplifié : "Se connecter" et "Créer un compte"
+
+### ✨ Amélioration de l'expérience utilisateur
+
+- **Design** : Interface plus professionnelle et informative
+- **Navigation** : Simplification avec boutons de connexion uniques
+- **Responsive** : Adaptation mobile optimisée pour tous les écrans
+- **Performance** : JavaScript allégé et focalisé sur l'essentiel
+
+### 🧹 Nettoyage technique
+
+- **Suppression** : Boutons spécifiques aux rôles (prestataire/livreur)
+- **Simplification** : Logique JavaScript réduite aux interactions essentielles
+- **CSS** : Styles modernisés avec glassmorphism et animations fluides
+- **Architecture** : Séparation claire entre présentation et fonctionnalité
+
+### 📋 Structure de la nouvelle page
+
+1. **Hero Section** : Présentation d'EcoDeli
+2. **Services Section** : 3 cartes de présentation des services
+3. **Avantages Section** : 4 points forts de la plateforme
+4. **CTA Section** : Boutons de connexion et inscription
