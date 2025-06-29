@@ -31,6 +31,12 @@ class STATUTANNONCEPRESTATION
     #[ORM\Column]
     private ?\DateTimeImmutable $timestamp = null;
 
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $date_heure_proposed = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $date_heure_fin_proposed = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -92,6 +98,30 @@ class STATUTANNONCEPRESTATION
     public function setTimestamp(\DateTimeImmutable $timestamp): static
     {
         $this->timestamp = $timestamp;
+
+        return $this;
+    }
+
+    public function getDateHeureProposed(): ?\DateTimeInterface
+    {
+        return $this->date_heure_proposed;
+    }
+
+    public function setDateHeureProposed(?\DateTimeInterface $date_heure_proposed): static
+    {
+        $this->date_heure_proposed = $date_heure_proposed;
+
+        return $this;
+    }
+
+    public function getDateHeureFinProposed(): ?\DateTimeInterface
+    {
+        return $this->date_heure_fin_proposed;
+    }
+
+    public function setDateHeureFinProposed(?\DateTimeInterface $date_heure_fin_proposed): static
+    {
+        $this->date_heure_fin_proposed = $date_heure_fin_proposed;
 
         return $this;
     }
