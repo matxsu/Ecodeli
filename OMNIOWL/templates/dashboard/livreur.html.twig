@@ -522,7 +522,7 @@
 				{% if annonces|length > 0 %}
 					<div class="livraisons-grid" id="livraisons-container">
 						{% for annonce in annonces %}
-							<div class="livraison-card" data-id="{{ annonce.id }}" data-titre="{{ annonce.annonce_parent.titre|lower }}" data-ville="{{ annonce.lieu_arrivee.ville is defined and annonce.lieu_arrivee.ville ? annonce.lieu_arrivee.ville|lower : 'non-defini' }}">
+							<div class="livraison-card" data-id="{{ annonce.id }}" data-titre="{{ annonce.annonce_parent.titre|lower }}" data-ville="{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}{{ annonce.lieu_arrivee.ville|lower }}{% else %}non-defini{% endif %}">
 								<div class="livraison-header">
 									<h3 class="livraison-title">{{ annonce.annonce_parent.titre }}</h3>
 									<div class="livraison-prix">{{ annonce.annonce_parent.prix }}€</div>
@@ -531,19 +531,43 @@
 								<div class="livraison-details">
 									<div class="detail-row">
 										<span class="detail-label">📍 Départ:</span>
-										<span class="detail-value">{{ annonce.annonce_parent.lieu_depart_connu.ville|default('Non spécifié') }}</span>
+										<span class="detail-value">
+											{% if annonce.annonce_parent.lieu_depart_connu and annonce.annonce_parent.lieu_depart_connu.ville %}
+												{{ annonce.annonce_parent.lieu_depart_connu.ville }}
+											{% else %}
+												Non spécifié
+											{% endif %}
+										</span>
 									</div>
 									<div class="detail-row">
 										<span class="detail-label">🏁 Arrivée:</span>
-										<span class="detail-value">{{ annonce.lieu_arrivee.ville is defined and annonce.lieu_arrivee.ville ? annonce.lieu_arrivee.ville : 'Non spécifié' }}</span>
+										<span class="detail-value">
+											{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}
+												{{ annonce.lieu_arrivee.ville }}
+											{% else %}
+												Non spécifié
+											{% endif %}
+										</span>
 									</div>
 									<div class="detail-row">
 										<span class="detail-label">📦 Colis:</span>
-										<span class="detail-value">{{ annonce.colis.nom|default('Standard') }}</span>
+										<span class="detail-value">
+											{% if annonce.colis and annonce.colis.nom %}
+												{{ annonce.colis.nom }}
+											{% else %}
+												Standard
+											{% endif %}
+										</span>
 									</div>
 									<div class="detail-row">
 										<span class="detail-label">⏰ Délai:</span>
-										<span class="detail-value">{{ annonce.annonce_parent.date_heure_debut_intervalle|date('H:i') }}</span>
+										<span class="detail-value">
+											{% if annonce.annonce_parent.date_heure_debut_intervalle %}
+												{{ annonce.annonce_parent.date_heure_debut_intervalle|date('H:i') }}
+											{% else %}
+												Flexible
+											{% endif %}
+										</span>
 									</div>
 								</div>
 
@@ -553,7 +577,12 @@
 
 								<div class="livraison-meta">
 									<span class="livraison-client">👤
-										{{ annonce.annonce_parent.auteur.nom ~ ' ' ~ annonce.annonce_parent.auteur.prenom }}</span>
+										{% if annonce.annonce_parent.auteur and annonce.annonce_parent.auteur.nom %}
+											{{ annonce.annonce_parent.auteur.nom ~ ' ' ~ (annonce.annonce_parent.auteur.prenom|default('')) }}
+										{% else %}
+											Client non spécifié
+										{% endif %}
+									</span>
 									<span class="livraison-date">📅
 										{{ annonce.annonce_parent.timestamp_upload|date('d/m/Y') }}</span>
 								</div>
@@ -623,7 +652,7 @@ const filterLieu = document.getElementById('filter-lieu');
 const livraisonsContainer = document.getElementById('livraisons-container');
 
 // Peupler le filtre par ville
-const villes = new Set();{% for annonce in annonces %}{% if annonce.lieu_arrivee.ville is defined and annonce.lieu_arrivee.ville %}villes.add('{{ annonce.lieu_arrivee.ville }}');{% endif %}{% endfor %}villes.forEach(ville => {
+const villes = new Set();{% for annonce in annonces %}{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}villes.add('{{ annonce.lieu_arrivee.ville }}');{% endif %}{% endfor %}villes.forEach(ville => {
 const option = document.createElement('option');
 option.value = ville.toLowerCase();
 option.textContent = ville;

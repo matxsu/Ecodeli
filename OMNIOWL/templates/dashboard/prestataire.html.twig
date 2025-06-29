@@ -687,23 +687,15 @@
 								</div>
 
 								<div class="annonce-meta">
-									<div class="meta-item">
-										<i class="fas fa-map-marker-alt"></i>
-										<span>{{ annonce.lieu_depart.ville }}</span>
-									</div>
-									<div class="meta-item">
-										<i class="fas fa-tag"></i>
-										<span>{{ annonce.type_prestation.nom }}</span>
-									</div>
-									<div class="meta-item">
-										<i class="fas fa-user"></i>
-										<span>{{ annonce.auteur.prenom }}
-											{{ annonce.auteur.nom }}</span>
-									</div>
-									<div class="meta-item">
-										<i class="fas fa-clock"></i>
-										<span>{{ annonce.date_debut|date('d/m/Y H:i') }}</span>
-									</div>
+									<span class="annonce-client">👤
+										{% if annonce.auteur and annonce.auteur.nom %}
+											{{ annonce.auteur.nom ~ ' ' ~ (annonce.auteur.prenom|default('')) }}
+										{% else %}
+											Client non spécifié
+										{% endif %}
+									</span>
+									<span class="annonce-date">📅
+										{{ annonce.timestamp_upload|date('d/m/Y') }}</span>
 								</div>
 
 								<div class="annonce-actions">

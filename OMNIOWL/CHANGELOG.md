@@ -106,6 +106,25 @@ console.log("🔗 Navigation:", text, "→", href);
 
 ---
 
+## [Version 2.1.2] - 2025-01-29
+
+### 🛡️ Corrections de sécurité Twig critiques
+
+- **Dashboard Livreur** : Correction de l'erreur `Key "nom" does not exist`
+     - Ajout de vérifications complètes pour `annonce.annonce_parent.auteur` et ses propriétés
+     - Vérifications de sécurité pour `lieu_depart_connu`, `lieu_arrivee`, `colis`
+     - Gestion robuste des propriétés nulles avec messages par défaut appropriés
+- **Dashboard Prestataire** : Harmonisation des vérifications de sécurité
+     - Ajout de vérifications pour `annonce.auteur` et ses propriétés
+     - Cohérence dans l'affichage des informations client
+
+### 🔒 Améliorations de robustesse
+
+- **Template Twig** : Vérifications systématiques avec conditions `{% if %}` au lieu de simples `|default`
+- **JavaScript** : Harmonisation des data-attributes avec les vérifications Twig
+- **Filtrage** : Gestion sécurisée des villes nulles dans les filtres de recherche
+- **Affichage** : Messages par défaut cohérents : "Non spécifié", "Client non spécifié", "Standard"
+
 ## [Version 2.1.1] - 2025-01-29
 
 ### 🐛 Corrections d'erreurs critiques
