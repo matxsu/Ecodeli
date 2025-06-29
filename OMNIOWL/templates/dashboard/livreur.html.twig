@@ -5,118 +5,505 @@
 
 {% block stylesheets %}
 	<style>
-		body {
-			font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-			background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+		/* === DASHBOARD LIVREUR === */
+		.dashboard-livreur {
 			min-height: 100vh;
-			color: #2c3e50;
-			margin: 0;
-			padding: 20px;
+			background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+			padding: 120px 20px 40px;
+			color: #333;
 		}
 
 		.dashboard-container {
-			max-width: 1200px;
+			max-width: 1400px;
 			margin: 0 auto;
-			padding: 20px;
+			animation: fadeInUp 0.8s ease-out;
 		}
 
-		.header {
-			background: white;
-			border-radius: 15px;
+		.dashboard-header {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
 			padding: 30px;
 			margin-bottom: 30px;
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-			text-align: center;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 		}
 
-		.header h1 {
-			color: #11998e;
-			font-size: 2.5rem;
-			margin-bottom: 10px;
-		}
-
-		.welcome-text {
-			color: #6c757d;
-			font-size: 1.2rem;
+		.header-top {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
 			margin-bottom: 20px;
+			flex-wrap: wrap;
+			gap: 20px;
 		}
 
-		.btn {
-			padding: 12px 25px;
-			border: none;
-			border-radius: 8px;
-			cursor: pointer;
-			font-size: 1rem;
-			font-weight: 500;
-			transition: all 0.3s ease;
-			text-decoration: none;
-			display: inline-flex;
+		.header-title h1 {
+			font-size: 2.5rem;
+			font-weight: 900;
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			margin: 0;
+		}
+
+		.dashboard-button {
+			display: flex;
 			align-items: center;
 			gap: 8px;
-			margin: 0 10px;
-		}
-
-		.btn-secondary {
-			background: #f8f9fa;
-			color: #2c3e50;
-			border: 1px solid #e0e6ed;
-		}
-
-		.btn:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+			padding: 12px 24px;
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			color: white;
 			text-decoration: none;
-			color: inherit;
+			border-radius: 25px;
+			font-weight: 600;
+			transition: all 0.3s ease;
+			border: none;
+			cursor: pointer;
 		}
 
-		.coming-soon {
+		.dashboard-button:hover {
+			background: linear-gradient(135deg, #44a08d, #4ecdc4);
+			transform: translateY(-2px);
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+			color: white;
+			text-decoration: none;
+		}
+
+		.dashboard-button.secondary {
+			background: linear-gradient(135deg, #6c757d, #495057);
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 20px;
+			margin-bottom: 30px;
+		}
+
+		.stat-card {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
+			padding: 25px;
+			text-align: center;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+			transition: all 0.3s ease;
+			cursor: pointer;
+		}
+
+		.stat-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+		}
+
+		.stat-icon {
+			font-size: 3rem;
+			margin-bottom: 15px;
+			display: block;
+		}
+
+		.stat-icon.livraisons {
+			color: #4ecdc4;
+		}
+		.stat-icon.trajets {
+			color: #45b7d1;
+		}
+		.stat-icon.revenus {
+			color: #f7b731;
+		}
+		.stat-icon.note {
+			color: #ff6b6b;
+		}
+
+		.stat-number {
+			font-size: 2.5rem;
+			font-weight: 900;
+			color: #333;
+			margin-bottom: 5px;
+		}
+
+		.stat-label {
+			color: #666;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+		}
+
+		.livraisons-section {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
+			padding: 30px;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+			margin-bottom: 30px;
+		}
+
+		.section-title {
+			font-size: 1.8rem;
+			font-weight: 700;
+			color: #333;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 25px;
+		}
+
+		.livraisons-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+			gap: 20px;
+		}
+
+		.livraison-card {
 			background: white;
 			border-radius: 15px;
-			padding: 40px;
-			text-align: center;
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+			padding: 25px;
+			box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+			transition: all 0.3s ease;
+			cursor: pointer;
+			border-left: 5px solid #4ecdc4;
 		}
 
-		.coming-soon .icon {
-			font-size: 4rem;
-			color: #11998e;
-			margin-bottom: 20px;
+		.livraison-card:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+		}
+
+		.livraison-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			margin-bottom: 15px;
+		}
+
+		.livraison-title {
+			font-size: 1.3rem;
+			font-weight: 700;
+			color: #333;
+			margin: 0;
+		}
+
+		.livraison-prix {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			color: white;
+			padding: 8px 15px;
+			border-radius: 20px;
+			font-weight: 700;
+		}
+
+		.livraison-actions {
+			display: flex;
+			gap: 10px;
+			margin-top: 15px;
+		}
+
+		.livraison-button {
+			padding: 8px 16px;
+			border: none;
+			border-radius: 20px;
+			cursor: pointer;
+			font-weight: 600;
+			transition: all 0.3s ease;
+			text-decoration: none;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.livraison-button.primary {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			color: white;
+		}
+
+		.livraison-button.primary:hover {
+			background: linear-gradient(135deg, #44a08d, #4ecdc4);
+			transform: scale(1.05);
+		}
+
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@media(max-width: 768px) {
+			.dashboard-livreur {
+				padding: 100px 15px 30px;
+			}
+			.header-top {
+				flex-direction: column;
+			}
+			.livraisons-grid {
+				grid-template-columns: 1fr;
+			}
 		}
 	</style>
 {% endblock %}
 
 {% block body %}
-	<div class="dashboard-container">
-		<div class="header">
-			<h1>🚚 Dashboard Livreur</h1>
-			<div class="welcome-text">
-				Bienvenue
-				{{ user.prenom }}
-				{{ user.nom }}
-				!
-			</div>
-			<div>
-				<a href="{{ path('dashboard_selection') }}" class="btn btn-secondary">
-					🔄 Changer de dashboard
-				</a>
-				<a href="{{ path('logout') }}" class="btn btn-secondary">
-					🚪 Déconnexion
-				</a>
-			</div>
-		</div>
+	<div class="dashboard-livreur">
+		<div
+			class="dashboard-container">
+			<!-- Header -->
+			<div class="dashboard-header">
+				<div class="header-top">
+					<div class="header-title">
+						<span style="font-size: 3rem;">🚚</span>
+						<h1>Dashboard Livreur</h1>
+					</div>
+					<div style="display: flex; gap: 10px; flex-wrap: wrap;">
+						<a href="{{ path('dashboard_selection') }}" class="dashboard-button secondary">
+							<span>🔄</span>
+							Changer de dashboard
+						</a>
+						<a href="{{ path('logout') }}" class="dashboard-button secondary">
+							<span>🚪</span>
+							Déconnexion
+						</a>
+					</div>
+				</div>
 
-		<div class="coming-soon">
-			<div class="icon">🚧</div>
-			<h2>Dashboard Livreur en cours de développement</h2>
-			<p>Cette section sera bientôt disponible avec toutes les fonctionnalités pour les livreurs.</p>
-			{% if livreur %}
-				<p>
-					<strong>Note moyenne :</strong>
-					{{ livreur.note_moyenne ?? 'N/A' }}</p>
-				<p>
-					<strong>Numéro de permis :</strong>
-					{{ livreur.numero_permis ?? 'Non renseigné' }}</p>
-			{% endif %}
+				<div style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 15px; padding: 20px; border-left: 5px solid #4ecdc4;">
+					<div style="font-size: 1.1rem; color: #666; margin-bottom: 10px;">
+						Bienvenue
+						<strong>{{ user.prenom }}
+							{{ user.nom }}</strong>
+						! 
+																	Gérez vos livraisons et optimisez vos trajets.
+					</div>
+					<div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 15px;">
+						<div style="display: flex; align-items: center; gap: 8px; color: #666; font-size: 0.9rem;">
+							<span>📊</span>
+							Livreur Actif
+						</div>
+						<div style="display: flex; align-items: center; gap: 8px; color: #666; font-size: 0.9rem;">
+							<span>⭐</span>
+							Note:
+							{{ livreur.note_moyenne ?? 'N/A' }}
+						</div>
+						<div style="display: flex; align-items: center; gap: 8px; color: #666; font-size: 0.9rem;">
+							<span>🆔</span>
+							Permis:
+							{{ livreur.numero_permis ?? 'Non renseigné' }}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Statistiques -->
+			<div class="stats-grid">
+				<div class="stat-card" data-stat="livraisons">
+					<span class="stat-icon livraisons">📦</span>
+					<span class="stat-number">8</span>
+					<span class="stat-label">Livraisons ce mois</span>
+				</div>
+				<div class="stat-card" data-stat="trajets">
+					<span class="stat-icon trajets">🛣️</span>
+					<span class="stat-number">156</span>
+					<span class="stat-label">Km parcourus</span>
+				</div>
+				<div class="stat-card" data-stat="revenus">
+					<span class="stat-icon revenus">💰</span>
+					<span class="stat-number">420€</span>
+					<span class="stat-label">Revenus ce mois</span>
+				</div>
+				<div class="stat-card" data-stat="note">
+					<span class="stat-icon note">⭐</span>
+					<span class="stat-number">4.6</span>
+					<span class="stat-label">Note moyenne</span>
+				</div>
+			</div>
+
+			<!-- Livraisons disponibles -->
+			<div class="livraisons-section">
+				<h2 class="section-title">
+					<span>📋</span>
+					Livraisons Disponibles
+				</h2>
+
+				<div class="livraisons-grid">
+					<div class="livraison-card" data-livraison-id="1">
+						<div class="livraison-header">
+							<h3 class="livraison-title">Livraison Express Paris → Boulogne</h3>
+							<div class="livraison-prix">45€</div>
+						</div>
+						<div style="color: #666; margin-bottom: 15px;">
+							<div style="margin-bottom: 8px;">
+								<span>📍</span>
+								<strong>Départ:</strong>
+								Paris 15ème</div>
+							<div style="margin-bottom: 8px;">
+								<span>🎯</span>
+								<strong>Arrivée:</strong>
+								Boulogne-Billancourt</div>
+							<div style="margin-bottom: 8px;">
+								<span>📦</span>
+								<strong>Colis:</strong>
+								Petit paquet (2kg)</div>
+							<div>
+								<span>⏰</span>
+								<strong>Délai:</strong>
+								Avant 18h aujourd'hui</div>
+						</div>
+						<div class="livraison-actions">
+							<button class="livraison-button primary" data-action="accept-livraison" data-id="1">
+								<span>✅</span>
+								Accepter
+							</button>
+							<button class="livraison-button" style="background: #f8f9fa; color: #666;" data-action="view-details" data-id="1">
+								<span>👁️</span>
+								Détails
+							</button>
+						</div>
+					</div>
+
+					<div class="livraison-card" data-livraison-id="2">
+						<div class="livraison-header">
+							<h3 class="livraison-title">Course Multiple - 3 arrêts</h3>
+							<div class="livraison-prix">75€</div>
+						</div>
+						<div style="color: #666; margin-bottom: 15px;">
+							<div style="margin-bottom: 8px;">
+								<span>📍</span>
+								<strong>Zone:</strong>
+								Paris centre</div>
+							<div style="margin-bottom: 8px;">
+								<span>🎯</span>
+								<strong>Arrêts:</strong>
+								3 livraisons</div>
+							<div style="margin-bottom: 8px;">
+								<span>📦</span>
+								<strong>Colis:</strong>
+								Documents</div>
+							<div>
+								<span>⏰</span>
+								<strong>Délai:</strong>
+								Demain matin</div>
+						</div>
+						<div class="livraison-actions">
+							<button class="livraison-button primary" data-action="accept-livraison" data-id="2">
+								<span>✅</span>
+								Accepter
+							</button>
+							<button class="livraison-button" style="background: #f8f9fa; color: #666;" data-action="view-details" data-id="2">
+								<span>👁️</span>
+								Détails
+							</button>
+						</div>
+					</div>
+
+					<div class="livraison-card" data-livraison-id="3">
+						<div class="livraison-header">
+							<h3 class="livraison-title">Livraison Région - Versailles</h3>
+							<div class="livraison-prix">65€</div>
+						</div>
+						<div style="color: #666; margin-bottom: 15px;">
+							<div style="margin-bottom: 8px;">
+								<span>📍</span>
+								<strong>Départ:</strong>
+								Paris 7ème</div>
+							<div style="margin-bottom: 8px;">
+								<span>🎯</span>
+								<strong>Arrivée:</strong>
+								Versailles</div>
+							<div style="margin-bottom: 8px;">
+								<span>📦</span>
+								<strong>Colis:</strong>
+								Moyen (8kg)</div>
+							<div>
+								<span>⏰</span>
+								<strong>Délai:</strong>
+								Flexible</div>
+						</div>
+						<div class="livraison-actions">
+							<button class="livraison-button primary" data-action="accept-livraison" data-id="3">
+								<span>✅</span>
+								Accepter
+							</button>
+							<button class="livraison-button" style="background: #f8f9fa; color: #666;" data-action="view-details" data-id="3">
+								<span>👁️</span>
+								Détails
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
+
+	<script>
+		// === LOGS DASHBOARD LIVREUR ===
+console.log('🚚 [DASHBOARD LIVREUR] Dashboard livreur chargé');
+console.log('🚚 [DASHBOARD LIVREUR] Utilisateur:', {
+nom: '{{ user.nom }}',
+prenom: '{{ user.prenom }}',
+note_moyenne: '{{ livreur.note_moyenne ?? "N/A" }}',
+numero_permis: '{{ livreur.numero_permis ?? "Non renseigné" }}'
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🚚 [DASHBOARD LIVREUR] DOM chargé');
+
+// Gestion des boutons dashboard
+document.querySelectorAll('.dashboard-button').forEach(button => {
+button.addEventListener('click', function () {
+console.log('🎯 [DASHBOARD LIVREUR] Clic bouton:', this.textContent.trim());
+});
+});
+
+// Gestion des cartes statistiques
+document.querySelectorAll('.stat-card').forEach(card => {
+card.addEventListener('click', function () {
+const statType = this.getAttribute('data-stat');
+console.log (`📊 [DASHBOARD LIVREUR] Statistique: ${statType}`);
+this.style.transform = 'scale(0.95)';
+setTimeout(() => this.style.transform = '', 150);
+});
+});
+
+// Gestion des livraisons
+document.querySelectorAll('.livraison-button').forEach(button => {
+button.addEventListener('click', function () {
+const action = this.getAttribute('data-action');
+const livraisonId = this.getAttribute('data-id');
+console.log(`📦 [DASHBOARD LIVREUR] Action: ${action} (ID: ${livraisonId})`);
+
+if (action === 'accept-livraison') {
+console.log (`✅ [DASHBOARD LIVREUR] Acceptation livraison ${livraisonId}`);
+// Simulation
+this.style.background = '#28a745';
+this.innerHTML = '<span>✅</span> Acceptée';
+this.disabled = true;
+}
+});
+});
+
+// Animation des statistiques
+setTimeout(() => {
+document.querySelectorAll('.stat-number').forEach(stat => {
+const number = parseInt(stat.textContent.replace(/[^\d]/g, ''));
+if (number > 0) {
+let current = 0;
+const increment = number / 50;
+const timer = setInterval(() => {
+current += increment;
+if (current >= number) {
+stat.textContent = stat.textContent.replace(/\d+/, number);
+clearInterval(timer);
+} else {
+stat.textContent = stat.textContent.replace(/\d+/, Math.floor(current));
+}
+}, 40);
+}
+});
+}, 500);
+
+console.log('✅ [DASHBOARD LIVREUR] Initialisation terminée');
+});
+	</script>
 {% endblock %}

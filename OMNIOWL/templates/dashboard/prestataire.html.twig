@@ -5,465 +5,1032 @@
 
 {% block stylesheets %}
 	<style>
-		body {
-			font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-			background: linear-gradient(135deg, #ff7b54 0%, #ffb74d 100%);
+		/* === DASHBOARD PRESTATAIRE - STYLES PRINCIPAUX === */
+		.dashboard-prestataire {
 			min-height: 100vh;
-			color: #2c3e50;
-			margin: 0;
-			padding: 20px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 120px 20px 40px;
+			color: #333;
 		}
 
 		.dashboard-container {
 			max-width: 1400px;
 			margin: 0 auto;
-			padding: 20px;
+			animation: fadeInUp 0.8s ease-out;
 		}
 
-		.header {
-			background: white;
-			border-radius: 15px;
+		/* === HEADER DASHBOARD === */
+		.dashboard-header {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
 			padding: 30px;
 			margin-bottom: 30px;
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-			text-align: center;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
 		}
 
-		.header h1 {
-			color: #ff7b54;
+		.header-top {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 20px;
+			flex-wrap: wrap;
+			gap: 20px;
+		}
+
+		.header-title {
+			display: flex;
+			align-items: center;
+			gap: 15px;
+		}
+
+		.header-title h1 {
 			font-size: 2.5rem;
-			margin-bottom: 10px;
+			font-weight: 900;
+			background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			margin: 0;
+		}
+
+		.header-title .icon {
+			font-size: 3rem;
+			animation: bounce 2s infinite;
+		}
+
+		.header-actions {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.dashboard-button {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 12px 24px;
+			background: linear-gradient(135deg, #4b0082, #9b30ff);
+			color: white;
+			text-decoration: none;
+			border-radius: 25px;
+			font-weight: 600;
+			transition: all 0.3s ease;
+			border: none;
+			cursor: pointer;
+			font-size: 14px;
+		}
+
+		.dashboard-button:hover {
+			background: linear-gradient(135deg, #9b30ff, #4b0082);
+			transform: translateY(-2px);
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+			color: white;
+			text-decoration: none;
+		}
+
+		.dashboard-button.secondary {
+			background: linear-gradient(135deg, #6c757d, #495057);
+		}
+
+		.dashboard-button.secondary:hover {
+			background: linear-gradient(135deg, #495057, #6c757d);
+		}
+
+		.dashboard-button.success {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+		}
+
+		.dashboard-button.success:hover {
+			background: linear-gradient(135deg, #44a08d, #4ecdc4);
+		}
+
+		.welcome-info {
+			background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+			border-radius: 15px;
+			padding: 20px;
+			margin-top: 20px;
+			border-left: 5px solid #ff6b6b;
 		}
 
 		.welcome-text {
-			color: #6c757d;
-			font-size: 1.2rem;
-			margin-bottom: 20px;
+			font-size: 1.1rem;
+			color: #666;
+			margin-bottom: 10px;
 		}
 
-		.stats-container {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+		.stats-preview {
+			display: flex;
 			gap: 20px;
+			flex-wrap: wrap;
+			margin-top: 15px;
+		}
+
+		.stat-mini {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			color: #666;
+			font-size: 0.9rem;
+		}
+
+		/* === SECTION STATISTIQUES === */
+		.stats-section {
 			margin-bottom: 30px;
 		}
 
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 20px;
+			margin-bottom: 20px;
+		}
+
 		.stat-card {
-			background: white;
-			border-radius: 15px;
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
 			padding: 25px;
 			text-align: center;
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-			transition: transform 0.3s ease;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			transition: all 0.3s ease;
+			cursor: pointer;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.stat-card::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+			transition: left 0.6s;
 		}
 
 		.stat-card:hover {
 			transform: translateY(-5px);
+			box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+		}
+
+		.stat-card:hover::before {
+			left: 100%;
 		}
 
 		.stat-icon {
 			font-size: 3rem;
-			color: #ff7b54;
 			margin-bottom: 15px;
+			display: block;
+		}
+
+		.stat-icon.prestations {
+			color: #ff6b6b;
+		}
+		.stat-icon.revenus {
+			color: #4ecdc4;
+		}
+		.stat-icon.clients {
+			color: #45b7d1;
+		}
+		.stat-icon.note {
+			color: #f7b731;
 		}
 
 		.stat-number {
-			font-size: 2rem;
-			font-weight: bold;
-			color: #2c3e50;
+			font-size: 2.5rem;
+			font-weight: 900;
+			color: #333;
 			margin-bottom: 5px;
+			display: block;
 		}
 
 		.stat-label {
-			color: #6c757d;
+			color: #666;
 			font-size: 1rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 1px;
 		}
 
+		/* === SECTION ANNONCES === */
 		.annonces-section {
-			background: white;
-			border-radius: 15px;
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
 			padding: 30px;
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			margin-bottom: 30px;
+		}
+
+		.section-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 25px;
+			flex-wrap: wrap;
+			gap: 15px;
 		}
 
 		.section-title {
-			color: #ff7b54;
 			font-size: 1.8rem;
-			margin-bottom: 25px;
-			border-bottom: 3px solid #ff7b54;
-			padding-bottom: 10px;
+			font-weight: 700;
+			color: #333;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin: 0;
 		}
 
+		.section-title .icon {
+			font-size: 2rem;
+		}
+
+		.filters-container {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.filter-button {
+			padding: 8px 16px;
+			background: #f8f9fa;
+			border: 2px solid #e9ecef;
+			border-radius: 20px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		.filter-button.active {
+			background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+			color: white;
+			border-color: #ff6b6b;
+		}
+
+		.filter-button:hover {
+			background: #e9ecef;
+			border-color: #dee2e6;
+		}
+
+		.filter-button.active:hover {
+			background: linear-gradient(135deg, #ee5a52, #ff6b6b);
+		}
+
+		/* === GRILLE ANNONCES === */
 		.annonces-grid {
 			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+			grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
 			gap: 20px;
 		}
 
 		.annonce-card {
 			background: white;
-			border-radius: 12px;
-			padding: 20px;
-			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+			border-radius: 15px;
+			padding: 25px;
+			box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 			transition: all 0.3s ease;
 			cursor: pointer;
 			border: 2px solid transparent;
+			position: relative;
+			overflow: hidden;
 		}
 
 		.annonce-card:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-			border-color: #3498db;
+			transform: translateY(-3px);
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+			border-color: #ff6b6b;
 		}
 
-		/* Styles pour les annonces de l'utilisateur */
-		.annonce-card.my-annonce {
-			background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-			border: 2px solid #6c757d;
-			cursor: default;
-			position: relative;
+		.annonce-card.disponible {
+			border-left: 5px solid #4ecdc4;
 		}
 
-		.annonce-card.my-annonce:hover {
-			transform: none;
-			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		.annonce-card.ma-annonce {
+			background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+			border-left: 5px solid #6c757d;
+		}
+
+		.annonce-card.ma-annonce:hover {
 			border-color: #6c757d;
-		}
-
-		/* Badge pour "Votre annonce" */
-		.owner-badge {
-			position: absolute;
-			top: -8px;
-			right: 15px;
-			background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
-			color: white;
-			padding: 4px 12px;
-			border-radius: 15px;
-			font-size: 0.8em;
-			font-weight: bold;
-			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-		}
-
-		.badge-text {
-			display: flex;
-			align-items: center;
-			gap: 4px;
-		}
-
-		/* Ajustements pour les éléments à l'intérieur des annonces utilisateur */
-		.annonce-card.my-annonce .annonce-title {
-			color: #6c757d;
-		}
-
-		.annonce-card.my-annonce .annonce-prix {
-			background: #6c757d;
-			color: white;
-		}
-
-		.status-badge {
-			padding: 4px 8px;
-			border-radius: 6px;
-			font-size: 0.85em;
-			font-weight: bold;
-		}
-
-		.status-badge.available {
-			background: #d4edda;
-			color: #155724;
-		}
-
-		.status-badge.unavailable {
-			background: #f8d7da;
-			color: #721c24;
-		}
-
-		/* Boutons pour les annonces utilisateur */
-		.btn:disabled {
-			opacity: 0.6;
-			cursor: not-allowed;
-		}
-
-		.text-muted {
-			color: #6c757d;
-			font-size: 0.85em;
-			font-style: italic;
-			margin-top: 5px;
+			transform: translateY(-2px);
 		}
 
 		.annonce-header {
 			display: flex;
-			justify-content: between;
+			justify-content: space-between;
 			align-items: flex-start;
 			margin-bottom: 15px;
+			gap: 15px;
 		}
 
 		.annonce-title {
-			font-size: 1.2rem;
-			font-weight: bold;
-			color: #2c3e50;
-			margin-bottom: 5px;
+			font-size: 1.3rem;
+			font-weight: 700;
+			color: #333;
+			margin: 0;
+			flex: 1;
 		}
 
 		.annonce-prix {
-			font-size: 1.3rem;
-			font-weight: bold;
-			color: #ff7b54;
-			margin-left: auto;
-		}
-
-		.annonce-description {
-			color: #6c757d;
-			margin-bottom: 15px;
-			line-height: 1.4;
+			background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+			color: white;
+			padding: 8px 15px;
+			border-radius: 20px;
+			font-weight: 700;
+			font-size: 1.1rem;
+			white-space: nowrap;
 		}
 
 		.annonce-meta {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 10px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
 			margin-bottom: 15px;
-			font-size: 0.9rem;
+			flex-wrap: wrap;
+			gap: 10px;
 		}
 
-		.meta-item {
+		.annonce-date {
+			color: #666;
+			font-size: 0.9rem;
 			display: flex;
 			align-items: center;
 			gap: 5px;
 		}
 
-		.meta-icon {
-			color: #ff7b54;
+		.annonce-lieu {
+			color: #666;
+			font-size: 0.9rem;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.annonce-description {
+			color: #666;
+			line-height: 1.5;
+			margin-bottom: 20px;
+			display: -webkit-box;
+			-webkit-line-clamp: 3;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+
+		.annonce-footer {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 15px;
+			flex-wrap: wrap;
+		}
+
+		.annonce-status {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			padding: 5px 10px;
+			border-radius: 10px;
+			font-size: 0.8rem;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.annonce-status.active {
+			background: #d4edda;
+			color: #155724;
+		}
+
+		.annonce-status.acceptee {
+			background: #d1ecf1;
+			color: #0c5460;
+		}
+
+		.annonce-status.en_attente {
+			background: #fff3cd;
+			color: #856404;
 		}
 
 		.annonce-actions {
 			display: flex;
 			gap: 10px;
-			margin-top: 15px;
+			flex-wrap: wrap;
 		}
 
-		.btn {
-			padding: 10px 20px;
+		.annonce-button {
+			padding: 8px 16px;
 			border: none;
-			border-radius: 8px;
+			border-radius: 20px;
 			cursor: pointer;
 			font-size: 0.9rem;
-			font-weight: 500;
+			font-weight: 600;
 			transition: all 0.3s ease;
 			text-decoration: none;
-			display: inline-flex;
-			align-items: center;
-			gap: 8px;
-			flex: 1;
-			justify-content: center;
-		}
-
-		.btn-primary {
-			background: #ff7b54;
-			color: white;
-		}
-
-		.btn-primary:hover {
-			background: #e66b44;
-			transform: translateY(-2px);
-		}
-
-		.btn-secondary {
-			background: #f8f9fa;
-			color: #2c3e50;
-			border: 1px solid #e0e6ed;
-		}
-
-		.btn-secondary:hover {
-			background: #e9ecef;
-			transform: translateY(-2px);
-		}
-
-		.btn-info {
-			background: #17a2b8;
-			color: white;
-		}
-
-		.btn-info:hover {
-			background: #138496;
-			transform: translateY(-2px);
-		}
-
-		.empty-state {
-			text-align: center;
-			padding: 60px 20px;
-			color: #6c757d;
-		}
-
-		.empty-state .icon {
-			font-size: 4rem;
-			margin-bottom: 20px;
-			color: #ff7b54;
-		}
-
-		.navigation-buttons {
 			display: flex;
-			gap: 15px;
-			justify-content: center;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.annonce-button.primary {
+			background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+			color: white;
+		}
+
+		.annonce-button.primary:hover {
+			background: linear-gradient(135deg, #ee5a52, #ff6b6b);
+			transform: scale(1.05);
+		}
+
+		.annonce-button.secondary {
+			background: #f8f9fa;
+			color: #666;
+			border: 1px solid #e9ecef;
+		}
+
+		.annonce-button.secondary:hover {
+			background: #e9ecef;
+			color: #333;
+		}
+
+		.annonce-button:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+
+		/* === SECTION RAPIDE === */
+		.quick-actions {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			gap: 20px;
+			margin-bottom: 30px;
+		}
+
+		.quick-card {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
+			padding: 25px;
+			text-align: center;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			transition: all 0.3s ease;
+			cursor: pointer;
+		}
+
+		.quick-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+		}
+
+		.quick-card .icon {
+			font-size: 2.5rem;
+			margin-bottom: 15px;
+			display: block;
+		}
+
+		.quick-card h3 {
+			margin-bottom: 10px;
+			color: #333;
+		}
+
+		.quick-card p {
+			color: #666;
+			font-size: 0.9rem;
 			margin-bottom: 20px;
 		}
 
-		.type-badge {
-			background: #e3f2fd;
-			color: #1976d2;
-			padding: 4px 12px;
-			border-radius: 20px;
-			font-size: 0.8rem;
-			font-weight: 500;
+		/* === ANIMATIONS === */
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
 		}
 
-		.date-info {
-			background: #fff3e0;
-			padding: 10px;
-			border-radius: 8px;
-			margin: 10px 0;
-			border-left: 4px solid #ff7b54;
+		@keyframes bounce {
+			0,
+			100% {
+				transform: translateY(0);
+			}
+			50% {
+				transform: translateY(-10px);
+			}
 		}
 
+		/* === RESPONSIVE === */
 		@media(max-width: 768px) {
+			.dashboard-prestataire {
+				padding: 100px 15px 30px;
+			}
+
+			.header-top {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.header-title h1 {
+				font-size: 2rem;
+			}
+
+			.header-actions {
+				justify-content: center;
+			}
+
+			.stats-grid {
+				grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			}
+
 			.annonces-grid {
 				grid-template-columns: 1fr;
 			}
 
-			.stats-container {
-				grid-template-columns: 1fr;
+			.section-header {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.filters-container {
+				justify-content: center;
+			}
+		}
+
+		@media(max-width: 480px) {
+			.dashboard-container {
+				padding: 0 10px;
+			}
+
+			.dashboard-header {
+				padding: 20px;
+			}
+
+			.header-title h1 {
+				font-size: 1.8rem;
+			}
+
+			.annonce-card {
+				padding: 20px;
+			}
+
+			.annonce-header {
+				flex-direction: column;
+				align-items: stretch;
+			}
+
+			.annonce-footer {
+				flex-direction: column;
+				align-items: stretch;
 			}
 		}
 	</style>
 {% endblock %}
 
 {% block body %}
-	<div class="dashboard-container">
-		<div class="header">
-			<h1>🔧 Dashboard Prestataire</h1>
-			<div class="welcome-text">
-				Bienvenue
-				{{ user.prenom }}
-				{{ user.nom }}
-				!
-			</div>
-			<div class="navigation-buttons">
-				<a href="{{ path('dashboard_selection') }}" class="btn btn-secondary">
-					🔄 Changer de dashboard
-				</a>
-				<a href="{{ path('logout') }}" class="btn btn-secondary">
-					🚪 Déconnexion
-				</a>
-			</div>
-		</div>
+	<div class="dashboard-prestataire">
+		<div
+			class="dashboard-container">
 
-		<!-- Statistiques -->
-		<div class="stats-container">
-			<div class="stat-card">
-				<div class="stat-icon">📋</div>
-				<div class="stat-number">{{ total_annonces }}</div>
-				<div class="stat-label">Annonces disponibles</div>
-			</div>
-			<div class="stat-card">
-				<div class="stat-icon">⭐</div>
-				<div class="stat-number">{{ prestataire.note_moyenne ?? 'N/A' }}</div>
-				<div class="stat-label">Note moyenne</div>
-			</div>
-			<div class="stat-card">
-				<div class="stat-icon">✅</div>
-				<div class="stat-number">0</div>
-				<div class="stat-label">Prestations réalisées</div>
-			</div>
-		</div>
+			<!-- Header Dashboard -->
+			<div class="dashboard-header">
+				<div class="header-top">
+					<div class="header-title">
+						<span class="icon">🛠️</span>
+						<h1>Dashboard Prestataire</h1>
+					</div>
+					<div class="header-actions">
+						<a href="{{ path('annonces_create') }}" class="dashboard-button success" data-action="create-annonce">
+							<span>➕</span>
+							Créer une annonce
+						</a>
+						<a href="{{ path('dashboard_selection') }}" class="dashboard-button secondary" data-action="change-dashboard">
+							<span>🔄</span>
+							Changer de dashboard
+						</a>
+						<a href="{{ path('logout') }}" class="dashboard-button secondary" data-action="logout">
+							<span>🚪</span>
+							Déconnexion
+						</a>
+					</div>
+				</div>
 
-		<!-- Annonces disponibles -->
-		<div class="annonces-section">
-			<h2 class="section-title">📋 Annonces de prestation disponibles</h2>
+				<div class="welcome-info">
+					<div class="welcome-text">
+						Bienvenue
+						<strong>{{ user.prenom }}
+							{{ user.nom }}</strong>
+						! 
+											Gérez vos services et développez votre activité.
+					</div>
+					<div class="stats-preview">
+						<div class="stat-mini">
+							<span>📊</span>
+							Membre depuis
+							{{ member_since ?? 0 }}
+							jours
+						</div>
+						<div class="stat-mini">
+							<span>⭐</span>
+							Note moyenne:
+							{{ prestataire.note_moyenne ?? 'N/A' }}
+						</div>
+						<div class="stat-mini">
+							<span>🎯</span>
+							Profil: Prestataire Actif
+						</div>
+					</div>
+				</div>
+			</div>
 
-			{% if annonces|length > 0 %}
-				<div class="annonces-grid">
-					{% for annonce in annonces %}
-						<div
-							class="annonce-card {% if annonce.est_mon_annonce %}my-annonce{% endif %}">
-							<!-- Badge pour indiquer si c'est votre annonce -->
-							{% if annonce.est_mon_annonce %}
-								<div class="owner-badge">
-									<span class="badge-text">📝 Votre annonce</span>
-								</div>
-							{% endif %}
+			<!-- Section Statistiques -->
+			<div class="stats-section">
+				<div class="stats-grid">
+					<div class="stat-card" data-stat="prestations">
+						<span class="stat-icon prestations">🛠️</span>
+						<span class="stat-number" id="stat-prestations">12</span>
+						<span class="stat-label">Prestations Actives</span>
+					</div>
+					<div class="stat-card" data-stat="revenus">
+						<span class="stat-icon revenus">💰</span>
+						<span class="stat-number" id="stat-revenus">2,450€</span>
+						<span class="stat-label">Revenus ce mois</span>
+					</div>
+					<div class="stat-card" data-stat="clients">
+						<span class="stat-icon clients">👥</span>
+						<span class="stat-number" id="stat-clients">28</span>
+						<span class="stat-label">Clients satisfaits</span>
+					</div>
+					<div class="stat-card" data-stat="note">
+						<span class="stat-icon note">⭐</span>
+						<span class="stat-number" id="stat-note">4.8</span>
+						<span class="stat-label">Note moyenne</span>
+					</div>
+				</div>
+			</div>
 
-							<div class="annonce-header">
-								<h3 class="annonce-title">{{ annonce.titre }}</h3>
-								<div class="annonce-prix">{{ annonce.prix }}€</div>
+			<!-- Actions Rapides -->
+			<div class="quick-actions">
+				<div class="quick-card" data-quick="new-service">
+					<span class="icon">🆕</span>
+					<h3>Nouveau Service</h3>
+					<p>Créez rapidement une nouvelle annonce de prestation</p>
+					<a href="{{ path('annonces_create') }}" class="dashboard-button primary">Créer maintenant</a>
+				</div>
+				<div class="quick-card" data-quick="manage-profile">
+					<span class="icon">👤</span>
+					<h3>Gérer mon profil</h3>
+					<p>Mettez à jour vos informations et compétences</p>
+					<button class="dashboard-button primary" data-action="manage-profile">Modifier profil</button>
+				</div>
+				<div class="quick-card" data-quick="view-stats">
+					<span class="icon">📊</span>
+					<h3>Statistiques détaillées</h3>
+					<p>Analysez vos performances et revenus</p>
+					<button class="dashboard-button primary" data-action="view-stats">Voir les stats</button>
+				</div>
+			</div>
+
+			<!-- Section Annonces -->
+			<div class="annonces-section">
+				<div class="section-header">
+					<h2 class="section-title">
+						<span class="icon">📋</span>
+						Annonces de Prestations
+					</h2>
+					<div class="filters-container">
+						<button class="filter-button active" data-filter="all">Toutes</button>
+						<button class="filter-button" data-filter="disponible">Disponibles</button>
+						<button class="filter-button" data-filter="mes-annonces">Mes annonces</button>
+						<button class="filter-button" data-filter="acceptees">Acceptées</button>
+					</div>
+				</div>
+
+				<div
+					class="annonces-grid" id="annonces-container">
+					<!-- Les annonces seront chargées ici via JavaScript -->
+					<div class="annonce-card disponible" data-annonce-id="1">
+						<div class="annonce-header">
+							<h3 class="annonce-title">Réparation plomberie d'urgence</h3>
+							<div class="annonce-prix">150€</div>
+						</div>
+						<div class="annonce-meta">
+							<div class="annonce-date">
+								<span>📅</span>
+								15 Déc 2024
 							</div>
-
-							<div class="annonce-info">
-								<p class="annonce-description">{{ annonce.description|slice(0, 100) }}
-									{% if annonce.description|length > 100 %}...
-									{% endif %}
-								</p>
-
-								<div class="annonce-details">
-									<div class="detail-item">
-										<span class="detail-label">📍 Lieu :</span>
-										<span class="detail-value">{{ annonce.lieu_depart.ville }},
-											{{ annonce.lieu_depart.code_postal }}</span>
-									</div>
-
-									<div class="detail-item">
-										<span class="detail-label">🔧 Type :</span>
-										<span class="detail-value">{{ annonce.type_prestation.nom }}</span>
-									</div>
-
-									<div class="detail-item">
-										<span class="detail-label">📅 Date :</span>
-										<span class="detail-value">{{ annonce.date_debut|date('d/m/Y à H:i') }}</span>
-									</div>
-
-									<div class="detail-item">
-										<span class="detail-label">👤 Client :</span>
-										<span class="detail-value">{{ annonce.auteur.prenom }}
-											{{ annonce.auteur.nom }}</span>
-									</div>
-
-									<div class="detail-item status-item">
-										<span class="detail-label">🟢 Statut :</span>
-										<span class="status-badge {% if annonce.est_mon_annonce %}unavailable{% else %}available{% endif %}">
-											{% if annonce.est_mon_annonce %}
-												Non disponible
-											{% else %}
-												Disponible
-											{% endif %}
-										</span>
-									</div>
-								</div>
-							</div>
-
-							<div class="annonce-actions">
-								{% if annonce.est_mon_annonce %}
-									<button class="btn btn-secondary" disabled>
-										📝 Votre annonce
-									</button>
-									<small class="text-muted">Vous ne pouvez pas accepter votre propre annonce</small>
-								{% else %}
-									<a href="{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}" class="btn btn-info">
-										👁️ Voir les détails
-									</a>
-									<a href="{{ path('dashboard_prestataire_annonce_details', {id: annonce.id}) }}" class="btn btn-success">
-										✅ Accepter l'annonce
-									</a>
-								{% endif %}
+							<div class="annonce-lieu">
+								<span>📍</span>
+								Paris 15ème
 							</div>
 						</div>
-					{% endfor %}
+						<div class="annonce-description">
+							Intervention urgente requise pour fuite d'eau dans appartement. Dégâts importants à éviter. Recherche plombier expérimenté pour intervention rapide.
+						</div>
+						<div class="annonce-footer">
+							<div class="annonce-status active">
+								<span>🟢</span>
+								Disponible
+							</div>
+							<div class="annonce-actions">
+								<button class="annonce-button primary" data-action="accept-annonce" data-id="1">
+									<span>✅</span>
+									Accepter
+								</button>
+								<button class="annonce-button secondary" data-action="view-details" data-id="1">
+									<span>👁️</span>
+									Détails
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="annonce-card ma-annonce" data-annonce-id="2">
+						<div class="annonce-header">
+							<h3 class="annonce-title">Installation électrique</h3>
+							<div class="annonce-prix">300€</div>
+						</div>
+						<div class="annonce-meta">
+							<div class="annonce-date">
+								<span>📅</span>
+								12 Déc 2024
+							</div>
+							<div class="annonce-lieu">
+								<span>📍</span>
+								Lyon 7ème
+							</div>
+						</div>
+						<div class="annonce-description">
+							Installation complète du système électrique pour nouveau logement. Normes récentes à respecter. Mission acceptée et en cours.
+						</div>
+						<div class="annonce-footer">
+							<div class="annonce-status acceptee">
+								<span>🔵</span>
+								Acceptée
+							</div>
+							<div class="annonce-actions">
+								<button class="annonce-button secondary" data-action="manage-annonce" data-id="2">
+									<span>⚙️</span>
+									Gérer
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="annonce-card disponible" data-annonce-id="3">
+						<div class="annonce-header">
+							<h3 class="annonce-title">Peinture intérieure</h3>
+							<div class="annonce-prix">80€</div>
+						</div>
+						<div class="annonce-meta">
+							<div class="annonce-date">
+								<span>📅</span>
+								18 Déc 2024
+							</div>
+							<div class="annonce-lieu">
+								<span>📍</span>
+								Marseille 8ème
+							</div>
+						</div>
+						<div class="annonce-description">
+							Peinture de salon et chambre dans appartement 3 pièces. Préparation des murs incluse. Matériel fourni par le client.
+						</div>
+						<div class="annonce-footer">
+							<div class="annonce-status active">
+								<span>🟢</span>
+								Disponible
+							</div>
+							<div class="annonce-actions">
+								<button class="annonce-button primary" data-action="accept-annonce" data-id="3">
+									<span>✅</span>
+									Accepter
+								</button>
+								<button class="annonce-button secondary" data-action="view-details" data-id="3">
+									<span>👁️</span>
+									Détails
+								</button>
+							</div>
+						</div>
+					</div>
 				</div>
-			{% else %}
-				<div class="empty-state">
-					<div class="icon">🔍</div>
-					<h3>Aucune annonce disponible</h3>
-					<p>Il n'y a actuellement aucune annonce de prestation disponible.<br>
-						Revenez plus tard pour découvrir de nouvelles opportunités !</p>
-				</div>
-			{% endif %}
+			</div>
 		</div>
 	</div>
+
+	<!-- Scripts JS avec logging -->
+	<script>
+		// === LOGS DASHBOARD PRESTATAIRE SYSTÉMATIQUES ===
+console.log('🛠️ [DASHBOARD PRESTATAIRE] Dashboard prestataire chargé');
+console.log('🛠️ [DASHBOARD PRESTATAIRE] Timestamp:', new Date().toISOString());
+console.log('🛠️ [DASHBOARD PRESTATAIRE] Utilisateur:', {
+nom: '{{ user.nom }}',
+prenom: '{{ user.prenom }}',
+id: '{{ user.id }}',
+note_moyenne: '{{ prestataire.note_moyenne ?? "N/A" }}'
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🛠️ [DASHBOARD PRESTATAIRE] DOM chargé, initialisation...');
+
+// === GESTION DES BOUTONS DASHBOARD ===
+const dashboardButtons = document.querySelectorAll('.dashboard-button');
+dashboardButtons.forEach(button => {
+button.addEventListener('click', function (e) {
+const action = this.getAttribute('data-action');
+console.log (`🎯 [DASHBOARD PRESTATAIRE] Action: ${action}`);
+
+if (this.href) {
+console.log (`🎯 [DASHBOARD PRESTATAIRE] Redirection vers: ${
+this.href
+}`);
+}
+});
+});
+
+// === GESTION DES CARTES STATISTIQUES ===
+const statCards = document.querySelectorAll('.stat-card');
+statCards.forEach(card => {
+card.addEventListener('click', function () {
+const statType = this.getAttribute('data-stat');
+console.log (`📊 [DASHBOARD PRESTATAIRE] Clic sur statistique: ${statType}`);
+
+// Animation
+this.style.transform = 'scale(0.95)';
+setTimeout(() => {
+this.style.transform = '';
+}, 150);
+});
+});
+
+// === GESTION DES ACTIONS RAPIDES ===
+const quickCards = document.querySelectorAll('.quick-card');
+quickCards.forEach(card => {
+card.addEventListener('click', function (e) {
+if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') {
+const quickAction = this.getAttribute('data-quick');
+console.log (`⚡ [DASHBOARD PRESTATAIRE] Action rapide: ${quickAction}`);
+}
+});
+});
+
+// === GESTION DES FILTRES ANNONCES ===
+const filterButtons = document.querySelectorAll('.filter-button');
+filterButtons.forEach(button => {
+button.addEventListener('click', function () {
+const filter = this.getAttribute('data-filter');
+console.log (`🔍 [DASHBOARD PRESTATAIRE] Filtre appliqué: ${filter}`);
+
+// Retirer la classe active de tous les boutons
+filterButtons.forEach(btn => btn.classList.remove('active'));
+// Ajouter la classe active au bouton cliqué
+this.classList.add('active');
+
+// Filtrer les annonces
+filterAnnonces(filter);
+});
+});
+
+// === GESTION DES ANNONCES ===
+const annonceButtons = document.querySelectorAll('.annonce-button');
+annonceButtons.forEach(button => {
+button.addEventListener('click', function () {
+const action = this.getAttribute('data-action');
+const annonceId = this.getAttribute('data-id');
+console.log(`📋 [DASHBOARD PRESTATAIRE] Action annonce: ${action} (ID: ${annonceId})`);
+
+// Simulation d'action
+if (action === 'accept-annonce') {
+handleAcceptAnnonce(annonceId);
+} else if (action === 'view-details') {
+handleViewDetails(annonceId);
+} else if (action === 'manage-annonce') {
+handleManageAnnonce(annonceId);
+}
+});
+});
+
+// === ANIMATION DES CARTES D'ANNONCES ===
+const annonceCards = document.querySelectorAll('.annonce-card');
+annonceCards.forEach(card => {
+card.addEventListener('mouseenter', function () {
+const annonceId = this.getAttribute('data-annonce-id');
+console.log (`👁️ [DASHBOARD PRESTATAIRE] Survol annonce ID: ${annonceId}`);
+});
+});
+
+// === FONCTIONS HELPER ===
+function filterAnnonces(filter) {
+const annonces = document.querySelectorAll('.annonce-card');
+let visibleCount = 0;
+
+annonces.forEach(annonce => {
+let show = false;
+
+switch (filter) {
+case 'all': show = true;
+break;
+case 'disponible': show = annonce.classList.contains('disponible');
+break;
+case 'mes-annonces': show = annonce.classList.contains('ma-annonce');
+break;
+case 'acceptees': show = annonce.querySelector('.annonce-status.acceptee') !== null;
+break;
+}
+
+if (show) {
+annonce.style.display = 'block';
+visibleCount++;
+} else {
+annonce.style.display = 'none';
+}
+});
+
+console.log(`🔍 [DASHBOARD PRESTATAIRE] Filtre ${filter}: ${visibleCount} annonces affichées`);
+}
+
+function handleAcceptAnnonce(annonceId) {
+console.log (`✅ [DASHBOARD PRESTATAIRE] Acceptation annonce ID: ${annonceId}`);
+// Simulation
+setTimeout(() => {
+console.log (`✅ [DASHBOARD PRESTATAIRE] Annonce ${annonceId} acceptée avec succès`);
+// Mettre à jour l'interface
+const card = document.querySelector (`[data-annonce-id="${annonceId}"]`);
+if (card) {
+card.classList.remove('disponible');
+card.classList.add('ma-annonce');
+const status = card.querySelector('.annonce-status');
+if (status) {
+status.className = 'annonce-status acceptee';
+status.innerHTML = '<span>🔵</span> Acceptée';
+}
+}
+}, 1000);
+}
+
+function handleViewDetails(annonceId) {
+console.log (`👁️ [DASHBOARD PRESTATAIRE] Affichage détails annonce ID: ${annonceId}`);
+// Redirection vers page de détails
+}
+
+function handleManageAnnonce(annonceId) {
+console.log (`⚙️ [DASHBOARD PRESTATAIRE] Gestion annonce ID: ${annonceId}`);
+// Ouvrir interface de gestion
+}
+
+// === ANIMATION DES STATISTIQUES ===
+function animateStats() {
+const statNumbers = document.querySelectorAll('.stat-number');
+statNumbers.forEach(stat => {
+const text = stat.textContent;
+const number = parseInt(text.replace(/[^\d]/g, ''));
+if (number > 0) {
+animateNumber(stat, 0, number, 2000);
+}
+});
+}
+
+function animateNumber(element, start, end, duration) {
+const startTime = performance.now();
+const originalText = element.textContent;
+
+function update(currentTime) {
+const elapsed = currentTime - startTime;
+const progress = Math.min(elapsed / duration, 1);
+const current = Math.floor(start + (end - start) * progress);
+
+element.textContent = originalText.replace(/\d+/, current);
+
+if (progress < 1) {
+requestAnimationFrame(update);
+}
+}
+
+requestAnimationFrame(update);
+}
+
+// Démarrer l'animation des stats après un délai
+setTimeout(animateStats, 500);
+
+console.log('✅ [DASHBOARD PRESTATAIRE] Initialisation terminée');
+});
+
+// === GESTION DES ERREURS ===
+window.addEventListener('error', function (e) {
+console.error('❌ [DASHBOARD PRESTATAIRE] Erreur JavaScript:', e.error);
+});
+
+// === PERFORMANCE MONITORING ===
+window.addEventListener('load', function () {
+const loadTime = performance.now();
+console.log (`⚡ [DASHBOARD PRESTATAIRE] Dashboard chargé en ${
+loadTime.toFixed(2)
+}ms`);
+});
+	</script>
 {% endblock %}

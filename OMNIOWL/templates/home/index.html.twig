@@ -1,125 +1,325 @@
 {% extends 'base.html.twig' %}
 
-{# {% block title %}Hello HomeController!{% endblock %} #}
+{% block title %}EcoDeli - Plateforme de Services et Livraisons
+{% endblock %}
+
 {% block stylesheets %}
 	<style>
-		.example-wrapper {
-			margin: 1em auto;
-			max-width: 800px;
-			width: 95%;
-			font: 18px / 1.5 sans-serif;
-		}
-		.example-wrapper code {
-			background: #F5F5F5;
-			padding: 2px 6px;
-		}
-		.button-container {
+		/* === PAGE D'ACCUEIL - STYLES PRINCIPAUX === */
+		.home-container {
+			min-height: 100vh;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 			display: flex;
+			flex-direction: column;
+			align-items: center;
 			justify-content: center;
-			gap: 10px;
-		}
-		.button-container a {
-			margin: 2em;
+			text-align: center;
+			color: white;
+			padding: 120px 2rem 2rem;
+			margin-top: 0; /* Compenser le header fixe */
 		}
 
-		/* Login Form Styles */
-		.login-section {
-			background-color: #f8f9fa;
-			border-radius: 10px;
+		/* === SECTION HERO === */
+		.hero-section {
+			max-width: 1200px;
+			margin: 0 auto 4rem;
+			animation: fadeInUp 1s ease-out;
+		}
+
+		.hero-title {
+			font-size: 3.5rem;
+			font-weight: 900;
+			margin-bottom: 1rem;
+			text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+		}
+
+		.hero-subtitle {
+			font-size: 1.5rem;
+			font-weight: 300;
+			margin-bottom: 2rem;
+			opacity: 0.9;
+		}
+
+		.hero-description {
+			font-size: 1.1rem;
+			max-width: 600px;
+			margin: 0 auto 3rem;
+			line-height: 1.6;
+			opacity: 0.8;
+		}
+
+		/* === SECTION SERVICES === */
+		.services-section {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			gap: 2rem;
+			max-width: 1000px;
+			margin: 0 auto 4rem;
+		}
+
+		.service-card {
+			background: rgba(255, 255, 255, 0.1);
+			backdrop-filter: blur(10px);
+			border-radius: 20px;
 			padding: 2rem;
-			margin: 2rem 0;
-			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			transition: all 0.3s ease;
+			cursor: pointer;
+			animation: fadeInUp 1s ease-out;
 		}
 
-		.login-form {
-			max-width: 400px;
-			margin: 0 auto;
+		.service-card:hover {
+			transform: translateY(-10px);
+			background: rgba(255, 255, 255, 0.2);
+			box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 		}
 
-		.form-group {
+		.service-icon {
+			font-size: 3rem;
+			margin-bottom: 1rem;
+			display: block;
+		}
+
+		.service-title {
+			font-size: 1.5rem;
+			font-weight: 700;
+			margin-bottom: 1rem;
+			color: #fff;
+		}
+
+		.service-description {
+			font-size: 1rem;
+			line-height: 1.5;
+			opacity: 0.9;
 			margin-bottom: 1.5rem;
 		}
 
-		.form-group label {
-			display: block;
-			margin-bottom: 0.5rem;
-			font-weight: 600;
-			color: #333;
-		}
-
-		.form-control {
-			width: 100%;
-			padding: 0.75rem;
-			border: 2px solid #e9ecef;
-			border-radius: 5px;
-			font-size: 1rem;
-			transition: border-color 0.3s ease;
-		}
-
-		.form-control:focus {
-			outline: none;
-			border-color: #007bff;
-			box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-		}
-
-		.btn {
+		/* === BOUTONS DE SERVICE === */
+		.service-button {
 			display: inline-block;
-			padding: 0.75rem 2rem;
-			background-color: #007bff;
-			color: white;
-			border: none;
-			border-radius: 5px;
-			font-size: 1rem;
+			padding: 12px 30px;
+			background: linear-gradient(135deg, #4b0082, #9b30ff);
+			color: white !important;
+			text-decoration: none;
+			border-radius: 25px;
 			font-weight: 600;
-			cursor: pointer;
-			transition: background-color 0.3s ease;
-			width: 100%;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			transition: all 0.3s ease;
+			border: 2px solid transparent;
 		}
 
-		.btn:hover {
-			background-color: #0056b3;
+		.service-button:hover {
+			background: linear-gradient(135deg, #9b30ff, #4b0082);
+			transform: scale(1.05);
+			box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+			color: white !important;
 		}
 
-		.alert {
-			padding: 0.75rem 1rem;
-			margin-bottom: 1rem;
-			border-radius: 5px;
-			border: 1px solid transparent;
+		.service-button.prestataire {
+			background: linear-gradient(135deg, #ff6b6b, #ee5a52);
 		}
 
-		.alert-danger {
-			color: #721c24;
-			background-color: #f8d7da;
-			border-color: #f5c6cb;
+		.service-button.prestataire:hover {
+			background: linear-gradient(135deg, #ee5a52, #ff6b6b);
 		}
 
-		.alert-success {
-			color: #155724;
-			background-color: #d4edda;
-			border-color: #c3e6cb;
+		.service-button.livreur {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+		}
+
+		.service-button.livreur:hover {
+			background: linear-gradient(135deg, #44a08d, #4ecdc4);
+		}
+
+		/* === SECTION CTA === */
+		.cta-section {
+			margin: 3rem auto;
+			max-width: 800px;
+		}
+
+		.cta-text {
+			font-size: 1.3rem;
+			margin-bottom: 2rem;
+			font-weight: 500;
+		}
+
+		/* === ANIMATIONS === */
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* === RESPONSIVE === */
+		@media(max-width: 768px) {
+			.hero-title {
+				font-size: 2.5rem;
+			}
+
+			.hero-subtitle {
+				font-size: 1.2rem;
+			}
+
+			.services-section {
+				grid-template-columns: 1fr;
+				gap: 1.5rem;
+			}
+
+			.service-card {
+				padding: 1.5rem;
+			}
 		}
 	</style>
 {% endblock %}
 
 {% block body %}
+	<div
+		class="home-container">
+		<!-- Section Hero -->
+		<div class="hero-section">
+			<h1 class="hero-title">EcoDeli</h1>
+			<h2 class="hero-subtitle">Votre plateforme de services et livraisons</h2>
+			<p class="hero-description">
+				Connectez-vous en tant que prestataire pour offrir vos services ou en tant que livreur pour effectuer des livraisons. 
+							Une plateforme moderne et efficace pour tous vos besoins.
+			</p>
+		</div>
 
-	<div class="example-wrapper">
-		<h1>EcoDeli !</h1>
+		<!-- Section Services -->
+		<div
+			class="services-section">
+			<!-- Carte Prestataire -->
+			<div class="service-card" id="prestataire-card">
+				<span class="service-icon">🛠️</span>
+				<h3 class="service-title">Espace Prestataire</h3>
+				<p class="service-description">
+					Proposez vos services, gérez vos annonces et développez votre activité. 
+									Interface dédiée aux professionnels et artisans.
+				</p>
+				<a href="{{ path('login_page') }}" class="service-button prestataire" data-service="prestataire">
+					Accéder en tant que Prestataire
+				</a>
+			</div>
 
-		<div class="container">
-			<div class="row">
-				<div class="col-md-6">
-					<h2>Bienvenue sur EcoDeli</h2>
-					<h4>Voici les 3 pages de présentation pour notre Directeur pédagogique préféré :</h4>
-					<text style="font-size: 3px;">(En même temps c'est le seul qu'on a donc difficile de choisir quelqu'un d'autre et puis si on dit le contraire on va se prendre un -5 d'office comme l'année dernière #TraumatiséÀVie)</text>
-					<br>
-					<div class="button-container">
-						{% include 'includes/button.html.twig' with {'href': '/annonces','text': 'Annonces', 'type': 'links'} %}
-						{% include 'includes/button.html.twig' with {'href': '/commandes','text': 'Commandes', 'type': 'links'} %}
-						{% include 'includes/button.html.twig' with {'href': '/livraisons','text': 'Livraisons', 'type': 'links'} %}
-					</div>
-				</div>
+			<!-- Carte Livreur -->
+			<div class="service-card" id="livreur-card">
+				<span class="service-icon">🚚</span>
+				<h3 class="service-title">Espace Livreur</h3>
+				<p class="service-description">
+					Trouvez des missions de livraison, optimisez vos trajets et maximisez vos revenus. 
+									Dashboard spécialisé pour les livreurs.
+				</p>
+				<a href="{{ path('login_page') }}" class="service-button livreur" data-service="livreur">
+					Accéder en tant que Livreur
+				</a>
 			</div>
 		</div>
+
+		<!-- Section CTA -->
+		<div class="cta-section">
+			<p class="cta-text">
+				Nouveau sur EcoDeli ? Créez votre compte et rejoignez notre communauté !
+			</p>
+			<a href="{{ path('login_page') }}" class="service-button" data-action="register">
+				Créer un compte
+			</a>
+		</div>
 	</div>
+
+	<!-- Scripts JS avec logging -->
+	<script>
+		// === LOGS JS SYSTÉMATIQUES ===
+console.log('🏠 [HOME PAGE] Page d\'accueil EcoDeli chargée');
+console.log('🏠 [HOME PAGE] Timestamp:', new Date().toISOString());
+console.log('🏠 [HOME PAGE] URL actuelle:', window.location.href);
+
+// Logging des interactions utilisateur
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🏠 [HOME PAGE] DOM chargé, initialisation des événements');
+
+// Tracking des clics sur les cartes de service
+const prestataireCard = document.getElementById('prestataire-card');
+const livreurCard = document.getElementById('livreur-card');
+
+if (prestataireCard) {
+prestataireCard.addEventListener('click', function (e) {
+if (e.target.tagName !== 'A') {
+console.log('🛠️ [HOME PAGE] Clic sur carte Prestataire');
+// Animation de la carte
+this.style.transform = 'scale(0.95)';
+setTimeout(() => {
+this.style.transform = 'scale(1)';
+}, 150);
+}
+});
+}
+
+if (livreurCard) {
+livreurCard.addEventListener('click', function (e) {
+if (e.target.tagName !== 'A') {
+console.log('🚚 [HOME PAGE] Clic sur carte Livreur');
+// Animation de la carte
+this.style.transform = 'scale(0.95)';
+setTimeout(() => {
+this.style.transform = 'scale(1)';
+}, 150);
+}
+});
+}
+
+// Tracking des clics sur les boutons
+const serviceButtons = document.querySelectorAll('.service-button');
+serviceButtons.forEach(button => {
+button.addEventListener('click', function (e) {
+const service = this.getAttribute('data-service');
+const action = this.getAttribute('data-action');
+
+if (service) {
+console.log (`🎯 [HOME PAGE] Redirection vers espace ${
+service.toUpperCase()
+}`);
+console.log(`🎯 [HOME PAGE] URL de destination:`, this.href);
+} else if (action) {
+console.log (`🎯 [HOME PAGE] Action: ${action}`);
+console.log(`🎯 [HOME PAGE] URL de destination:`, this.href);
+}
+});
+});
+
+// Animation des cartes au scroll (si nécessaire)
+const observeCards = new IntersectionObserver((entries) => {
+entries.forEach(entry => {
+if (entry.isIntersecting) {
+console.log('👁️ [HOME PAGE] Carte visible:', entry.target.id);
+entry.target.style.animationDelay = '0.2s';
+}
+});
+});
+
+document.querySelectorAll('.service-card').forEach(card => {
+observeCards.observe(card);
+});
+
+console.log('✅ [HOME PAGE] Initialisation terminée, page prête');
+});
+
+// Logging des erreurs
+window.addEventListener('error', function (e) {
+console.error('❌ [HOME PAGE] Erreur JavaScript:', e.error);
+});
+
+// Performance monitoring
+window.addEventListener('load', function () {
+const loadTime = performance.now();
+console.log (`⚡ [HOME PAGE] Page chargée en ${
+loadTime.toFixed(2)
+}ms`);
+});
+	</script>
 {% endblock %}

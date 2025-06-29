@@ -1,51 +1,493 @@
 {% include 'includes/resources.html.twig' %}
-<style>
-	.gauche {
-		padding: 0 60px;
-		text-align: center;
-		margin: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 100%;
-	}
 
-	#ECODELI_title {
-		font-family: "Montserrat", sans-serif;
-		text-decoration: none;
-		font-weight: 900;
-		font-style: italic;
-		font-size: 36px;
-		color: #4b0082;
-		text-transform: uppercase;
-		display: flex;
-		align-items: center;
-		padding: 20px 0;
-	}
-</style>
-<header style="display: flex; justify-content: space-between; align-items: center; text-align: center; flex-direction: row; width: 100%; border-bottom: 1px solid #333; position: fixed; top: 0; left: 0; right: 0; background-color: #fff; z-index: 1000;">
-	<div class="gauche">
-		<a href="{{ path('home') }}" id="ECODELI_title">
-			<img src="/assets/images/EcoDeli.png" alt="ECODELI" style="height: 60px;"/>
+<!-- === HEADER MODERNE AVEC LOGS === -->
+<header
+	id="main-header">
+	<!-- Structure du header -->
+	<div
+		class="header-container">
+		<!-- Partie gauche : Logo et titre -->
+		<div class="header-left" id="header-left">
+			<a href="{{ path('home') }}" class="header-logo-link" id="logo-link">
+				<img src="/assets/images/EcoDeli.png" alt="ECODELI" class="header-logo-image"/>
+				<span class="header-logo-text">EcoDeli</span>
+			</a>
+		</div>
+
+		<!-- Partie droite : Boutons de navigation -->
+		<div class="header-right" id="header-right">
+			<a href="{{ path('login_page') }}" class="header-button primary" data-header-action="login">
+				<span class="button-icon">🔐</span>
+				<span class="button-text">Connexion</span>
+			</a>
+			<a href="#" class="header-button secondary" data-header-action="register">
+				<span class="button-icon">✨</span>
+				<span class="button-text">Inscription</span>
+			</a>
+			<a href="#" class="header-button info" data-header-action="contact">
+				<span class="button-icon">📞</span>
+				<span class="button-text">Contact</span>
+			</a>
+			<a href="/assets/pages/Sananes.html" class="header-button help" data-header-action="help">
+				<span class="button-icon">❓</span>
+				<span class="button-text">Aide</span>
+			</a>
+		</div>
+
+		<!-- Menu mobile -->
+		<div class="mobile-menu-toggle" id="mobile-menu-toggle">
+			<span class="hamburger-line"></span>
+			<span class="hamburger-line"></span>
+			<span class="hamburger-line"></span>
+		</div>
+	</div>
+
+	<!-- Menu mobile (caché par défaut) -->
+	<div class="mobile-menu" id="mobile-menu">
+		<a href="{{ path('login_page') }}" class="mobile-menu-item" data-mobile-action="login">
+			<span class="mobile-icon">🔐</span>
+			Connexion
+		</a>
+		<a href="#" class="mobile-menu-item" data-mobile-action="register">
+			<span class="mobile-icon">✨</span>
+			Inscription
+		</a>
+		<a href="#" class="mobile-menu-item" data-mobile-action="contact">
+			<span class="mobile-icon">📞</span>
+			Contact
+		</a>
+		<a href="/assets/pages/Sananes.html" class="mobile-menu-item" data-mobile-action="help">
+			<span class="mobile-icon">❓</span>
+			Aide
 		</a>
 	</div>
-	<div class="droite">
-		{% include 'includes/button.html.twig' with {
-            'href': path('login_page'),
-            'text': 'Connexion'
-        } %}
-		{% include 'includes/button.html.twig' with {
-            'href': '#',
-            'text': 'Inscription'
-        } %}
-		{% include 'includes/button.html.twig' with {
-            'href': '#',
-            'text': 'Contact'
-        } %}
-		{% include 'includes/button.html.twig' with {
-            'href': '/assets/pages/Sananes.html',
-            'text': 'Aide'
-        } %}
-	</div>
 </header>
-{# <link rel="stylesheet" href="{{ asset('assets/styles/button.css') }}"> #}
+
+<!-- === CSS DU HEADER INTÉGRÉ === -->
+<style>
+	/* === HEADER PRINCIPAL === */
+	#main-header {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		background: rgba(255, 255, 255, 0.95);
+		backdrop-filter: blur(20px);
+		border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+		z-index: 1000;
+		transition: all 0.3s ease;
+		box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	#main-header.scrolled {
+		background: rgba(255, 255, 255, 0.98);
+		box-shadow: 0 2px 30px rgba(0, 0, 0, 0.15);
+	}
+
+	.header-container {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0 2rem;
+		height: 80px;
+		max-width: 1400px;
+		margin: 0 auto;
+	}
+
+	/* === PARTIE GAUCHE - LOGO === */
+	.header-left {
+		display: flex;
+		align-items: center;
+	}
+
+	.header-logo-link {
+		display: flex;
+		align-items: center;
+		text-decoration: none;
+		transition: all 0.3s ease;
+		padding: 10px;
+		border-radius: 15px;
+	}
+
+	.header-logo-link:hover {
+		background: rgba(75, 0, 130, 0.1);
+		transform: scale(1.05);
+	}
+
+	.header-logo-image {
+		height: 50px;
+		width: auto;
+		margin-right: 12px;
+		transition: all 0.3s ease;
+	}
+
+	.header-logo-text {
+		font-family: "Montserrat", sans-serif;
+		font-weight: 900;
+		font-style: italic;
+		font-size: 24px;
+		color: #4b0082;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	/* === PARTIE DROITE - BOUTONS === */
+	.header-right {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.header-button {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 20px;
+		text-decoration: none;
+		font-family: "Montserrat", sans-serif;
+		font-weight: 600;
+		font-size: 14px;
+		border-radius: 25px;
+		transition: all 0.3s ease;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.header-button::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: -100%;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+		transition: left 0.5s;
+	}
+
+	.header-button:hover::before {
+		left: 100%;
+	}
+
+	/* Styles spécifiques des boutons */
+	.header-button.primary {
+		background: linear-gradient(135deg, #4b0082, #9b30ff);
+		color: white;
+		border: 2px solid transparent;
+	}
+
+	.header-button.primary:hover {
+		background: linear-gradient(135deg, #9b30ff, #4b0082);
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(75, 0, 130, 0.4);
+	}
+
+	.header-button.secondary {
+		background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+		color: white;
+		border: 2px solid transparent;
+	}
+
+	.header-button.secondary:hover {
+		background: linear-gradient(135deg, #ee5a52, #ff6b6b);
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+	}
+
+	.header-button.info {
+		background: linear-gradient(135deg, #4ecdc4, #44a08d);
+		color: white;
+		border: 2px solid transparent;
+	}
+
+	.header-button.info:hover {
+		background: linear-gradient(135deg, #44a08d, #4ecdc4);
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+	}
+
+	.header-button.help {
+		background: transparent;
+		color: #666;
+		border: 2px solid #ddd;
+	}
+
+	.header-button.help:hover {
+		background: #f8f9fa;
+		color: #333;
+		border-color: #4b0082;
+		transform: translateY(-2px);
+	}
+
+	.button-icon {
+		font-size: 16px;
+	}
+
+	.button-text {
+		font-size: 14px;
+		letter-spacing: 0.5px;
+	}
+
+	/* === MENU MOBILE === */
+	.mobile-menu-toggle {
+		display: none;
+		flex-direction: column;
+		cursor: pointer;
+		padding: 10px;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+	}
+
+	.mobile-menu-toggle:hover {
+		background: rgba(75, 0, 130, 0.1);
+	}
+
+	.hamburger-line {
+		width: 25px;
+		height: 3px;
+		background: #4b0082;
+		margin: 3px 0;
+		transition: 0.3s;
+		border-radius: 2px;
+	}
+
+	.mobile-menu-toggle.active .hamburger-line:nth-child(1) {
+		transform: rotate(-45deg) translate(-5px, 6px);
+	}
+
+	.mobile-menu-toggle.active .hamburger-line:nth-child(2) {
+		opacity: 0;
+	}
+
+	.mobile-menu-toggle.active .hamburger-line:nth-child(3) {
+		transform: rotate(45deg) translate(-5px, -6px);
+	}
+
+	.mobile-menu {
+		display: none;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: rgba(255, 255, 255, 0.98);
+		backdrop-filter: blur(20px);
+		border-top: 1px solid rgba(0, 0, 0, 0.1);
+		box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.mobile-menu.active {
+		display: block;
+		animation: slideDown 0.3s ease;
+	}
+
+	.mobile-menu-item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 15px 2rem;
+		text-decoration: none;
+		color: #333;
+		font-family: "Montserrat", sans-serif;
+		font-weight: 600;
+		transition: all 0.3s ease;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+	}
+
+	.mobile-menu-item:hover {
+		background: linear-gradient(135deg, #4b0082, #9b30ff);
+		color: white;
+	}
+
+	.mobile-icon {
+		font-size: 18px;
+	}
+
+	/* === ANIMATIONS === */
+	@keyframes slideDown {
+		from {
+			opacity: 0;
+			transform: translateY(-20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* === RESPONSIVE === */
+	@media(max-width: 768px) {
+		.header-container {
+			padding: 0 1rem;
+			height: 70px;
+		}
+
+		.header-logo-text {
+			font-size: 20px;
+		}
+
+		.header-logo-image {
+			height: 40px;
+		}
+
+		.header-right {
+			display: none;
+		}
+
+		.mobile-menu-toggle {
+			display: flex;
+		}
+	}
+
+	@media(max-width: 480px) {
+		.header-container {
+			padding: 0 0.5rem;
+		}
+
+		.header-logo-text {
+			display: none;
+		}
+
+		.header-logo-image {
+			height: 35px;
+		}
+	}
+</style>
+
+<!-- === SCRIPTS JS DU HEADER AVEC LOGS === -->
+<script>
+	// === LOGS HEADER SYSTÉMATIQUES ===
+console.log('🎯 [HEADER] Header EcoDeli initialisé');
+console.log('🎯 [HEADER] Timestamp:', new Date().toISOString());
+
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🎯 [HEADER] DOM chargé, initialisation des interactions');
+
+// === GESTION DU SCROLL ===
+const header = document.getElementById('main-header');
+let lastScrollY = window.scrollY;
+
+window.addEventListener('scroll', function () {
+const currentScrollY = window.scrollY;
+
+if (currentScrollY > 50) {
+header.classList.add('scrolled');
+} else {
+header.classList.remove('scrolled');
+}
+
+// Log scroll si mouvement significatif
+if (Math.abs(currentScrollY - lastScrollY) > 100) {
+console.log(`📜 [HEADER] Scroll à ${currentScrollY}px`);
+lastScrollY = currentScrollY;
+}
+});
+
+// === GESTION DU LOGO ===
+const logoLink = document.getElementById('logo-link');
+if (logoLink) {
+logoLink.addEventListener('click', function (e) {
+console.log('🏠 [HEADER] Clic sur logo - Retour accueil');
+console.log('🏠 [HEADER] URL destination:', this.href);
+});
+
+logoLink.addEventListener('mouseenter', function () {
+console.log('👁️ [HEADER] Survol du logo');
+});
+}
+
+// === GESTION DES BOUTONS DESKTOP ===
+const headerButtons = document.querySelectorAll('.header-button');
+headerButtons.forEach(button => {
+button.addEventListener('click', function (e) {
+const action = this.getAttribute('data-header-action');
+console.log(`🔘 [HEADER] Clic bouton: ${
+action.toUpperCase()
+}`);
+console.log(`🔘 [HEADER] URL destination:`, this.href);
+
+// Animation de clic
+this.style.transform = 'scale(0.95)';
+setTimeout(() => {
+this.style.transform = '';
+}, 150);
+});
+
+button.addEventListener('mouseenter', function () {
+const action = this.getAttribute('data-header-action');
+console.log(`👁️ [HEADER] Survol bouton: ${action}`);
+});
+});
+
+// === GESTION DU MENU MOBILE ===
+const mobileToggle = document.getElementById('mobile-menu-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+
+if (mobileToggle && mobileMenu) {
+mobileToggle.addEventListener('click', function () {
+console.log('📱 [HEADER] Toggle menu mobile');
+
+this.classList.toggle('active');
+mobileMenu.classList.toggle('active');
+
+const isActive = mobileMenu.classList.contains('active');
+console.log(`📱 [HEADER] Menu mobile ${
+isActive ? 'ouvert' : 'fermé'
+}`);
+});
+}
+
+// === GESTION DES BOUTONS MOBILE ===
+const mobileMenuItems = document.querySelectorAll('.mobile-menu-item');
+mobileMenuItems.forEach(item => {
+item.addEventListener('click', function (e) {
+const action = this.getAttribute('data-mobile-action');
+console.log(`📱 [HEADER] Clic menu mobile: ${
+action.toUpperCase()
+}`);
+console.log(`📱 [HEADER] URL destination:`, this.href);
+
+// Fermer le menu mobile après clic
+if (mobileMenu && mobileToggle) {
+mobileMenu.classList.remove('active');
+mobileToggle.classList.remove('active');
+console.log('📱 [HEADER] Menu mobile fermé après sélection');
+}
+});
+});
+
+// === FERMETURE MENU MOBILE AU CLIC EXTÉRIEUR ===
+document.addEventListener('click', function (e) {
+if (mobileMenu && mobileToggle) {
+if (! mobileToggle.contains(e.target) && ! mobileMenu.contains(e.target)) {
+if (mobileMenu.classList.contains('active')) {
+mobileMenu.classList.remove('active');
+mobileToggle.classList.remove('active');
+console.log('📱 [HEADER] Menu mobile fermé (clic extérieur)');
+}
+}
+}
+});
+
+// === GESTION RESPONSIVE ===
+const handleResize = () => {
+const width = window.innerWidth;
+console.log(`📏 [HEADER] Resize: ${width}px`);
+
+if (width > 768 && mobileMenu.classList.contains('active')) {
+mobileMenu.classList.remove('active');
+mobileToggle.classList.remove('active');
+console.log('📏 [HEADER] Menu mobile fermé (resize desktop)');
+}
+};
+
+window.addEventListener('resize', handleResize);
+
+console.log('✅ [HEADER] Initialisation terminée');
+});
+
+// === GESTION DES ERREURS ===
+window.addEventListener('error', function (e) {
+if (e.filename && e.filename.includes('header')) {
+console.error('❌ [HEADER] Erreur JavaScript:', e.error);
+}
+});
+</script>
