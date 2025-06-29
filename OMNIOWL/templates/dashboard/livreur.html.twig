@@ -428,6 +428,26 @@
 				min-width: 100%;
 			}
 		}
+
+		.btn.btn-outline:hover {
+			background: #4ecdc4;
+			color: white;
+			transform: translateY(-2px);
+		}
+
+		.btn.btn-disabled {
+			background: #e9ecef;
+			color: #6c757d;
+			border: 2px solid #dee2e6;
+			cursor: not-allowed;
+			opacity: 0.7;
+		}
+
+		.btn.btn-disabled:hover {
+			background: #e9ecef;
+			color: #6c757d;
+			transform: none;
+		}
 	</style>
 {% endblock %}
 
@@ -443,10 +463,6 @@
 						<h1>Espace Livreur</h1>
 					</div>
 					<div class="header-actions">
-						<a href="{{ path('annonces_list') }}" class="dashboard-button">
-							<i class="fas fa-list"></i>
-							Mes livraisons
-						</a>
 						<a href="{{ path('dashboard_selection') }}" class="dashboard-button secondary">
 							<i class="fas fa-home"></i>
 							Accueil
@@ -588,9 +604,15 @@
 								</div>
 
 								<div class="livraison-actions">
-									<button class="btn btn-primary" onclick="accepterLivraison({{ annonce.id }})">
-										✅ Accepter
-									</button>
+									{% if annonce.annonce_parent.auteur and annonce.annonce_parent.auteur.id == app.session.get('user_id') %}
+										<button class="btn btn-disabled" disabled title="Vous ne pouvez pas accepter votre propre annonce">
+											🚫 Votre annonce
+										</button>
+									{% else %}
+										<button class="btn btn-primary" onclick="accepterLivraison({{ annonce.id }})">
+											✅ Accepter
+										</button>
+									{% endif %}
 									<button class="btn btn-outline" onclick="consulterLivraison({{ annonce.id }})">
 										👁️ Consulter
 									</button>

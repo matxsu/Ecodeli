@@ -586,14 +586,6 @@
 						<h1>Espace Prestataire</h1>
 					</div>
 					<div class="header-actions">
-						<a href="{{ path('annonces_create') }}" class="dashboard-button success">
-							<i class="fas fa-plus"></i>
-							Créer une annonce
-						</a>
-						<a href="{{ path('annonces_list') }}" class="dashboard-button secondary">
-							<i class="fas fa-list"></i>
-							Mes annonces
-						</a>
 						<a href="{{ path('dashboard_selection') }}" class="dashboard-button">
 							<i class="fas fa-home"></i>
 							Accueil
@@ -719,43 +711,15 @@
 						<i class="fas fa-briefcase"></i>
 						<h3>Aucune prestation disponible</h3>
 						<p>Il n'y a actuellement aucune prestation disponible.</p>
-						<a href="{{ path('annonces_create') }}" class="dashboard-button success">
-							<i class="fas fa-plus"></i>
-							Créer votre première annonce
+						<a href="{{ path('dashboard_selection') }}" class="dashboard-button">
+							<i class="fas fa-home"></i>
+							Retour à l'accueil
 						</a>
 					</div>
 				{% endif %}
 			</div>
 
-			<!-- Actions rapides -->
-			<div class="quick-actions">
-				<h2 class="section-title">
-					<i class="fas fa-bolt"></i>
-					Actions rapides
-				</h2>
-				<div class="actions-grid">
-					<div class="action-card" onclick="navigateTo('{{ path('annonces_create') }}')">
-						<div class="action-icon">📝</div>
-						<div class="action-title">Créer une annonce</div>
-						<div class="action-description">Publier une nouvelle prestation</div>
-					</div>
-					<div class="action-card" onclick="navigateTo('{{ path('annonces_list') }}')">
-						<div class="action-icon">📋</div>
-						<div class="action-title">Gérer mes annonces</div>
-						<div class="action-description">Modifier ou supprimer mes prestations</div>
-					</div>
-					<div class="action-card" onclick="showPrestataires()">
-						<div class="action-icon">👥</div>
-						<div class="action-title">Réseau prestataires</div>
-						<div class="action-description">Voir les autres prestataires</div>
-					</div>
-					<div class="action-card" onclick="showStatistics()">
-						<div class="action-icon">📊</div>
-						<div class="action-title">Mes statistiques</div>
-						<div class="action-description">Analyser mes performances</div>
-					</div>
-				</div>
-			</div>
+
 		</div>
 	</div>
 
@@ -841,21 +805,6 @@ console.log('👁️ Consultation de l\'annonce', id);
 window.location.href = `/dashboard/prestataire/annonce/${id}`;
 }
 
-// === ACTIONS RAPIDES ===
-function navigateTo(url) {
-console.log('🔗 Navigation vers:', url);
-window.location.href = url;
-}
-
-function showPrestataires() {
-console.log('👥 Affichage du réseau prestataires');
-alert('🚧 Fonctionnalité en développement');
-}
-
-function showStatistics() {
-console.log('📊 Affichage des statistiques');
-alert('🚧 Fonctionnalité en développement');
-}
 
 // === GESTION DES CLICS SUR LES CARTES ===
 document.querySelectorAll('.stat-card').forEach(card => {

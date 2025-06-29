@@ -106,6 +106,35 @@ console.log("🔗 Navigation:", text, "→", href);
 
 ---
 
+## [Version 2.1.3] - 2025-01-29
+
+### 🔒 Améliorations de logique métier
+
+- **Dashboard Livreur** : Empêchement de l'acceptation de ses propres annonces
+     - Ajout de vérification `auteur.id == user_id` pour désactiver le bouton "Accepter"
+     - Bouton remplacé par "🚫 Votre annonce" avec style désactivé
+     - Message d'aide contextuel : "Vous ne pouvez pas accepter votre propre annonce"
+     - Style CSS `.btn-disabled` pour les boutons non disponibles
+
+### 🧹 Nettoyage de l'interface utilisateur
+
+- **Dashboard Prestataire** : Suppression des boutons de création/gestion d'annonces
+     - Retrait des boutons "Créer une annonce" et "Mes annonces" du header
+     - Suppression de la section "Actions rapides" complète
+     - Simplification de l'empty state avec bouton "Retour à l'accueil"
+     - Suppression des fonctions JavaScript associées : `navigateTo()`, `showPrestataires()`, `showStatistics()`
+- **Dashboard Livreur** : Suppression du bouton de gestion des livraisons
+     - Retrait du bouton "Mes livraisons" du header pour cohérence
+- **Dashboard Sélection** : Suppression du bouton debug
+     - Retrait du bouton "🔍 DEBUG - Test Création Lieu" obsolète
+
+### 📋 Séparation des responsabilités
+
+- **Dashboards** : Focus exclusif sur la consultation des annonces disponibles
+- **Création/Gestion** : Relegation vers les sections dédiées (hors dashboards)
+- **UX** : Interface plus claire et moins encombrée
+- **Logique** : Prévention des conflits d'intérêts (auto-acceptation)
+
 ## [Version 2.1.2] - 2025-01-29
 
 ### 🛡️ Corrections de sécurité Twig critiques
