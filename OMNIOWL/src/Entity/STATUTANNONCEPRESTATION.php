@@ -2,12 +2,12 @@
 
 namespace App\Entity;
 
-use App\Repository\StatutannonceprestationsRepository;
+use App\Repository\STATUTANNONCEPRESTATIONRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: StatutannonceprestationsRepository::class)]
-class Statutannonceprestations
+#[ORM\Entity(repositoryClass: STATUTANNONCEPRESTATIONRepository::class)]
+class STATUTANNONCEPRESTATION
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -27,6 +27,9 @@ class Statutannonceprestations
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $timestamp = null;
 
     public function getId(): ?int
     {
@@ -77,6 +80,18 @@ class Statutannonceprestations
     public function setDescription(?string $description): static
     {
         $this->description = $description;
+
+        return $this;
+    }
+
+    public function getTimestamp(): ?\DateTimeImmutable
+    {
+        return $this->timestamp;
+    }
+
+    public function setTimestamp(\DateTimeImmutable $timestamp): static
+    {
+        $this->timestamp = $timestamp;
 
         return $this;
     }
