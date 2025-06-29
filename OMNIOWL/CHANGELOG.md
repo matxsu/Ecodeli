@@ -1,4 +1,4 @@
-# CHANGELOG
+# CHANGELOG - EcoDeli (OMNIOWL)
 
 ## [Version 2.2.0] - 2024-12-16
 
@@ -106,7 +106,45 @@ console.log("🔗 Navigation:", text, "→", href);
 
 ---
 
-## [Version 2.1.0] - 2024-12-15
+## [Version 2.1.1] - 2025-01-29
+
+### 🐛 Corrections d'erreurs critiques
+
+- **Dashboard Livreur** : Correction de l'erreur Twig `Key "compte" does not exist`
+     - Remplacement de `annonce.annonce_parent.compte` par `annonce.annonce_parent.auteur`
+     - Remplacement de `annonce.annonce_parent.date_creation` par `annonce.annonce_parent.timestamp_upload`
+     - Correction de `lieu_depart` vers `lieu_depart_connu`
+     - Ajout de vérifications de sécurité pour `delai_livraison`
+- **Dashboard Prestataire & Livreur** : Correction des erreurs JavaScript
+     - Suppression des références problématiques aux variables `header`, `mobileMenuButton`, `mobileMenu`
+- **Header** : Ajout de vérifications de sécurité pour les éléments DOM
+     - Déclaration appropriée des variables avec `querySelector`
+     - Vérifications d'existence avant utilisation des éléments
+
+### 🧹 Nettoyage des données fictives
+
+- **Statistiques Livreur** :
+     - Remplacement des valeurs hardcodées par des calculs basés sur les annonces réelles
+     - `data-target="{{ annonces|length }}"` pour livraisons et missions
+     - Remise à zéro des revenus et notes en attente de données réelles
+- **Statistiques Prestataire** :
+     - Remplacement des valeurs hardcodées (1250€, 23 clients) par des données réelles
+     - `data-target="{{ annonces|length }}"` pour missions disponibles
+     - Restructuration des statistiques : missions, prestations, revenus, note
+- **Code JavaScript** : Suppression du commentaire "Simulation" dans `accepterLivraison()`
+
+### ✅ Améliorations techniques
+
+- **Structure des entités** : Alignement parfait avec le modèle de données Symfony
+     - Utilisation correcte de `ANNONCES.auteur` (COMPTE)
+     - Utilisation correcte de `ANNONCES.lieu_depart_connu` (LIEUXCONNU)
+     - Utilisation correcte de `ANNONCESLIVRAISONS.colis` (COLIS)
+- **API Integration** : Utilisation exclusive des données provenant des APIs
+     - Dashboard Livreur : `indexLivraisons` via AnnoncesApiController
+     - Dashboard Prestataire : `getAvailableForPrestataires` via AnnoncesApiController
+- **Template Twig** : Robustesse accrue avec gestion des valeurs nulles
+
+## [Version 2.1.0] - 2025-01-29
 
 ### ✨ Refonte complète des dashboards
 

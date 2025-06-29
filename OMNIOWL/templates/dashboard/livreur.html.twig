@@ -483,24 +483,24 @@
 			<!-- Section Statistiques -->
 			<div class="stats-grid">
 				<div class="stat-card" data-stat="livraisons">
-					<span class="stat-icon livraisons">🚚</span>
+					<span class="stat-icon livraisons">📦</span>
 					<span class="stat-number" data-target="{{ annonces|length }}">0</span>
-					<div class="stat-label">Livraisons disponibles</div>
+					<span class="stat-label">Livraisons Disponibles</span>
 				</div>
 				<div class="stat-card" data-stat="trajets">
-					<span class="stat-icon trajets">🗺️</span>
-					<span class="stat-number" data-target="45">0</span>
-					<div class="stat-label">Trajets parcourus</div>
+					<span class="stat-icon trajets">🛣️</span>
+					<span class="stat-number" data-target="{{ annonces|length }}">0</span>
+					<span class="stat-label">Missions Actives</span>
 				</div>
 				<div class="stat-card" data-stat="revenus">
 					<span class="stat-icon revenus">💰</span>
-					<span class="stat-number" data-target="890">0</span>
-					<div class="stat-label">Revenus ce mois (€)</div>
+					<span class="stat-number" data-target="0">0</span>
+					<span class="stat-label">Revenus (€)</span>
 				</div>
 				<div class="stat-card" data-stat="note">
 					<span class="stat-icon note">⭐</span>
-					<span class="stat-number" data-target="{{ livreur.note_moyenne ?? '5.0' }}">0</span>
-					<div class="stat-label">Note moyenne / 5</div>
+					<span class="stat-number" data-target="0">0</span>
+					<span class="stat-label">Note Moyenne</span>
 				</div>
 			</div>
 
@@ -531,19 +531,19 @@
 								<div class="livraison-details">
 									<div class="detail-row">
 										<span class="detail-label">📍 Départ:</span>
-										<span class="detail-value">{{ annonce.lieu_depart.ville|default('Non spécifié') }}</span>
+										<span class="detail-value">{{ annonce.annonce_parent.lieu_depart_connu.ville|default('Non spécifié') }}</span>
 									</div>
 									<div class="detail-row">
 										<span class="detail-label">🏁 Arrivée:</span>
 										<span class="detail-value">{{ annonce.lieu_arrivee.ville is defined and annonce.lieu_arrivee.ville ? annonce.lieu_arrivee.ville : 'Non spécifié' }}</span>
 									</div>
 									<div class="detail-row">
-										<span class="detail-label">📦 Type:</span>
-										<span class="detail-value">{{ annonce.annonce_parent.type_prestation.nom|default('Livraison') }}</span>
+										<span class="detail-label">📦 Colis:</span>
+										<span class="detail-value">{{ annonce.colis.nom|default('Standard') }}</span>
 									</div>
 									<div class="detail-row">
 										<span class="detail-label">⏰ Délai:</span>
-										<span class="detail-value">{{ annonce.delai_livraison is defined and annonce.delai_livraison ? annonce.delai_livraison ~ 'h' : 'Flexible' }}</span>
+										<span class="detail-value">{{ annonce.annonce_parent.date_heure_debut_intervalle|date('H:i') }}</span>
 									</div>
 								</div>
 
@@ -553,9 +553,9 @@
 
 								<div class="livraison-meta">
 									<span class="livraison-client">👤
-										{{ annonce.annonce_parent.compte.nom ~ ' ' ~ annonce.annonce_parent.compte.prenom }}</span>
+										{{ annonce.annonce_parent.auteur.nom ~ ' ' ~ annonce.annonce_parent.auteur.prenom }}</span>
 									<span class="livraison-date">📅
-										{{ annonce.annonce_parent.date_creation|date('d/m/Y') }}</span>
+										{{ annonce.annonce_parent.timestamp_upload|date('d/m/Y') }}</span>
 								</div>
 
 								<div class="livraison-actions">
@@ -669,7 +669,7 @@ function accepterLivraison(id) {
 console.log('✅ Acceptation de la livraison', id);
 
 // Confirmation
-if (confirm('Êtes-vous sûr de vouloir accepter cette livraison ?')) { // Simulation de l'acceptation
+if (confirm('Êtes-vous sûr de vouloir accepter cette livraison ?')) {
 const card = document.querySelector (`[data-id="${id}"]`);
 if (card) {
 card.style.opacity = '0.5';

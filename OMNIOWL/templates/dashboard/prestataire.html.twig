@@ -186,17 +186,17 @@
 			display: block;
 		}
 
-		.stat-icon.prestations {
-			color: #ff6b6b;
-		}
-		.stat-icon.revenus {
+		.stat-icon.missions {
 			color: #4ecdc4;
 		}
-		.stat-icon.clients {
+		.stat-icon.prestations {
 			color: #45b7d1;
 		}
-		.stat-icon.note {
+		.stat-icon.revenus {
 			color: #f7b731;
+		}
+		.stat-icon.note {
+			color: #ff6b6b;
 		}
 
 		.stat-number {
@@ -630,25 +630,25 @@
 			<!-- Section Statistiques -->
 			<div class="stats-section">
 				<div class="stats-grid">
-					<div class="stat-card" data-stat="prestations">
-						<span class="stat-icon prestations">🛠️</span>
+					<div class="stat-card" data-stat="missions">
+						<span class="stat-icon missions">📋</span>
 						<span class="stat-number" data-target="{{ annonces|length }}">0</span>
-						<div class="stat-label">Prestations disponibles</div>
+						<span class="stat-label">Missions Disponibles</span>
+					</div>
+					<div class="stat-card" data-stat="prestations">
+						<span class="stat-icon prestations">⚡</span>
+						<span class="stat-number" data-target="0">0</span>
+						<span class="stat-label">Prestations Réalisées</span>
 					</div>
 					<div class="stat-card" data-stat="revenus">
 						<span class="stat-icon revenus">💰</span>
-						<span class="stat-number" data-target="1250">0</span>
-						<div class="stat-label">Revenus ce mois (€)</div>
-					</div>
-					<div class="stat-card" data-stat="clients">
-						<span class="stat-icon clients">👥</span>
-						<span class="stat-number" data-target="23">0</span>
-						<div class="stat-label">Clients satisfaits</div>
+						<span class="stat-number" data-target="0">0</span>
+						<span class="stat-label">Revenus (€)</span>
 					</div>
 					<div class="stat-card" data-stat="note">
 						<span class="stat-icon note">⭐</span>
-						<span class="stat-number" data-target="{{ prestataire.note_moyenne ?? '5.0' }}">0</span>
-						<div class="stat-label">Note moyenne / 5</div>
+						<span class="stat-number" data-target="0">0</span>
+						<span class="stat-label">Note Moyenne</span>
 					</div>
 				</div>
 			</div>
