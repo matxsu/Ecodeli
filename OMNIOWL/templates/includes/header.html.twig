@@ -361,6 +361,11 @@ console.log('🎯 [HEADER] Timestamp:', new Date().toISOString());
 document.addEventListener('DOMContentLoaded', function () {
 console.log('🎯 [HEADER] DOM chargé, initialisation des interactions');
 
+// === DÉCLARATION DES VARIABLES ===
+const header = document.querySelector('header');
+const mobileMenuButton = document.querySelector('.mobile-menu-toggle');
+const mobileMenu = document.querySelector('.mobile-menu');
+
 // === GESTION DU SCROLL ===
 let lastScrollY = window.scrollY;
 let isScrolling = false;
@@ -371,11 +376,12 @@ isScrolling = true;
 requestAnimationFrame(() => {
 const currentScrollY = window.scrollY;
 
-if (currentScrollY > 50) {
+if (header && currentScrollY > 50) {
 header.classList.add('header-scrolled');
-} else {
+} else if (header) {
 header.classList.remove('header-scrolled');
-} lastScrollY = currentScrollY;
+}
+lastScrollY = currentScrollY;
 isScrolling = false;
 });
 }
@@ -385,6 +391,10 @@ window.addEventListener('scroll', handleScroll, {passive: true});
 
 // === GESTION DU MENU MOBILE ===
 function toggleMobileMenu() {
+if (! mobileMenu || ! mobileMenuButton) 
+return;
+
+
 const isOpen = mobileMenu.classList.contains('mobile-menu-open');
 console.log('📱 Toggle menu mobile:', ! isOpen ? 'ouverture' : 'fermeture');
 
@@ -399,17 +409,19 @@ document.body.style.overflow = 'hidden';
 }
 }
 
+if (mobileMenuButton) {
 mobileMenuButton.addEventListener('click', toggleMobileMenu);
+}
 
 // === FERMETURE MENU MOBILE ===
 document.addEventListener('click', function (e) {
-if (mobileMenu.classList.contains('mobile-menu-open') && !mobileMenu.contains(e.target) && !mobileMenuButton.contains(e.target)) {
+if (mobileMenu && mobileMenuButton && mobileMenu.classList.contains('mobile-menu-open') && ! mobileMenu.contains(e.target) && ! mobileMenuButton.contains(e.target)) {
 toggleMobileMenu();
 }
 });
 
 window.addEventListener('resize', function () {
-if (window.innerWidth > 768 && mobileMenu.classList.contains('mobile-menu-open')) {
+if (mobileMenu && window.innerWidth > 768 && mobileMenu.classList.contains('mobile-menu-open')) {
 mobileMenu.classList.remove('mobile-menu-open');
 document.body.style.overflow = '';
 }

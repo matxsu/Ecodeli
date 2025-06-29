@@ -543,7 +543,7 @@
 									</div>
 									<div class="detail-row">
 										<span class="detail-label">⏰ Délai:</span>
-										<span class="detail-value">{{ annonce.delai_livraison ? annonce.delai_livraison ~ 'h' : 'Flexible' }}</span>
+										<span class="detail-value">{{ annonce.delai_livraison is defined and annonce.delai_livraison ? annonce.delai_livraison ~ 'h' : 'Flexible' }}</span>
 									</div>
 								</div>
 
@@ -586,11 +586,6 @@
 
 	<script>
 		console.log('🚚 Dashboard Livreur chargé avec', {{ total_annonces }}, 'annonces');
-
-// === DÉCLARATION DES VARIABLES ===
-const header = document.querySelector('header');
-const mobileMenuButton = document.getElementById('mobile-menu-toggle');
-const mobileMenu = document.getElementById('mobile-menu');
 
 // === ANIMATIONS DES STATISTIQUES ===
 function animateStats() {
