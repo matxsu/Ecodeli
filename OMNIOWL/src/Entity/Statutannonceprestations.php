@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\StatutannonceprestationsRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: StatutannonceprestationsRepository::class)]
+class Statutannonceprestations
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?ANNONCESPRESTATAIRE $id_annonce_prestation = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?PRESTATAIRE $id_prestataire = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $statut = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $description = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getIdAnnoncePrestation(): ?ANNONCESPRESTATAIRE
+    {
+        return $this->id_annonce_prestation;
+    }
+
+    public function setIdAnnoncePrestation(?ANNONCESPRESTATAIRE $id_annonce_prestation): static
+    {
+        $this->id_annonce_prestation = $id_annonce_prestation;
+
+        return $this;
+    }
+
+    public function getIdPrestataire(): ?PRESTATAIRE
+    {
+        return $this->id_prestataire;
+    }
+
+    public function setIdPrestataire(?PRESTATAIRE $id_prestataire): static
+    {
+        $this->id_prestataire = $id_prestataire;
+
+        return $this;
+    }
+
+    public function getStatut(): ?string
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(string $statut): static
+    {
+        $this->statut = $statut;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+}
