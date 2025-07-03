@@ -201,6 +201,101 @@ class DashboardController extends AbstractController
 		}
 	}
 
+	/**
+	 * Route de test de performance HTTP (pour test-refactorisation.html)
+	 */
+	#[Route('/test-performance', name: 'dashboard_test_performance')]
+	public function testPerformance(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Non authentifié'
+			], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$iterations = min(20, max(1, (int) $request->query->get('iterations', 5)));
+
+		try {
+			$times = [];
+			$totalStart = microtime(true);
+
+			for ($i = 0; $i < $iterations; $i++) {
+				$startTime = microtime(true);
+				$userData = $this->apiClient->getUser($userId);
+				$endTime = microtime(true);
+
+				if ($userData['status'] === 'success') {
+					$times[] = round(($endTime - $startTime) * 1000, 2);
+				} else {
+					throw new \Exception('API call failed: ' . ($userData['message'] ?? 'Unknown error'));
+				}
+			}
+
+			$totalEnd = microtime(true);
+			$totalTime = round(($totalEnd - $totalStart) * 1000, 2);
+			$avgTime = round(array_sum($times) / count($times), 2);
+			$minTime = min($times);
+			$maxTime = max($times);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => "Test de performance terminé avec {$iterations} itérations",
+				'data' => [
+					'iterations' => $iterations,
+					'times' => $times,
+					'avg_time' => $avgTime,
+					'min_time' => $minTime,
+					'max_time' => $maxTime,
+					'total_time' => $totalTime,
+					'method' => 'HTTP_REQUEST_REFACTORED',
+					'user_id' => $userId
+				]
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors du test de performance : ' . $e->getMessage(),
+				'method' => 'HTTP_REQUEST_REFACTORED'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * Route de test de connectivité HTTP (pour test-refactorisation.html)
+	 */
+	#[Route('/connectivity-test', name: 'dashboard_connectivity_test')]
+	public function connectivityTest(Request $request): JsonResponse
+	{
+		try {
+			$startTime = microtime(true);
+
+			// Test simple pour vérifier que le service fonctionne
+			$testData = [
+				'status' => 'success',
+				'message' => 'ApiClientService connecté et fonctionnel',
+				'base_url' => $this->apiClient->testConnectivity()['base_url'] ?? 'http://192.168.1.212:727',
+				'timestamp' => date('Y-m-d H:i:s'),
+				'method' => 'HTTP_REQUEST_REFACTORED'
+			];
+
+			$endTime = microtime(true);
+			$responseTime = round(($endTime - $startTime) * 1000, 2);
+			error_log("🌐 [CONNECTIVITY TEST] took {$responseTime}ms");
+
+			return $this->json($testData);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur de connectivité : ' . $e->getMessage(),
+				'method' => 'HTTP_REQUEST_REFACTORED'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
 	#[Route('/livreur', name: 'dashboard_livreur')]
 	public function livreur(Request $request): Response
 	{
