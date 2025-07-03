@@ -4,55 +4,16 @@ namespace App\Service;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\RequestStack;
 
 class ApiClientService
 {
     private HttpClientInterface $httpClient;
     private string $baseUrl;
-    private RequestStack $requestStack;
 
-    public function __construct(HttpClientInterface $httpClient, RequestStack $requestStack)
+    public function __construct(HttpClientInterface $httpClient)
     {
         $this->httpClient = $httpClient;
         $this->baseUrl = 'http://192.168.1.212:727'; // Même URL que ROOT_SERVER
-        $this->requestStack = $requestStack;
-    }
-
-    /**
-     * Récupère les headers d'authentification pour les requêtes API internes
-     */
-    private function getAuthenticatedHeaders(): array
-    {
-        $headers = [
-            'Accept' => 'application/json',
-            'Content-Type' => 'application/json',
-            'X-Internal-Request' => 'true', // Identifier les requêtes internes
-        ];
-
-        // Récupérer la requête courante pour obtenir les cookies
-        $currentRequest = $this->requestStack->getCurrentRequest();
-        if ($currentRequest) {
-            // Passer tous les cookies pour maintenir la session
-            $cookieHeader = '';
-            foreach ($currentRequest->cookies->all() as $name => $value) {
-                $cookieHeader .= ($cookieHeader ? '; ' : '') . "{$name}={$value}";
-            }
-
-            if ($cookieHeader) {
-                $headers['Cookie'] = $cookieHeader;
-            }
-
-            // Log pour debug
-            error_log("🔐 [API CLIENT] Passing cookies: " . substr($cookieHeader, 0, 100));
-
-            // Passer l'User-Agent et autres headers utiles
-            if ($currentRequest->headers->has('User-Agent')) {
-                $headers['User-Agent'] = $currentRequest->headers->get('User-Agent');
-            }
-        }
-
-        return $headers;
     }
 
     /**
@@ -66,19 +27,16 @@ class ApiClientService
                 $url .= '?' . http_build_query($queryParams);
             }
 
-            $startTime = microtime(true);
             $response = $this->httpClient->request('GET', $url, [
-                'headers' => $this->getAuthenticatedHeaders(),
-                'timeout' => 10, // 🔧 Réduit de 30s à 10s pour améliorer les performances
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ],
+                'timeout' => 30,
             ]);
-            $endTime = microtime(true);
-
-            $responseTime = round(($endTime - $startTime) * 1000, 2);
-            error_log("🌐 [API CLIENT GET] {$endpoint} took {$responseTime}ms");
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
-            error_log("🚨 [API CLIENT GET ERROR] {$endpoint}: " . $e->getMessage());
             return [
                 'status' => 'error',
                 'message' => 'API request failed: ' . $e->getMessage(),
@@ -93,20 +51,17 @@ class ApiClientService
     public function post(string $endpoint, array $data = []): array
     {
         try {
-            $startTime = microtime(true);
             $response = $this->httpClient->request('POST', $this->baseUrl . $endpoint, [
-                'headers' => $this->getAuthenticatedHeaders(),
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ],
                 'json' => $data,
-                'timeout' => 10, // 🔧 Réduit pour améliorer les performances
+                'timeout' => 30,
             ]);
-            $endTime = microtime(true);
-
-            $responseTime = round(($endTime - $startTime) * 1000, 2);
-            error_log("🌐 [API CLIENT POST] {$endpoint} took {$responseTime}ms");
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
-            error_log("🚨 [API CLIENT POST ERROR] {$endpoint}: " . $e->getMessage());
             return [
                 'status' => 'error',
                 'message' => 'API request failed: ' . $e->getMessage(),
@@ -121,20 +76,17 @@ class ApiClientService
     public function put(string $endpoint, array $data = []): array
     {
         try {
-            $startTime = microtime(true);
             $response = $this->httpClient->request('PUT', $this->baseUrl . $endpoint, [
-                'headers' => $this->getAuthenticatedHeaders(),
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ],
                 'json' => $data,
-                'timeout' => 10, // 🔧 Réduit pour améliorer les performances
+                'timeout' => 30,
             ]);
-            $endTime = microtime(true);
-
-            $responseTime = round(($endTime - $startTime) * 1000, 2);
-            error_log("🌐 [API CLIENT PUT] {$endpoint} took {$responseTime}ms");
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
-            error_log("🚨 [API CLIENT PUT ERROR] {$endpoint}: " . $e->getMessage());
             return [
                 'status' => 'error',
                 'message' => 'API request failed: ' . $e->getMessage(),
@@ -149,19 +101,16 @@ class ApiClientService
     public function delete(string $endpoint): array
     {
         try {
-            $startTime = microtime(true);
             $response = $this->httpClient->request('DELETE', $this->baseUrl . $endpoint, [
-                'headers' => $this->getAuthenticatedHeaders(),
-                'timeout' => 10, // 🔧 Réduit pour améliorer les performances
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                ],
+                'timeout' => 30,
             ]);
-            $endTime = microtime(true);
-
-            $responseTime = round(($endTime - $startTime) * 1000, 2);
-            error_log("🌐 [API CLIENT DELETE] {$endpoint} took {$responseTime}ms");
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
-            error_log("🚨 [API CLIENT DELETE ERROR] {$endpoint}: " . $e->getMessage());
             return [
                 'status' => 'error',
                 'message' => 'API request failed: ' . $e->getMessage(),
@@ -300,38 +249,26 @@ class ApiClientService
     }
 
     /**
-     * Méthode de test de connectivité avec authentification
+     * Méthode de test de connectivité
      */
     public function testConnectivity(): array
     {
         try {
-            $startTime = microtime(true);
             $response = $this->httpClient->request('GET', $this->baseUrl . '/api', [
-                'headers' => $this->getAuthenticatedHeaders(),
                 'timeout' => 5,
             ]);
-            $endTime = microtime(true);
-
-            $responseTime = round(($endTime - $startTime) * 1000, 2);
-            error_log("🌐 [CONNECTIVITY TEST] /api took {$responseTime}ms");
 
             return [
                 'status' => 'success',
-                'message' => 'API is reachable and authenticated',
+                'message' => 'API is reachable',
                 'http_code' => $response->getStatusCode(),
-                'base_url' => $this->baseUrl,
-                'response_time' => $responseTime,
-                'timestamp' => date('Y-m-d H:i:s'),
-                'with_auth' => true
+                'base_url' => $this->baseUrl
             ];
         } catch (\Exception $e) {
-            error_log("🚨 [CONNECTIVITY TEST ERROR] " . $e->getMessage());
             return [
                 'status' => 'error',
-                'message' => 'API connectivity failed: ' . $e->getMessage(),
-                'base_url' => $this->baseUrl,
-                'timestamp' => date('Y-m-d H:i:s'),
-                'with_auth' => true
+                'message' => 'API is not reachable: ' . $e->getMessage(),
+                'base_url' => $this->baseUrl
             ];
         }
     }

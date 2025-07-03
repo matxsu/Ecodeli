@@ -418,8 +418,8 @@
 						name: "Annonces API"
 					},
 					{
-						url: `${API_BASE}/api/types-prestation/public`,
-						name: "Types Prestation API (Public)"
+						url: `${API_BASE}/api/types-prestation`,
+						name: "Types Prestation API"
 					}
 				];
 
@@ -453,14 +453,8 @@
 							results.push(
 								`✅ ${endpoint.name}: OK (${responseTime}ms)`
 							);
-							console.log(
-								`✅ ${endpoint.name}: OK (${responseTime}ms)`
-							);
 						} else {
 							results.push(
-								`❌ ${endpoint.name}: HTTP ${response.status} (${responseTime}ms)`
-							);
-							console.error(
 								`❌ ${endpoint.name}: HTTP ${response.status} (${responseTime}ms)`
 							);
 						}
@@ -598,11 +592,7 @@
 				try {
 					const startTime = Date.now();
 					const response = await fetch(
-						`${API_BASE}/dashboard/connectivity-test`
-					);
-					console.log(
-						"🔧 [TEST] Called connectivity test, status:",
-						response.status
+						`${API_BASE}/dashboard-http/connectivity-test`
 					);
 					const endTime = Date.now();
 					const responseTime =
@@ -669,11 +659,7 @@
 
 				try {
 					const iterations = 5;
-					const url = `${API_BASE}/dashboard/test-performance-public?iterations=${iterations}`;
-					console.log(
-						"🔧 [TEST] Calling performance test:",
-						url
-					);
+					const url = `${API_BASE}/dashboard-http/test-performance?iterations=${iterations}`;
 
 					const startTime = Date.now();
 					const response = await fetch(url);
@@ -683,34 +669,17 @@
 					const data = await response.json();
 
 					if (response.ok) {
-						const summary =
-							data.data ||
-							data.summary ||
-							{};
+						const summary = data.summary;
 						addResult(
 							"success",
 							"📊 Test Performance Réussi",
 							`Test de ${iterations} requêtes HTTP terminé`,
 							{
-								"Temps moyen": `${
-									summary.avg_time ||
-									summary.average_time ||
-									"N/A"
-								}ms`,
-								"Temps minimum": `${
-									summary.min_time ||
-									summary.min_time ||
-									"N/A"
-								}ms`,
-								"Temps maximum": `${
-									summary.max_time ||
-									summary.max_time ||
-									"N/A"
-								}ms`,
+								"Temps moyen": `${summary.http_avg}ms`,
+								"Temps minimum": `${summary.http_min}ms`,
+								"Temps maximum": `${summary.http_max}ms`,
 								"Durée totale": `${totalTime}ms`,
-								Méthode:
-									summary.method ||
-									"HTTP_REQUEST_REFACTORED_PUBLIC"
+								Méthode: summary.method
 							}
 						);
 					} else {
@@ -778,11 +747,7 @@
 					try {
 						const startTime = Date.now();
 						const response = await fetch(
-							`${API_BASE}/dashboard/connectivity-test`
-						);
-						console.log(
-							"📊 [COMPARISON] Service test response:",
-							response.status
+							`${API_BASE}/dashboard-http/connectivity-test`
 						);
 						const endTime = Date.now();
 						if (response.ok) {

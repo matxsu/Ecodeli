@@ -34,19 +34,20 @@ class TypesPrestationApiController extends AbstractController
 	public function list(Request $request): JsonResponse
 	{
 		$session = $request->getSession();
-		$isAuthenticated = $session->has('user_id');
-		$userId = $isAuthenticated ? $session->get('user_id') : null;
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
 
 		try {
-			$requestUserId = $request->query->get('user_id');
+			$userId = $request->query->get('user_id');
 			$page = max(1, (int) $request->query->get('page', 1));
 			$limit = min(100, max(1, (int) $request->query->get('limit', 50)));
 			$offset = ($page - 1) * $limit;
 
-			// Si un user_id est spécifié dans la requête ET que l'utilisateur est authentifié
-			if ($requestUserId && $isAuthenticated) {
+			if ($userId) {
 				// Récupérer les types de prestation de l'utilisateur avec stats
-				$user = $this->entityManager->getRepository(COMPTE::class)->find($requestUserId);
+				$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 				if (!$user) {
 					return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
 				}
@@ -74,12 +75,9 @@ class TypesPrestationApiController extends AbstractController
 						'page' => $page,
 						'limit' => $limit,
 						'total' => $total
-					],
-					'user_specific' => true,
-					'user_id' => $requestUserId
+					]
 				]);
 			} else {
-				// Récupérer tous les types (accès public)
 				// Récupérer tous les types
 				$types = $this->typesRepository->findBy([], ['nom' => 'ASC'], $limit, $offset);
 				$total = $this->typesRepository->count([]);
@@ -100,56 +98,9 @@ class TypesPrestationApiController extends AbstractController
 						'page' => $page,
 						'limit' => $limit,
 						'total' => $total
-					],
-					'public_access' => true,
-					'authenticated' => $isAuthenticated
+					]
 				]);
 			}
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors de la récupération : ' . $e->getMessage()
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	/**
-	 * Route publique pour récupérer tous les types de prestation (sans authentification)
-	 * Utilisée pour les tests de connectivité
-	 */
-	#[Route('/public', name: 'api_types_prestation_public', methods: ['GET'])]
-	public function publicList(Request $request): JsonResponse
-	{
-		try {
-			$page = max(1, (int) $request->query->get('page', 1));
-			$limit = min(100, max(1, (int) $request->query->get('limit', 50)));
-			$offset = ($page - 1) * $limit;
-
-			// Récupérer tous les types (accès public)
-			$types = $this->typesRepository->findBy([], ['nom' => 'ASC'], $limit, $offset);
-			$total = $this->typesRepository->count([]);
-
-			$typesData = [];
-			foreach ($types as $type) {
-				$typesData[] = [
-					'id' => $type->getId(),
-					'nom' => $type->getNom(),
-					'description' => $type->getDescription(),
-				];
-			}
-
-			return $this->json([
-				'status' => 'success',
-				'message' => 'Liste publique des types de prestation',
-				'data' => $typesData,
-				'pagination' => [
-					'page' => $page,
-					'limit' => $limit,
-					'total' => $total
-				],
-				'public_access' => true,
-				'no_auth_required' => true
-			]);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',

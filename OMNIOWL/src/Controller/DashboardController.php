@@ -2,22 +2,16 @@
 
 namespace App\Controller;
 
-use App\Service\ApiClientService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\ORM\EntityManagerInterface;
 
 #[Route('/dashboard')]
 class DashboardController extends AbstractController
 {
-	private ApiClientService $apiClient;
-
-	public function __construct(ApiClientService $apiClient)
-	{
-		$this->apiClient = $apiClient;
-	}
 	#[Route('/selection', name: 'dashboard_selection')]
 	public function selection(Request $request): Response
 	{
@@ -25,74 +19,29 @@ class DashboardController extends AbstractController
 
 		// Vérifier que l'utilisateur est connecté
 		if (!$session->has('user_id')) {
-			error_log("🚨 [DASHBOARD SELECTION] No user_id in session");
 			return $this->redirectToRoute('login_page');
 		}
 
 		$userId = $session->get('user_id');
-		error_log("🔍 [DASHBOARD SELECTION] User ID from session: " . $userId);
 
-		// 🔄 REFACTORISÉ : Récupérer l'utilisateur via requête HTTP
-		$startTime = microtime(true);
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$responseContent = $userResponse->getContent();
 
-		try {
-			$userData = $this->apiClient->getUser($userId);
-			$endTime = microtime(true);
-			$responseTime = round(($endTime - $startTime) * 1000, 2);
+		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] User ID: " . $userId);
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response status: " . $userResponse->getStatusCode());
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response content: " . substr($responseContent, 0, 500));
 
-			error_log("🔍 [DASHBOARD REFACTORED] User API call took: {$responseTime} ms");
-			error_log("🔍 [DASHBOARD SELECTION] API Response: " . json_encode($userData));
+		$userData = json_decode($responseContent, true);
 
-			// 🔧 FIX : Amélioration de la vérification de la réponse API
-			if (!$userData || !is_array($userData)) {
-				error_log("🚨 [DASHBOARD SELECTION] API call returned invalid data");
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-
-			// Vérifier si la réponse contient un statut d'erreur
-			if (isset($userData['status']) && $userData['status'] === 'error') {
-				error_log("🚨 [DASHBOARD SELECTION] API returned error: " . ($userData['message'] ?? 'Unknown error'));
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-
-			// Vérifier si la réponse contient les données utilisateur
-			if (!isset($userData['data']) && !isset($userData['id'])) {
-				error_log("🚨 [DASHBOARD SELECTION] API response missing user data structure");
-				error_log("🚨 [DASHBOARD SELECTION] Full response: " . print_r($userData, true));
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-
-			// 🔧 FIX : Adapter à la structure de réponse réelle (double imbrication)
-			$user = $userData;
-
-			// Gérer la double imbrication : data.data.user_info
-			if (isset($userData['data']['data'])) {
-				$user = $userData['data']['data'];
-				error_log("🔍 [DASHBOARD SELECTION] Double imbrication détectée");
-			} elseif (isset($userData['data'])) {
-				$user = $userData['data'];
-				error_log("🔍 [DASHBOARD SELECTION] Imbrication simple détectée");
-			}
-
-			// Vérifier que les données utilisateur sont valides
-			if (!is_array($user) || !isset($user['id'])) {
-				error_log("🚨 [DASHBOARD SELECTION] Invalid user data structure");
-				error_log("🚨 [DASHBOARD SELECTION] User data: " . print_r($user, true));
-				error_log("🚨 [DASHBOARD SELECTION] Original userData: " . print_r($userData, true));
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-
-			error_log("✅ [DASHBOARD SELECTION] Successfully retrieved user data for ID: " . $user['id']);
-		} catch (\Exception $e) {
-			error_log("🚨 [DASHBOARD SELECTION] Exception during API call: " . $e->getMessage());
-			error_log("🚨 [DASHBOARD SELECTION] Stack trace: " . $e->getTraceAsString());
+		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD SELECTION DEBUG] API call failed. UserData: " . print_r($userData, true));
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
+
+		$user = $userData['data'];
 
 		// Déterminer les dashboards disponibles
 		$availableDashboards = [
@@ -109,8 +58,6 @@ class DashboardController extends AbstractController
 		}
 
 		$availableTypes = array_keys(array_filter($availableDashboards));
-
-		error_log("✅ [DASHBOARD SELECTION] Available types: " . implode(', ', $availableTypes));
 
 		return $this->render('dashboard/selection.html.twig', [
 			'user' => $user,
@@ -131,72 +78,32 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 REFACTORISÉ : Récupérer l'utilisateur via requête HTTP
-		$startTime = microtime(true);
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
-		try {
-			$userData = $this->apiClient->getUser($userId);
-			$endTime = microtime(true);
-			$responseTime = round(($endTime - $startTime) * 1000, 2);
-
-			// 🔧 FIX : Amélioration de la vérification de sécurité
-			if (!$userData || !is_array($userData)) {
-				error_log("🚨 [DASHBOARD PARTICULIER] API call returned invalid data");
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-
-			if (isset($userData['status']) && $userData['status'] === 'error') {
-				error_log("🚨 [DASHBOARD PARTICULIER] API returned error: " . ($userData['message'] ?? 'Unknown error'));
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-
-			// 🔧 FIX : Gérer la double imbrication dans la méthode particulier aussi
-			$user = $userData;
-
-			// Gérer la double imbrication : data.data.user_info
-			if (isset($userData['data']['data'])) {
-				$user = $userData['data']['data'];
-				error_log("🔍 [DASHBOARD PARTICULIER] Double imbrication détectée");
-			} elseif (isset($userData['data'])) {
-				$user = $userData['data'];
-				error_log("🔍 [DASHBOARD PARTICULIER] Imbrication simple détectée");
-			}
-
-			if (!is_array($user) || !isset($user['id'])) {
-				error_log("🚨 [DASHBOARD PARTICULIER] Invalid user data structure");
-				error_log("🚨 [DASHBOARD PARTICULIER] User data: " . print_r($user, true));
-				$session->clear();
-				return $this->redirectToRoute('login_page');
-			}
-		} catch (\Exception $e) {
-			error_log("🚨 [DASHBOARD PARTICULIER] Exception during API call: " . $e->getMessage());
+		// 🔧 CORRECTION : Vérification de sécurité sans forcer l'existence du rôle admin
+		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD PARTICULIER] API call failed. UserData: " . print_r($userData, true));
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
 
-		// 🔄 REFACTORISÉ : S'assurer que l'utilisateur a une entité PARTICULIER via API HTTP
+		$user = $userData['data'];
+
+		// S'assurer que l'utilisateur a une entité PARTICULIER via API si nécessaire
 		if (!isset($user['particulier']) || $user['particulier'] === null) {
-			// Utiliser l'API HTTP pour créer/mettre à jour l'utilisateur
-			$updateData = ['particulier' => ['ville_habituelle' => '', 'code_postal' => '']];
-			$updateResult = $this->apiClient->updateUser($userId, $updateData);
+			// Utiliser l'API pour créer/mettre à jour l'utilisateur avec l'entité particulier
+			$updateResponse = $this->forward(
+				'App\Controller\Api\UserApiController::update',
+				['id' => $userId],
+				['particulier' => ['ville_habituelle' => '', 'code_postal' => '']]
+			);
 
-			if (isset($updateResult['status']) && $updateResult['status'] === 'success') {
-				// Recharger les données utilisateur
-				$userData = $this->apiClient->getUser($userId);
-
-				// Gérer la double imbrication après rechargement
-				if (isset($userData['data']['data'])) {
-					$user = $userData['data']['data'];
-				} elseif (isset($userData['data'])) {
-					$user = $userData['data'];
-				} else {
-					$user = $userData;
-				}
-			} else {
-				error_log("🚨 [DASHBOARD PARTICULIER] Failed to create particulier entity");
-			}
+			// Recharger les données utilisateur
+			$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+			$userData = json_decode($userResponse->getContent(), true);
+			$user = $userData['data'];
 		}
 
 		// Calculer le nombre de jours depuis la création du compte
@@ -257,180 +164,36 @@ class DashboardController extends AbstractController
 				]
 			];
 
-			// 🔄 REFACTORISÉ : Mettre à jour via requête HTTP
-			$startTime = microtime(true);
-			$updateResult = $this->apiClient->updateUser($userId, $updateData);
-			$endTime = microtime(true);
+			// Créer une nouvelle request avec le JSON
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
 
-			$responseTime = round(($endTime - $startTime) * 1000, 2);
+			// Mettre à jour via API
+			$updateResponse = $this->forward(
+				'App\Controller\Api\UserApiController::update',
+				['id' => $userId],
+				[],
+				$jsonRequest
+			);
+
+			$updateResult = json_decode($updateResponse->getContent(), true);
 
 			if ($updateResult['status'] === 'success') {
 				return $this->json([
 					'status' => 'success',
-					'message' => 'Profil mis à jour avec succès (via HTTP)',
-					'data' => $updateResult['data'],
-					'api_response_time' => $responseTime,
-					'method' => 'HTTP_REQUEST'
+					'message' => 'Profil mis à jour avec succès',
+					'data' => $updateResult['data']
 				]);
 			} else {
 				return $this->json([
 					'status' => 'error',
-					'message' => $updateResult['message'] ?? 'Erreur lors de la mise à jour',
-					'method' => 'HTTP_REQUEST'
+					'message' => $updateResult['message'] ?? 'Erreur lors de la mise à jour'
 				], Response::HTTP_BAD_REQUEST);
 			}
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage(),
-				'method' => 'HTTP_REQUEST'
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	/**
-	 * Route de test de performance HTTP (pour test-refactorisation.html)
-	 */
-	#[Route('/test-performance', name: 'dashboard_test_performance')]
-	public function testPerformance(Request $request): JsonResponse
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Non authentifié'
-			], Response::HTTP_UNAUTHORIZED);
-		}
-
-		$userId = $session->get('user_id');
-		$iterations = min(20, max(1, (int) $request->query->get('iterations', 5)));
-
-		try {
-			$times = [];
-			$totalStart = microtime(true);
-
-			for ($i = 0; $i < $iterations; $i++) {
-				$startTime = microtime(true);
-				$userData = $this->apiClient->getUser($userId);
-				$endTime = microtime(true);
-
-				if ($userData['status'] === 'success') {
-					$times[] = round(($endTime - $startTime) * 1000, 2);
-				} else {
-					throw new \Exception('API call failed: ' . ($userData['message'] ?? 'Unknown error'));
-				}
-			}
-
-			$totalEnd = microtime(true);
-			$totalTime = round(($totalEnd - $totalStart) * 1000, 2);
-			$avgTime = round(array_sum($times) / count($times), 2);
-			$minTime = min($times);
-			$maxTime = max($times);
-
-			return $this->json([
-				'status' => 'success',
-				'message' => "Test de performance terminé avec {$iterations} itérations",
-				'data' => [
-					'iterations' => $iterations,
-					'times' => $times,
-					'avg_time' => $avgTime,
-					'min_time' => $minTime,
-					'max_time' => $maxTime,
-					'total_time' => $totalTime,
-					'method' => 'HTTP_REQUEST_REFACTORED',
-					'user_id' => $userId
-				]
-			]);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors du test de performance : ' . $e->getMessage(),
-				'method' => 'HTTP_REQUEST_REFACTORED'
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	/**
-	 * Route publique de test de performance (sans authentification)
-	 */
-	#[Route('/test-performance-public', name: 'dashboard_test_performance_public')]
-	public function testPerformancePublic(Request $request): JsonResponse
-	{
-		$iterations = min(20, max(1, (int) $request->query->get('iterations', 5)));
-
-		try {
-			$times = [];
-			$totalStart = microtime(true);
-
-			for ($i = 0; $i < $iterations; $i++) {
-				$startTime = microtime(true);
-				$apiData = $this->apiClient->get('/api');
-				$endTime = microtime(true);
-
-				if ($apiData['status'] === 'success') {
-					$times[] = round(($endTime - $startTime) * 1000, 2);
-				} else {
-					throw new \Exception('API call failed: ' . ($apiData['message'] ?? 'Unknown error'));
-				}
-			}
-
-			$totalEnd = microtime(true);
-			$totalTime = round(($totalEnd - $totalStart) * 1000, 2);
-			$avgTime = round(array_sum($times) / count($times), 2);
-			$minTime = min($times);
-			$maxTime = max($times);
-
-			return $this->json([
-				'status' => 'success',
-				'message' => "Test de performance public terminé avec {$iterations} itérations",
-				'data' => [
-					'iterations' => $iterations,
-					'times' => $times,
-					'avg_time' => $avgTime,
-					'min_time' => $minTime,
-					'max_time' => $maxTime,
-					'total_time' => $totalTime,
-					'method' => 'HTTP_REQUEST_REFACTORED_PUBLIC'
-				]
-			]);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors du test de performance : ' . $e->getMessage(),
-				'method' => 'HTTP_REQUEST_REFACTORED_PUBLIC'
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	/**
-	 * Route de test de connectivité HTTP (pour test-refactorisation.html)
-	 */
-	#[Route('/connectivity-test', name: 'dashboard_connectivity_test')]
-	public function connectivityTest(Request $request): JsonResponse
-	{
-		try {
-			$startTime = microtime(true);
-
-			// Test simple pour vérifier que le service fonctionne
-			$testData = [
-				'status' => 'success',
-				'message' => 'ApiClientService connecté et fonctionnel',
-				'base_url' => $this->apiClient->testConnectivity()['base_url'] ?? 'http://192.168.1.212:727',
-				'timestamp' => date('Y-m-d H:i:s'),
-				'method' => 'HTTP_REQUEST_REFACTORED'
-			];
-
-			$endTime = microtime(true);
-			$responseTime = round(($endTime - $startTime) * 1000, 2);
-			error_log("🌐 [CONNECTIVITY TEST] took {$responseTime}ms");
-
-			return $this->json($testData);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur de connectivité : ' . $e->getMessage(),
-				'method' => 'HTTP_REQUEST_REFACTORED'
+				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}

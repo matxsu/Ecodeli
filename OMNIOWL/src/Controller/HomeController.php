@@ -39,43 +39,27 @@ class HomeController extends AbstractController
 		$email = $request->request->get('email');
 		$password = $request->request->get('password');
 
-		error_log("🔍 [HOME CONTROLLER LOGIN] Début du processus de connexion");
-		error_log("🔍 [HOME CONTROLLER LOGIN] Email: " . $email);
-
 		if (!$email || !$password) {
-			error_log("🚨 [HOME CONTROLLER LOGIN] Email ou mot de passe manquant");
 			$this->addFlash('error', 'Email et mot de passe requis');
 			return $this->redirectToRoute('login_page');
 		}
 
 		try {
-			error_log("🔍 [HOME CONTROLLER LOGIN] Appel API vers: " . ROOT_SERVER . '/api/auth/login');
-
 			// Call our API to authenticate
-			$startTime = microtime(true);
+			// Il vaut mieux mettre l'IP du serveur où le projet est hébergé, car localhost ne fonctionne pas sur le réseau local.
 			$response = $this->httpClient->request('POST', ROOT_SERVER . '/api/auth/login', [
 				'json' => [
 					'email' => $email,
 					'password' => $password,
 				],
 			]);
-			$endTime = microtime(true);
-
-			$responseTime = round(($endTime - $startTime) * 1000, 2);
-			error_log("🔍 [HOME CONTROLLER LOGIN] Réponse API reçue en {$responseTime}ms");
 
 			$data = $response->toArray();
-			error_log("🔍 [HOME CONTROLLER LOGIN] Données API: " . json_encode($data));
 
 			if ($data['status'] === 'success') {
-				error_log("✅ [HOME CONTROLLER LOGIN] Authentification réussie");
-
 				// Store user information in session
 				$session = $request->getSession();
 				$userData = $data['data']['user'];
-
-				error_log("🔍 [HOME CONTROLLER LOGIN] Données utilisateur: " . json_encode($userData));
-
 				$session->set('user_id', $userData['id']);
 				$session->set('user_email', $userData['email']);
 				$session->set('user_name', $userData['prenom'] . ' ' . $userData['nom']);
@@ -85,19 +69,13 @@ class HomeController extends AbstractController
 				$userDataJson = json_encode($userData);
 				$session->set('user_data_json', $userDataJson);
 
-				error_log("✅ [HOME CONTROLLER LOGIN] Session configurée, redirection vers dashboard_selection");
-				error_log("🔍 [HOME CONTROLLER LOGIN] User ID en session: " . $session->get('user_id'));
-
 				// Redirect directly to dashboard selection (Symfony-managed)
 				return $this->redirectToRoute('dashboard_selection');
 			} else {
-				error_log("🚨 [HOME CONTROLLER LOGIN] Échec authentification: " . ($data['message'] ?? 'Erreur inconnue'));
 				$this->addFlash('error', $data['message'] ?? 'Erreur de connexion');
 				return $this->redirectToRoute('login_page');
 			}
 		} catch (\Exception $e) {
-			error_log("🚨 [HOME CONTROLLER LOGIN] Exception: " . $e->getMessage());
-			error_log("🚨 [HOME CONTROLLER LOGIN] Stack trace: " . $e->getTraceAsString());
 			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
 			return $this->redirectToRoute('login_page');
 		}
