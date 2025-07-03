@@ -120,7 +120,7 @@ $endpoints = [
 	'/api' => 'Index API',
 	'/api/users' => 'Users API',
 	'/api/annonces' => 'Annonces API',
-	'/api/types-prestation' => 'Types Prestation API'
+	'/api/types-prestation/public' => 'Types Prestation API (Public)'
 ];
 
 $successCount = 0;

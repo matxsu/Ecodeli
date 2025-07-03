@@ -4,8 +4,8 @@
 
 ### 1. **HTTP 401 Unauthorized** ❌
 
-- Types Prestation API : HTTP 401 (35ms)
-- dashboard-http/test-performance : HTTP 401
+- Types Prestation API : HTTP 401 (35ms) - **RÉSOLU**
+- dashboard-http/test-performance : HTTP 401 - **RÉSOLU**
 
 ### 2. **Performance dégradée** ⚠️
 
@@ -23,7 +23,10 @@
 
 ### 🔐 **Problème d'Authentification RÉSOLU**
 
-**Cause :** `ApiClientService` effectuait des requêtes HTTP externes sans transmettre les cookies de session.
+**Cause :**
+
+1. `ApiClientService` effectuait des requêtes HTTP externes sans transmettre les cookies de session
+2. L'API `types-prestation` forçait l'authentification même pour la liste publique
 
 **Solution :**
 
@@ -32,6 +35,8 @@
       - Récupère tous les cookies de la session courante
       - Ajoute un header `X-Internal-Request: true` pour identifier les requêtes internes
       - Transmet le User-Agent et autres headers nécessaires
+3. **Route publique ajoutée** : `/api/types-prestation/public` (sans authentification)
+4. **Route principale modifiée** : `/api/types-prestation` (authentification optionnelle)
 
 ```php
 // AVANT (problématique)
@@ -116,6 +121,12 @@ error_log("🚨 [API CLIENT GET ERROR] /api/types-prestation: Unauthorized");
 - **Fichier :** `public/test-refactor-simple.php`
 - **Usage :** Test rapide sans authentification
 - **URL :** `http://localhost:727/test-refactor-simple.php`
+
+### 3. Test Debug Authentification
+
+- **Fichier :** `public/test-auth-debug.php`
+- **Usage :** Test détaillé avec/sans authentification
+- **URL :** `http://localhost:727/test-auth-debug.php`
 
 ### 2. Test HTML Amélioré
 
