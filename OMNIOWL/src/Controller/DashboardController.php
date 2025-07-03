@@ -265,6 +265,58 @@ class DashboardController extends AbstractController
 	}
 
 	/**
+	 * Route publique de test de performance (sans authentification)
+	 */
+	#[Route('/test-performance-public', name: 'dashboard_test_performance_public')]
+	public function testPerformancePublic(Request $request): JsonResponse
+	{
+		$iterations = min(20, max(1, (int) $request->query->get('iterations', 5)));
+
+		try {
+			$times = [];
+			$totalStart = microtime(true);
+
+			for ($i = 0; $i < $iterations; $i++) {
+				$startTime = microtime(true);
+				$apiData = $this->apiClient->get('/api');
+				$endTime = microtime(true);
+
+				if ($apiData['status'] === 'success') {
+					$times[] = round(($endTime - $startTime) * 1000, 2);
+				} else {
+					throw new \Exception('API call failed: ' . ($apiData['message'] ?? 'Unknown error'));
+				}
+			}
+
+			$totalEnd = microtime(true);
+			$totalTime = round(($totalEnd - $totalStart) * 1000, 2);
+			$avgTime = round(array_sum($times) / count($times), 2);
+			$minTime = min($times);
+			$maxTime = max($times);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => "Test de performance public terminé avec {$iterations} itérations",
+				'data' => [
+					'iterations' => $iterations,
+					'times' => $times,
+					'avg_time' => $avgTime,
+					'min_time' => $minTime,
+					'max_time' => $maxTime,
+					'total_time' => $totalTime,
+					'method' => 'HTTP_REQUEST_REFACTORED_PUBLIC'
+				]
+			]);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors du test de performance : ' . $e->getMessage(),
+				'method' => 'HTTP_REQUEST_REFACTORED_PUBLIC'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
 	 * Route de test de connectivité HTTP (pour test-refactorisation.html)
 	 */
 	#[Route('/connectivity-test', name: 'dashboard_connectivity_test')]

@@ -40,10 +40,8 @@ class DebugControllerRefactored extends AbstractController
 			$endTime = microtime(true);
 			$userResponseTime = round(($endTime - $startTime) * 1000, 2);
 
-			$userData = json_decode($userResponse->getContent(), true) ?: [];
-
-			$results['user_test']['response'] = $userData;
-			$results['user_test']['raw_response'] = $userResponse->getContent();
+			$results['user_test']['response'] = $userResponse;
+			$results['user_test']['raw_response'] = json_encode($userResponse);
 			$results['user_test']['response_time'] = $userResponseTime . 'ms';
 
 			// Test 2: AnnoncesAPI sans user_id
@@ -56,10 +54,8 @@ class DebugControllerRefactored extends AbstractController
 			$endTime = microtime(true);
 			$annoncesResponseTime = round(($endTime - $startTime) * 1000, 2);
 
-			$annoncesData = json_decode($annoncesResponse->getContent(), true) ?: [];
-
-			$results['annonces_all_test']['response'] = $annoncesData;
-			$results['annonces_all_test']['raw_response'] = $annoncesResponse->getContent();
+			$results['annonces_all_test']['response'] = $annoncesResponse;
+			$results['annonces_all_test']['raw_response'] = json_encode($annoncesResponse);
 			$results['annonces_all_test']['response_time'] = $annoncesResponseTime . 'ms';
 
 			// Test 3: AnnoncesAPI avec user_id
@@ -73,10 +69,8 @@ class DebugControllerRefactored extends AbstractController
 			$endTime = microtime(true);
 			$annoncesUserResponseTime = round(($endTime - $startTime) * 1000, 2);
 
-			$annoncesUserData = json_decode($annoncesUserResponse->getContent(), true) ?: [];
-
-			$results['annonces_user_test']['response'] = $annoncesUserData;
-			$results['annonces_user_test']['raw_response'] = $annoncesUserResponse->getContent();
+			$results['annonces_user_test']['response'] = $annoncesUserResponse;
+			$results['annonces_user_test']['raw_response'] = json_encode($annoncesUserResponse);
 			$results['annonces_user_test']['response_time'] = $annoncesUserResponseTime . 'ms';
 
 			// Test 4: AnnoncesAPI show (si des annonces existent)
@@ -84,19 +78,17 @@ class DebugControllerRefactored extends AbstractController
 				'status' => 'testing...'
 			];
 
-			if ($annoncesUserData && isset($annoncesUserData['data']) && count($annoncesUserData['data']) > 0) {
-				$firstAnnonceId = $annoncesUserData['data'][0]['id'];
+			if ($annoncesUserResponse && isset($annoncesUserResponse['data']) && count($annoncesUserResponse['data']) > 0) {
+				$firstAnnonceId = $annoncesUserResponse['data'][0]['id'];
 
 				$startTime = microtime(true);
 				$showResponse = $this->apiClient->get("/api/annonces/{$firstAnnonceId}");
 				$endTime = microtime(true);
 				$showResponseTime = round(($endTime - $startTime) * 1000, 2);
 
-				$showData = json_decode($showResponse->getContent(), true) ?: [];
-
 				$results['annonces_show_test']['annonce_id'] = $firstAnnonceId;
-				$results['annonces_show_test']['response'] = $showData;
-				$results['annonces_show_test']['raw_response'] = $showResponse->getContent();
+				$results['annonces_show_test']['response'] = $showResponse;
+				$results['annonces_show_test']['raw_response'] = json_encode($showResponse);
 				$results['annonces_show_test']['test_url'] = "/annonces/{$firstAnnonceId}";
 				$results['annonces_show_test']['response_time'] = $showResponseTime . 'ms';
 			} else {
@@ -113,9 +105,9 @@ class DebugControllerRefactored extends AbstractController
 			$endTime = microtime(true);
 			$typesResponseTime = round(($endTime - $startTime) * 1000, 2);
 
-			$typesData = json_decode($typesResponse->getContent(), true) ?: [];
-
-			$results['types_prestation_test']['response'] = $typesData;
+			$results['types_prestation_test']['response'] = $typesResponse;
+			$results['types_prestation_test']['raw_response'] = json_encode($typesResponse);
+			$results['types_prestation_test']['response_time'] = $typesResponseTime . 'ms';
 			$results['types_prestation_test']['raw_response'] = $typesResponse->getContent();
 			$results['types_prestation_test']['response_time'] = $typesResponseTime . 'ms';
 		} catch (\Exception $e) {
@@ -217,10 +209,9 @@ class DebugControllerRefactored extends AbstractController
 			return $this->json([
 				'status' => 'success',
 				'message' => 'Test HTTP avec ApiClientService réussi',
-				'http_status_code' => $response->getStatusCode(),
+				'api_response' => $response,
 				'response_time' => $responseTime . 'ms',
-				'content_length' => strlen($response->getContent()),
-				'headers' => $response->headers->all()
+				'content_length' => strlen(json_encode($response))
 			]);
 		} catch (\Exception $e) {
 			return $this->json([
@@ -240,7 +231,7 @@ class DebugControllerRefactored extends AbstractController
 			$endTime = microtime(true);
 			$responseTime = round(($endTime - $startTime) * 1000, 2);
 
-			$data = json_decode($response->getContent(), true) ?: [];
+			$data = $response;
 
 			$html = '<!DOCTYPE html>
 <html>
@@ -278,7 +269,7 @@ class DebugControllerRefactored extends AbstractController
 			$endTime = microtime(true);
 			$responseTime = round(($endTime - $startTime) * 1000, 2);
 
-			$data = json_decode($response->getContent(), true) ?: [];
+			$data = $response;
 
 			$html = '<!DOCTYPE html>
 <html>
