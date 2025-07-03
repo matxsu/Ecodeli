@@ -65,13 +65,23 @@ class DashboardController extends AbstractController
 				return $this->redirectToRoute('login_page');
 			}
 
-			// 🔧 FIX : Adapter à la structure de réponse réelle
-			$user = isset($userData['data']) ? $userData['data'] : $userData;
+			// 🔧 FIX : Adapter à la structure de réponse réelle (double imbrication)
+			$user = $userData;
+
+			// Gérer la double imbrication : data.data.user_info
+			if (isset($userData['data']['data'])) {
+				$user = $userData['data']['data'];
+				error_log("🔍 [DASHBOARD SELECTION] Double imbrication détectée");
+			} elseif (isset($userData['data'])) {
+				$user = $userData['data'];
+				error_log("🔍 [DASHBOARD SELECTION] Imbrication simple détectée");
+			}
 
 			// Vérifier que les données utilisateur sont valides
 			if (!is_array($user) || !isset($user['id'])) {
 				error_log("🚨 [DASHBOARD SELECTION] Invalid user data structure");
 				error_log("🚨 [DASHBOARD SELECTION] User data: " . print_r($user, true));
+				error_log("🚨 [DASHBOARD SELECTION] Original userData: " . print_r($userData, true));
 				$session->clear();
 				return $this->redirectToRoute('login_page');
 			}
@@ -142,10 +152,21 @@ class DashboardController extends AbstractController
 				return $this->redirectToRoute('login_page');
 			}
 
-			$user = isset($userData['data']) ? $userData['data'] : $userData;
+			// 🔧 FIX : Gérer la double imbrication dans la méthode particulier aussi
+			$user = $userData;
+
+			// Gérer la double imbrication : data.data.user_info
+			if (isset($userData['data']['data'])) {
+				$user = $userData['data']['data'];
+				error_log("🔍 [DASHBOARD PARTICULIER] Double imbrication détectée");
+			} elseif (isset($userData['data'])) {
+				$user = $userData['data'];
+				error_log("🔍 [DASHBOARD PARTICULIER] Imbrication simple détectée");
+			}
 
 			if (!is_array($user) || !isset($user['id'])) {
 				error_log("🚨 [DASHBOARD PARTICULIER] Invalid user data structure");
+				error_log("🚨 [DASHBOARD PARTICULIER] User data: " . print_r($user, true));
 				$session->clear();
 				return $this->redirectToRoute('login_page');
 			}
@@ -164,7 +185,15 @@ class DashboardController extends AbstractController
 			if (isset($updateResult['status']) && $updateResult['status'] === 'success') {
 				// Recharger les données utilisateur
 				$userData = $this->apiClient->getUser($userId);
-				$user = isset($userData['data']) ? $userData['data'] : $userData;
+
+				// Gérer la double imbrication après rechargement
+				if (isset($userData['data']['data'])) {
+					$user = $userData['data']['data'];
+				} elseif (isset($userData['data'])) {
+					$user = $userData['data'];
+				} else {
+					$user = $userData;
+				}
 			} else {
 				error_log("🚨 [DASHBOARD PARTICULIER] Failed to create particulier entity");
 			}

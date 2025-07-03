@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0" />
+		<title>Test Final - Fix Double Imbrication</title>
+		<style>
+			body {
+				font-family: "Segoe UI", Tahoma, Geneva, Verdana,
+					sans-serif;
+				max-width: 800px;
+				margin: 0 auto;
+				padding: 20px;
+				background-color: #f8f9fa;
+			}
+			h1 {
+				color: #2c3e50;
+				text-align: center;
+				margin-bottom: 30px;
+			}
+			.test-container {
+				background: white;
+				margin: 20px 0;
+				padding: 20px;
+				border-radius: 8px;
+				box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			}
+			.success {
+				background-color: #d4edda;
+				color: #155724;
+				border: 1px solid #c3e6cb;
+				padding: 15px;
+				border-radius: 4px;
+				margin: 10px 0;
+			}
+			.error {
+				background-color: #f8d7da;
+				color: #721c24;
+				border: 1px solid #f5c6cb;
+				padding: 15px;
+				border-radius: 4px;
+				margin: 10px 0;
+			}
+			.info {
+				background-color: #d1ecf1;
+				color: #0c5460;
+				border: 1px solid #bee5eb;
+				padding: 15px;
+				border-radius: 4px;
+				margin: 10px 0;
+			}
+			.warning {
+				background-color: #fff3cd;
+				color: #856404;
+				border: 1px solid #ffeaa7;
+				padding: 15px;
+				border-radius: 4px;
+				margin: 10px 0;
+			}
+			button {
+				background-color: #007bff;
+				color: white;
+				padding: 12px 24px;
+				border: none;
+				border-radius: 4px;
+				cursor: pointer;
+				font-size: 16px;
+				margin: 10px 5px;
+			}
+			button:hover {
+				background-color: #0056b3;
+			}
+			.btn-success {
+				background-color: #28a745;
+			}
+			.btn-success:hover {
+				background-color: #218838;
+			}
+			.login-form {
+				background-color: #f8f9fa;
+				padding: 20px;
+				border-radius: 8px;
+				margin: 20px 0;
+			}
+			.form-group {
+				margin: 15px 0;
+			}
+			label {
+				display: block;
+				margin-bottom: 5px;
+				font-weight: bold;
+			}
+			input {
+				width: 100%;
+				padding: 10px;
+				border: 1px solid #ddd;
+				border-radius: 4px;
+				box-sizing: border-box;
+			}
+			.result {
+				margin: 15px 0;
+				padding: 15px;
+				border-radius: 4px;
+				font-family: monospace;
+				background-color: #f8f9fa;
+				border: 1px solid #e9ecef;
+			}
+			.step {
+				margin: 20px 0;
+				padding: 15px;
+				background-color: #e9ecef;
+				border-radius: 8px;
+			}
+			.step-title {
+				font-weight: bold;
+				color: #495057;
+				margin-bottom: 10px;
+			}
+			.progress {
+				background-color: #e9ecef;
+				border-radius: 4px;
+				height: 20px;
+				margin: 20px 0;
+			}
+			.progress-bar {
+				background-color: #007bff;
+				height: 100%;
+				border-radius: 4px;
+				transition: width 0.3s ease;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>🔧 Test Final - Fix Double Imbrication</h1>
+
+		<div class="test-container">
+			<h2>🎯 Objectif</h2>
+			<div class="info">
+				<strong>Problème identifié :</strong> Double
+				imbrication dans la réponse API<br />
+				<strong>Structure trouvée :</strong>
+				<code
+					>{"status": "success", "data":
+					{"status": "success", "data":
+					{...}}}</code
+				><br />
+				<strong>Fix appliqué :</strong> Gestion
+				intelligente de la double imbrication dans
+				DashboardController
+			</div>
+		</div>
+
+		<div class="test-container">
+			<h2>📊 Progression des Tests</h2>
+			<div class="progress">
+				<div
+					class="progress-bar"
+					id="progress-bar"
+					style="width: 0%"></div>
+			</div>
+			<div id="progress-text">0/3 tests terminés</div>
+		</div>
+
+		<div class="test-container">
+			<div class="step">
+				<div class="step-title">
+					Étape 1 : Test de Connexion Automatique
+				</div>
+				<button onclick="testAutoLogin()">
+					🚀 Test Automatique
+				</button>
+				<div id="auto-login-result"></div>
+			</div>
+
+			<div class="step">
+				<div class="step-title">
+					Étape 2 : Test Manuel de Connexion
+				</div>
+				<div class="login-form">
+					<div class="form-group">
+						<label for="email"
+							>Email :</label
+						>
+						<input
+							type="email"
+							id="email"
+							value="admin@test.com" />
+					</div>
+					<div class="form-group">
+						<label for="password"
+							>Mot de passe :</label
+						>
+						<input
+							type="password"
+							id="password"
+							value="password123" />
+					</div>
+					<button onclick="testManualLogin()">
+						🔐 Connexion Manuelle
+					</button>
+				</div>
+				<div id="manual-login-result"></div>
+			</div>
+
+			<div class="step">
+				<div class="step-title">
+					Étape 3 : Vérification Dashboard
+				</div>
+				<button onclick="testDashboardAccess()">
+					📊 Accéder au Dashboard
+				</button>
+				<div id="dashboard-result"></div>
+			</div>
+		</div>
+
+		<div class="test-container">
+			<h2>🏆 Résultat Final</h2>
+			<div id="final-result">
+				<div class="warning">
+					Cliquez sur les boutons de test pour
+					commencer la vérification.
+				</div>
+			</div>
+		</div>
+
+		<script>
+			let testProgress = 0;
+			let testResults = [];
+
+			function updateProgress() {
+				testProgress++;
+				const percentage = (testProgress / 3) * 100;
+				document.getElementById(
+					"progress-bar"
+				).style.width = percentage + "%";
+				document.getElementById(
+					"progress-text"
+				).textContent = `${testProgress}/3 tests terminés`;
+
+				if (testProgress === 3) {
+					updateFinalResult();
+				}
+			}
+
+			function updateFinalResult() {
+				const successCount = testResults.filter(
+					(r) => r.success
+				).length;
+				const finalResultDiv =
+					document.getElementById("final-result");
+
+				if (successCount === 3) {
+					finalResultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>🎉 SUCCÈS COMPLET !</h3>
+                        <p>Tous les tests sont réussis. Le fix de la double imbrication fonctionne parfaitement !</p>
+                        <p><strong>La connexion est maintenant opérationnelle.</strong></p>
+                    </div>
+                `;
+				} else if (successCount >= 2) {
+					finalResultDiv.innerHTML = `
+                    <div class="warning">
+                        <h3>⚠️ SUCCÈS PARTIEL</h3>
+                        <p>${successCount}/3 tests réussis. Des améliorations sont encore possibles.</p>
+                    </div>
+                `;
+				} else {
+					finalResultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ ÉCHEC</h3>
+                        <p>Seulement ${successCount}/3 tests réussis. Le fix nécessite des ajustements supplémentaires.</p>
+                    </div>
+                `;
+				}
+			}
+
+			async function testAutoLogin() {
+				const resultDiv =
+					document.getElementById(
+						"auto-login-result"
+					);
+				resultDiv.innerHTML =
+					'<div class="info">🔄 Test de connexion automatique en cours...</div>';
+
+				try {
+					const formData = new FormData();
+					formData.append(
+						"email",
+						"admin@test.com"
+					);
+					formData.append(
+						"password",
+						"password123"
+					);
+
+					const response = await fetch("/login", {
+						method: "POST",
+						body: formData,
+						redirect: "follow"
+					});
+
+					const success =
+						response.url.includes(
+							"/dashboard"
+						) ||
+						response.url.includes(
+							"/selection"
+						);
+
+					if (success) {
+						resultDiv.innerHTML =
+							'<div class="success">✅ Connexion automatique réussie ! Redirection vers dashboard détectée.</div>';
+						testResults.push({
+							test: "auto-login",
+							success: true
+						});
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Connexion automatique échouée. URL finale: ${response.url}</div>`;
+						testResults.push({
+							test: "auto-login",
+							success: false
+						});
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur lors du test automatique: ${error.message}</div>`;
+					testResults.push({
+						test: "auto-login",
+						success: false
+					});
+				}
+
+				updateProgress();
+			}
+
+			async function testManualLogin() {
+				const resultDiv = document.getElementById(
+					"manual-login-result"
+				);
+				const email =
+					document.getElementById("email").value;
+				const password =
+					document.getElementById(
+						"password"
+					).value;
+
+				resultDiv.innerHTML =
+					'<div class="info">🔄 Test de connexion manuelle en cours...</div>';
+
+				try {
+					const formData = new FormData();
+					formData.append("email", email);
+					formData.append("password", password);
+
+					const response = await fetch("/login", {
+						method: "POST",
+						body: formData,
+						redirect: "follow"
+					});
+
+					const success =
+						response.url.includes(
+							"/dashboard"
+						) ||
+						response.url.includes(
+							"/selection"
+						);
+
+					if (success) {
+						resultDiv.innerHTML =
+							'<div class="success">✅ Connexion manuelle réussie ! Dashboard accessible.</div>';
+						testResults.push({
+							test: "manual-login",
+							success: true
+						});
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Connexion manuelle échouée. Redirection vers: ${response.url}</div>`;
+						testResults.push({
+							test: "manual-login",
+							success: false
+						});
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur lors du test manuel: ${error.message}</div>`;
+					testResults.push({
+						test: "manual-login",
+						success: false
+					});
+				}
+
+				updateProgress();
+			}
+
+			async function testDashboardAccess() {
+				const resultDiv =
+					document.getElementById(
+						"dashboard-result"
+					);
+				resultDiv.innerHTML =
+					'<div class="info">🔄 Test d\'accès au dashboard en cours...</div>';
+
+				try {
+					const response = await fetch(
+						"/dashboard/selection",
+						{
+							redirect: "follow"
+						}
+					);
+
+					const success =
+						response.url.includes(
+							"/dashboard"
+						) &&
+						!response.url.includes(
+							"/connexion"
+						);
+
+					if (success) {
+						resultDiv.innerHTML =
+							'<div class="success">✅ Dashboard accessible ! Plus de redirection vers login.</div>';
+						testResults.push({
+							test: "dashboard-access",
+							success: true
+						});
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Dashboard inaccessible. Redirection vers: ${response.url}</div>`;
+						testResults.push({
+							test: "dashboard-access",
+							success: false
+						});
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur lors du test dashboard: ${error.message}</div>`;
+					testResults.push({
+						test: "dashboard-access",
+						success: false
+					});
+				}
+
+				updateProgress();
+			}
+
+			// Auto-start le premier test après 2 secondes
+			setTimeout(() => {
+				testAutoLogin();
+			}, 2000);
+		</script>
+	</body>
+</html>
