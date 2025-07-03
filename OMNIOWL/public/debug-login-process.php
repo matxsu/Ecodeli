@@ -241,42 +241,44 @@ function testStep($step, $callback)
 				curl_setopt($ch, CURLOPT_POST, true);
 				curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($loginData));
 				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-				curl_setopt($ch, CURLOPT_HTTPHEADER, [
-					'Content-Type: application/x-www-form-urlencoded',
-					'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-				]);
 				curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-				curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+				curl_setopt($ch, CURLOPT_HEADER, true);
 
 				$response = curl_exec($ch);
-				$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-				$finalUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-				$error = curl_error($ch);
-				curl_close($ch);
+				$header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+				$headers = substr($response, 0, $header_size);
+				$body = substr($response, $header_size);
 
-				if ($error) {
-					throw new Exception("Erreur cURL: {$error}");
+				$info = curl_getinfo($ch);
+
+				debugLog("Code HTTP: {$info['http_code']}");
+				debugLog("URL finale: {$info['url']}");
+				debugLog("Taille réponse: " . strlen($body) . " bytes");
+
+				if (isset($info['redirect_url']) && $info['redirect_url']) {
+					debugLog("⚠️ Redirection vers: {$info['redirect_url']}");
 				}
 
-				debugLog("Code HTTP: {$httpCode}");
-				debugLog("URL finale: {$finalUrl}");
-				debugLog("Taille réponse: " . strlen($response) . " bytes");
+				debugLog("Headers reçus:");
+				debugLog(str_replace("\r\n", " | ", $headers));
 
-				if ($httpCode >= 400) {
-					throw new Exception("Erreur HTTP {$httpCode} lors de la connexion via HomeController");
+				curl_close($ch);
+
+				if ($info['http_code'] >= 400) {
+					throw new Exception("Erreur HTTP {$info['http_code']} lors de la connexion via HomeController");
 				}
 
 				// Vérifier si on a été redirigé vers le dashboard
-				if (strpos($finalUrl, 'dashboard') !== false) {
+				if (strpos($info['url'], 'dashboard') !== false) {
 					debugLog("✅ Redirection vers dashboard réussie");
 				} else {
-					debugLog("⚠️ Redirection vers: {$finalUrl}");
+					debugLog("⚠️ Redirection vers: {$info['url']}");
 				}
 
 				return [
-					'http_code' => $httpCode,
-					'final_url' => $finalUrl,
-					'response_size' => strlen($response)
+					'http_code' => $info['http_code'],
+					'final_url' => $info['url'],
+					'response_size' => strlen($body)
 				];
 			});
 			?>
