@@ -36,19 +36,27 @@ function debugLogin($email, $password)
 			'password' => $password
 		]);
 
-		$context = stream_context_create([
-			'http' => [
-				'method' => 'POST',
-				'header' => [
-					'Content-Type: application/json',
-					'Accept: application/json'
-				],
-				'content' => $postData,
-				'timeout' => 30
-			]
+		// Utiliser cURL comme le fait Symfony HttpClient
+		$ch = curl_init();
+		curl_setopt($ch, CURLOPT_URL, 'http://192.168.1.212:727/api/auth/login');
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			'Content-Type: application/json',
+			'Accept: application/json'
 		]);
 
-		$response = file_get_contents('http://192.168.1.212:727/api/auth/login', false, $context);
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlError = curl_error($ch);
+		curl_close($ch);
+
+		$results['step2']['http_code'] = $httpCode;
+		if ($curlError) {
+			$results['step2']['curl_error'] = $curlError;
+		}
 		$endTime = microtime(true);
 
 		$results['step2']['response_time'] = round(($endTime - $startTime) * 1000, 2) . 'ms';
