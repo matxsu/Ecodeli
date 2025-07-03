@@ -2,16 +2,22 @@
 
 namespace App\Controller;
 
+use App\Service\ApiClientService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Doctrine\ORM\EntityManagerInterface;
 
 #[Route('/dashboard')]
 class DashboardController extends AbstractController
 {
+	private ApiClientService $apiClient;
+
+	public function __construct(ApiClientService $apiClient)
+	{
+		$this->apiClient = $apiClient;
+	}
 	#[Route('/selection', name: 'dashboard_selection')]
 	public function selection(Request $request): Response
 	{
@@ -24,16 +30,13 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// Récupérer l'utilisateur via API
-		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
-		$responseContent = $userResponse->getContent();
+		// 🔄 REFACTORISÉ : Récupérer l'utilisateur via requête HTTP
+		$startTime = microtime(true);
+		$userData = $this->apiClient->getUser($userId);
+		$endTime = microtime(true);
 
-		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
-		error_log("🔍 [DASHBOARD SELECTION DEBUG] User ID: " . $userId);
-		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response status: " . $userResponse->getStatusCode());
-		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response content: " . substr($responseContent, 0, 500));
-
-		$userData = json_decode($responseContent, true);
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
+		error_log("🔍 [DASHBOARD REFACTORED] User API call took: {$responseTime} ms");
 
 		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
 			error_log("🚨 [DASHBOARD SELECTION DEBUG] API call failed. UserData: " . print_r($userData, true));
@@ -78,9 +81,12 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// Récupérer l'utilisateur via API
-		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
-		$userData = json_decode($userResponse->getContent(), true);
+		// 🔄 REFACTORISÉ : Récupérer l'utilisateur via requête HTTP
+		$startTime = microtime(true);
+		$userData = $this->apiClient->getUser($userId);
+		$endTime = microtime(true);
+
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
 
 		// 🔧 CORRECTION : Vérification de sécurité sans forcer l'existence du rôle admin
 		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success') {
@@ -91,19 +97,19 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// S'assurer que l'utilisateur a une entité PARTICULIER via API si nécessaire
+		// 🔄 REFACTORISÉ : S'assurer que l'utilisateur a une entité PARTICULIER via API HTTP
 		if (!isset($user['particulier']) || $user['particulier'] === null) {
-			// Utiliser l'API pour créer/mettre à jour l'utilisateur avec l'entité particulier
-			$updateResponse = $this->forward(
-				'App\Controller\Api\UserApiController::update',
-				['id' => $userId],
-				['particulier' => ['ville_habituelle' => '', 'code_postal' => '']]
-			);
+			// Utiliser l'API HTTP pour créer/mettre à jour l'utilisateur
+			$updateData = ['particulier' => ['ville_habituelle' => '', 'code_postal' => '']];
+			$updateResult = $this->apiClient->updateUser($userId, $updateData);
 
-			// Recharger les données utilisateur
-			$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
-			$userData = json_decode($userResponse->getContent(), true);
-			$user = $userData['data'];
+			if ($updateResult['status'] === 'success') {
+				// Recharger les données utilisateur
+				$userData = $this->apiClient->getUser($userId);
+				$user = $userData['data'];
+			} else {
+				error_log("🚨 [DASHBOARD PARTICULIER] Failed to create particulier entity");
+			}
 		}
 
 		// Calculer le nombre de jours depuis la création du compte
@@ -164,36 +170,33 @@ class DashboardController extends AbstractController
 				]
 			];
 
-			// Créer une nouvelle request avec le JSON
-			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
-			$jsonRequest->headers->set('Content-Type', 'application/json');
+			// 🔄 REFACTORISÉ : Mettre à jour via requête HTTP
+			$startTime = microtime(true);
+			$updateResult = $this->apiClient->updateUser($userId, $updateData);
+			$endTime = microtime(true);
 
-			// Mettre à jour via API
-			$updateResponse = $this->forward(
-				'App\Controller\Api\UserApiController::update',
-				['id' => $userId],
-				[],
-				$jsonRequest
-			);
-
-			$updateResult = json_decode($updateResponse->getContent(), true);
+			$responseTime = round(($endTime - $startTime) * 1000, 2);
 
 			if ($updateResult['status'] === 'success') {
 				return $this->json([
 					'status' => 'success',
-					'message' => 'Profil mis à jour avec succès',
-					'data' => $updateResult['data']
+					'message' => 'Profil mis à jour avec succès (via HTTP)',
+					'data' => $updateResult['data'],
+					'api_response_time' => $responseTime,
+					'method' => 'HTTP_REQUEST'
 				]);
 			} else {
 				return $this->json([
 					'status' => 'error',
-					'message' => $updateResult['message'] ?? 'Erreur lors de la mise à jour'
+					'message' => $updateResult['message'] ?? 'Erreur lors de la mise à jour',
+					'method' => 'HTTP_REQUEST'
 				], Response::HTTP_BAD_REQUEST);
 			}
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()
+				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage(),
+				'method' => 'HTTP_REQUEST'
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}

@@ -2,33 +2,37 @@
 
 namespace App\Controller;
 
+use App\Service\ApiClientService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final class UsersController extends AbstractController
 {
-    private $httpClient;
+    private ApiClientService $apiClient;
 
-    public function __construct(HttpClientInterface $httpClient)
+    public function __construct(ApiClientService $apiClient)
     {
-        $this->httpClient = $httpClient;
+        $this->apiClient = $apiClient;
     }
 
     #[Route('/users', name: 'users.index')]
     public function index(): Response
     {
-        // Appel à l'API interne pour récupérer tous les utilisateurs
-        $response = $this->httpClient->request('GET', 'http://localhost:727/api/users');
-        $data = json_decode($response->getContent(), true);
+        // 🔄 REFACTORISÉ : Appel à l'API via ApiClientService
+        $startTime = microtime(true);
+        $data = $this->apiClient->getAllUsers();
+        $endTime = microtime(true);
 
+        $responseTime = round(($endTime - $startTime) * 1000, 2);
         $users = $data['data'] ?? [];
 
         return $this->render('users/index.html.twig', [
-            'controller_name' => 'UsersController on the index page',
+            'controller_name' => 'UsersController on the index page (via HTTP)',
             'users' => $users,
+            'api_response_time' => $responseTime,
+            'method' => 'HTTP_REQUEST'
         ]);
     }
 
@@ -45,19 +49,14 @@ final class UsersController extends AbstractController
                 'passwd' => $request->request->get('password')
             ];
 
-            // Appel à l'API pour créer un utilisateur
-            $response = $this->httpClient->request('POST', 'http://localhost:727/api/users', [
-                'json' => $userData
-            ]);
+            // 🔄 REFACTORISÉ : Appel à l'API via ApiClientService
+            $result = $this->apiClient->createUser($userData);
 
-            $statusCode = $response->getStatusCode();
-
-            if ($statusCode === 201) {
-                $this->addFlash('success', 'Utilisateur créé avec succès!');
+            if ($result['status'] === 'success') {
+                $this->addFlash('success', 'Utilisateur créé avec succès (via HTTP)!');
                 return $this->redirectToRoute('users.index');
             } else {
-                $responseData = json_decode($response->getContent(), true);
-                $this->addFlash('error', 'Erreur: ' . ($responseData['message'] ?? 'Une erreur est survenue'));
+                $this->addFlash('error', 'Erreur: ' . ($result['message'] ?? 'Une erreur est survenue'));
             }
         }
 
@@ -69,20 +68,25 @@ final class UsersController extends AbstractController
     #[Route('/users/{id}', name: 'users.show', methods: ['GET'])]
     public function show(int $id): Response
     {
-        // Appel à l'API pour récupérer un utilisateur spécifique
+        // 🔄 REFACTORISÉ : Appel à l'API via ApiClientService
         try {
-            $response = $this->httpClient->request('GET', "http://localhost:727/api/users/{$id}");
-            $data = json_decode($response->getContent(), true);
+            $startTime = microtime(true);
+            $data = $this->apiClient->getUser($id);
+            $endTime = microtime(true);
 
-            if ($response->getStatusCode() !== 200 || $data['status'] === 'error') {
+            $responseTime = round(($endTime - $startTime) * 1000, 2);
+
+            if ($data['status'] === 'error') {
                 throw $this->createNotFoundException('L\'utilisateur n\'existe pas');
             }
 
             $user = $data['data'];
 
             return $this->render('users/show.html.twig', [
-                'controller_name' => 'UsersController on the show page',
+                'controller_name' => 'UsersController on the show page (via HTTP)',
                 'user' => $user,
+                'api_response_time' => $responseTime,
+                'method' => 'HTTP_REQUEST'
             ]);
         } catch (\Exception $e) {
             throw $this->createNotFoundException('L\'utilisateur n\'existe pas');
@@ -93,11 +97,10 @@ final class UsersController extends AbstractController
     public function edit(int $id, Request $request): Response
     {
         try {
-            // Récupération des données actuelles de l'utilisateur
-            $response = $this->httpClient->request('GET', "http://localhost:727/api/users/{$id}");
-            $data = json_decode($response->getContent(), true);
+            // 🔄 REFACTORISÉ : Récupération des données actuelles via ApiClientService
+            $data = $this->apiClient->getUser($id);
 
-            if ($response->getStatusCode() !== 200 || $data['status'] === 'error') {
+            if ($data['status'] === 'error') {
                 throw $this->createNotFoundException('L\'utilisateur n\'existe pas');
             }
 
@@ -117,19 +120,14 @@ final class UsersController extends AbstractController
                     $userData['passwd'] = $password;
                 }
 
-                // Appel à l'API pour mettre à jour l'utilisateur
-                $updateResponse = $this->httpClient->request('PUT', "http://localhost:727/api/users/{$id}", [
-                    'json' => $userData
-                ]);
+                // 🔄 REFACTORISÉ : Appel à l'API pour mettre à jour via ApiClientService
+                $updateResult = $this->apiClient->updateUser($id, $userData);
 
-                $statusCode = $updateResponse->getStatusCode();
-
-                if ($statusCode === 200) {
-                    $this->addFlash('success', 'Utilisateur mis à jour avec succès!');
+                if ($updateResult['status'] === 'success') {
+                    $this->addFlash('success', 'Utilisateur mis à jour avec succès (via HTTP)!');
                     return $this->redirectToRoute('users.show', ['id' => $id]);
                 } else {
-                    $responseData = json_decode($updateResponse->getContent(), true);
-                    $this->addFlash('error', 'Erreur: ' . ($responseData['message'] ?? 'Une erreur est survenue'));
+                    $this->addFlash('error', 'Erreur: ' . ($updateResult['message'] ?? 'Une erreur est survenue'));
                 }
             }
 
@@ -146,14 +144,13 @@ final class UsersController extends AbstractController
     public function delete(int $id): Response
     {
         try {
-            // Appel à l'API pour supprimer l'utilisateur
-            $response = $this->httpClient->request('DELETE', "http://localhost:727/api/users/{$id}");
+            // 🔄 REFACTORISÉ : Appel à l'API pour supprimer via ApiClientService
+            $result = $this->apiClient->delete("/api/users/{$id}");
 
-            if ($response->getStatusCode() === 200) {
-                $this->addFlash('success', 'Utilisateur supprimé avec succès!');
+            if ($result['status'] === 'success') {
+                $this->addFlash('success', 'Utilisateur supprimé avec succès (via HTTP)!');
             } else {
-                $data = json_decode($response->getContent(), true);
-                $this->addFlash('error', 'Erreur: ' . ($data['message'] ?? 'Une erreur est survenue'));
+                $this->addFlash('error', 'Erreur: ' . ($result['message'] ?? 'Une erreur est survenue'));
             }
         } catch (\Exception $e) {
             $this->addFlash('error', 'Erreur: Impossible de supprimer l\'utilisateur');
