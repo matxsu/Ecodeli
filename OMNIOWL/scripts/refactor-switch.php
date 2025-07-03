@@ -108,7 +108,9 @@ class RefactorSwitch
 			'DashboardControllerRefactored.php' => 'Version test refactorisée',
 			'AnnoncesController.php' => 'Original (forward)',
 			'AnnoncesControllerRefactored.php' => 'Refactorisé (HTTP)',
-			'UsersController.php' => 'Déjà HTTP (HttpClient direct)'
+			'UsersController.php' => 'Déjà HTTP (HttpClient direct)',
+			'DebugController.php' => 'Original (forward)',
+			'DebugControllerRefactored.php' => 'Refactorisé (HTTP)'
 		];
 
 		foreach ($controllers as $file => $status) {
@@ -121,6 +123,9 @@ class RefactorSwitch
 		echo "  - Refactorisés: http://localhost:727/dashboard/selection\n";
 		echo "  - Test interface: http://localhost:727/test-refactorisation.html\n";
 		echo "  - Annonces refactorisées: http://localhost:727/annonces-refactored/\n";
+		echo "  - Debug original: http://localhost:727/debug/annonces-api\n";
+		echo "  - Debug refactorisé: http://localhost:727/debug-refactored/annonces-api\n";
+		echo "  - Comparaison: http://localhost:727/compare-versions.php\n";
 
 		echo "\n📈 Performance attendue:\n";
 		echo "  - API directe: ~25-35ms\n";
