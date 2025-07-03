@@ -683,17 +683,34 @@
 					const data = await response.json();
 
 					if (response.ok) {
-						const summary = data.summary;
+						const summary =
+							data.data ||
+							data.summary ||
+							{};
 						addResult(
 							"success",
 							"📊 Test Performance Réussi",
 							`Test de ${iterations} requêtes HTTP terminé`,
 							{
-								"Temps moyen": `${summary.http_avg}ms`,
-								"Temps minimum": `${summary.http_min}ms`,
-								"Temps maximum": `${summary.http_max}ms`,
+								"Temps moyen": `${
+									summary.avg_time ||
+									summary.average_time ||
+									"N/A"
+								}ms`,
+								"Temps minimum": `${
+									summary.min_time ||
+									summary.min_time ||
+									"N/A"
+								}ms`,
+								"Temps maximum": `${
+									summary.max_time ||
+									summary.max_time ||
+									"N/A"
+								}ms`,
 								"Durée totale": `${totalTime}ms`,
-								Méthode: summary.method
+								Méthode:
+									summary.method ||
+									"HTTP_REQUEST_REFACTORED_PUBLIC"
 							}
 						);
 					} else {
