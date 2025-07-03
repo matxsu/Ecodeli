@@ -2,6 +2,173 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
+## [2025-01-XX] - 🔄 Refactorisation Architecture API : De Forward() vers HTTP
+
+### 🎯 Objectif de la Refactorisation
+
+**Problème identifié** : L'architecture actuelle utilise une approche mixte pour les communications entre contrôleurs et API :
+
+- ✅ `HomeController` utilise correctement des requêtes HTTP (`HttpClientInterface`)
+- ❌ `DashboardController`, `AnnoncesController` et autres utilisent `$this->forward()` (appels internes)
+
+**Architecture cible** : `Front → Contrôleurs → API (HTTP) → Doctrine ORM → BDD`
+
+### 🛠️ Implémentations Réalisées
+
+#### 1. 📦 Nouveau Service API Client
+
+**Fichier** : `src/Service/ApiClientService.php`
+
+```php
+class ApiClientService
+{
+    private HttpClientInterface $httpClient;
+    private string $baseUrl = 'http://192.168.1.212:727';
+
+    // Méthodes génériques
+    public function get(string $endpoint, array $queryParams = []): array
+    public function post(string $endpoint, array $data = []): array
+    public function put(string $endpoint, array $data = []): array
+    public function delete(string $endpoint): array
+
+    // Méthodes spécialisées
+    public function getUser(int $id): array
+    public function getAllUsers(): array
+    public function updateUser(int $id, array $data): array
+    public function getAllAnnonces(array $filters = []): array
+    // ... etc
+}
+```
+
+**Fonctionnalités** :
+
+- Gestion automatique des erreurs HTTP et JSON
+- Timeout et retry configurables
+- Méthodes utilitaires pour chaque endpoint API
+- Test de connectivité intégré
+
+#### 2. 🏗️ Contrôleur Refactorisé (Démonstration)
+
+**Fichier** : `src/Controller/DashboardHttpController.php`
+
+**Comparaison des approches** :
+
+```php
+// ❌ AVANT (appel interne)
+$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+$userData = json_decode($userResponse->getContent(), true);
+
+// ✅ APRÈS (requête HTTP)
+$userData = $this->apiClient->getUser($userId);
+```
+
+**Avantages** :
+
+- Communication réseau réelle
+- Tests de performance mesurables
+- Architecture découplée
+- Logs et monitoring des requêtes HTTP
+
+#### 3. 🧪 Scripts de Tests et Validation
+
+**Scripts créés** :
+
+- `test_api_auth.php` : Test complet de l'API d'authentification
+- `test_refactor_comparison.php` : Comparaison des performances
+- Routes de test intégrées dans `DashboardHttpController`
+
+### 📊 Tests de Performance
+
+#### Endpoints testés
+
+- `/api/auth/login` : Authentification
+- `/api/users/{id}` : Récupération utilisateur
+- `/api/users` : Liste utilisateurs
+- `/api/annonces` : Liste annonces
+- `/api/types-prestation` : Types prestation
+
+#### Métriques collectées
+
+- Temps de réponse (ms)
+- Taux de succès
+- Validation des structures JSON
+- Tests de connectivité
+
+### 🔄 Plan de Migration Complet
+
+#### Phase 1 : Infrastructure ✅
+
+- [x] Création du service `ApiClientService`
+- [x] Contrôleur de démonstration `DashboardHttpController`
+- [x] Scripts de tests et validation
+
+#### Phase 2 : Migration Progressive (À faire)
+
+- [ ] Refactorisation complète `DashboardController`
+- [ ] Migration `AnnoncesController`
+- [ ] Migration des autres contrôleurs utilisant `forward()`
+
+#### Phase 3 : Optimisation
+
+- [ ] Mise en cache des requêtes API fréquentes
+- [ ] Parallélisation des requêtes multiples
+- [ ] Monitoring et alerting des performances
+
+### 🧪 Validation et Tests
+
+#### Tests automatisés
+
+- Test de connectivité API
+- Validation des structures de réponse
+- Tests de performance avec métriques
+- Tests d'authentification avec vraies données
+
+#### Commandes de test
+
+```bash
+# Test de l'API d'authentification
+php test_api_auth.php
+
+# Comparaison des performances
+php test_refactor_comparison.php
+
+# Test de connectivité
+curl http://192.168.1.212:727/dashboard-http/connectivity-test
+```
+
+### 🎯 Bénéfices Attendus
+
+#### 🏗️ Architecture
+
+- **Cohérence** : Même approche HTTP partout
+- **Testabilité** : Requêtes réseau réelles testables
+- **Découplage** : Séparation claire Front/API
+- **Monitoring** : Logs et métriques des communications
+
+#### ⚡ Performance
+
+- **Mesurabilité** : Temps de réponse précis
+- **Optimisation** : Identification des goulots d'étranglement
+- **Parallélisation** : Requêtes simultanées possibles
+- **Cache** : Mise en cache intelligente
+
+#### 🛠️ Développement
+
+- **Debug facilité** : Logs HTTP détaillés
+- **Tests E2E** : Tests bout en bout réalistes
+- **Documentation** : APIs documentées et testables
+- **Maintenance** : Séparation des responsabilités
+
+### 📋 Actions Suivantes
+
+1. **Tester l'infrastructure** avec `test_api_auth.php`
+2. **Valider les performances** avec les scripts de test
+3. **Migrer progressivement** les contrôleurs restants
+4. **Documenter les changements** et les performances
+5. **Configurer le monitoring** des requêtes API
+
+---
+
 ## [2025-01-07] - 🔧 Correction APIs Création Annonces - Mapping des champs [MISE À JOUR]
 
 ### 🐛 Problème résolu (mise à jour complète)

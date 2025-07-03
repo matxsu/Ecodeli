@@ -13,4 +13,4 @@ Chaque livraison, prestations ou trajets donnent lieu à un évenement qui sera 
 
 Possibilité pour un prestataire d'avoir des types de prestations préférés
 Suivi du statut d'acceptation d'annonces
-Possibilité de recréer des annonces d'un même type basé sur l'annonce mère (Livraison partielle, deuxième rdv sur la même annonce)
+Possibilité de recréer des annonces d'un même type basé sur l'annonce mère (Livraison partielle, deuxième rdv sur la même an

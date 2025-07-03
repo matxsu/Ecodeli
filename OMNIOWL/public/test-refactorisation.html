@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Refactorisation API - EcoDeli</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .test-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .test-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+      }
+
+      .test-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .test-card h3 {
+        color: #4a5568;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+      }
+
+      .test-button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        margin: 5px;
+        width: 100%;
+      }
+
+      .test-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .test-button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .results {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .result-item {
+        margin: 10px 0;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #4a5568;
+      }
+
+      .result-success {
+        background: #f0fff4;
+        border-left-color: #48bb78;
+      }
+
+      .result-error {
+        background: #fed7d7;
+        border-left-color: #f56565;
+      }
+
+      .result-info {
+        background: #ebf8ff;
+        border-left-color: #4299e1;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .metrics {
+        background: #f7fafc;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 10px 0;
+      }
+
+      .metric {
+        display: flex;
+        justify-content: space-between;
+        margin: 5px 0;
+      }
+
+      .metric-label {
+        font-weight: bold;
+        color: #4a5568;
+      }
+
+      .metric-value {
+        color: #2d3748;
+      }
+
+      pre {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        margin: 10px 0;
+      }
+
+      .section-title {
+        color: white;
+        font-size: 1.5rem;
+        margin: 30px 0 15px 0;
+        text-align: center;
+      }
+
+      .input-group {
+        margin: 15px 0;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #4a5568;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        font-size: 1rem;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+
+      .status-success {
+        background: #48bb78;
+      }
+      .status-error {
+        background: #f56565;
+      }
+      .status-loading {
+        background: #4299e1;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🔄 Test Refactorisation API</h1>
+        <p>Validation de l'architecture HTTP : Forward() → Requêtes HTTP</p>
+      </div>
+
+      <div class="test-grid">
+        <!-- Test de Connectivité API -->
+        <div class="test-card">
+          <h3>🌐 Connectivité API</h3>
+          <p>Teste la disponibilité des endpoints API principaux</p>
+          <button class="test-button" onclick="testApiConnectivity()">
+            Tester la Connectivité
+          </button>
+        </div>
+
+        <!-- Test d'Authentification -->
+        <div class="test-card">
+          <h3>🔐 Authentification</h3>
+          <div class="input-group">
+            <label for="email">Email :</label>
+            <input type="email" id="email" value="mr.elattar.hicham@gmail.com" />
+          </div>
+          <div class="input-group">
+            <label for="password">Mot de passe :</label>
+            <input type="password" id="password" value="azerty123" />
+          </div>
+          <button class="test-button" onclick="testAuthentication()">
+            Tester l'Authentification
+          </button>
+        </div>
+
+        <!-- Test Service Refactorisé -->
+        <div class="test-card">
+          <h3>🔧 Service Refactorisé</h3>
+          <p>Teste le nouveau DashboardHttpController</p>
+          <button class="test-button" onclick="testRefactoredService()">
+            Test de Connectivité Service
+          </button>
+          <button class="test-button" onclick="testPerformance()">Test de Performance</button>
+        </div>
+
+        <!-- Test Comparaison -->
+        <div class="test-card">
+          <h3>📊 Comparaison Performance</h3>
+          <p>Compare Forward() vs HTTP</p>
+          <div class="input-group">
+            <label for="iterations">Nombre d'itérations :</label>
+            <input type="number" id="iterations" value="5" min="1" max="20" />
+          </div>
+          <button class="test-button" onclick="runPerformanceComparison()">
+            Lancer la Comparaison
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Résultats -->
+      <h2 class="section-title">📋 Résultats des Tests</h2>
+      <div class="results" id="results">
+        <div class="result-item result-info">
+          <strong>📝 Instructions :</strong> Cliquez sur les boutons ci-dessus pour lancer les
+          tests. Les résultats s'afficheront ici en temps réel.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "http://192.168.1.212:727";
+
+      function addResult(type, title, content, metrics = null) {
+        const results = document.getElementById("results");
+        const div = document.createElement("div");
+        div.className = `result-item result-${type}`;
+
+        let html = `<strong>${title}</strong><br>${content}`;
+
+        if (metrics) {
+          html += '<div class="metrics">';
+          for (const [key, value] of Object.entries(metrics)) {
+            html += `<div class="metric">
+                        <span class="metric-label">${key}:</span>
+                        <span class="metric-value">${value}</span>
+                    </div>`;
+          }
+          html += "</div>";
+        }
+
+        div.innerHTML = html;
+        results.appendChild(div);
+        results.scrollTop = results.scrollHeight;
+      }
+
+      function clearResults() {
+        document.getElementById("results").innerHTML = "";
+      }
+
+      function showLoading(buttonElement) {
+        buttonElement.disabled = true;
+        buttonElement.innerHTML = '<span class="loading"></span> Test en cours...';
+      }
+
+      function hideLoading(buttonElement, originalText) {
+        buttonElement.disabled = false;
+        buttonElement.innerHTML = originalText;
+      }
+
+      async function testApiConnectivity() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        showLoading(button);
+
+        const endpoints = [
+          { url: `${API_BASE}/api`, name: "Index API" },
+          { url: `${API_BASE}/api/users`, name: "Users API" },
+          { url: `${API_BASE}/api/annonces`, name: "Annonces API" },
+          { url: `${API_BASE}/api/types-prestation`, name: "Types Prestation API" },
+        ];
+
+        addResult(
+          "info",
+          "🌐 Test de Connectivité API",
+          "Vérification des endpoints principaux..."
+        );
+
+        let successCount = 0;
+        const results = [];
+
+        for (const endpoint of endpoints) {
+          try {
+            const startTime = Date.now();
+            const response = await fetch(endpoint.url, {
+              method: "GET",
+              headers: { Accept: "application/json" },
+            });
+            const endTime = Date.now();
+            const responseTime = endTime - startTime;
+
+            if (response.ok) {
+              successCount++;
+              results.push(`✅ ${endpoint.name}: OK (${responseTime}ms)`);
+            } else {
+              results.push(`❌ ${endpoint.name}: HTTP ${response.status} (${responseTime}ms)`);
+            }
+          } catch (error) {
+            results.push(`❌ ${endpoint.name}: ${error.message}`);
+          }
+        }
+
+        const type =
+          successCount === endpoints.length ? "success" : successCount > 0 ? "info" : "error";
+
+        addResult(type, "🌐 Résultats Connectivité", results.join("<br>"), {
+          "Endpoints testés": endpoints.length,
+          Succès: successCount,
+          "Taux de réussite": `${Math.round((successCount / endpoints.length) * 100)}%`,
+        });
+
+        hideLoading(button, originalText);
+      }
+
+      async function testAuthentication() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        showLoading(button);
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        if (!email || !password) {
+          addResult("error", "🔐 Erreur Authentification", "Email et mot de passe requis");
+          hideLoading(button, originalText);
+          return;
+        }
+
+        try {
+          const startTime = Date.now();
+          const response = await fetch(`${API_BASE}/api/auth/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({ email, password }),
+          });
+          const endTime = Date.now();
+          const responseTime = endTime - startTime;
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            const user = data.data.user;
+            addResult(
+              "success",
+              "🔐 Authentification Réussie",
+              `Utilisateur connecté: ${user.prenom} ${user.nom}<br>
+                         Types disponibles: ${user.available_types.join(", ")}`,
+              {
+                "Temps de réponse": `${responseTime}ms`,
+                "User ID": user.id,
+                Email: user.email,
+              }
+            );
+
+            // Stocker les données utilisateur pour les autres tests
+            sessionStorage.setItem("testUser", JSON.stringify(user));
+          } else {
+            addResult(
+              "error",
+              "🔐 Échec Authentification",
+              data.message || "Identifiants invalides",
+              {
+                "Temps de réponse": `${responseTime}ms`,
+                "Code HTTP": response.status,
+              }
+            );
+          }
+        } catch (error) {
+          addResult("error", "🔐 Erreur Authentification", `Erreur réseau: ${error.message}`);
+        }
+
+        hideLoading(button, originalText);
+      }
+
+      async function testRefactoredService() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        showLoading(button);
+
+        try {
+          const startTime = Date.now();
+          const response = await fetch(`${API_BASE}/dashboard-http/connectivity-test`);
+          const endTime = Date.now();
+          const responseTime = endTime - startTime;
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            addResult(
+              "success",
+              "🔧 Service Refactorisé OK",
+              `Le service ApiClientService fonctionne correctement`,
+              {
+                "Temps de réponse": `${responseTime}ms`,
+                "Base URL": data.base_url,
+                Timestamp: data.timestamp,
+              }
+            );
+          } else {
+            addResult(
+              "error",
+              "🔧 Erreur Service Refactorisé",
+              data.message || "Service non disponible",
+              {
+                "Temps de réponse": `${responseTime}ms`,
+                "Code HTTP": response.status,
+              }
+            );
+          }
+        } catch (error) {
+          addResult("error", "🔧 Erreur Service Refactorisé", `Erreur réseau: ${error.message}`);
+        }
+
+        hideLoading(button, originalText);
+      }
+
+      async function testPerformance() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        showLoading(button);
+
+        const user = JSON.parse(sessionStorage.getItem("testUser") || "{}");
+        if (!user.id) {
+          addResult("error", "📊 Erreur Performance", "Veuillez d'abord vous authentifier");
+          hideLoading(button, originalText);
+          return;
+        }
+
+        try {
+          const iterations = 5;
+          const url = `${API_BASE}/dashboard-http/test-performance?iterations=${iterations}`;
+
+          const startTime = Date.now();
+          const response = await fetch(url);
+          const endTime = Date.now();
+          const totalTime = endTime - startTime;
+
+          const data = await response.json();
+
+          if (response.ok) {
+            const summary = data.summary;
+            addResult(
+              "success",
+              "📊 Test Performance Réussi",
+              `Test de ${iterations} requêtes HTTP terminé`,
+              {
+                "Temps moyen": `${summary.http_avg}ms`,
+                "Temps minimum": `${summary.http_min}ms`,
+                "Temps maximum": `${summary.http_max}ms`,
+                "Durée totale": `${totalTime}ms`,
+                Méthode: summary.method,
+              }
+            );
+          } else {
+            addResult("error", "📊 Erreur Performance", "Échec du test de performance");
+          }
+        } catch (error) {
+          addResult("error", "📊 Erreur Performance", `Erreur réseau: ${error.message}`);
+        }
+
+        hideLoading(button, originalText);
+      }
+
+      async function runPerformanceComparison() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        showLoading(button);
+
+        const iterations = parseInt(document.getElementById("iterations").value) || 5;
+
+        addResult(
+          "info",
+          "📊 Comparaison Performance",
+          `Démarrage de la comparaison avec ${iterations} itérations...`
+        );
+
+        // Test direct API
+        const apiTimes = [];
+        for (let i = 0; i < iterations; i++) {
+          try {
+            const startTime = Date.now();
+            const response = await fetch(`${API_BASE}/api`);
+            const endTime = Date.now();
+            if (response.ok) {
+              apiTimes.push(endTime - startTime);
+            }
+          } catch (error) {
+            console.error("Erreur API directe:", error);
+          }
+        }
+
+        // Test service refactorisé
+        const serviceTimes = [];
+        for (let i = 0; i < iterations; i++) {
+          try {
+            const startTime = Date.now();
+            const response = await fetch(`${API_BASE}/dashboard-http/connectivity-test`);
+            const endTime = Date.now();
+            if (response.ok) {
+              serviceTimes.push(endTime - startTime);
+            }
+          } catch (error) {
+            console.error("Erreur service:", error);
+          }
+        }
+
+        if (apiTimes.length > 0 && serviceTimes.length > 0) {
+          const avgApi = apiTimes.reduce((a, b) => a + b) / apiTimes.length;
+          const avgService = serviceTimes.reduce((a, b) => a + b) / serviceTimes.length;
+          const difference = avgService - avgApi;
+
+          addResult(
+            "success",
+            "📊 Résultats Comparaison",
+            `Comparaison terminée sur ${iterations} itérations`,
+            {
+              "API directe (moyenne)": `${avgApi.toFixed(2)}ms`,
+              "Service refactorisé (moyenne)": `${avgService.toFixed(2)}ms`,
+              Différence: `${difference > 0 ? "+" : ""}${difference.toFixed(2)}ms`,
+              Overhead: `${((difference / avgApi) * 100).toFixed(1)}%`,
+            }
+          );
+        } else {
+          addResult("error", "📊 Erreur Comparaison", "Impossible de compléter la comparaison");
+        }
+
+        hideLoading(button, originalText);
+      }
+
+      // Initialisation
+      document.addEventListener("DOMContentLoaded", function () {
+        addResult(
+          "info",
+          "🚀 Interface de Test Chargée",
+          "Prêt à tester la refactorisation API. Commencez par tester la connectivité."
+        );
+      });
+    </script>
+  </body>
+</html>
