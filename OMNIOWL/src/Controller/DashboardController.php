@@ -25,26 +25,64 @@ class DashboardController extends AbstractController
 
 		// Vérifier que l'utilisateur est connecté
 		if (!$session->has('user_id')) {
+			error_log("🚨 [DASHBOARD SELECTION] No user_id in session");
 			return $this->redirectToRoute('login_page');
 		}
 
 		$userId = $session->get('user_id');
+		error_log("🔍 [DASHBOARD SELECTION] User ID from session: " . $userId);
 
 		// 🔄 REFACTORISÉ : Récupérer l'utilisateur via requête HTTP
 		$startTime = microtime(true);
-		$userData = $this->apiClient->getUser($userId);
-		$endTime = microtime(true);
 
-		$responseTime = round(($endTime - $startTime) * 1000, 2);
-		error_log("🔍 [DASHBOARD REFACTORED] User API call took: {$responseTime} ms");
+		try {
+			$userData = $this->apiClient->getUser($userId);
+			$endTime = microtime(true);
+			$responseTime = round(($endTime - $startTime) * 1000, 2);
 
-		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
-			error_log("🚨 [DASHBOARD SELECTION DEBUG] API call failed. UserData: " . print_r($userData, true));
+			error_log("🔍 [DASHBOARD REFACTORED] User API call took: {$responseTime} ms");
+			error_log("🔍 [DASHBOARD SELECTION] API Response: " . json_encode($userData));
+
+			// 🔧 FIX : Amélioration de la vérification de la réponse API
+			if (!$userData || !is_array($userData)) {
+				error_log("🚨 [DASHBOARD SELECTION] API call returned invalid data");
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+
+			// Vérifier si la réponse contient un statut d'erreur
+			if (isset($userData['status']) && $userData['status'] === 'error') {
+				error_log("🚨 [DASHBOARD SELECTION] API returned error: " . ($userData['message'] ?? 'Unknown error'));
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+
+			// Vérifier si la réponse contient les données utilisateur
+			if (!isset($userData['data']) && !isset($userData['id'])) {
+				error_log("🚨 [DASHBOARD SELECTION] API response missing user data structure");
+				error_log("🚨 [DASHBOARD SELECTION] Full response: " . print_r($userData, true));
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+
+			// 🔧 FIX : Adapter à la structure de réponse réelle
+			$user = isset($userData['data']) ? $userData['data'] : $userData;
+
+			// Vérifier que les données utilisateur sont valides
+			if (!is_array($user) || !isset($user['id'])) {
+				error_log("🚨 [DASHBOARD SELECTION] Invalid user data structure");
+				error_log("🚨 [DASHBOARD SELECTION] User data: " . print_r($user, true));
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+
+			error_log("✅ [DASHBOARD SELECTION] Successfully retrieved user data for ID: " . $user['id']);
+		} catch (\Exception $e) {
+			error_log("🚨 [DASHBOARD SELECTION] Exception during API call: " . $e->getMessage());
+			error_log("🚨 [DASHBOARD SELECTION] Stack trace: " . $e->getTraceAsString());
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
-
-		$user = $userData['data'];
 
 		// Déterminer les dashboards disponibles
 		$availableDashboards = [
@@ -61,6 +99,8 @@ class DashboardController extends AbstractController
 		}
 
 		$availableTypes = array_keys(array_filter($availableDashboards));
+
+		error_log("✅ [DASHBOARD SELECTION] Available types: " . implode(', ', $availableTypes));
 
 		return $this->render('dashboard/selection.html.twig', [
 			'user' => $user,
@@ -83,19 +123,37 @@ class DashboardController extends AbstractController
 
 		// 🔄 REFACTORISÉ : Récupérer l'utilisateur via requête HTTP
 		$startTime = microtime(true);
-		$userData = $this->apiClient->getUser($userId);
-		$endTime = microtime(true);
 
-		$responseTime = round(($endTime - $startTime) * 1000, 2);
+		try {
+			$userData = $this->apiClient->getUser($userId);
+			$endTime = microtime(true);
+			$responseTime = round(($endTime - $startTime) * 1000, 2);
 
-		// 🔧 CORRECTION : Vérification de sécurité sans forcer l'existence du rôle admin
-		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success') {
-			error_log("🚨 [DASHBOARD PARTICULIER] API call failed. UserData: " . print_r($userData, true));
+			// 🔧 FIX : Amélioration de la vérification de sécurité
+			if (!$userData || !is_array($userData)) {
+				error_log("🚨 [DASHBOARD PARTICULIER] API call returned invalid data");
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+
+			if (isset($userData['status']) && $userData['status'] === 'error') {
+				error_log("🚨 [DASHBOARD PARTICULIER] API returned error: " . ($userData['message'] ?? 'Unknown error'));
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+
+			$user = isset($userData['data']) ? $userData['data'] : $userData;
+
+			if (!is_array($user) || !isset($user['id'])) {
+				error_log("🚨 [DASHBOARD PARTICULIER] Invalid user data structure");
+				$session->clear();
+				return $this->redirectToRoute('login_page');
+			}
+		} catch (\Exception $e) {
+			error_log("🚨 [DASHBOARD PARTICULIER] Exception during API call: " . $e->getMessage());
 			$session->clear();
 			return $this->redirectToRoute('login_page');
 		}
-
-		$user = $userData['data'];
 
 		// 🔄 REFACTORISÉ : S'assurer que l'utilisateur a une entité PARTICULIER via API HTTP
 		if (!isset($user['particulier']) || $user['particulier'] === null) {
@@ -103,10 +161,10 @@ class DashboardController extends AbstractController
 			$updateData = ['particulier' => ['ville_habituelle' => '', 'code_postal' => '']];
 			$updateResult = $this->apiClient->updateUser($userId, $updateData);
 
-			if ($updateResult['status'] === 'success') {
+			if (isset($updateResult['status']) && $updateResult['status'] === 'success') {
 				// Recharger les données utilisateur
 				$userData = $this->apiClient->getUser($userId);
-				$user = $userData['data'];
+				$user = isset($userData['data']) ? $userData['data'] : $userData;
 			} else {
 				error_log("🚨 [DASHBOARD PARTICULIER] Failed to create particulier entity");
 			}

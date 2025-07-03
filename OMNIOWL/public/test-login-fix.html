@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0" />
+		<title>Test Login Fix - Vérification</title>
+		<style>
+			body {
+				font-family: "Segoe UI", Tahoma, Geneva, Verdana,
+					sans-serif;
+				max-width: 800px;
+				margin: 0 auto;
+				padding: 20px;
+				background-color: #f8f9fa;
+			}
+			h1 {
+				color: #2c3e50;
+				text-align: center;
+				margin-bottom: 30px;
+			}
+			.test-container {
+				background: white;
+				margin: 20px 0;
+				padding: 20px;
+				border-radius: 8px;
+				box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+			}
+			.status {
+				padding: 10px;
+				margin: 10px 0;
+				border-radius: 4px;
+				font-weight: bold;
+			}
+			.success {
+				background-color: #d4edda;
+				color: #155724;
+				border: 1px solid #c3e6cb;
+			}
+			.error {
+				background-color: #f8d7da;
+				color: #721c24;
+				border: 1px solid #f5c6cb;
+			}
+			.warning {
+				background-color: #fff3cd;
+				color: #856404;
+				border: 1px solid #ffeaa7;
+			}
+			.info {
+				background-color: #d1ecf1;
+				color: #0c5460;
+				border: 1px solid #bee5eb;
+			}
+			.login-form {
+				margin: 20px 0;
+				padding: 20px;
+				background-color: #f8f9fa;
+				border-radius: 8px;
+			}
+			.form-group {
+				margin: 15px 0;
+			}
+			label {
+				display: block;
+				margin-bottom: 5px;
+				font-weight: bold;
+			}
+			input {
+				width: 100%;
+				padding: 10px;
+				border: 1px solid #ddd;
+				border-radius: 4px;
+				box-sizing: border-box;
+			}
+			button {
+				background-color: #007bff;
+				color: white;
+				padding: 10px 20px;
+				border: none;
+				border-radius: 4px;
+				cursor: pointer;
+				font-size: 16px;
+			}
+			button:hover {
+				background-color: #0056b3;
+			}
+			.logs {
+				background-color: #f8f9fa;
+				border: 1px solid #e9ecef;
+				border-radius: 4px;
+				padding: 15px;
+				margin: 10px 0;
+				font-family: monospace;
+				font-size: 0.9em;
+				max-height: 300px;
+				overflow-y: auto;
+			}
+			.step {
+				margin: 10px 0;
+				padding: 10px;
+				background-color: #e9ecef;
+				border-radius: 4px;
+			}
+			.step-title {
+				font-weight: bold;
+				color: #495057;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>🔧 Test du Fix de Connexion</h1>
+
+		<div class="test-container">
+			<h2>📋 Instructions</h2>
+			<div class="info">
+				<strong>Objectif :</strong> Vérifier que le fix
+				appliqué au DashboardController résout le
+				problème de connexion.
+			</div>
+
+			<div class="step">
+				<div class="step-title">
+					Étape 1 : Test de l'endpoint API
+				</div>
+				<button onclick="testApiEndpoint()">
+					Tester /api/users/4
+				</button>
+				<div id="api-test-result"></div>
+			</div>
+
+			<div class="step">
+				<div class="step-title">
+					Étape 2 : Test de connexion
+				</div>
+				<div class="login-form">
+					<div class="form-group">
+						<label for="email"
+							>Email :</label
+						>
+						<input
+							type="email"
+							id="email"
+							value="admin@test.com" />
+					</div>
+					<div class="form-group">
+						<label for="password"
+							>Mot de passe :</label
+						>
+						<input
+							type="password"
+							id="password"
+							value="password123" />
+					</div>
+					<button onclick="testLogin()">
+						Tester la connexion
+					</button>
+				</div>
+				<div id="login-test-result"></div>
+			</div>
+
+			<div class="step">
+				<div class="step-title">
+					Étape 3 : Test du dashboard
+				</div>
+				<button onclick="testDashboard()">
+					Tester /dashboard/selection
+				</button>
+				<div id="dashboard-test-result"></div>
+			</div>
+
+			<div class="step">
+				<div class="step-title">
+					Étape 4 : Vérification des logs
+				</div>
+				<button onclick="checkLogs()">
+					Vérifier les logs Symfony
+				</button>
+				<div id="logs-result"></div>
+			</div>
+		</div>
+
+		<div class="test-container">
+			<h2>📊 Résultats du Test</h2>
+			<div id="final-results">
+				<div class="warning">
+					Cliquez sur les boutons ci-dessus pour
+					effectuer les tests.
+				</div>
+			</div>
+		</div>
+
+		<script>
+			let testResults = {
+				api: null,
+				login: null,
+				dashboard: null,
+				logs: null
+			};
+
+			async function testApiEndpoint() {
+				const resultDiv =
+					document.getElementById(
+						"api-test-result"
+					);
+				resultDiv.innerHTML =
+					'<div class="info">Test en cours...</div>';
+
+				try {
+					const response = await fetch(
+						"/test-api-getuser.php"
+					);
+					const text = await response.text();
+
+					if (response.ok) {
+						resultDiv.innerHTML = `<div class="success">✅ Test API réussi</div>`;
+						testResults.api = "success";
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Test API échoué</div>`;
+						testResults.api = "error";
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur lors du test API: ${error.message}</div>`;
+					testResults.api = "error";
+				}
+
+				updateFinalResults();
+			}
+
+			async function testLogin() {
+				const resultDiv =
+					document.getElementById(
+						"login-test-result"
+					);
+				const email =
+					document.getElementById("email").value;
+				const password =
+					document.getElementById(
+						"password"
+					).value;
+
+				resultDiv.innerHTML =
+					'<div class="info">Test de connexion en cours...</div>';
+
+				try {
+					const formData = new FormData();
+					formData.append("email", email);
+					formData.append("password", password);
+
+					const response = await fetch("/login", {
+						method: "POST",
+						body: formData
+					});
+
+					if (response.ok) {
+						// Vérifier si on a été redirigé vers le dashboard
+						if (
+							response.url.includes(
+								"/dashboard"
+							) ||
+							response.url.includes(
+								"/selection"
+							)
+						) {
+							resultDiv.innerHTML =
+								'<div class="success">✅ Connexion réussie - Redirection vers dashboard</div>';
+							testResults.login =
+								"success";
+						} else if (
+							response.url.includes(
+								"/connexion"
+							)
+						) {
+							resultDiv.innerHTML =
+								'<div class="error">❌ Connexion échouée - Redirection vers login</div>';
+							testResults.login =
+								"error";
+						} else {
+							resultDiv.innerHTML =
+								'<div class="warning">⚠️ Réponse inattendue</div>';
+							testResults.login =
+								"warning";
+						}
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Erreur HTTP: ${response.status}</div>`;
+						testResults.login = "error";
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur lors du test de connexion: ${error.message}</div>`;
+					testResults.login = "error";
+				}
+
+				updateFinalResults();
+			}
+
+			async function testDashboard() {
+				const resultDiv = document.getElementById(
+					"dashboard-test-result"
+				);
+				resultDiv.innerHTML =
+					'<div class="info">Test du dashboard en cours...</div>';
+
+				try {
+					const response = await fetch(
+						"/dashboard/selection"
+					);
+
+					if (response.ok) {
+						if (
+							response.url.includes(
+								"/dashboard"
+							)
+						) {
+							resultDiv.innerHTML =
+								'<div class="success">✅ Dashboard accessible</div>';
+							testResults.dashboard =
+								"success";
+						} else if (
+							response.url.includes(
+								"/connexion"
+							)
+						) {
+							resultDiv.innerHTML =
+								'<div class="error">❌ Redirection vers login - Fix non appliqué</div>';
+							testResults.dashboard =
+								"error";
+						} else {
+							resultDiv.innerHTML =
+								'<div class="warning">⚠️ Réponse inattendue</div>';
+							testResults.dashboard =
+								"warning";
+						}
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Erreur HTTP: ${response.status}</div>`;
+						testResults.dashboard = "error";
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur lors du test dashboard: ${error.message}</div>`;
+					testResults.dashboard = "error";
+				}
+
+				updateFinalResults();
+			}
+
+			async function checkLogs() {
+				const resultDiv =
+					document.getElementById("logs-result");
+				resultDiv.innerHTML =
+					'<div class="info">Vérification des logs en cours...</div>';
+
+				try {
+					const response = await fetch(
+						"/check-symfony-logs.php"
+					);
+					const text = await response.text();
+
+					if (response.ok) {
+						resultDiv.innerHTML = `<div class="success">✅ Logs vérifiés</div><div class="logs">${text}</div>`;
+						testResults.logs = "success";
+					} else {
+						resultDiv.innerHTML = `<div class="error">❌ Erreur lors de la vérification des logs</div>`;
+						testResults.logs = "error";
+					}
+				} catch (error) {
+					resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+					testResults.logs = "error";
+				}
+
+				updateFinalResults();
+			}
+
+			function updateFinalResults() {
+				const resultsDiv =
+					document.getElementById(
+						"final-results"
+					);
+				const completedTests = Object.values(
+					testResults
+				).filter((result) => result !== null).length;
+				const totalTests =
+					Object.keys(testResults).length;
+				const successfulTests = Object.values(
+					testResults
+				).filter(
+					(result) => result === "success"
+				).length;
+
+				if (completedTests === 0) {
+					return;
+				}
+
+				let html = `<h3>Progression: ${completedTests}/${totalTests} tests terminés</h3>`;
+
+				if (completedTests === totalTests) {
+					if (successfulTests === totalTests) {
+						html +=
+							'<div class="success">🎉 Tous les tests sont réussis ! Le fix fonctionne correctement.</div>';
+					} else {
+						html +=
+							'<div class="error">❌ Certains tests ont échoué. Le fix nécessite des ajustements.</div>';
+					}
+				}
+
+				html += "<h4>Détails des tests :</h4>";
+				for (const [test, result] of Object.entries(
+					testResults
+				)) {
+					if (result) {
+						const statusClass =
+							result === "success"
+								? "success"
+								: result ===
+								  "error"
+								? "error"
+								: "warning";
+						const statusIcon =
+							result === "success"
+								? "✅"
+								: result ===
+								  "error"
+								? "❌"
+								: "⚠️";
+						html += `<div class="${statusClass}">${statusIcon} ${test.toUpperCase()}: ${result}</div>`;
+					}
+				}
+
+				resultsDiv.innerHTML = html;
+			}
+		</script>
+	</body>
+</html>
