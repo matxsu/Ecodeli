@@ -1,5 +1,4 @@
 # ./Dockerfile (dans Projet-Annuel-ESGI2)
-
 FROM php:8.2-fpm
 
 # Install system dependencies and PHP extensions
@@ -24,9 +23,9 @@ RUN composer install --no-interaction --optimize-autoloader
 # Set permissions for Symfony directories
 RUN chown -R 33:33 /var/www/html \
     && chmod -R 777 /var/www/html \
-    && mkdir -p /var/www/html/var/cache/dev \
-    && chown -R 33:33 /var/www/html \
-    && chmod -R 777 /var/www/html
+    && mkdir -p /var/www/html/var/cache/dev /var/www/html/var/cache/dev \
+    && chown -R 33:33 /var/www/html /var/www/html \
+    && chmod -R 777 /var/www/html /var/www/html
 
 # Expose port for PHP-FPM
 EXPOSE 9000
