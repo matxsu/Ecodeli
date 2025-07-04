@@ -55,7 +55,7 @@ throw new Error('No user ID found');
 }
 
 // Fetch complete user data from API including dashboard permissions
-const response = await fetch(`http://192.168.1.212:727/api/users/${userId}`);
+const response = await fetch(`http://localhost:727/api/users/${userId}`); /*`http://192.168.1.212:727/api/users/${userId}`*/
 
 if (! response.ok) {
 throw new Error('Failed to fetch user data');

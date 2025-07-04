@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-define('ROOT_SERVER', 'http://192.168.1.212:727');
+define('ROOT_SERVER', 'http://localhost:727');/*,'http://192.168.1.212:727'*/
 
 class HomeController extends AbstractController
 {

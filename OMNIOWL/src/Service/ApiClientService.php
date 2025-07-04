@@ -13,7 +13,7 @@ class ApiClientService
     public function __construct(HttpClientInterface $httpClient)
     {
         $this->httpClient = $httpClient;
-        $this->baseUrl = 'http://192.168.1.212:727'; // Même URL que ROOT_SERVER
+        $this->baseUrl = 'http://localhost:727';/*'http://192.168.1.212:727';*/ // Même URL que ROOT_SERVER
     }
 
     /**
