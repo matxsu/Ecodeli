@@ -1,8 +1,6 @@
 services:
   php:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: hmdela/symfony_php:latest
     container_name: symfony_php
     volumes:
       - ./OMNIOWL:/var/www/html
