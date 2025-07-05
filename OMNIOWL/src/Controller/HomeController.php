@@ -103,18 +103,41 @@ class HomeController extends AbstractController
 	function testConnectivity(): Response
 	{
 		try {
-			$response = $this->apiClient->get('/api/health');
+			$response = $this->apiClient->testConnectivity();
 
 			return $this->render('debug/connectivity.html.twig', [
 				'status' => $response['status'],
 				'message' => $response['message'] ?? 'Test de connectivité',
-				'data' => $response['data'] ?? null
+				'data' => $response['data'] ?? null,
+				'error_type' => $response['error_type'] ?? null
 			]);
 		} catch (\Exception $e) {
 			return $this->render('debug/connectivity.html.twig', [
 				'status' => 'error',
 				'message' => 'Erreur de connectivité: ' . $e->getMessage(),
-				'data' => null
+				'data' => null,
+				'error_type' => get_class($e)
+			]);
+		}
+	}
+
+	#[Route('/api-diagnostics', name: 'api_diagnostics')]
+	function apiDiagnostics(): Response
+	{
+		try {
+			$diagnostics = $this->apiClient->runDiagnostics();
+
+			return $this->render('debug/diagnostics.html.twig', [
+				'diagnostics' => $diagnostics,
+				'overall_status' => $diagnostics['overall_status']
+			]);
+		} catch (\Exception $e) {
+			return $this->render('debug/diagnostics.html.twig', [
+				'diagnostics' => [
+					'overall_status' => 'critical_error',
+					'error' => $e->getMessage()
+				],
+				'overall_status' => 'critical_error'
 			]);
 		}
 	}

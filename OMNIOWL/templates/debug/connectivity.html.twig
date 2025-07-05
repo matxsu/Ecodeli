@@ -31,9 +31,54 @@
 							</div>
 						{% endif %}
 
+						{% if error_type %}
+							<div class="mt-4">
+								<h5>Type d'erreur :</h5>
+								<div class="alert alert-warning">
+									<strong>{{ error_type }}</strong>
+								</div>
+							</div>
+						{% endif %}
+
+						<div class="mt-4">
+							<h5>Informations de Debug :</h5>
+							<div class="table-responsive">
+								<table class="table table-striped">
+									<tr>
+										<td>
+											<strong>URL API</strong>
+										</td>
+										<td>http://localhost:727</td>
+									</tr>
+									<tr>
+										<td>
+											<strong>Endpoint testé</strong>
+										</td>
+										<td>/api/health</td>
+									</tr>
+									<tr>
+										<td>
+											<strong>Statut</strong>
+										</td>
+										<td>
+											{% if status == 'success' %}
+												<span class="badge bg-success">{{ status }}</span>
+											{% else %}
+												<span class="badge bg-danger">{{ status }}</span>
+											{% endif %}
+										</td>
+									</tr>
+								</table>
+							</div>
+						</div>
+
 						<div class="mt-4">
 							<a href="{{ path('home') }}" class="btn btn-primary">Retour à l'accueil</a>
 							<a href="{{ path('test_connectivity') }}" class="btn btn-secondary">Retester</a>
+							<a href="{{ path('api_diagnostics') }}" class="btn btn-info">Diagnostics Complets</a>
+							{% if status == 'success' %}
+								<a href="{{ path('dashboard_selection') }}" class="btn btn-success">Dashboard</a>
+							{% endif %}
 						</div>
 					</div>
 				</div>

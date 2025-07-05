@@ -1,0 +1,154 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Diagnostics API Complets
+{% endblock %}
+
+{% block body %}
+	<div class="container mt-5">
+		<div class="row justify-content-center">
+			<div class="col-md-12">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="mb-0">🔍 Diagnostics API Complets</h3>
+					</div>
+					<div class="card-body">
+						{% if overall_status == 'success' %}
+							<div class="alert alert-success">
+								<h4>✅ Tous les tests sont passés</h4>
+								<p>L'API fonctionne correctement et tous les endpoints sont accessibles.</p>
+							</div>
+						{% elseif overall_status == 'error' %}
+							<div class="alert alert-warning">
+								<h4>⚠️ Certains tests ont échoué</h4>
+								<p>L'API est partiellement fonctionnelle mais certains endpoints ont des problèmes.</p>
+							</div>
+						{% else %}
+							<div class="alert alert-danger">
+								<h4>❌ Erreur critique</h4>
+								<p>
+									{% if diagnostics.error %}
+										{{ diagnostics.error }}
+									{% else %}
+										Impossible de se connecter à l'API ou erreur grave.
+									{% endif %}
+								</p>
+							</div>
+						{% endif %}
+
+						{% if diagnostics.tests is defined %}
+							<div class="row">
+								<div class="col-md-4">
+									<h5>Résumé des Tests :</h5>
+									<div class="table-responsive">
+										<table class="table table-striped">
+											<tr>
+												<td>
+													<strong>URL de Base</strong>
+												</td>
+												<td>{{ diagnostics.base_url }}</td>
+											</tr>
+											<tr>
+												<td>
+													<strong>Timestamp</strong>
+												</td>
+												<td>{{ diagnostics.timestamp }}</td>
+											</tr>
+											<tr>
+												<td>
+													<strong>Statut Global</strong>
+												</td>
+												<td>
+													{% if diagnostics.overall_status == 'success' %}
+														<span class="badge bg-success">{{ diagnostics.overall_status }}</span>
+													{% else %}
+														<span class="badge bg-danger">{{ diagnostics.overall_status }}</span>
+													{% endif %}
+												</td>
+											</tr>
+										</table>
+									</div>
+								</div>
+								<div class="col-md-8">
+									<h5>Détails des Tests :</h5>
+									{% for test_name, test_result in diagnostics.tests %}
+										<div class="card mb-3">
+											<div class="card-header d-flex justify-content-between">
+												<strong>{{ test_name|title }}</strong>
+												{% if test_result.status == 'success' %}
+													<span class="badge bg-success">✅ Succès</span>
+												{% else %}
+													<span class="badge bg-danger">❌ Échec</span>
+												{% endif %}
+											</div>
+											<div class="card-body">
+												<p>
+													<strong>Message :</strong>
+													{{ test_result.message }}</p>
+												{% if test_result.data %}
+													<details>
+														<summary>Données retournées</summary>
+														<pre class="bg-light p-2 mt-2">{{ test_result.data|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+													</details>
+												{% endif %}
+												{% if test_result.error_type %}
+													<p>
+														<strong>Type d'erreur :</strong>
+														<code>{{ test_result.error_type }}</code>
+													</p>
+												{% endif %}
+												{% if test_result.accessible is defined %}
+													<p>
+														<strong>Accessible :</strong>
+														{% if test_result.accessible %}
+															<span class="text-success">Oui</span>
+														{% else %}
+															<span class="text-danger">Non</span>
+														{% endif %}
+													</p>
+												{% endif %}
+											</div>
+										</div>
+									{% endfor %}
+								</div>
+							</div>
+						{% endif %}
+
+						<div class="mt-4">
+							<h5>Actions Disponibles :</h5>
+							<div class="btn-group" role="group">
+								<a href="{{ path('home') }}" class="btn btn-primary">🏠 Accueil</a>
+								<a href="{{ path('test_connectivity') }}" class="btn btn-secondary">🔗 Test Simple</a>
+								<a href="{{ path('api_diagnostics') }}" class="btn btn-info">🔄 Relancer Diagnostics</a>
+								{% if overall_status == 'success' %}
+									<a href="{{ path('dashboard_selection') }}" class="btn btn-success">🚀 Dashboard</a>
+								{% endif %}
+							</div>
+						</div>
+
+						{% if overall_status != 'success' %}
+							<div class="mt-4">
+								<div class="alert alert-info">
+									<h5>💡 Conseils de Dépannage :</h5>
+									<ul>
+										<li>Vérifiez que le serveur API est démarré :
+											<code>php -S localhost:727 -t public/</code>
+										</li>
+										<li>Testez manuellement :
+											<code>curl http://localhost:727/api/health</code>
+										</li>
+										<li>Vérifiez les logs :
+											<code>var/log/dev.log</code>
+										</li>
+										<li>Videz le cache :
+											<code>php bin/console cache:clear</code>
+										</li>
+									</ul>
+								</div>
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}
