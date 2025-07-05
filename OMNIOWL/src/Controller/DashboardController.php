@@ -245,7 +245,7 @@ class DashboardController extends AbstractController
 		$user = $userData['data'];
 
 		// 🔄 NOUVEAU : Récupérer les annonces disponibles via requête HTTP
-		$annoncesData = $this->apiClient->get("/api/annonces/prestataires");
+		$annoncesData = $this->apiClient->get("/api/annonces/prestataires/available");
 
 		$annonces = [];
 		if ($annoncesData['status'] === 'success') {
@@ -649,7 +649,7 @@ class DashboardController extends AbstractController
 			];
 
 			// 🔄 NOUVEAU : Appeler l'API via requête HTTP
-			$apiResponse = $this->apiClient->post("/api/annonces/{$id}/accept", $apiData);
+			$apiResponse = $this->apiClient->post("/api/annonces/prestataires/{$id}/accept", $apiData);
 
 			// Retourner la réponse de l'API
 			return $this->json($apiResponse);
