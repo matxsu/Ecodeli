@@ -62,8 +62,8 @@ class HomeController extends AbstractController
 				$userDataJson = json_encode($userData);
 				$session->set('user_data_json', $userDataJson);
 
-				// Redirect directly to dashboard selection (Symfony-managed)
-				return $this->redirectToRoute('dashboard_selection');
+				// Redirect directly to dashboard selection (Symfony-managed) - VERSION TEST
+				return $this->redirectToRoute('dashboard_selection_test');
 			} else {
 				$this->addFlash('error', $response['message'] ?? 'Erreur de connexion');
 				return $this->redirectToRoute('login_page');
@@ -140,5 +140,72 @@ class HomeController extends AbstractController
 				'overall_status' => 'critical_error'
 			]);
 		}
+	}
+
+	#[Route('/api-test-data/{userId}', name: 'api_test_data', defaults: ['userId' => 1])]
+	function apiTestData(int $userId): Response
+	{
+		$testResults = [
+			'user_id' => $userId,
+			'timestamp' => date('Y-m-d H:i:s'),
+			'tests' => []
+		];
+
+		// Test 1: Récupérer utilisateur
+		try {
+			$startTime = microtime(true);
+			$userData = $this->apiClient->get('/api/users/' . $userId);
+			$endTime = microtime(true);
+
+			$testResults['tests']['get_user'] = [
+				'status' => $userData['status'] ?? 'unknown',
+				'response_time' => round(($endTime - $startTime) * 1000, 2),
+				'data' => $userData,
+				'success' => isset($userData['status']) && $userData['status'] === 'success'
+			];
+		} catch (\Exception $e) {
+			$testResults['tests']['get_user'] = [
+				'status' => 'error',
+				'error' => $e->getMessage(),
+				'success' => false
+			];
+		}
+
+		// Test 2: Récupérer liste des utilisateurs
+		try {
+			$startTime = microtime(true);
+			$usersData = $this->apiClient->get('/api/users');
+			$endTime = microtime(true);
+
+			$testResults['tests']['get_users_list'] = [
+				'status' => $usersData['status'] ?? 'unknown',
+				'response_time' => round(($endTime - $startTime) * 1000, 2),
+				'count' => is_array($usersData['data'] ?? null) ? count($usersData['data']) : 0,
+				'success' => isset($usersData['status']) && $usersData['status'] === 'success'
+			];
+		} catch (\Exception $e) {
+			$testResults['tests']['get_users_list'] = [
+				'status' => 'error',
+				'error' => $e->getMessage(),
+				'success' => false
+			];
+		}
+
+		// Test 3: Test de connectivité
+		try {
+			$connectivityResult = $this->apiClient->testConnectivity();
+			$testResults['tests']['connectivity'] = $connectivityResult;
+		} catch (\Exception $e) {
+			$testResults['tests']['connectivity'] = [
+				'status' => 'error',
+				'error' => $e->getMessage(),
+				'success' => false
+			];
+		}
+
+		return $this->render('debug/api-test-data.html.twig', [
+			'test_results' => $testResults,
+			'user_id' => $userId
+		]);
 	}
 }

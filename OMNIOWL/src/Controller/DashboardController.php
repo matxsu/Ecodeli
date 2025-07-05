@@ -77,6 +77,63 @@ class DashboardController extends AbstractController
 		]);
 	}
 
+	#[Route('/selection-test', name: 'dashboard_selection_test')]
+	public function selectionTest(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec ApiClientService
+		$startTime = microtime(true);
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		$endTime = microtime(true);
+
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
+
+		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
+		error_log("🔍 [DASHBOARD SELECTION TEST DEBUG] User ID: " . $userId);
+		error_log("🔍 [DASHBOARD SELECTION TEST DEBUG] API Response time: " . $responseTime . "ms");
+		error_log("🔍 [DASHBOARD SELECTION TEST DEBUG] Response status: " . ($userData['status'] ?? 'UNKNOWN'));
+
+		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD SELECTION TEST DEBUG] API call failed. UserData: " . print_r($userData, true));
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Déterminer les dashboards disponibles
+		$availableDashboards = [
+			'particulier' => isset($user['particulier']) && $user['particulier'] !== null,
+			'livreur' => isset($user['livreur']) && $user['livreur'] !== null,
+			'prestataire' => isset($user['prestataire']) && $user['prestataire'] !== null,
+			'commercant' => isset($user['commercant']) && $user['commercant'] !== null,
+			'admin' => isset($user['admin']) && $user['admin'] !== null
+		];
+
+		// Si aucun type spécifique, par défaut particulier
+		if (!array_filter($availableDashboards)) {
+			$availableDashboards['particulier'] = true;
+		}
+
+		$availableTypes = array_keys(array_filter($availableDashboards));
+
+		return $this->render('dashboard/selection_simple.html.twig', [
+			'user' => $user,
+			'available_dashboards' => $availableDashboards,
+			'available_types' => $availableTypes,
+			'api_response_time' => $responseTime,
+			'using_http_requests' => true
+		]);
+	}
+
 	#[Route('/particulier', name: 'dashboard_particulier')]
 	public function particulier(Request $request): Response
 	{

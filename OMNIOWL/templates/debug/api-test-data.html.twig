@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Test des Données API
+{% endblock %}
+
+{% block body %}
+	<div class="container mt-5">
+		<div class="row justify-content-center">
+			<div class="col-md-12">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="mb-0">🧪 Test des Données API - Utilisateur
+							{{ user_id }}</h3>
+					</div>
+					<div class="card-body">
+						<div class="row mb-4">
+							<div class="col-md-6">
+								<h5>Informations :</h5>
+								<div class="table-responsive">
+									<table class="table table-striped">
+										<tr>
+											<td>
+												<strong>Utilisateur ID</strong>
+											</td>
+											<td>{{ test_results.user_id }}</td>
+										</tr>
+										<tr>
+											<td>
+												<strong>Timestamp</strong>
+											</td>
+											<td>{{ test_results.timestamp }}</td>
+										</tr>
+										<tr>
+											<td>
+												<strong>Tests Exécutés</strong>
+											</td>
+											<td>{{ test_results.tests|length }}</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<h5>Tester Autres Utilisateurs :</h5>
+								<div class="btn-group-vertical d-grid gap-2">
+									<a href="{{ path('api_test_data', {'userId': 1}) }}" class="btn btn-outline-primary">Utilisateur ID 1</a>
+									<a href="{{ path('api_test_data', {'userId': 2}) }}" class="btn btn-outline-primary">Utilisateur ID 2</a>
+									<a href="{{ path('api_test_data', {'userId': 3}) }}" class="btn btn-outline-primary">Utilisateur ID 3</a>
+								</div>
+							</div>
+						</div>
+
+						{% for test_name, test_result in test_results.tests %}
+							<div class="card mb-3">
+								<div class="card-header d-flex justify-content-between align-items-center">
+									<h5 class="mb-0">{{ test_name|replace({'_': ' '})|title }}</h5>
+									{% if test_result.success %}
+										<span class="badge bg-success">✅ Succès</span>
+									{% else %}
+										<span class="badge bg-danger">❌ Échec</span>
+									{% endif %}
+								</div>
+								<div class="card-body">
+									<div class="row">
+										<div class="col-md-4">
+											<h6>Informations du Test :</h6>
+											<ul class="list-unstyled">
+												<li>
+													<strong>Statut :</strong>
+													{{ test_result.status }}</li>
+												{% if test_result.response_time is defined %}
+													<li>
+														<strong>Temps de réponse :</strong>
+														{{ test_result.response_time }}ms</li>
+												{% endif %}
+												{% if test_result.count is defined %}
+													<li>
+														<strong>Nombre d'éléments :</strong>
+														{{ test_result.count }}</li>
+												{% endif %}
+												{% if test_result.error is defined %}
+													<li>
+														<strong>Erreur :</strong>
+														<code>{{ test_result.error }}</code>
+													</li>
+												{% endif %}
+											</ul>
+										</div>
+										<div class="col-md-8">
+											{% if test_result.data is defined %}
+												<h6>Données Retournées :</h6>
+												{% if test_result.data.data is defined and test_name == 'get_user' %}
+													<!-- Affichage spécial pour les données utilisateur -->
+													<div class="table-responsive">
+														<table class="table table-sm">
+															{% for key, value in test_result.data.data %}
+																<tr>
+																	<td>
+																		<strong>{{ key }}</strong>
+																	</td>
+																	<td>
+																		{% if value is iterable and value is not string %}
+																			{{ value|json_encode }}
+																		{% else %}
+																			{{ value }}
+																		{% endif %}
+																	</td>
+																</tr>
+															{% endfor %}
+														</table>
+													</div>
+												{% else %}
+													<!-- Affichage JSON pour les autres données -->
+													<details>
+														<summary class="btn btn-sm btn-outline-info">Voir les données JSON</summary>
+														<pre class="bg-light p-3 mt-2 small">{{ test_result.data|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+													</details>
+												{% endif %}
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							</div>
+						{% endfor %}
+
+						<div class="mt-4">
+							<h5>Actions :</h5>
+							<div class="btn-group" role="group">
+								<a href="{{ path('home') }}" class="btn btn-primary">🏠 Accueil</a>
+								<a href="{{ path('test_connectivity') }}" class="btn btn-secondary">🔗 Test Simple</a>
+								<a href="{{ path('api_diagnostics') }}" class="btn btn-info">🔍 Diagnostics</a>
+								<a href="{{ path('api_test_data', {'userId': user_id}) }}" class="btn btn-success">🔄 Rafraîchir</a>
+							</div>
+						</div>
+
+						<div class="mt-4">
+							<div class="alert alert-info">
+								<h6>💡 Comment utiliser cette page :</h6>
+								<ul class="mb-0">
+									<li>Cette page teste les vraies données API sans authentification</li>
+									<li>Changez l'ID utilisateur pour tester différents comptes</li>
+									<li>Vérifiez les temps de réponse et la structure des données</li>
+									<li>Si un test échoue, vérifiez que l'API est démarrée sur localhost:727</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}
