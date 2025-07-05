@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\ORM\EntityManagerInterface;
 
 #[Route('/dashboard')]
 class DashboardController extends AbstractController
@@ -18,6 +19,7 @@ class DashboardController extends AbstractController
 	{
 		$this->apiClient = $apiClient;
 	}
+
 	#[Route('/selection', name: 'dashboard_selection')]
 	public function selection(Request $request): Response
 	{
@@ -30,12 +32,17 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec ApiClientService
+		$startTime = microtime(true);
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		$endTime = microtime(true);
+
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
 
 		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
 		error_log("🔍 [DASHBOARD SELECTION DEBUG] User ID: " . $userId);
-		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response data: " . json_encode($userData));
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] API Response time: " . $responseTime . "ms");
+		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response status: " . $userData['status']);
 
 		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
 			error_log("🚨 [DASHBOARD SELECTION DEBUG] API call failed. UserData: " . print_r($userData, true));
@@ -65,6 +72,8 @@ class DashboardController extends AbstractController
 			'user' => $user,
 			'available_dashboards' => $availableDashboards,
 			'available_types' => $availableTypes,
+			'api_response_time' => $responseTime,
+			'using_http_requests' => true
 		]);
 	}
 
@@ -80,8 +89,12 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec ApiClientService
+		$startTime = microtime(true);
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		$endTime = microtime(true);
+
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
 
 		// 🔧 CORRECTION : Vérification de sécurité sans forcer l'existence du rôle admin
 		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success') {
@@ -92,15 +105,20 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : S'assurer que l'utilisateur a une entité PARTICULIER via requête HTTP
+		// 🔄 NOUVEAU : S'assurer que l'utilisateur a une entité PARTICULIER via API HTTP si nécessaire
 		if (!isset($user['particulier']) || $user['particulier'] === null) {
 			// Utiliser l'API HTTP pour créer/mettre à jour l'utilisateur avec l'entité particulier
-			$updateData = ['particulier' => ['ville_habituelle' => '', 'code_postal' => '']];
-			$updateResponse = $this->apiClient->put("/api/users/{$userId}", $updateData);
+			$updateResult = $this->apiClient->put('/api/users/' . $userId, [
+				'particulier' => ['ville_habituelle' => '', 'code_postal' => '']
+			]);
 
-			// Recharger les données utilisateur
-			$userData = $this->apiClient->get("/api/users/{$userId}");
-			$user = $userData['data'];
+			if ($updateResult['status'] === 'success') {
+				// Recharger les données utilisateur
+				$userData = $this->apiClient->get('/api/users/' . $userId);
+				$user = $userData['data'];
+			} else {
+				error_log("🚨 [DASHBOARD PARTICULIER] Failed to create particulier entity via HTTP");
+			}
 		}
 
 		// Calculer le nombre de jours depuis la création du compte
@@ -114,6 +132,8 @@ class DashboardController extends AbstractController
 			'user' => $user,
 			'particulier' => $user['particulier'] ?? null,
 			'member_since' => $memberSince,
+			'api_response_time' => $responseTime,
+			'using_http_requests' => true
 		]);
 	}
 
@@ -161,19 +181,25 @@ class DashboardController extends AbstractController
 				]
 			];
 
-			// 🔄 NOUVEAU : Mettre à jour via requête HTTP
-			$updateResult = $this->apiClient->put("/api/users/{$userId}", $updateData);
+			// 🔄 NOUVEAU : Mettre à jour via requête HTTP avec ApiClientService
+			$startTime = microtime(true);
+			$updateResult = $this->apiClient->put('/api/users/' . $userId, $updateData);
+			$endTime = microtime(true);
+
+			$responseTime = round(($endTime - $startTime) * 1000, 2);
 
 			if ($updateResult['status'] === 'success') {
 				return $this->json([
 					'status' => 'success',
 					'message' => 'Profil mis à jour avec succès (via HTTP)',
-					'data' => $updateResult['data']
+					'data' => $updateResult['data'],
+					'api_response_time' => $responseTime
 				]);
 			} else {
 				return $this->json([
 					'status' => 'error',
-					'message' => $updateResult['message'] ?? 'Erreur lors de la mise à jour'
+					'message' => $updateResult['message'] ?? 'Erreur lors de la mise à jour',
+					'api_response_time' => $responseTime
 				], Response::HTTP_BAD_REQUEST);
 			}
 		} catch (\Exception $e) {
@@ -196,8 +222,11 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$responseContent = $userResponse->getContent();
+
+		$userData = json_decode($responseContent, true);
 
 		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
 			$session->clear();
@@ -206,8 +235,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les annonces de livraison disponibles via requête HTTP
-		$annoncesData = $this->apiClient->get("/api/annonces/livraisons");
+		// Récupérer les annonces de livraison disponibles via API
+		$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::indexLivraisons');
+		$annoncesData = json_decode($annoncesResponse->getContent(), true);
 
 		$annonces = [];
 		if ($annoncesData['status'] === 'success') {
@@ -234,8 +264,13 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}", ['create_prestataire' => 'true']);
+		// Récupérer l'utilisateur via API avec création auto de l'entité prestataire si nécessaire
+		$userResponse = $this->forward(
+			'App\Controller\Api\UserApiController::show',
+			['id' => $userId],
+			['create_prestataire' => 'true']
+		);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		if ($userData['status'] !== 'success') {
 			$session->clear();
@@ -244,8 +279,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les annonces disponibles via requête HTTP
-		$annoncesData = $this->apiClient->get("/api/annonces/prestataires/available");
+		// Récupérer les annonces disponibles via API
+		$annoncesResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAvailableForPrestataires', [], [], $request);
+		$annoncesData = json_decode($annoncesResponse->getContent(), true);
 
 		$annonces = [];
 		if ($annoncesData['status'] === 'success') {
@@ -272,8 +308,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		if ($userData['status'] !== 'success') {
 			$session->clear();
@@ -300,8 +337,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		// Vérification de sécurité pour éviter l'erreur null
 		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
@@ -316,11 +354,13 @@ class DashboardController extends AbstractController
 			return $this->redirectToRoute('dashboard_selection');
 		}
 
-		// 🔄 NOUVEAU : Récupérer les statistiques administrateur via requêtes HTTP
-		$usersData = $this->apiClient->get("/api/users");
+		// Récupérer les statistiques administrateur via APIs
+		$usersResponse = $this->forward('App\Controller\Api\UserApiController::index');
+		$usersData = json_decode($usersResponse->getContent(), true);
 		$users = $usersData && isset($usersData['status']) && $usersData['status'] === 'success' ? $usersData['data'] : [];
 
-		$typesData = $this->apiClient->get("/api/types-prestation");
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
+		$typesData = json_decode($typesResponse->getContent(), true);
 		$types = $typesData && isset($typesData['status']) && $typesData['status'] === 'success' ? $typesData['data'] : [];
 
 		// Calculer les statistiques
@@ -355,8 +395,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		// Vérification de sécurité pour éviter l'erreur null
 		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
@@ -365,8 +406,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer tous les utilisateurs via requête HTTP
-		$usersData = $this->apiClient->get("/api/users");
+		// Récupérer tous les utilisateurs
+		$usersResponse = $this->forward('App\Controller\Api\UserApiController::index');
+		$usersData = json_decode($usersResponse->getContent(), true);
 		$users = $usersData && isset($usersData['status']) && $usersData['status'] === 'success' ? $usersData['data'] : [];
 
 		return $this->render('dashboard/admin_users.html.twig', [
@@ -388,8 +430,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		// Vérification de sécurité pour éviter l'erreur null
 		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
@@ -398,8 +441,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer tous les types de prestation via requête HTTP
-		$typesData = $this->apiClient->get("/api/types-prestation");
+		// Récupérer tous les types de prestation
+		$typesResponse = $this->forward('App\Controller\Api\TypesPrestationApiController::list');
+		$typesData = json_decode($typesResponse->getContent(), true);
 		$types = $typesData && isset($typesData['status']) && $typesData['status'] === 'success' ? $typesData['data'] : [];
 
 		return $this->render('dashboard/admin_types.html.twig', [
@@ -421,8 +465,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur admin via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur admin
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		// Vérification de sécurité pour éviter l'erreur null
 		if (!$userData || !is_array($userData) || !isset($userData['status']) || $userData['status'] !== 'success' || !isset($userData['data']['admin'])) {
@@ -442,8 +487,9 @@ class DashboardController extends AbstractController
 			error_log("[DASHBOARD DEBUG]   - Role: $role");
 			error_log("[DASHBOARD DEBUG]   - Requête complète: " . json_encode($request->request->all()));
 
-			// 🔄 NOUVEAU : Récupérer les données utilisateur AVANT modification via requête HTTP
-			$userCheckData = $this->apiClient->get("/api/users/{$id}");
+			// Récupérer les données utilisateur AVANT modification
+			$userCheckResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $id]);
+			$userCheckData = json_decode($userCheckResponse->getContent(), true);
 			if ($userCheckData && $userCheckData['status'] === 'success') {
 				$userBeforeData = $userCheckData['data'];
 				error_log("[DASHBOARD DEBUG] Données utilisateur AVANT modification:");
@@ -472,13 +518,24 @@ class DashboardController extends AbstractController
 
 			error_log("[DASHBOARD DEBUG] updateData préparées: " . json_encode($updateData));
 
-			// 🔄 NOUVEAU : Mettre à jour l'utilisateur via requête HTTP
-			$result = $this->apiClient->put("/api/users/{$id}", $updateData);
+			// Créer une nouvelle request avec le JSON pour l'API
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+
+			$apiResponse = $this->forward(
+				'App\Controller\Api\UserApiController::update',
+				['id' => $id],
+				[],
+				$jsonRequest
+			);
+
+			$result = json_decode($apiResponse->getContent(), true);
 			error_log("[DASHBOARD DEBUG] Réponse de l'API UserController: " . json_encode($result));
 
-			// 🔄 NOUVEAU : Récupérer les données utilisateur APRÈS modification pour vérification
+			// Récupérer les données utilisateur APRÈS modification pour vérification
 			if ($result && $result['status'] === 'success') {
-				$userAfterData = $this->apiClient->get("/api/users/{$id}");
+				$userAfterResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $id]);
+				$userAfterData = json_decode($userAfterResponse->getContent(), true);
 				if ($userAfterData && $userAfterData['status'] === 'success') {
 					$userAfterDataContent = $userAfterData['data'];
 					error_log("[DASHBOARD DEBUG] Données utilisateur APRÈS modification:");
@@ -543,8 +600,9 @@ class DashboardController extends AbstractController
 		}
 
 		try {
-			// 🔄 NOUVEAU : Récupérer l'utilisateur pour vérifier le mot de passe actuel via requête HTTP
-			$userData = $this->apiClient->get("/api/users/{$userId}");
+			// Récupérer l'utilisateur pour vérifier le mot de passe actuel
+			$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+			$userData = json_decode($userResponse->getContent(), true);
 
 			if ($userData['status'] !== 'success') {
 				return $this->json([
@@ -557,13 +615,23 @@ class DashboardController extends AbstractController
 			// Pour l'instant, nous utilisons directement l'API de mise à jour
 			$updateData = ['passwd' => $newPassword];
 
-			// 🔄 NOUVEAU : Mettre à jour le mot de passe via requête HTTP
-			$updateResult = $this->apiClient->put("/api/users/{$userId}", $updateData);
+			// Créer une nouvelle request avec le JSON
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($updateData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+
+			$updateResponse = $this->forward(
+				'App\Controller\Api\UserApiController::update',
+				['id' => $userId],
+				[],
+				$jsonRequest
+			);
+
+			$updateResult = json_decode($updateResponse->getContent(), true);
 
 			if ($updateResult['status'] === 'success') {
 				return $this->json([
 					'status' => 'success',
-					'message' => 'Mot de passe mis à jour avec succès (via HTTP)'
+					'message' => 'Mot de passe mis à jour avec succès'
 				]);
 			} else {
 				return $this->json([
@@ -591,8 +659,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		if ($userData['status'] !== 'success') {
 			$session->clear();
@@ -601,8 +670,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les détails de l'annonce via requête HTTP
-		$annonceData = $this->apiClient->get("/api/annonces/{$id}");
+		// Récupérer les détails de l'annonce via API
+		$annonceResponse = $this->forward('App\Controller\Api\AnnoncesApiController::getAnnonceDetails', ['id' => $id]);
+		$annonceData = json_decode($annonceResponse->getContent(), true);
 
 		if ($annonceData['status'] !== 'success') {
 			return $this->redirectToRoute('dashboard_prestataire');
@@ -640,7 +710,7 @@ class DashboardController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		// 🔄 NOUVEAU : Utiliser l'API HTTP pour accepter l'annonce
+		// Utiliser l'API pour accepter l'annonce
 		try {
 			// Préparer les données pour l'API
 			$apiData = [
@@ -648,11 +718,21 @@ class DashboardController extends AbstractController
 				'duree_prevu' => $dureePrevu
 			];
 
-			// 🔄 NOUVEAU : Appeler l'API via requête HTTP
-			$apiResponse = $this->apiClient->post("/api/annonces/prestataires/{$id}/accept", $apiData);
+			// Créer une nouvelle request avec le JSON pour l'API
+			$jsonRequest = new Request([], [], [], [], [], [], json_encode($apiData));
+			$jsonRequest->headers->set('Content-Type', 'application/json');
+			$jsonRequest->setSession($session); // Transmettre la session
+
+			// Appeler l'API
+			$apiResponse = $this->forward(
+				'App\Controller\Api\AnnoncesApiController::acceptAnnonce',
+				['id' => $id],
+				[],
+				$jsonRequest
+			);
 
 			// Retourner la réponse de l'API
-			return $this->json($apiResponse);
+			return $apiResponse;
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
@@ -673,8 +753,9 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get("/api/users/{$userId}");
+		// Récupérer l'utilisateur via API
+		$userResponse = $this->forward('App\Controller\Api\UserApiController::show', ['id' => $userId]);
+		$userData = json_decode($userResponse->getContent(), true);
 
 		if ($userData['status'] !== 'success') {
 			$session->clear();
@@ -683,11 +764,13 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les créations de l'utilisateur via requêtes HTTP
-		$lieuxData = $this->apiClient->get("/api/lieux/user/{$userId}");
+		// Récupérer les créations de l'utilisateur via APIs
+		$lieuxResponse = $this->forward('App\Controller\Api\LieuxApiController::getByUser', ['userId' => $userId]);
+		$lieuxData = json_decode($lieuxResponse->getContent(), true);
 		$lieux = $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
 
-		$colisData = $this->apiClient->get("/api/colis/user/{$userId}");
+		$colisResponse = $this->forward('App\Controller\Api\ColisApiController::getByUser', ['userId' => $userId]);
+		$colisData = json_decode($colisResponse->getContent(), true);
 		$colis = $colisData['status'] === 'success' ? $colisData['data'] : [];
 
 		return $this->render('dashboard/particulier_gestion.html.twig', [

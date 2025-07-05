@@ -66,8 +66,7 @@ class ApiDocController extends AbstractController
 			'status' => 'success',
 			'message' => 'API is healthy and running',
 			'timestamp' => date('Y-m-d H:i:s'),
-			'version' => '1.0.0',
-			'server' => $_SERVER['SERVER_NAME'] ?? 'localhost',
+			'version' => '1.0.0'
 		], Response::HTTP_OK);
 	}
 }

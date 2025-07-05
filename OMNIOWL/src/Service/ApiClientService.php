@@ -13,7 +13,7 @@ class ApiClientService
     public function __construct(HttpClientInterface $httpClient)
     {
         $this->httpClient = $httpClient;
-        $this->baseUrl = 'http://192.168.2.128:727'; // URL mise à jour pour correspondre à votre réseau
+        $this->baseUrl = 'http://localhost:727';/*'http://192.168.1.212:727';*/ // Même URL que ROOT_SERVER
     }
 
     /**
@@ -27,9 +27,6 @@ class ApiClientService
                 $url .= '?' . http_build_query($queryParams);
             }
 
-            // 🐛 DEBUG: Log de la requête
-            error_log("🌐 [API CLIENT] GET request to: $url");
-
             $response = $this->httpClient->request('GET', $url, [
                 'headers' => [
                     'Accept' => 'application/json',
@@ -40,12 +37,10 @@ class ApiClientService
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
-            error_log("🚨 [API CLIENT] GET error: " . $e->getMessage() . " for URL: $url");
             return [
                 'status' => 'error',
                 'message' => 'API request failed: ' . $e->getMessage(),
-                'data' => null,
-                'url' => $url
+                'data' => null
             ];
         }
     }
