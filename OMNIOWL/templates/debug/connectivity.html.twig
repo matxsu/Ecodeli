@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Test de connectivité API
+{% endblock %}
+
+{% block body %}
+	<div class="container mt-5">
+		<div class="row justify-content-center">
+			<div class="col-md-8">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="mb-0">Test de connectivité API</h3>
+					</div>
+					<div class="card-body">
+						{% if status == 'success' %}
+							<div class="alert alert-success">
+								<h4>✅ Connectivité réussie</h4>
+								<p>{{ message }}</p>
+							</div>
+						{% else %}
+							<div class="alert alert-danger">
+								<h4>❌ Erreur de connectivité</h4>
+								<p>{{ message }}</p>
+							</div>
+						{% endif %}
+
+						{% if data %}
+							<div class="mt-4">
+								<h5>Données retournées :</h5>
+								<pre class="bg-light p-3 rounded">{{ data|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+							</div>
+						{% endif %}
+
+						<div class="mt-4">
+							<a href="{{ path('home') }}" class="btn btn-primary">Retour à l'accueil</a>
+							<a href="{{ path('test_connectivity') }}" class="btn btn-secondary">Retester</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

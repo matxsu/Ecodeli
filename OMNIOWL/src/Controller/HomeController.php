@@ -2,21 +2,19 @@
 
 namespace App\Controller;
 
+use App\Service\ApiClientService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
-
-define('ROOT_SERVER', 'http://localhost:727');/*,'http://192.168.1.212:727'*/
 
 class HomeController extends AbstractController
 {
-	private HttpClientInterface $httpClient;
+	private ApiClientService $apiClient;
 
-	public function __construct(HttpClientInterface $httpClient)
+	public function __construct(ApiClientService $apiClient)
 	{
-		$this->httpClient = $httpClient;
+		$this->apiClient = $apiClient;
 	}
 
 	#[Route('/', name: 'home')]
@@ -45,21 +43,16 @@ class HomeController extends AbstractController
 		}
 
 		try {
-			// Call our API to authenticate
-			// Il vaut mieux mettre l'IP du serveur où le projet est hébergé, car localhost ne fonctionne pas sur le réseau local.
-			$response = $this->httpClient->request('POST', ROOT_SERVER . '/api/auth/login', [
-				'json' => [
-					'email' => $email,
-					'password' => $password,
-				],
+			// Utilisation du service ApiClientService pour l'authentification
+			$response = $this->apiClient->post('/api/auth/login', [
+				'email' => $email,
+				'password' => $password,
 			]);
 
-			$data = $response->toArray();
-
-			if ($data['status'] === 'success') {
+			if ($response['status'] === 'success') {
 				// Store user information in session
 				$session = $request->getSession();
-				$userData = $data['data']['user'];
+				$userData = $response['data']['user'];
 				$session->set('user_id', $userData['id']);
 				$session->set('user_email', $userData['email']);
 				$session->set('user_name', $userData['prenom'] . ' ' . $userData['nom']);
@@ -72,7 +65,7 @@ class HomeController extends AbstractController
 				// Redirect directly to dashboard selection (Symfony-managed)
 				return $this->redirectToRoute('dashboard_selection');
 			} else {
-				$this->addFlash('error', $data['message'] ?? 'Erreur de connexion');
+				$this->addFlash('error', $response['message'] ?? 'Erreur de connexion');
 				return $this->redirectToRoute('login_page');
 			}
 		} catch (\Exception $e) {
@@ -104,5 +97,25 @@ class HomeController extends AbstractController
 
 		$this->addFlash('success', 'Vous avez été déconnecté avec succès');
 		return $this->redirectToRoute('home');
+	}
+
+	#[Route('/test-connectivity', name: 'test_connectivity')]
+	function testConnectivity(): Response
+	{
+		try {
+			$response = $this->apiClient->get('/api/health');
+
+			return $this->render('debug/connectivity.html.twig', [
+				'status' => $response['status'],
+				'message' => $response['message'] ?? 'Test de connectivité',
+				'data' => $response['data'] ?? null
+			]);
+		} catch (\Exception $e) {
+			return $this->render('debug/connectivity.html.twig', [
+				'status' => 'error',
+				'message' => 'Erreur de connectivité: ' . $e->getMessage(),
+				'data' => null
+			]);
+		}
 	}
 }
