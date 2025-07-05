@@ -58,4 +58,16 @@ class ApiDocController extends AbstractController
 			'endpoints' => $apiEndpoints,
 		], Response::HTTP_OK);
 	}
+
+	#[Route('/health', name: 'api_health', methods: ['GET'])]
+	public function health(): JsonResponse
+	{
+		return $this->json([
+			'status' => 'success',
+			'message' => 'API is healthy and running',
+			'timestamp' => date('Y-m-d H:i:s'),
+			'version' => '1.0.0',
+			'server' => $_SERVER['SERVER_NAME'] ?? 'localhost',
+		], Response::HTTP_OK);
+	}
 }
