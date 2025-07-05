@@ -190,4 +190,45 @@ class DashboardParticulierController extends AbstractController
 			'using_http_requests' => true
 		]);
 	}
+
+	#[Route('/annonces', name: 'annonces_list')]
+	public function annoncesList(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+
+		if (!$userData || $userData['status'] !== 'success') {
+			error_log("🚨 [ANNONCES LIST] API call failed: " . json_encode($userData));
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// 🔄 NOUVEAU : Récupérer toutes les annonces via requête HTTP
+		$annoncesData = $this->apiClient->get('/api/annonces');
+		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
+
+		// Filtrer les annonces de l'utilisateur (si nécessaire côté client)
+		$userAnnonces = array_filter($annonces, function ($annonce) use ($userId) {
+			return isset($annonce['user_id']) && $annonce['user_id'] == $userId;
+		});
+
+		return $this->render('dashboard/annonces_list.html.twig', [
+			'user' => $user,
+			'particulier' => $user['particulier'] ?? null,
+			'annonces' => $userAnnonces,
+			'total_annonces' => count($userAnnonces),
+			'using_http_requests' => true
+		]);
+	}
 }

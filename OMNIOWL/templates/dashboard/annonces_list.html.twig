@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Annonces - Dashboard
+{% endblock %}
+
+{% block body %}
+	<div class="container mt-4">
+		<div class="row">
+			<div class="col-12">
+				<div class="d-flex justify-content-between align-items-center mb-4">
+					<h1>📦 Mes Annonces</h1>
+					<a href="{{ path('dashboard_particulier') }}" class="btn btn-secondary">
+						← Retour au Dashboard
+					</a>
+				</div>
+
+				{% if using_http_requests %}
+					<div class="alert alert-info">
+						<i class="bi bi-cloud-check"></i>
+						Données chargées via API HTTP
+					</div>
+				{% endif %}
+
+				<div class="card">
+					<div class="card-header">
+						<h3>Vos Annonces ({{ total_annonces }})</h3>
+					</div>
+					<div class="card-body">
+						{% if annonces is empty %}
+							<div class="text-center py-5">
+								<div class="mb-3">
+									<i class="bi bi-inbox" style="font-size: 3rem; color: #6c757d;"></i>
+								</div>
+								<h4>Aucune annonce trouvée</h4>
+								<p class="text-muted">Vous n'avez pas encore créé d'annonce.</p>
+								<div class="mt-3">
+									<a href="#" class="btn btn-primary me-2">Créer une annonce de livraison</a>
+									<a href="#" class="btn btn-success">Créer une annonce de prestation</a>
+								</div>
+							</div>
+						{% else %}
+							<div class="row">
+								{% for annonce in annonces %}
+									<div class="col-md-6 col-lg-4 mb-3">
+										<div class="card h-100">
+											<div class="card-header d-flex justify-content-between">
+												<span class="badge bg-primary">
+													{{ annonce.type ?? 'Annonce' }}
+												</span>
+												<small class="text-muted">
+													{% if annonce.date_creation %}
+														{{ annonce.date_creation|date('d/m/Y') }}
+													{% endif %}
+												</small>
+											</div>
+											<div class="card-body">
+												<h5 class="card-title">
+													{{ annonce.titre ?? 'Annonce #' ~ annonce.id }}
+												</h5>
+												<p class="card-text">
+													{{ annonce.description|slice(0, 100) }}
+													{% if annonce.description|length > 100 %}...
+													{% endif %}
+												</p>
+												{% if annonce.prix %}
+													<p class="text-success fw-bold">
+														{{ annonce.prix }}€
+													</p>
+												{% endif %}
+											</div>
+											<div class="card-footer">
+												<div class="btn-group w-100">
+													<a href="#" class="btn btn-outline-primary btn-sm">
+														Voir
+													</a>
+													<a href="#" class="btn btn-outline-secondary btn-sm">
+														Modifier
+													</a>
+													<a href="#" class="btn btn-outline-danger btn-sm">
+														Supprimer
+													</a>
+												</div>
+											</div>
+										</div>
+									</div>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="mt-4">
+					<div class="row">
+						<div class="col-md-6">
+							<div class="card">
+								<div class="card-body text-center">
+									<h5>📦 Nouvelle Livraison</h5>
+									<p class="text-muted">Créer une annonce de livraison</p>
+									<a href="#" class="btn btn-primary">Créer</a>
+								</div>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="card">
+								<div class="card-body text-center">
+									<h5>🔧 Nouvelle Prestation</h5>
+									<p class="text-muted">Créer une annonce de prestation</p>
+									<a href="#" class="btn btn-success">Créer</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}
