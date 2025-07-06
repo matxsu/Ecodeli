@@ -57,39 +57,32 @@ class AuthApiController extends AbstractController
                 ], Response::HTTP_UNAUTHORIZED);
             }
 
-            // Determine all available user types (simplified version)
-            // For Ahmed's account, we'll simulate multi-type user
-            $availableTypes = [];
+            // 🔄 NOUVEAU : Déterminer les rôles utilisateur (structure simplifiée)
+            $userRoles = [];
 
             try {
-                if ($user->getParticulier()) {
-                    $availableTypes[] = 'particulier';
+                if ($user->getParticulier() && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
+                    $userRoles[] = 'particulier';
                 }
-                if ($user->getLivreur()) {
-                    $availableTypes[] = 'livreur';
+                if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
+                    $userRoles[] = 'livreur';
                 }
-                if ($user->getPrestataire()) {
-                    $availableTypes[] = 'prestataire';
+                if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
+                    $userRoles[] = 'prestataire';
                 }
-                if ($user->getCommercant()) {
-                    $availableTypes[] = 'commercant';
+                if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
+                    $userRoles[] = 'commercant';
                 }
-                if ($user->getAdmin()) {
-                    $availableTypes[] = 'admin';
+                if ($user->getAdmin() && ($user->getAdmin()->getStatus() === 'active' || $user->getAdmin()->getStatus() === null)) {
+                    $userRoles[] = 'admin';
                 }
             } catch (\Exception $e) {
-                // Si erreur avec les relations, on continue avec les types par défaut
+                // Si erreur avec les relations, on continue avec les rôles par défaut
             }
 
-            // If no specific type found, provide default types based on user
-            if (empty($availableTypes)) {
-                // For Ahmed (multi-type user), provide both particulier and livreur
-                if ($user->getEmail() === 'mr.elattar.hicham@gmail.com') {
-                    $availableTypes = ['particulier', 'livreur'];
-                } else {
-                    // For other users, default to particulier
-                    $availableTypes = ['particulier'];
-                }
+            // Si aucun rôle trouvé, par défaut particulier
+            if (empty($userRoles)) {
+                $userRoles = ['particulier'];
             }
 
             return $this->json([
@@ -101,7 +94,7 @@ class AuthApiController extends AbstractController
                         'email' => $user->getEmail(),
                         'nom' => $user->getNom(),
                         'prenom' => $user->getPrenom(),
-                        'available_types' => $availableTypes
+                        'roles' => $userRoles
                     ]
                 ],
             ], Response::HTTP_OK);

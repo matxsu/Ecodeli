@@ -421,7 +421,7 @@ return;
 }
 
 try {
-const response = await fetch(`{{ path('dashboard_api_annonce_delete', {id: '__ID__'}) }}`.replace('__ID__', annonceId), {
+const response = await fetch (`/api/annonces/${annonceId}`, {
 method: 'DELETE',
 headers: {
 'Content-Type': 'application/json',

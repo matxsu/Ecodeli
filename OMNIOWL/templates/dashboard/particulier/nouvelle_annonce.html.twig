@@ -626,7 +626,7 @@ submitBtn.disabled = true;
 submitBtn.textContent = '⏳ Création...';
 
 try {
-const response = await fetch(`{{ path('dashboard_api_annonce_create', {type: '__TYPE__'}) }}`.replace('__TYPE__', selectedType), {
+const response = await fetch (`/api/annonces/${selectedType}s`, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',

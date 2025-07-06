@@ -24,21 +24,18 @@ class DashboardController extends AbstractController
 	{
 		$session = $request->getSession();
 
-		// Vérifier que l'utilisateur est connecté
 		if (!$session->has('user_id')) {
 			return $this->redirectToRoute('login_page');
 		}
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec ApiClientService
 		$startTime = microtime(true);
 		$userData = $this->apiClient->get('/api/users/' . $userId);
 		$endTime = microtime(true);
 
 		$responseTime = round(($endTime - $startTime) * 1000, 2);
 
-		// 🐛 DEBUG : Ajouter des logs pour diagnostiquer
 		error_log("🔍 [DASHBOARD SELECTION DEBUG] User ID: " . $userId);
 		error_log("🔍 [DASHBOARD SELECTION DEBUG] API Response time: " . $responseTime . "ms");
 		error_log("🔍 [DASHBOARD SELECTION DEBUG] Response status: " . $userData['status']);
@@ -51,30 +48,28 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// Déterminer les dashboards disponibles
+		// 🔄 NOUVEAU : Utiliser la structure simplifiée avec roles
+		$userRoles = $user['roles'];
+
+		// Convertir les rôles en format dashboard pour compatibilité avec le template
 		$availableDashboards = [
-			'particulier' => isset($user['particulier']) && $user['particulier'] !== null,
-			'livreur' => isset($user['livreur']) && $user['livreur'] !== null,
-			'prestataire' => isset($user['prestataire']) && $user['prestataire'] !== null,
-			'commercant' => isset($user['commercant']) && $user['commercant'] !== null,
-			'admin' => isset($user['admin']) && $user['admin'] !== null
+			'particulier' => in_array('particulier', $userRoles),
+			'livreur' => in_array('livreur', $userRoles),
+			'prestataire' => in_array('prestataire', $userRoles),
+			'commercant' => in_array('commercant', $userRoles),
+			'admin' => in_array('admin', $userRoles)
 		];
-
-		// Si aucun type spécifique, par défaut particulier
-		if (!array_filter($availableDashboards)) {
-			$availableDashboards['particulier'] = true;
-		}
-
-		$availableTypes = array_keys(array_filter($availableDashboards));
 
 		return $this->render('dashboard/selection.html.twig', [
 			'user' => $user,
 			'available_dashboards' => $availableDashboards,
-			'available_types' => $availableTypes,
+			'available_types' => $userRoles,
 			'api_response_time' => $responseTime,
 			'using_http_requests' => true
 		]);
 	}
+
+	/*Partie Particulier*/
 
 	#[Route('/particulier', name: 'dashboard_particulier')]
 	public function particulier(Request $request): Response
@@ -136,9 +131,6 @@ class DashboardController extends AbstractController
 		]);
 	}
 
-	/**
-	 * 🔄 NOUVEAU : Route pour remplacer annonces_create - Création d'annonces
-	 */
 	#[Route('/particulier/nouvelle-annonce', name: 'dashboard_particulier_nouvelle_annonce')]
 	public function nouvelleAnnonce(Request $request): Response
 	{
@@ -290,9 +282,6 @@ class DashboardController extends AbstractController
 		]);
 	}
 
-	/**
-	 * 🔄 NOUVEAU : Route pour remplacer annonces_list - Gestion des annonces de l'utilisateur
-	 */
 	#[Route('/particulier/mes-annonces', name: 'dashboard_particulier_mes_annonces')]
 	public function mesAnnonces(Request $request): Response
 	{
@@ -327,6 +316,8 @@ class DashboardController extends AbstractController
 			'using_http_requests' => true
 		]);
 	}
+
+	/*Partie Livreur*/
 
 	#[Route('/livreur', name: 'dashboard_livreur')]
 	public function livreur(Request $request): Response
@@ -377,6 +368,8 @@ class DashboardController extends AbstractController
 			'using_http_requests' => true
 		]);
 	}
+
+	/*Partie Prestataire*/
 
 	#[Route('/prestataire', name: 'dashboard_prestataire')]
 	public function prestataire(Request $request): Response
@@ -513,6 +506,8 @@ class DashboardController extends AbstractController
 		}
 	}
 
+	/*Partie Commercant*/
+
 	#[Route('/commercant', name: 'dashboard_commercant')]
 	public function commercant(Request $request): Response
 	{
@@ -547,6 +542,8 @@ class DashboardController extends AbstractController
 			'using_http_requests' => true
 		]);
 	}
+
+	/*Partie Admin*/
 
 	#[Route('/admin', name: 'dashboard_admin')]
 	public function admin(Request $request): Response
@@ -886,29 +883,6 @@ class DashboardController extends AbstractController
 	}
 
 
-
-
-
-
-
-	// /**
-	//  * 🔄 ROUTES DE COMPATIBILITÉ : Redirection des anciennes URLs
-	//  */
-	// #[Route('/mes-annonces', name: 'dashboard_mes_annonces')]
-	// public function mesAnnoncesRedirect(): Response
-	// {
-	// 	return $this->redirectToRoute('dashboard_particulier_mes_annonces', [], 301);
-	// }
-
-	// #[Route('/nouvelle-annonce', name: 'dashboard_nouvelle_annonce')]
-	// public function nouvelleAnnonceRedirect(): Response
-	// {
-	// 	return $this->redirectToRoute('dashboard_particulier_nouvelle_annonce', [], 301);
-	// }
-
-	/**
-	 * 🔄 NOUVEAU : Route pour voir une annonce via dashboard
-	 */
 	#[Route('/annonce/{id}', name: 'dashboard_annonce_show', requirements: ['id' => '\d+'])]
 	public function annonceShow(int $id, Request $request): Response
 	{
@@ -996,91 +970,5 @@ class DashboardController extends AbstractController
 			'types_prestation' => $types,
 			'using_http_requests' => true
 		]);
-	}
-
-	/**
-	 * 🔄 NOUVEAU : API endpoints pour création/modification/suppression d'annonces
-	 */
-	#[Route('/api/annonce/create/{type}', name: 'dashboard_api_annonce_create', methods: ['POST'])]
-	public function apiAnnonceCreate(string $type, Request $request): JsonResponse
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
-
-		$userId = $session->get('user_id');
-
-		try {
-			// Parser les données JSON
-			$data = json_decode($request->getContent(), true);
-			if (!$data) {
-				return $this->json(['status' => 'error', 'message' => 'Données invalides'], Response::HTTP_BAD_REQUEST);
-			}
-
-			// Ajouter l'auteur
-			$data['auteur_id'] = $userId;
-
-			// Créer l'annonce via API
-			$result = $this->apiClient->post('/api/annonces/' . $type, $data);
-
-			return $this->json($result);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors de la création : ' . $e->getMessage()
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	#[Route('/api/annonce/{id}/update/{type}', name: 'dashboard_api_annonce_update', methods: ['PUT', 'POST'])]
-	public function apiAnnonceUpdate(int $id, string $type, Request $request): JsonResponse
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
-
-		try {
-			// Parser les données JSON
-			$data = json_decode($request->getContent(), true);
-			if (!$data) {
-				return $this->json(['status' => 'error', 'message' => 'Données invalides'], Response::HTTP_BAD_REQUEST);
-			}
-
-			// Mettre à jour l'annonce via API
-			$result = $this->apiClient->put('/api/annonces/' . $id . '/' . $type, $data);
-
-			return $this->json($result);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	#[Route('/api/annonce/{id}/delete', name: 'dashboard_api_annonce_delete', methods: ['DELETE', 'POST'])]
-	public function apiAnnonceDelete(int $id, Request $request): JsonResponse
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
-
-		try {
-			// Supprimer l'annonce via API
-			$result = $this->apiClient->delete('/api/annonces/' . $id);
-
-			return $this->json($result);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors de la suppression : ' . $e->getMessage()
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
 	}
 }

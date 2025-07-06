@@ -433,7 +433,9 @@ submitBtn.disabled = true;
 submitBtn.textContent = '⏳ Sauvegarde...';
 
 try {
-const response = await fetch(`{{ path('dashboard_api_annonce_update', {id: annonce.id, type: annonce.type}) }}`, {
+const response = await fetch (`/api/annonces/${
+annonce.id
+}`, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',

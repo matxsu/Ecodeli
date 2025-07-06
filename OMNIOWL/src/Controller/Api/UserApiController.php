@@ -39,52 +39,40 @@ class UserApiController extends AbstractController
 	{
 		$users = $this->compteRepository->findAll();
 
-		// Formater les données pour l'administration
+		// 📋 STRUCTURE SIMPLIFIÉE : Informations minimales pour lister les utilisateurs
 		$usersData = [];
 		foreach ($users as $user) {
-			$userData = [
+			// Déterminer les rôles disponibles
+			$roles = [];
+			if ($user->getParticulier() && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
+				$roles[] = 'particulier';
+			}
+			if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
+				$roles[] = 'livreur';
+			}
+			if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
+				$roles[] = 'prestataire';
+			}
+			if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
+				$roles[] = 'commercant';
+			}
+			if ($user->getAdmin() && ($user->getAdmin()->getStatus() === 'active' || $user->getAdmin()->getStatus() === null)) {
+				$roles[] = 'admin';
+			}
+
+			// Si aucun rôle trouvé, par défaut particulier
+			if (empty($roles)) {
+				$roles[] = 'particulier';
+			}
+
+
+			$usersData[] = [
 				'id' => $user->getId(),
 				'email' => $user->getEmail(),
 				'nom' => $user->getNom(),
 				'prenom' => $user->getPrenom(),
-				'date_creation' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
+				'roles' => $roles
 			];
-
-			// Ajouter les informations de rôles si elles existent ET sont actives (ou NULL status = legacy active)
-			if ($user->getParticulier() && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
-				$userData['particulier'] = [
-					'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
-					'code_postal' => $user->getParticulier()->getCodePostal()
-				];
-			}
-
-			if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
-				$userData['livreur'] = [
-					'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
-					'numero_permis' => $user->getLivreur()->getNumeroPermis()
-				];
-			}
-
-			if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
-				$userData['prestataire'] = [
-					'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
-				];
-			}
-
-			if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
-				$userData['commercant'] = [
-					'nom_societe' => $user->getCommercant()->getNomSociete(),
-					'siren' => $user->getCommercant()->getSIREN()
-				];
-			}
-
-			if ($user->getAdmin()) {
-				$userData['admin'] = [
-					'niveau_acces' => 'administrateur'
-				];
-			}
-
-			$usersData[] = $userData;
 		}
 
 		return $this->json([
@@ -105,20 +93,6 @@ class UserApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		// Determine available dashboard types based on database entities AND active status
-		$availableDashboards = [
-			'particulier' => $user->getParticulier() !== null && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null),
-			'livreur' => $user->getLivreur() !== null && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null),
-			'prestataire' => $user->getPrestataire() !== null && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null),
-			'commercant' => $user->getCommercant() !== null && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null),
-			'admin' => $user->getAdmin() !== null && ($user->getAdmin()->getStatus() === 'active' || $user->getAdmin()->getStatus() === null)
-		];
-
-		// If no specific types found, default to particulier
-		if (!array_filter($availableDashboards)) {
-			$availableDashboards['particulier'] = true;
-		}
-
 		// Auto-create PRESTATAIRE if user tries to access prestataire dashboard but doesn't have the entity
 		$createPrestataire = $request->query->get('create_prestataire');
 		if ($createPrestataire === 'true' && !$user->getPrestataire()) {
@@ -126,10 +100,9 @@ class UserApiController extends AbstractController
 			$prestataire->setCompte($user);
 			$user->setPrestataire($prestataire);
 			$this->entityManager->persist($prestataire);
-			$availableDashboards['prestataire'] = true;
 		}
 
-		// Create enhanced user data
+		// 📋 STRUCTURE SIMPLIFIÉE : Informations détaillées avec rôles
 		$userData = [
 			'id' => $user->getId(),
 			'email' => $user->getEmail(),
@@ -138,12 +111,12 @@ class UserApiController extends AbstractController
 			'date_naissance' => $user->getDateNaissance()?->format('Y-m-d'),
 			'date_creation_compte' => $user->getDateCreationCompte()?->format('Y-m-d H:i:s'),
 			'id_stripe' => $user->getIdStripe(),
-			'available_dashboards' => $availableDashboards,
-			'available_types' => array_keys(array_filter($availableDashboards))
+			'roles' => []
 		];
 
-		// Add specific type information if available AND active (or NULL status = legacy active)
+		// Ajouter les informations spécifiques à chaque rôle disponible ET actif
 		if ($user->getParticulier() && ($user->getParticulier()->getStatus() === 'active' || $user->getParticulier()->getStatus() === null)) {
+			$userData['roles'][] = 'particulier';
 			$userData['particulier'] = [
 				'ville_habituelle' => $user->getParticulier()->getVilleHabituelle(),
 				'code_postal' => $user->getParticulier()->getCodePostal()
@@ -151,6 +124,7 @@ class UserApiController extends AbstractController
 		}
 
 		if ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
+			$userData['roles'][] = 'livreur';
 			$userData['livreur'] = [
 				'note_moyenne' => $user->getLivreur()->getNoteMoyenne(),
 				'numero_permis' => $user->getLivreur()->getNumeroPermis()
@@ -158,12 +132,14 @@ class UserApiController extends AbstractController
 		}
 
 		if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
+			$userData['roles'][] = 'prestataire';
 			$userData['prestataire'] = [
 				'note_moyenne' => $user->getPrestataire()->getNoteMoyenne()
 			];
 		}
 
 		if ($user->getCommercant() && ($user->getCommercant()->getStatus() === 'active' || $user->getCommercant()->getStatus() === null)) {
+			$userData['roles'][] = 'commercant';
 			$userData['commercant'] = [
 				'nom_societe' => $user->getCommercant()->getNomSociete(),
 				'siren' => $user->getCommercant()->getSIREN()
@@ -171,9 +147,15 @@ class UserApiController extends AbstractController
 		}
 
 		if ($user->getAdmin() && ($user->getAdmin()->getStatus() === 'active' || $user->getAdmin()->getStatus() === null)) {
+			$userData['roles'][] = 'admin';
 			$userData['admin'] = [
 				'niveau_acces' => 'administrateur'
 			];
+		}
+
+		// Si aucun rôle trouvé, par défaut particulier
+		if (empty($userData['roles'])) {
+			$userData['roles'][] = 'particulier';
 		}
 
 		return $this->json([
