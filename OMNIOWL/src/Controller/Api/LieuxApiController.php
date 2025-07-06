@@ -111,10 +111,15 @@ class LieuxApiController extends AbstractController
 	#[Route('', name: 'api_lieux_create', methods: ['POST'])]
 	public function create(Request $request): JsonResponse
 	{
+		$session = $request->getSession();
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
 		$data = json_decode($request->getContent(), true);
 
-		// Validation des champs requis
-		$required = ['pays', 'region', 'ville', 'nom_rue', 'num_rue', 'code_postal', 'compte_submit_id'];
+		// Validation des champs requis (simplifiée pour l'interface)
+		$required = ['ville', 'code_postal'];
 		foreach ($required as $field) {
 			if (!isset($data[$field]) || empty($data[$field])) {
 				return $this->json([
@@ -124,8 +129,8 @@ class LieuxApiController extends AbstractController
 			}
 		}
 
-		// Vérifier que l'utilisateur existe
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($data['compte_submit_id']);
+		// Utiliser l'utilisateur depuis la session
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($session->get('user_id'));
 		if (!$user) {
 			return $this->json([
 				'status' => 'error',
@@ -141,8 +146,8 @@ class LieuxApiController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		// Validation du numéro de rue
-		if (!is_numeric($data['num_rue']) || $data['num_rue'] < 1) {
+		// Validation du numéro de rue (optionnel)
+		if (isset($data['num_rue']) && (!is_numeric($data['num_rue']) || $data['num_rue'] < 1)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Le numéro de rue doit être un nombre positif'
@@ -151,11 +156,11 @@ class LieuxApiController extends AbstractController
 
 		try {
 			$lieu = new LIEUXCONNU();
-			$lieu->setPays($data['pays']);
-			$lieu->setRegion($data['region']);
+			$lieu->setPays($data['pays'] ?? 'France'); // Valeur par défaut
+			$lieu->setRegion($data['region'] ?? 'Île-de-France'); // Valeur par défaut
 			$lieu->setVille($data['ville']);
-			$lieu->setNomRue($data['nom_rue']);
-			$lieu->setNumRue((int)$data['num_rue']);
+			$lieu->setNomRue($data['nom_rue'] ?? '');
+			$lieu->setNumRue((int)($data['num_rue'] ?? 0));
 			$lieu->setCodePostal($data['code_postal']);
 			$lieu->setDescription($data['description'] ?? null);
 			$lieu->setCompteSubmit($user);

@@ -426,7 +426,8 @@ method: 'DELETE',
 headers: {
 'Content-Type': 'application/json',
 'X-Requested-With': 'XMLHttpRequest'
-}
+},
+credentials: 'include' // Include cookies for session
 });
 
 const result = await response.json();

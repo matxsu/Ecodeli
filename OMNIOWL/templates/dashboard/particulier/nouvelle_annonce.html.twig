@@ -417,28 +417,8 @@
 			<div class="form-row">
 				<div class="form-group">
 					<label for="lieu_depart">Lieu de départ *</label>
-					<select id="lieu_depart" name="lieu_depart" required>
-						<option value="">-- Sélectionnez un lieu --</option>
-						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}">{{ lieu.num_rue }}
-								{{ lieu.nom_rue }},
-								{{ lieu.ville }}
-								{% if lieu.description %}
-									-
-									{{ lieu.description }}
-								{% endif %}
-							</option>
-						{% endfor %}
-					</select>
-				</div>
-			</div>
-
-			<!-- Livraison Fields -->
-			<div id="livraison-fields" style="display: none;">
-				<div class="form-row">
-					<div class="form-group">
-						<label for="lieu_arrivee">Lieu d'arrivée *</label>
-						<select id="lieu_arrivee" name="lieu_arrivee">
+					<div class="select-with-button">
+						<select id="lieu_depart" name="lieu_depart" required>
 							<option value="">-- Sélectionnez un lieu --</option>
 							{% for lieu in lieux %}
 								<option value="{{ lieu.id }}">{{ lieu.num_rue }}
@@ -451,16 +431,51 @@
 								</option>
 							{% endfor %}
 						</select>
+						<button type="button" onclick="openModal('modal-lieu', 'lieu_depart')" class="btn btn-outline btn-small">
+							➕ Nouveau lieu
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Livraison Fields -->
+			<div id="livraison-fields" style="display: none;">
+				<div class="form-row">
+					<div class="form-group">
+						<label for="lieu_arrivee">Lieu d'arrivée *</label>
+						<div class="select-with-button">
+							<select id="lieu_arrivee" name="lieu_arrivee">
+								<option value="">-- Sélectionnez un lieu --</option>
+								{% for lieu in lieux %}
+									<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+										{{ lieu.nom_rue }},
+										{{ lieu.ville }}
+										{% if lieu.description %}
+											-
+											{{ lieu.description }}
+										{% endif %}
+									</option>
+								{% endfor %}
+							</select>
+							<button type="button" onclick="openModal('modal-lieu', 'lieu_arrivee')" class="btn btn-outline btn-small">
+								➕ Nouveau lieu
+							</button>
+						</div>
 					</div>
 					<div class="form-group">
 						<label for="colis">Colis à transporter *</label>
-						<select id="colis" name="colis">
-							<option value="">-- Sélectionnez un colis --</option>
-							{% for coli in colis %}
-								<option value="{{ coli.id }}">{{ coli.nom }}
-									({{ coli.poids }}kg)</option>
-							{% endfor %}
-						</select>
+						<div class="select-with-button">
+							<select id="colis" name="colis">
+								<option value="">-- Sélectionnez un colis --</option>
+								{% for coli in colis %}
+									<option value="{{ coli.id }}">{{ coli.nom }}
+										({{ coli.poids }}kg)</option>
+								{% endfor %}
+							</select>
+							<button type="button" onclick="openModal('modal-colis', 'colis')" class="btn btn-outline btn-small">
+								➕ Nouveau colis
+							</button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -485,19 +500,24 @@
 				<div class="form-row">
 					<div class="form-group">
 						<label for="lieu_destination">Lieu de destination *</label>
-						<select id="lieu_destination" name="lieu_destination">
-							<option value="">-- Sélectionnez un lieu --</option>
-							{% for lieu in lieux %}
-								<option value="{{ lieu.id }}">{{ lieu.num_rue }}
-									{{ lieu.nom_rue }},
-									{{ lieu.ville }}
-									{% if lieu.description %}
-										-
-										{{ lieu.description }}
-									{% endif %}
-								</option>
-							{% endfor %}
-						</select>
+						<div class="select-with-button">
+							<select id="lieu_destination" name="lieu_destination">
+								<option value="">-- Sélectionnez un lieu --</option>
+								{% for lieu in lieux %}
+									<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+										{{ lieu.nom_rue }},
+										{{ lieu.ville }}
+										{% if lieu.description %}
+											-
+											{{ lieu.description }}
+										{% endif %}
+									</option>
+								{% endfor %}
+							</select>
+							<button type="button" onclick="openModal('modal-lieu', 'lieu_destination')" class="btn btn-outline btn-small">
+								➕ Nouveau lieu
+							</button>
+						</div>
 					</div>
 					<div class="form-group">
 						<label for="nb_places">Nombre de places disponibles *</label>
@@ -548,6 +568,172 @@
 		</div>
 	</div>
 </div>
+
+<!-- Modals for creating new items -->
+<!-- Modal for creating new lieu -->
+<div id="modal-lieu" class="modal" style="display: none;">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3>📍 Créer un nouveau lieu</h3>
+			<span class="modal-close" onclick="closeModal('modal-lieu')">&times;</span>
+		</div>
+		<form id="form-lieu">
+			<div class="form-row">
+				<div class="form-group">
+					<label for="lieu-ville">Ville *</label>
+					<input type="text" id="lieu-ville" name="ville" required>
+				</div>
+				<div class="form-group">
+					<label for="lieu-code-postal">Code postal *</label>
+					<input type="text" id="lieu-code-postal" name="code_postal" required maxlength="5" pattern="[0-9]{5}">
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label for="lieu-num-rue">Numéro de rue</label>
+					<input type="number" id="lieu-num-rue" name="num_rue" min="1">
+				</div>
+				<div class="form-group">
+					<label for="lieu-nom-rue">Nom de rue</label>
+					<input type="text" id="lieu-nom-rue" name="nom_rue">
+				</div>
+			</div>
+			<div class="form-group">
+				<label for="lieu-description">Description</label>
+				<textarea id="lieu-description" name="description"></textarea>
+			</div>
+			<div class="modal-actions">
+				<button type="button" onclick="closeModal('modal-lieu')" class="btn btn-outline">Annuler</button>
+				<button type="submit" class="btn btn-primary">Créer le lieu</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<!-- Modal for creating new colis -->
+<div id="modal-colis" class="modal" style="display: none;">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3>📦 Créer un nouveau colis</h3>
+			<span class="modal-close" onclick="closeModal('modal-colis')">&times;</span>
+		</div>
+		<form id="form-colis">
+			<div class="form-group">
+				<label for="colis-nom">Nom du colis *</label>
+				<input type="text" id="colis-nom" name="nom" required>
+			</div>
+			<div class="form-group">
+				<label for="colis-description">Description</label>
+				<textarea id="colis-description" name="description"></textarea>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-poids">Poids (kg)</label>
+					<input type="number" id="colis-poids" name="poids" step="0.1" min="0.1" placeholder="1.0">
+				</div>
+				<div class="form-group">
+					<label for="colis-fragile">Fragile</label>
+					<select id="colis-fragile" name="fragile">
+						<option value="false">Non</option>
+						<option value="true">Oui</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="modal-actions">
+				<button type="button" onclick="closeModal('modal-colis')" class="btn btn-outline">Annuler</button>
+				<button type="submit" class="btn btn-primary">Créer le colis</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<style>
+	.modal {
+		position: fixed;
+		z-index: 1000;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		overflow: auto;
+		background-color: rgba(0, 0, 0, 0.4);
+	}
+
+	.modal-content {
+		background-color: #fefefe;
+		margin: 5% auto;
+		padding: 0;
+		border: none;
+		border-radius: 15px;
+		width: 90%;
+		max-width: 500px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.modal-header {
+		padding: 20px;
+		border-bottom: 1px solid #eee;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.modal-header h3 {
+		margin: 0;
+		color: #2c3e50;
+	}
+
+	.modal-close {
+		color: #aaa;
+		font-size: 28px;
+		font-weight: bold;
+		cursor: pointer;
+	}
+
+	.modal-close:hover {
+		color: #000;
+	}
+
+	.modal form {
+		padding: 20px;
+	}
+
+	.modal .form-row {
+		display: flex;
+		gap: 15px;
+		margin-bottom: 15px;
+	}
+
+	.modal .form-row .form-group {
+		flex: 1;
+		margin-bottom: 0;
+	}
+
+	.modal-actions {
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+		margin-top: 20px;
+	}
+
+	.select-with-button {
+		display: flex;
+		gap: 10px;
+		align-items: flex-end;
+	}
+
+	.select-with-button select {
+		flex: 1;
+	}
+
+	.btn-small {
+		padding: 8px 12px;
+		font-size: 12px;
+		white-space: nowrap;
+	}
+</style>
 
 <script>
 	let selectedType = null;
@@ -617,7 +803,28 @@ return;
 }
 
 const formData = new FormData(this);
-const data = Object.fromEntries(formData.entries());
+const rawData = Object.fromEntries(formData.entries());
+
+// Transformer les noms de champs pour l'API
+const data = {
+titre: rawData.titre,
+description: rawData.description,
+prix: rawData.prix,
+date_heure_debut: rawData.date_debut,
+date_heure_fin: rawData.date_fin,
+lieu_depart_id: rawData.lieu_depart
+};
+
+// Ajouter les champs spécifiques selon le type
+if (selectedType === 'livraison') {
+data.lieu_arrivee_id = rawData.lieu_arrivee;
+data.colis_id = rawData.colis;
+} else if (selectedType === 'prestation') {
+data.type_prestation_id = rawData.type_prestation;
+} else if (selectedType === 'trajet') {
+data.lieu_destination_id = rawData.lieu_destination;
+data.nombre_passager = rawData.nb_places;
+}
 
 // Disable submit button
 const submitBtn = document.getElementById('submit-btn');
@@ -632,6 +839,7 @@ headers: {
 'Content-Type': 'application/json',
 'X-Requested-With': 'XMLHttpRequest'
 },
+credentials: 'include', // Include cookies for session
 body: JSON.stringify(data)
 });
 
@@ -682,11 +890,173 @@ document.querySelector('.dashboard-container').insertBefore(alert, document.quer
 setTimeout(() => alert.remove(), 7000);
 }
 
-// Set minimum date to today
+// Set minimum date to today and load types prestation
 document.addEventListener('DOMContentLoaded', function () {
 const now = new Date();
 const localISOTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 document.getElementById('date_debut').min = localISOTime;
 document.getElementById('date_fin').min = localISOTime;
+
+// Load types de prestation dynamically
+loadTypesPrestation();
+});
+
+async function loadTypesPrestation() {
+try {
+const response = await fetch('/api/types-prestation', {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include' // Include cookies for session
+});
+
+const result = await response.json();
+if (result.status === 'success' && result.data) {
+const select = document.getElementById('type_prestation');
+
+// Clear existing options except the default one
+const defaultOption = select.querySelector('option[value=""]');
+select.innerHTML = '';
+if (defaultOption) {
+select.appendChild(defaultOption);
+}
+
+// Add loaded types
+result.data.forEach(type => {
+const option = document.createElement('option');
+option.value = type.id;
+option.textContent = type.nom;
+if (type.description) {
+option.title = type.description;
+}
+select.appendChild(option);
+});
+} else {
+console.error('Failed to load types prestation:', result.message);
+}
+} catch (error) {
+console.error('Error loading types prestation:', error);
+}
+}
+
+// Modal functions
+let currentTargetSelect = null;
+
+function openModal(modalId, targetSelectId) {
+currentTargetSelect = targetSelectId;
+document.getElementById(modalId).style.display = 'block';
+}
+
+function closeModal(modalId) {
+document.getElementById(modalId).style.display = 'none';
+currentTargetSelect = null;
+}
+
+// Close modal when clicking outside
+window.onclick = function (event) {
+if (event.target.classList.contains('modal')) {
+event.target.style.display = 'none';
+currentTargetSelect = null;
+}
+}
+
+// Handle lieu creation
+document.getElementById('form-lieu').addEventListener('submit', async function (e) {
+e.preventDefault();
+const formData = new FormData(this);
+const data = Object.fromEntries(formData.entries());
+
+try {
+const response = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include',
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+if (result.status === 'success') { // Add new lieu to all lieu selects
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = `${
+result.data.num_rue || ''
+} ${
+result.data.nom_rue || ''
+}, ${
+result.data.ville
+}`;
+newOption.selected = true;
+
+// Add to all lieu selects
+['lieu_depart', 'lieu_arrivee', 'lieu_destination'].forEach(selectId => {
+const select = document.getElementById(selectId);
+if (select) {
+select.appendChild(newOption.cloneNode(true));
+}
+});
+
+// Select in current target
+if (currentTargetSelect) {
+document.getElementById(currentTargetSelect).value = result.data.id;
+}
+
+showSuccess('Lieu créé avec succès !');
+closeModal('modal-lieu');
+this.reset();
+} else {
+showError(result.message || 'Erreur lors de la création du lieu');
+}
+} catch (error) {
+showError('Erreur de connexion');
+console.error('Error:', error);
+}
+});
+
+// Handle colis creation
+document.getElementById('form-colis').addEventListener('submit', async function (e) {
+e.preventDefault();
+const formData = new FormData(this);
+const data = Object.fromEntries(formData.entries());
+
+try {
+const response = await fetch('/api/colis', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include',
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+if (result.status === 'success') { // Add new colis to select
+const newOption = document.createElement('option');
+newOption.value = result.data.id;
+newOption.textContent = `${
+result.data.nom
+}${
+result.data.poids ? ' (' + result.data.poids + 'kg)' : ''
+}`;
+newOption.selected = true;
+
+const colisSelect = document.getElementById('colis');
+colisSelect.appendChild(newOption);
+
+showSuccess('Colis créé avec succès !');
+closeModal('modal-colis');
+this.reset();
+} else {
+showError(result.message || 'Erreur lors de la création du colis');
+}
+} catch (error) {
+showError('Erreur de connexion');
+console.error('Error:', error);
+}
 });
 </script>{% endblock %}

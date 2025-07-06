@@ -445,7 +445,28 @@ return;
 }
 
 const formData = new FormData(this);
-const data = Object.fromEntries(formData.entries());
+const rawData = Object.fromEntries(formData.entries());
+
+// Transformer les noms de champs pour l'API
+const data = {
+titre: rawData.titre,
+description: rawData.description,
+prix: rawData.prix,
+date_heure_debut: rawData.date_debut,
+date_heure_fin: rawData.date_fin,
+lieu_depart_id: rawData.lieu_depart
+};
+
+// Ajouter les champs spécifiques selon le type
+if (selectedType === 'livraison') {
+data.lieu_arrivee_id = rawData.lieu_arrivee;
+data.colis_id = rawData.colis;
+} else if (selectedType === 'prestation') {
+data.type_prestation_id = rawData.type_prestation;
+} else if (selectedType === 'trajet') {
+data.lieu_destination_id = rawData.lieu_destination;
+data.nombre_passager = rawData.nb_places;
+}
 
 // Disable submit button
 const submitBtn = document.getElementById('submit-btn');
@@ -460,6 +481,7 @@ headers: {
 'Content-Type': 'application/json',
 'X-Requested-With': 'XMLHttpRequest'
 },
+credentials: 'include', // Include cookies for session
 body: JSON.stringify(data)
 });
 
@@ -510,12 +532,55 @@ document.querySelector('.main-content').insertBefore(alert, document.querySelect
 setTimeout(() => alert.remove(), 7000);
 }
 
-// Set minimum date to today
+// Set minimum date to today and load types prestation
 document.addEventListener('DOMContentLoaded', function () {
 const now = new Date();
 const localISOTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 document.getElementById('date_debut').min = localISOTime;
 document.getElementById('date_fin').min = localISOTime;
+
+// Load types de prestation dynamically
+loadTypesPrestation();
 });
+
+async function loadTypesPrestation() {
+try {
+const response = await fetch('/api/types-prestation', {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include' // Include cookies for session
+});
+
+const result = await response.json();
+if (result.status === 'success' && result.data) {
+const select = document.getElementById('type_prestation');
+
+// Clear existing options except the default one
+const defaultOption = select.querySelector('option[value=""]');
+select.innerHTML = '';
+if (defaultOption) {
+select.appendChild(defaultOption);
+}
+
+// Add loaded types
+result.data.forEach(type => {
+const option = document.createElement('option');
+option.value = type.id;
+option.textContent = type.nom;
+if (type.description) {
+option.title = type.description;
+}
+select.appendChild(option);
+});
+} else {
+console.error('Failed to load types prestation:', result.message);
+}
+} catch (error) {
+console.error('Error loading types prestation:', error);
+}
+}
 	</script>
 {% endblock %}

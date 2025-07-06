@@ -281,16 +281,27 @@ class AnnoncesApiController extends AbstractController
 			];
 		}
 
-		// Validation basique des champs obligatoires
-		if (
-			empty($data['titre']) || empty($data['description']) || empty($data['prix']) ||
-			empty($data['date_heure_debut']) || empty($data['auteur_id']) ||
-			empty($data['lieu_depart_id']) || empty($data['lieu_arrivee_id']) ||
-			empty($data['colis_id'])
-		) {
+		// Ajouter l'auteur depuis la session si pas présent
+		if (!isset($data['auteur_id'])) {
+			$data['auteur_id'] = $request->getSession()->get('user_id');
+		}
+
+		// Validation basique des champs obligatoires avec messages détaillés
+		$missingFields = [];
+		if (empty($data['titre'])) $missingFields[] = 'titre';
+		if (empty($data['description'])) $missingFields[] = 'description';
+		if (empty($data['prix'])) $missingFields[] = 'prix';
+		if (empty($data['date_heure_debut'])) $missingFields[] = 'date_heure_debut (date de début)';
+		if (empty($data['auteur_id'])) $missingFields[] = 'auteur_id (utilisateur non connecté)';
+		if (empty($data['lieu_depart_id'])) $missingFields[] = 'lieu_depart_id (lieu de départ)';
+		if (empty($data['lieu_arrivee_id'])) $missingFields[] = 'lieu_arrivee_id (lieu d\'arrivée)';
+		if (empty($data['colis_id'])) $missingFields[] = 'colis_id (colis)';
+
+		if (!empty($missingFields)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Champs obligatoires manquants',
+				'message' => 'Champs obligatoires manquants: ' . implode(', ', $missingFields),
+				'missing_fields' => $missingFields,
 				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}
@@ -428,15 +439,26 @@ class AnnoncesApiController extends AbstractController
 			];
 		}
 
-		// Validation basique des champs obligatoires
-		if (
-			empty($data['titre']) || empty($data['description']) || empty($data['prix']) ||
-			empty($data['date_heure_debut']) || empty($data['auteur_id']) ||
-			empty($data['lieu_depart_id']) || empty($data['type_prestation_id'])
-		) {
+		// Ajouter l'auteur depuis la session si pas présent
+		if (!isset($data['auteur_id'])) {
+			$data['auteur_id'] = $request->getSession()->get('user_id');
+		}
+
+		// Validation basique des champs obligatoires avec messages détaillés
+		$missingFields = [];
+		if (empty($data['titre'])) $missingFields[] = 'titre';
+		if (empty($data['description'])) $missingFields[] = 'description';
+		if (empty($data['prix'])) $missingFields[] = 'prix';
+		if (empty($data['date_heure_debut'])) $missingFields[] = 'date_heure_debut (date de début)';
+		if (empty($data['auteur_id'])) $missingFields[] = 'auteur_id (utilisateur non connecté)';
+		if (empty($data['lieu_depart_id'])) $missingFields[] = 'lieu_depart_id (lieu de départ)';
+		if (empty($data['type_prestation_id'])) $missingFields[] = 'type_prestation_id (type de prestation)';
+
+		if (!empty($missingFields)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Champs obligatoires manquants',
+				'message' => 'Champs obligatoires manquants: ' . implode(', ', $missingFields),
+				'missing_fields' => $missingFields,
 				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}
@@ -557,16 +579,27 @@ class AnnoncesApiController extends AbstractController
 			];
 		}
 
-		// Validation basique des champs obligatoires
-		if (
-			empty($data['titre']) || empty($data['description']) || empty($data['prix']) ||
-			empty($data['date_heure_debut']) || empty($data['auteur_id']) ||
-			empty($data['lieu_depart_id']) || empty($data['lieu_destination_id']) ||
-			empty($data['nombre_passager'])
-		) {
+		// Ajouter l'auteur depuis la session si pas présent
+		if (!isset($data['auteur_id'])) {
+			$data['auteur_id'] = $request->getSession()->get('user_id');
+		}
+
+		// Validation basique des champs obligatoires avec messages détaillés
+		$missingFields = [];
+		if (empty($data['titre'])) $missingFields[] = 'titre';
+		if (empty($data['description'])) $missingFields[] = 'description';
+		if (empty($data['prix'])) $missingFields[] = 'prix';
+		if (empty($data['date_heure_debut'])) $missingFields[] = 'date_heure_debut (date de début)';
+		if (empty($data['auteur_id'])) $missingFields[] = 'auteur_id (utilisateur non connecté)';
+		if (empty($data['lieu_depart_id'])) $missingFields[] = 'lieu_depart_id (lieu de départ)';
+		if (empty($data['lieu_destination_id'])) $missingFields[] = 'lieu_destination_id (lieu de destination)';
+		if (empty($data['nombre_passager'])) $missingFields[] = 'nombre_passager (nombre de places)';
+
+		if (!empty($missingFields)) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Champs obligatoires manquants',
+				'message' => 'Champs obligatoires manquants: ' . implode(', ', $missingFields),
+				'missing_fields' => $missingFields,
 				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}

@@ -118,10 +118,15 @@ class ColisApiController extends AbstractController
 	#[Route('', name: 'api_colis_create', methods: ['POST'])]
 	public function create(Request $request): JsonResponse
 	{
+		$session = $request->getSession();
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
 		$data = json_decode($request->getContent(), true);
 
-		// Validation des champs requis
-		$required = ['nom', 'hauteur', 'longueur', 'largeur', 'poids', 'fragile', 'compte_submit_id'];
+		// Validation des champs requis (simplifiée pour l'interface)
+		$required = ['nom'];
 		foreach ($required as $field) {
 			if (!isset($data[$field]) || $data[$field] === null || $data[$field] === '') {
 				return $this->json([
@@ -131,8 +136,8 @@ class ColisApiController extends AbstractController
 			}
 		}
 
-		// Vérifier que l'utilisateur existe
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($data['compte_submit_id']);
+		// Utiliser l'utilisateur depuis la session
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($session->get('user_id'));
 		if (!$user) {
 			return $this->json([
 				'status' => 'error',
@@ -140,40 +145,38 @@ class ColisApiController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		// Validation des dimensions et poids
-		if ($data['hauteur'] <= 0 || $data['longueur'] <= 0 || $data['largeur'] <= 0) {
+		// Validation des dimensions et poids (optionnels, valeurs par défaut)
+		$hauteur = isset($data['hauteur']) ? (float)$data['hauteur'] : 10.0;
+		$longueur = isset($data['longueur']) ? (float)$data['longueur'] : 10.0;
+		$largeur = isset($data['largeur']) ? (float)$data['largeur'] : 10.0;
+		$poids = isset($data['poids']) ? (float)$data['poids'] : 1.0;
+		$fragile = isset($data['fragile']) ? (bool)$data['fragile'] : false;
+
+		if ($hauteur <= 0 || $longueur <= 0 || $largeur <= 0) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Les dimensions doivent être positives'
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		if ($data['poids'] <= 0) {
+		if ($poids <= 0) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Le poids doit être positif'
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		// Validation du fragile (boolean)
-		if (!is_bool($data['fragile'])) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Le champ fragile doit être un booléen'
-			], Response::HTTP_BAD_REQUEST);
-		}
-
 		try {
 			$colis = new COLIS();
 			$colis->setNom($data['nom']);
-			$colis->setHauteur((float)$data['hauteur']);
-			$colis->setLongueur((float)$data['longueur']);
-			$colis->setLargeur((float)$data['largeur']);
-			$colis->setPoids((float)$data['poids']);
+			$colis->setHauteur($hauteur);
+			$colis->setLongueur($longueur);
+			$colis->setLargeur($largeur);
+			$colis->setPoids($poids);
 			$colis->setCouleurMaj($data['couleur_maj'] ?? null);
 			$colis->setMateriauMaj($data['materiau_maj'] ?? null);
-			$colis->setFragile($data['fragile']);
-			$colis->setInfos($data['infos'] ?? null);
+			$colis->setFragile($fragile);
+			$colis->setInfos($data['description'] ?? null); // Utiliser 'description' du modal
 			$colis->setCompteSubmit($user);
 
 			$this->entityManager->persist($colis);
