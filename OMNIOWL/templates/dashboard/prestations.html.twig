@@ -324,7 +324,7 @@
 			<a href="{{ path('dashboard_particulier') }}" class="btn btn-secondary">
 				🏠 Dashboard principal
 			</a>
-			<a href="{{ path('annonces_create') }}" class="btn btn-success">
+			<a href="{{ path('dashboard_nouvelle_annonce') }}" class="btn btn-success">
 				➕ Nouvelle annonce
 			</a>
 		</div>
@@ -334,13 +334,13 @@
 	<div class="card full-width">
 		<h2 class="card-title">⚡ Actions Rapides</h2>
 		<div class="actions-section">
-			<a href="{{ path('annonces_create') }}" class="btn btn-primary">
+			<a href="{{ path('dashboard_nouvelle_annonce') }}" class="btn btn-primary">
 				🔧 Créer une prestation
 			</a>
 			<a href="{{ path('prestations_types_management') }}" class="btn btn-info">
 				📋 Gérer les types
 			</a>
-			<a href="{{ path('annonces_list') }}" class="btn btn-secondary">
+			<a href="{{ path('dashboard_mes_annonces') }}" class="btn btn-secondary">
 				📦 Toutes mes annonces
 			</a>
 		</div>
@@ -402,14 +402,14 @@
 					{% endfor %}
 				</div>
 				<div style="text-align: center; margin-top: 20px;">
-					<a href="{{ path('annonces_list') }}" class="btn btn-secondary">
+					<a href="{{ path('dashboard_mes_annonces') }}" class="btn btn-secondary">
 						📋 Voir toutes mes annonces
 					</a>
 				</div>
 			{% else %}
 				<div style="text-align: center; padding: 40px; color: var(--text-muted);">
 					<p>Aucune prestation créée pour le moment.</p>
-					<a href="{{ path('annonces_create') }}" class="btn btn-primary" style="margin-top: 15px;">
+					<a href="{{ path('dashboard_nouvelle_annonce') }}" class="btn btn-primary" style="margin-top: 15px;">
 						🔧 Créer ma première prestation
 					</a>
 				</div>
@@ -442,7 +442,7 @@
 
 <script>
 	function createPrestationWithType(typeId, typeName) { // Rediriger vers la page de création d'annonce avec le type pré-sélectionné
-const url = new URL('{{ path('annonces_create') }}', window.location.origin);
+const url = new URL('{{ path('dashboard_nouvelle_annonce') }}', window.location.origin);
 url.searchParams.set('type', 'prestation');
 url.searchParams.set('prestation_type', typeId);
 window.location.href = url.toString();

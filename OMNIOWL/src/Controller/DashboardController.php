@@ -804,4 +804,262 @@ class DashboardController extends AbstractController
 			'using_http_requests' => true
 		]);
 	}
+
+	/**
+	 * 🔄 NOUVEAU : Route pour remplacer annonces_list - Gestion des annonces de l'utilisateur
+	 */
+	#[Route('/mes-annonces', name: 'dashboard_mes_annonces')]
+	public function mesAnnonces(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les annonces de l'utilisateur via API
+		$page = $request->query->getInt('page', 1);
+		$annoncesData = $this->apiClient->get('/api/annonces?user_id=' . $userId . '&page=' . $page);
+		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
+		$pagination = $annoncesData['pagination'] ?? [];
+
+		return $this->render('dashboard/mes_annonces.html.twig', [
+			'user' => $user,
+			'annonces' => $annonces,
+			'pagination' => $pagination,
+			'current_page' => $page,
+			'using_http_requests' => true
+		]);
+	}
+
+	/**
+	 * 🔄 NOUVEAU : Route pour remplacer annonces_create - Création d'annonces
+	 */
+	#[Route('/nouvelle-annonce', name: 'dashboard_nouvelle_annonce')]
+	public function nouvelleAnnonce(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les données nécessaires pour le formulaire via API
+		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
+		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
+		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
+		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
+
+		$typesData = $this->apiClient->get('/api/types-prestation');
+		$types = $typesData && $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		return $this->render('dashboard/nouvelle_annonce.html.twig', [
+			'user' => $user,
+			'lieux' => $lieux,
+			'colis' => $colis,
+			'types_prestation' => $types,
+			'using_http_requests' => true
+		]);
+	}
+
+	/**
+	 * 🔄 NOUVEAU : Route pour voir une annonce via dashboard
+	 */
+	#[Route('/annonce/{id}', name: 'dashboard_annonce_show', requirements: ['id' => '\d+'])]
+	public function annonceShow(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'annonce via API
+		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
+		if (!$annonceData || $annonceData['status'] !== 'success') {
+			$this->addFlash('error', 'Annonce non trouvée');
+			return $this->redirectToRoute('dashboard_mes_annonces');
+		}
+
+		$annonce = $annonceData['data'];
+
+		// Récupérer les détails de prestation si nécessaire
+		$prestationAcceptee = null;
+		if ($annonce['type'] === 'prestation' && $annonce['statut'] === 'acceptee') {
+			$prestationData = $this->apiClient->get('/api/annonces/' . $id . '/prestation-acceptee');
+			if ($prestationData && $prestationData['status'] === 'success') {
+				$prestationAcceptee = $prestationData['data'];
+			}
+		}
+
+		return $this->render('dashboard/annonce_show.html.twig', [
+			'annonce' => $annonce,
+			'prestation_acceptee' => $prestationAcceptee,
+			'using_http_requests' => true
+		]);
+	}
+
+	/**
+	 * 🔄 NOUVEAU : Route pour éditer une annonce via dashboard
+	 */
+	#[Route('/annonce/{id}/edit', name: 'dashboard_annonce_edit', requirements: ['id' => '\d+'])]
+	public function annonceEdit(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'annonce via API
+		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
+		if (!$annonceData || $annonceData['status'] !== 'success') {
+			$this->addFlash('error', 'Annonce non trouvée');
+			return $this->redirectToRoute('dashboard_mes_annonces');
+		}
+
+		$annonce = $annonceData['data'];
+
+		// Vérifications de sécurité
+		if ($annonce['auteur']['id'] !== $userId) {
+			$this->addFlash('error', 'Vous ne pouvez modifier que vos propres annonces');
+			return $this->redirectToRoute('dashboard_annonce_show', ['id' => $id]);
+		}
+
+		if ($annonce['statut'] !== 'active') {
+			$this->addFlash('error', 'Seules les annonces actives peuvent être modifiées');
+			return $this->redirectToRoute('dashboard_annonce_show', ['id' => $id]);
+		}
+
+		// Récupérer les données pour le formulaire
+		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
+		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
+		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
+		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
+
+		$typesData = $this->apiClient->get('/api/types-prestation');
+		$types = $typesData && $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		return $this->render('dashboard/annonce_edit.html.twig', [
+			'annonce' => $annonce,
+			'lieux' => $lieux,
+			'colis' => $colis,
+			'types_prestation' => $types,
+			'using_http_requests' => true
+		]);
+	}
+
+	/**
+	 * 🔄 NOUVEAU : API endpoints pour création/modification/suppression d'annonces
+	 */
+	#[Route('/api/annonce/create/{type}', name: 'dashboard_api_annonce_create', methods: ['POST'])]
+	public function apiAnnonceCreate(string $type, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+
+		try {
+			// Parser les données JSON
+			$data = json_decode($request->getContent(), true);
+			if (!$data) {
+				return $this->json(['status' => 'error', 'message' => 'Données invalides'], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Ajouter l'auteur
+			$data['auteur_id'] = $userId;
+
+			// Créer l'annonce via API
+			$result = $this->apiClient->post('/api/annonces/' . $type, $data);
+
+			return $this->json($result);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/api/annonce/{id}/update/{type}', name: 'dashboard_api_annonce_update', methods: ['PUT', 'POST'])]
+	public function apiAnnonceUpdate(int $id, string $type, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		try {
+			// Parser les données JSON
+			$data = json_decode($request->getContent(), true);
+			if (!$data) {
+				return $this->json(['status' => 'error', 'message' => 'Données invalides'], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Mettre à jour l'annonce via API
+			$result = $this->apiClient->put('/api/annonces/' . $id . '/' . $type, $data);
+
+			return $this->json($result);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/api/annonce/{id}/delete', name: 'dashboard_api_annonce_delete', methods: ['DELETE', 'POST'])]
+	public function apiAnnonceDelete(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		try {
+			// Supprimer l'annonce via API
+			$result = $this->apiClient->delete('/api/annonces/' . $id);
+
+			return $this->json($result);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la suppression : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }
