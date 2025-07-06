@@ -433,7 +433,7 @@
 				<a href="{{ path('annonces_show', {'id': annonce.id}) }}" class="btn btn-secondary">
 					👁️ Voir l'annonce
 				</a>
-				<a href="{{ path('dashboard_particulier_mes_annonces') }}" class="btn btn-secondary">
+				<a href="{{ path('dashboard_mes_annonces') }}" class="btn btn-secondary">
 					📋 Mes annonces
 				</a>
 			</div>
@@ -487,7 +487,7 @@ showMessage(result.message, 'success');
 
 // Rediriger vers la liste des annonces après 2 secondes
 setTimeout(() => {
-window.location.href = '{{ path('dashboard_particulier_mes_annonces') }}';
+window.location.href = '{{ path('dashboard_mes_annonces') }}';
 }, 2000);
 } else {
 showMessage(result.message, 'error');

@@ -4,21 +4,16 @@ namespace App\Service;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\RequestStack;
 
 class ApiClientService
 {
     private HttpClientInterface $httpClient;
     private string $baseUrl;
-    private RequestStack $requestStack;
-    private int $timeout;
 
-    public function __construct(HttpClientInterface $httpClient, RequestStack $requestStack)
+    public function __construct(HttpClientInterface $httpClient)
     {
         $this->httpClient = $httpClient;
-        $this->requestStack = $requestStack;
         $this->baseUrl = 'http://localhost:727';/*'http://192.168.1.212:727';*/ // Même URL que ROOT_SERVER
-        $this->timeout = 60; // ✅ NOUVEAU : Timeout augmenté à 60s pour éviter les timeouts de connexion
     }
 
     /**
@@ -32,18 +27,13 @@ class ApiClientService
                 $url .= '?' . http_build_query($queryParams);
             }
 
-            $options = [
+            $response = $this->httpClient->request('GET', $url, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
-                'timeout' => $this->timeout,
-            ];
-
-            // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
-            $this->addSessionCookies($options);
-
-            $response = $this->httpClient->request('GET', $url, $options);
+                'timeout' => 30,
+            ]);
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
@@ -61,19 +51,14 @@ class ApiClientService
     public function post(string $endpoint, array $data = []): array
     {
         try {
-            $options = [
+            $response = $this->httpClient->request('POST', $this->baseUrl . $endpoint, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
                 'json' => $data,
-                'timeout' => $this->timeout,
-            ];
-
-            // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
-            $this->addSessionCookies($options);
-
-            $response = $this->httpClient->request('POST', $this->baseUrl . $endpoint, $options);
+                'timeout' => 30,
+            ]);
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
@@ -91,19 +76,14 @@ class ApiClientService
     public function put(string $endpoint, array $data = []): array
     {
         try {
-            $options = [
+            $response = $this->httpClient->request('PUT', $this->baseUrl . $endpoint, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
                 'json' => $data,
-                'timeout' => $this->timeout,
-            ];
-
-            // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
-            $this->addSessionCookies($options);
-
-            $response = $this->httpClient->request('PUT', $this->baseUrl . $endpoint, $options);
+                'timeout' => 30,
+            ]);
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
@@ -121,18 +101,13 @@ class ApiClientService
     public function delete(string $endpoint): array
     {
         try {
-            $options = [
+            $response = $this->httpClient->request('DELETE', $this->baseUrl . $endpoint, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
-                'timeout' => $this->timeout,
-            ];
-
-            // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
-            $this->addSessionCookies($options);
-
-            $response = $this->httpClient->request('DELETE', $this->baseUrl . $endpoint, $options);
+                'timeout' => 30,
+            ]);
 
             return $this->handleResponse($response);
         } catch (\Exception $e) {
@@ -141,27 +116,6 @@ class ApiClientService
                 'message' => 'API request failed: ' . $e->getMessage(),
                 'data' => null
             ];
-        }
-    }
-
-    /**
-     * Ajoute les cookies de session aux options de requête pour l'authentification
-     */
-    private function addSessionCookies(array &$options): void
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if ($request && $request->cookies->count() > 0) {
-            $cookieHeader = '';
-            foreach ($request->cookies->all() as $name => $value) {
-                if ($cookieHeader !== '') {
-                    $cookieHeader .= '; ';
-                }
-                $cookieHeader .= $name . '=' . $value;
-            }
-
-            if ($cookieHeader !== '') {
-                $options['headers']['Cookie'] = $cookieHeader;
-            }
         }
     }
 
