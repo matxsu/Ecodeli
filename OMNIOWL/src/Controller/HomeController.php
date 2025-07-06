@@ -26,8 +26,18 @@ class HomeController extends AbstractController
 	}
 
 	#[Route('/connexion', name: 'login_page')]
-	function loginPage(): Response
+	function loginPage(Request $request): Response
 	{
+		// ✅ NOUVEAU : Redirection automatique si l'utilisateur est déjà connecté
+		$session = $request->getSession();
+		if ($session->has('user_id')) {
+			// Vérifier que la session est encore valide
+			$userId = $session->get('user_id');
+			if ($userId) {
+				return $this->redirectToRoute('dashboard_selection');
+			}
+		}
+
 		return $this->render('auth/login.html.twig');
 	}
 
@@ -43,11 +53,19 @@ class HomeController extends AbstractController
 		}
 
 		try {
+			// ✅ NOUVEAU : Log de l'appel API pour diagnostic
+			error_log("🔐 [LOGIN] Tentative de connexion pour: " . $email);
+
 			// Utilisation du service ApiClientService pour l'authentification
+			$startTime = microtime(true);
 			$response = $this->apiClient->post('/api/auth/login', [
 				'email' => $email,
 				'password' => $password,
 			]);
+			$endTime = microtime(true);
+			$responseTime = round(($endTime - $startTime) * 1000, 2);
+
+			error_log("🔐 [LOGIN] Réponse API reçue en {$responseTime}ms: " . json_encode($response));
 
 			if ($response['status'] === 'success') {
 				// Store user information in session
@@ -62,14 +80,29 @@ class HomeController extends AbstractController
 				$userDataJson = json_encode($userData);
 				$session->set('user_data_json', $userDataJson);
 
+				error_log("🔐 [LOGIN] Connexion réussie pour l'utilisateur ID: " . $userData['id']);
+
 				// Redirect directly to dashboard selection (Symfony-managed)
 				return $this->redirectToRoute('dashboard_selection');
 			} else {
+				error_log("🔐 [LOGIN] Échec de connexion: " . ($response['message'] ?? 'Pas de message'));
 				$this->addFlash('error', $response['message'] ?? 'Erreur de connexion');
 				return $this->redirectToRoute('login_page');
 			}
 		} catch (\Exception $e) {
-			$this->addFlash('error', 'Erreur de connexion: ' . $e->getMessage());
+			error_log("🔐 [LOGIN] Exception lors de la connexion: " . $e->getMessage());
+
+			// ✅ NOUVEAU : Messages d'erreur plus spécifiques selon le type d'exception
+			$errorMessage = 'Erreur de connexion: ';
+			if (strpos($e->getMessage(), 'timeout') !== false) {
+				$errorMessage .= 'Le serveur met trop de temps à répondre. Veuillez réessayer.';
+			} elseif (strpos($e->getMessage(), 'Connection refused') !== false) {
+				$errorMessage .= 'Impossible de joindre le serveur. Veuillez contacter l\'administrateur.';
+			} else {
+				$errorMessage .= $e->getMessage();
+			}
+
+			$this->addFlash('error', $errorMessage);
 			return $this->redirectToRoute('login_page');
 		}
 	}
@@ -138,6 +171,41 @@ class HomeController extends AbstractController
 					'error' => $e->getMessage()
 				],
 				'overall_status' => 'critical_error'
+			]);
+		}
+	}
+
+	#[Route('/test-login-api', name: 'test_login_api')]
+	function testLoginApi(): Response
+	{
+		try {
+			// ✅ NOUVEAU : Test spécifique de l'API de login
+			$startTime = microtime(true);
+
+			// Test 1: Connectivité générale
+			$connectivityResult = $this->apiClient->testConnectivity();
+			$connectivityTime = round((microtime(true) - $startTime) * 1000, 2);
+
+			// Test 2: Test de l'endpoint de login avec des credentials invalides
+			$loginStartTime = microtime(true);
+			$loginTestResult = $this->apiClient->post('/api/auth/login', [
+				'email' => 'test@invalid.com',
+				'password' => 'invalid'
+			]);
+			$loginTime = round((microtime(true) - $loginStartTime) * 1000, 2);
+
+			return $this->render('debug/login-test.html.twig', [
+				'connectivity_result' => $connectivityResult,
+				'connectivity_time' => $connectivityTime,
+				'login_test_result' => $loginTestResult,
+				'login_time' => $loginTime,
+				'api_base_url' => 'http://localhost:727'
+			]);
+		} catch (\Exception $e) {
+			return $this->render('debug/login-test.html.twig', [
+				'error' => $e->getMessage(),
+				'error_type' => get_class($e),
+				'api_base_url' => 'http://localhost:727'
 			]);
 		}
 	}

@@ -11,12 +11,14 @@ class ApiClientService
     private HttpClientInterface $httpClient;
     private string $baseUrl;
     private RequestStack $requestStack;
+    private int $timeout;
 
     public function __construct(HttpClientInterface $httpClient, RequestStack $requestStack)
     {
         $this->httpClient = $httpClient;
         $this->requestStack = $requestStack;
         $this->baseUrl = 'http://localhost:727';/*'http://192.168.1.212:727';*/ // Même URL que ROOT_SERVER
+        $this->timeout = 60; // ✅ NOUVEAU : Timeout augmenté à 60s pour éviter les timeouts de connexion
     }
 
     /**
@@ -35,7 +37,7 @@ class ApiClientService
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
-                'timeout' => 30,
+                'timeout' => $this->timeout,
             ];
 
             // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
@@ -65,7 +67,7 @@ class ApiClientService
                     'Content-Type' => 'application/json',
                 ],
                 'json' => $data,
-                'timeout' => 30,
+                'timeout' => $this->timeout,
             ];
 
             // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
@@ -95,7 +97,7 @@ class ApiClientService
                     'Content-Type' => 'application/json',
                 ],
                 'json' => $data,
-                'timeout' => 30,
+                'timeout' => $this->timeout,
             ];
 
             // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
@@ -124,7 +126,7 @@ class ApiClientService
                     'Accept' => 'application/json',
                     'Content-Type' => 'application/json',
                 ],
-                'timeout' => 30,
+                'timeout' => $this->timeout,
             ];
 
             // ✅ NOUVEAU : Ajouter les cookies de session pour l'authentification
