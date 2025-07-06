@@ -845,9 +845,16 @@ class AnnoncesApiController extends AbstractController
 			}
 
 			if ($annonce->getAnnonceLivraison()->getColis()) {
+				$colis = $annonce->getAnnonceLivraison()->getColis();
 				$data['details']['colis'] = [
-					'id' => $annonce->getAnnonceLivraison()->getColis()->getId(),
-					'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom()
+					'id' => $colis->getId(),
+					'nom' => $colis->getNom(),
+					'poids' => $colis->getPoids(),
+					'hauteur' => $colis->getHauteur(),
+					'longueur' => $colis->getLongueur(),
+					'largeur' => $colis->getLargeur(),
+					'fragile' => $colis->isFragile(),
+					'infos' => $colis->getInfos()
 				];
 			}
 		} elseif ($annonce->getAnnoncePrestataire()) {

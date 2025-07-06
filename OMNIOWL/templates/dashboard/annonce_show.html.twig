@@ -125,7 +125,25 @@
 								<div class="detail-item">
 									<span class="detail-label">📦 Colis</span>
 									<span class="detail-value">{{ annonce.details.colis.nom }}
-										({{ annonce.details.colis.poids }}kg)</span>
+										({{ annonce.details.colis.poids }}kg)
+										{% if annonce.details.colis.fragile %}
+											<span class="badge fragile">📦 FRAGILE</span>
+										{% endif %}
+									</span>
+								</div>
+
+								{% if annonce.details.colis.infos %}
+									<div class="detail-item">
+										<span class="detail-label">📝 Informations colis</span>
+										<span class="detail-value">{{ annonce.details.colis.infos }}</span>
+									</div>
+								{% endif %}
+
+								<div class="detail-item">
+									<span class="detail-label">📏 Dimensions</span>
+									<span class="detail-value">{{ annonce.details.colis.longueur }}cm ×
+										{{ annonce.details.colis.largeur }}cm ×
+										{{ annonce.details.colis.hauteur }}cm</span>
 								</div>
 							</div>
 						</div>
@@ -230,15 +248,10 @@
 
 							<div class="detail-item">
 								<span class="detail-label">📅 Créée le</span>
-								<span class="detail-value">{{ annonce.date_creation|date('d/m/Y à H:i') }}</span>
+								<span class="detail-value">{{ annonce.timestamp_upload|date('d/m/Y à H:i') }}</span>
 							</div>
 
-							{% if annonce.date_modification %}
-								<div class="detail-item">
-									<span class="detail-label">✏️ Modifiée le</span>
-									<span class="detail-value">{{ annonce.date_modification|date('d/m/Y à H:i') }}</span>
-								</div>
-							{% endif %}
+
 						</div>
 					</div>
 				</div>
@@ -317,6 +330,16 @@
 			font-size: 14px;
 			font-weight: 600;
 			white-space: nowrap;
+		}
+
+		.badge.fragile {
+			background: #ff6b6b;
+			color: white;
+			font-size: 12px;
+			font-weight: 600;
+			padding: 4px 8px;
+			border-radius: 12px;
+			margin-left: 8px;
 		}
 
 		.status-active {
