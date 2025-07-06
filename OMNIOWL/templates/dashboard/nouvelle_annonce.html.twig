@@ -98,8 +98,11 @@
 
 						<div class="form-row">
 							<div class="form-group">
-								<label for="date_fin">Date et heure de fin (optionnel)</label>
+								<label for="date_fin">Date et heure de fin
+									<span id="date-fin-required" style="display: none; color: red;">*</span>
+								</label>
 								<input type="datetime-local" id="date_fin" name="date_fin">
+								<small id="date-fin-help" class="form-text text-muted">Optionnel pour les prestations, obligatoire pour les livraisons et trajets</small>
 							</div>
 							<div class="form-group">
 								<label for="lieu_depart">Lieu de départ *</label>
@@ -418,6 +421,23 @@ input.removeAttribute('required');
 });
 });
 
+// ✅ NOUVEAU : Mettre à jour l'indication du champ date de fin selon le type
+const dateFinRequired = document.getElementById('date-fin-required');
+const dateFinInput = document.getElementById('date_fin');
+const dateFinHelp = document.getElementById('date-fin-help');
+
+if (type === 'livraison' || type === 'trajet') {
+dateFinRequired.style.display = 'inline';
+dateFinInput.setAttribute('required', 'required');
+dateFinHelp.textContent = `Obligatoire pour les ${type}s`;
+dateFinHelp.style.color = '#dc3545';
+} else {
+dateFinRequired.style.display = 'none';
+dateFinInput.removeAttribute('required');
+dateFinHelp.textContent = 'Optionnel pour les prestations';
+dateFinHelp.style.color = '#6c757d';
+}
+
 // Scroll to form
 document.getElementById('form-container').scrollIntoView({behavior: 'smooth'});
 }
@@ -466,6 +486,22 @@ data.type_prestation_id = rawData.type_prestation;
 } else if (selectedType === 'trajet') {
 data.lieu_destination_id = rawData.lieu_destination;
 data.nombre_passager = rawData.nb_places;
+}
+
+// ✅ NOUVEAU : Validation côté client des dates
+if ((selectedType === 'livraison' || selectedType === 'trajet') && ! rawData.date_fin) {
+showError (`La date de fin est obligatoire pour les ${selectedType}s`);
+return;
+}
+
+if (rawData.date_debut && rawData.date_fin) {
+const dateDebut = new Date(rawData.date_debut);
+const dateFin = new Date(rawData.date_fin);
+
+if (dateFin <= dateDebut) {
+showError('La date de fin doit être postérieure à la date de début');
+return;
+}
 }
 
 // Disable submit button

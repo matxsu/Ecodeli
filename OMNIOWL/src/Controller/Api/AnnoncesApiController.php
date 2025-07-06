@@ -297,11 +297,34 @@ class AnnoncesApiController extends AbstractController
 		if (empty($data['lieu_arrivee_id'])) $missingFields[] = 'lieu_arrivee_id (lieu d\'arrivée)';
 		if (empty($data['colis_id'])) $missingFields[] = 'colis_id (colis)';
 
+		// ✅ NOUVEAU : Pour les livraisons, la date de fin est obligatoire
+		if (empty($data['date_heure_fin'])) $missingFields[] = 'date_heure_fin (date de fin obligatoire pour les livraisons)';
+
 		if (!empty($missingFields)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Champs obligatoires manquants: ' . implode(', ', $missingFields),
 				'missing_fields' => $missingFields,
+				'received_data' => $data
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// ✅ NOUVEAU : Validation des dates pour les livraisons
+		try {
+			$dateDebut = new \DateTime($data['date_heure_debut']);
+			$dateFin = new \DateTime($data['date_heure_fin']);
+
+			if ($dateFin <= $dateDebut) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'La date de fin doit être postérieure à la date de début',
+					'received_data' => $data
+				], Response::HTTP_BAD_REQUEST);
+			}
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Format de date invalide',
 				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}
@@ -463,6 +486,28 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
+		// ✅ NOUVEAU : Validation des dates pour les prestations (date fin optionnelle mais si fournie, doit être après le début)
+		if (!empty($data['date_heure_fin'])) {
+			try {
+				$dateDebut = new \DateTime($data['date_heure_debut']);
+				$dateFin = new \DateTime($data['date_heure_fin']);
+
+				if ($dateFin <= $dateDebut) {
+					return $this->json([
+						'status' => 'error',
+						'message' => 'La date de fin doit être postérieure à la date de début',
+						'received_data' => $data
+					], Response::HTTP_BAD_REQUEST);
+				}
+			} catch (\Exception $e) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Format de date invalide',
+					'received_data' => $data
+				], Response::HTTP_BAD_REQUEST);
+			}
+		}
+
 		// Utiliser le service de validation
 		$errors = $this->validationService->validatePrestationData($data);
 		if (!empty($errors)) {
@@ -595,11 +640,34 @@ class AnnoncesApiController extends AbstractController
 		if (empty($data['lieu_destination_id'])) $missingFields[] = 'lieu_destination_id (lieu de destination)';
 		if (empty($data['nombre_passager'])) $missingFields[] = 'nombre_passager (nombre de places)';
 
+		// ✅ NOUVEAU : Pour les trajets, la date de fin est obligatoire
+		if (empty($data['date_heure_fin'])) $missingFields[] = 'date_heure_fin (date de fin obligatoire pour les trajets)';
+
 		if (!empty($missingFields)) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Champs obligatoires manquants: ' . implode(', ', $missingFields),
 				'missing_fields' => $missingFields,
+				'received_data' => $data
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// ✅ NOUVEAU : Validation des dates pour les trajets
+		try {
+			$dateDebut = new \DateTime($data['date_heure_debut']);
+			$dateFin = new \DateTime($data['date_heure_fin']);
+
+			if ($dateFin <= $dateDebut) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'La date de fin doit être postérieure à la date de début',
+					'received_data' => $data
+				], Response::HTTP_BAD_REQUEST);
+			}
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Format de date invalide',
 				'received_data' => $data
 			], Response::HTTP_BAD_REQUEST);
 		}

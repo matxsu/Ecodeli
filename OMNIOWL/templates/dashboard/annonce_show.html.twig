@@ -37,7 +37,7 @@
 					</div>
 				</div>
 				<div class="header-actions">
-					<a href="{{ path('dashboard_mes_annonces') }}" class="btn btn-secondary">
+					<a href="{{ path('dashboard_particulier_mes_annonces') }}" class="btn btn-secondary">
 						← Retour aux annonces
 					</a>
 					{% if annonce.statut == 'active' %}
@@ -437,7 +437,7 @@ showSuccess('Annonce supprimée avec succès');
 
 // Redirect to annonces list after 2 seconds
 setTimeout(() => {
-window.location.href = '{{ path('dashboard_mes_annonces') }}';
+window.location.href = '{{ path('dashboard_particulier_mes_annonces') }}';
 }, 2000);
 } else {
 showError(result.message || 'Erreur lors de la suppression');
