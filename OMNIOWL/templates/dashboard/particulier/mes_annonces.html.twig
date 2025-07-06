@@ -1,0 +1,571 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Annonces - Dashboard Particulier
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+		margin: 0;
+		padding: 20px;
+	}
+
+	.dashboard-container {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		text-align: center;
+	}
+
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 10px;
+	}
+
+	.breadcrumb {
+		background: var(--background-light);
+		padding: 15px 20px;
+		border-radius: 10px;
+		display: inline-block;
+		margin-bottom: 20px;
+	}
+
+	.breadcrumb a {
+		color: var(--primary-color);
+		text-decoration: none;
+		margin-right: 10px;
+	}
+
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
+
+	.stats-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+		gap: 20px;
+		margin-bottom: 30px;
+	}
+
+	.stat-card {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		text-align: center;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		transition: transform 0.3s ease;
+	}
+
+	.stat-card:hover {
+		transform: translateY(-5px);
+	}
+
+	.stat-icon {
+		font-size: 3rem;
+		margin-bottom: 15px;
+	}
+
+	.stat-number {
+		font-size: 2rem;
+		font-weight: bold;
+		color: var(--primary-color);
+		margin-bottom: 5px;
+	}
+
+	.stat-label {
+		color: var(--text-muted);
+		font-size: 1.1rem;
+	}
+
+	.actions-section {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.actions-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 15px;
+	}
+
+	.action-btn {
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		color: white;
+		padding: 15px 25px;
+		border-radius: 10px;
+		text-decoration: none;
+		text-align: center;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		border: none;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+	}
+
+	.action-btn:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: white;
+	}
+
+	.annonces-section {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.section-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.annonces-grid {
+		display: grid;
+		gap: 20px;
+	}
+
+	.annonce-card {
+		background: var(--background-light);
+		border-radius: 12px;
+		padding: 20px;
+		border: 2px solid var(--border-color);
+		transition: all 0.3s ease;
+	}
+
+	.annonce-card:hover {
+		border-color: var(--primary-color);
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+	}
+
+	.annonce-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 15px;
+	}
+
+	.annonce-title {
+		font-size: 1.3rem;
+		font-weight: bold;
+		color: var(--text-dark);
+		margin: 0;
+	}
+
+	.annonce-type {
+		padding: 5px 12px;
+		border-radius: 20px;
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.type-livraison {
+		background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+		color: white;
+	}
+
+	.type-prestation {
+		background: linear-gradient(135deg, #ff7b54 0%, #ffb74d 100%);
+		color: white;
+	}
+
+	.type-trajet {
+		background: linear-gradient(135deg, #8e44ad 0%, #c39bd3 100%);
+		color: white;
+	}
+
+	.annonce-details {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 15px;
+		margin-bottom: 15px;
+	}
+
+	.detail-item {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+
+	.detail-label {
+		font-size: 0.9rem;
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+
+	.detail-value {
+		color: var(--text-dark);
+		font-weight: 500;
+	}
+
+	.detail-value.price {
+		color: var(--success-color);
+		font-size: 1.2rem;
+		font-weight: bold;
+	}
+
+	.annonce-actions {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.btn {
+		padding: 8px 16px;
+		border-radius: 6px;
+		text-decoration: none;
+		font-size: 0.9rem;
+		font-weight: 500;
+		border: none;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+	}
+
+	.btn-primary {
+		background: var(--primary-color);
+		color: white;
+	}
+
+	.btn-primary:hover {
+		background: var(--secondary-color);
+		color: white;
+		text-decoration: none;
+	}
+
+	.btn-secondary {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 1px solid var(--border-color);
+	}
+
+	.btn-secondary:hover {
+		background: var(--background-light);
+		color: var(--text-dark);
+		text-decoration: none;
+	}
+
+	.status-badge {
+		padding: 4px 10px;
+		border-radius: 12px;
+		font-size: 0.8rem;
+		font-weight: 500;
+		text-transform: uppercase;
+	}
+
+	.status-active {
+		background: #d4edda;
+		color: #155724;
+	}
+
+	.status-acceptee {
+		background: #cce7ff;
+		color: #004085;
+	}
+
+	.status-terminee {
+		background: #e2e3e5;
+		color: #383d41;
+	}
+
+	.status-annulee {
+		background: #f8d7da;
+		color: #721c24;
+	}
+
+	.pagination {
+		display: flex;
+		justify-content: center;
+		gap: 10px;
+		margin-top: 30px;
+	}
+
+	.page-link {
+		padding: 10px 15px;
+		background: white;
+		border: 1px solid var(--border-color);
+		border-radius: 6px;
+		color: var(--primary-color);
+		text-decoration: none;
+		transition: all 0.3s ease;
+	}
+
+	.page-link:hover {
+		background: var(--primary-color);
+		color: white;
+		text-decoration: none;
+	}
+
+	.page-link.active {
+		background: var(--primary-color);
+		color: white;
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 10px;
+		margin-bottom: 20px;
+		border: 1px solid transparent;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border-color: #c3e6cb;
+	}
+
+	.alert-error {
+		background: #f8d7da;
+		color: #721c24;
+		border-color: #f5c6cb;
+	}
+
+	.empty-state {
+		text-align: center;
+		padding: 60px 20px;
+		color: var(--text-muted);
+	}
+
+	.empty-state .icon {
+		font-size: 4rem;
+		margin-bottom: 20px;
+	}
+
+	@media(max-width: 768px) {
+		.stats-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.actions-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.annonce-details {
+			grid-template-columns: 1fr;
+		}
+
+		.annonce-header {
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.header h1 {
+			font-size: 2rem;
+		}
+
+		.pagination {
+			flex-wrap: wrap;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="dashboard-container">
+	<!-- Header -->
+	<div class="header">
+		<h1>📦 Mes Annonces</h1>
+		<div class="breadcrumb">
+			<a href="{{ path('dashboard_particulier') }}">🏠 Dashboard Particulier</a>
+			<span>📦 Mes Annonces</span>
+		</div>
+	</div>
+
+	<!-- Flash Messages -->
+	{% for flash_error in app.flashes('error') %}
+		<div class="alert alert-error">
+			❌
+			{{ flash_error }}
+		</div>
+	{% endfor %}
+
+	{% for flash_success in app.flashes('success') %}
+		<div class="alert alert-success">
+			✅
+			{{ flash_success }}
+		</div>
+	{% endfor %}
+
+	<!-- Statistics -->
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-icon">📋</div>
+			<div class="stat-number">{{ annonces|length }}</div>
+			<div class="stat-label">Annonces Total</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-icon">✅</div>
+			<div class="stat-number">{{ annonces|filter(a => a.statut == 'active')|length }}</div>
+			<div class="stat-label">Actives</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-icon">🎯</div>
+			<div class="stat-number">{{ annonces|filter(a => a.statut == 'acceptee')|length }}</div>
+			<div class="stat-label">Acceptées</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-icon">🏁</div>
+			<div class="stat-number">{{ annonces|filter(a => a.statut == 'terminee')|length }}</div>
+			<div class="stat-label">Terminées</div>
+		</div>
+	</div>
+
+	<!-- Quick Actions -->
+	<div class="actions-section">
+		<h2 class="section-title">⚡ Actions Rapides</h2>
+		<div class="actions-grid">
+			<a href="{{ path('dashboard_particulier_nouvelle_annonce') }}" class="action-btn">
+				➕ Nouvelle Annonce
+			</a>
+			<a href="{{ path('dashboard_particulier') }}" class="action-btn">
+				🏠 Retour Dashboard
+			</a>
+		</div>
+	</div>
+
+	<!-- Annonces List -->
+	<div class="annonces-section">
+		<h2 class="section-title">📋 Liste de vos annonces</h2>
+
+		{% if annonces|length > 0 %}
+			<div class="annonces-grid">
+				{% for annonce in annonces %}
+					<div class="annonce-card">
+						<div class="annonce-header">
+							<h3 class="annonce-title">{{ annonce.titre }}</h3>
+							<div class="annonce-type type-{{ annonce.type }}">
+								{% if annonce.type == 'livraison' %}
+									🚚 Livraison
+								{% elseif annonce.type == 'prestation' %}
+									🔧 Prestation
+								{% elseif annonce.type == 'trajet' %}
+									🚗 Trajet
+								{% endif %}
+							</div>
+						</div>
+
+						<div class="annonce-details">
+							<div class="detail-item">
+								<span class="detail-label">📝 Description:</span>
+								<span class="detail-value">{{ annonce.description|slice(0, 100) }}
+									{% if annonce.description|length > 100 %}...
+									{% endif %}
+								</span>
+							</div>
+							<div class="detail-item">
+								<span class="detail-label">💰 Prix:</span>
+								<span class="detail-value price">{{ annonce.prix }}€</span>
+							</div>
+							<div class="detail-item">
+								<span class="detail-label">📅 Début:</span>
+								<span class="detail-value">{{ annonce.date_heure_debut_intervalle|date('d/m/Y H:i') }}</span>
+							</div>
+							{% if annonce.date_heure_fin_intervalle %}
+								<div class="detail-item">
+									<span class="detail-label">🏁 Fin:</span>
+									<span class="detail-value">{{ annonce.date_heure_fin_intervalle|date('d/m/Y H:i') }}</span>
+								</div>
+							{% endif %}
+							<div class="detail-item">
+								<span class="detail-label">📍 Statut:</span>
+								<span class="status-badge status-{{ annonce.statut }}">
+									{% if annonce.statut == 'active' %}
+										🟢 Active
+									{% elseif annonce.statut == 'acceptee' %}
+										🔵 Acceptée
+									{% elseif annonce.statut == 'terminee' %}
+										⚫ Terminée
+									{% elseif annonce.statut == 'annulee' %}
+										🔴 Annulée
+									{% endif %}
+								</span>
+							</div>
+						</div>
+
+						<div class="annonce-actions">
+							<a href="{{ path('dashboard_annonce_show', {id: annonce.id}) }}" class="btn btn-primary">
+								👁️ Voir détails
+							</a>
+							{% if annonce.statut == 'active' %}
+								<a href="{{ path('dashboard_annonce_edit', {id: annonce.id}) }}" class="btn btn-secondary">
+									✏️ Modifier
+								</a>
+							{% endif %}
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+
+			<!-- Pagination -->
+			{% if pagination.total_pages is defined and pagination.total_pages > 1 %}
+				<div class="pagination">
+					{% if current_page > 1 %}
+						<a href="{{ path('dashboard_particulier_mes_annonces', {page: current_page - 1}) }}" class="page-link">
+							« Précédent
+						</a>
+					{% endif %}
+
+					{% for page in range(1, pagination.total_pages) %}
+						{% if page == current_page %}
+							<span class="page-link active">{{ page }}</span>
+						{% else %}
+							<a href="{{ path('dashboard_particulier_mes_annonces', {page: page}) }}" class="page-link">{{ page }}</a>
+						{% endif %}
+					{% endfor %}
+
+					{% if current_page < pagination.total_pages %}
+						<a href="{{ path('dashboard_particulier_mes_annonces', {page: current_page + 1}) }}" class="page-link">
+							Suivant »
+						</a>
+					{% endif %}
+				</div>
+			{% endif %}
+		{% else %}
+			<div class="empty-state">
+				<div class="icon">📭</div>
+				<h3>Aucune annonce trouvée</h3>
+				<p>Vous n'avez pas encore créé d'annonces.</p>
+				<a href="{{ path('dashboard_particulier_nouvelle_annonce') }}" class="action-btn" style="margin-top: 20px;">
+					➕ Créer votre première annonce
+				</a>
+			</div>
+		{% endif %}
+	</div>
+</div>{% endblock %}

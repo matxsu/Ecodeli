@@ -470,7 +470,12 @@ showSuccess('Annonce créée avec succès !');
 
 // Redirect after 2 seconds
 setTimeout(() => {
-window.location.href = `{{ path('dashboard_annonce_show', {id: '__ID__'}) }}`.replace('__ID__', result.annonce_id || '');
+const annonceId = result.annonce_id || result.data ?. id || '';
+if (annonceId) {
+window.location.href = `{{ path('dashboard_annonce_show', {id: 1}) }}`.replace('1', annonceId);
+} else {
+window.location.href = `{{ path('dashboard_particulier_mes_annonces') }}`;
+}
 }, 2000);
 } else {
 showError(result.message || 'Erreur lors de la création');

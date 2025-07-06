@@ -136,6 +136,48 @@ class DashboardController extends AbstractController
 		]);
 	}
 
+	/**
+	 * 🔄 NOUVEAU : Route pour remplacer annonces_create - Création d'annonces
+	 */
+	#[Route('/particulier/nouvelle-annonce', name: 'dashboard_particulier_nouvelle_annonce')]
+	public function nouvelleAnnonce(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les données nécessaires pour le formulaire via API
+		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
+		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
+		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
+		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
+
+		$typesData = $this->apiClient->get('/api/types-prestation');
+		$types = $typesData && $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		return $this->render('dashboard/particulier/nouvelle_annonce.html.twig', [
+			'user' => $user,
+			'lieux' => $lieux,
+			'colis' => $colis,
+			'types_prestation' => $types,
+			'using_http_requests' => true
+		]);
+	}
+
 	#[Route('/particulier/profile/update', name: 'dashboard_particulier_update_profile', methods: ['POST'])]
 	public function updateParticulierProfile(Request $request): JsonResponse
 	{
@@ -207,6 +249,83 @@ class DashboardController extends AbstractController
 				'message' => 'Erreur lors de la mise à jour : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
+	}
+
+	#[Route('/particulier/gestion', name: 'dashboard_particulier_gestion')]
+	public function gestionParticulier(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+
+		if (!$userData || $userData['status'] !== 'success') {
+			error_log("🚨 [GESTION PARTICULIER] API call failed: " . json_encode($userData));
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// 🔄 NOUVEAU : Récupérer les créations de l'utilisateur via requêtes HTTP
+		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
+		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
+		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
+		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
+
+		return $this->render('dashboard/particulier_gestion.html.twig', [
+			'user' => $user,
+			'particulier' => $user['particulier'] ?? null,
+			'lieux' => $lieux,
+			'colis' => $colis,
+			'using_http_requests' => true
+		]);
+	}
+
+	/**
+	 * 🔄 NOUVEAU : Route pour remplacer annonces_list - Gestion des annonces de l'utilisateur
+	 */
+	#[Route('/particulier/mes-annonces', name: 'dashboard_particulier_mes_annonces')]
+	public function mesAnnonces(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les annonces de l'utilisateur via API
+		$page = $request->query->getInt('page', 1);
+		$annoncesData = $this->apiClient->get('/api/annonces?user_id=' . $userId . '&page=' . $page);
+		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
+		$pagination = $annoncesData['pagination'] ?? [];
+
+		return $this->render('dashboard/particulier/mes_annonces.html.twig', [
+			'user' => $user,
+			'annonces' => $annonces,
+			'pagination' => $pagination,
+			'current_page' => $page,
+			'using_http_requests' => true
+		]);
 	}
 
 	#[Route('/livreur', name: 'dashboard_livreur')]
@@ -307,6 +426,91 @@ class DashboardController extends AbstractController
 			'annonces_response_time' => $annoncesResponseTime,
 			'using_http_requests' => true
 		]);
+	}
+
+	#[Route('/prestataire/annonce/{id}', name: 'dashboard_prestataire_annonce_details')]
+	public function prestataireAnnonceDetails(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+
+		if (!$userData || $userData['status'] !== 'success') {
+			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] API call failed: " . json_encode($userData));
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// 🔄 NOUVEAU : Récupérer les détails de l'annonce via requête HTTP
+		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
+
+		if (!$annonceData || $annonceData['status'] !== 'success') {
+			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] Annonce API call failed: " . json_encode($annonceData));
+			return $this->redirectToRoute('dashboard_prestataire');
+		}
+
+		$annonce = $annonceData['data'];
+
+		return $this->render('dashboard/prestataire_annonce_details.html.twig', [
+			'user' => $user,
+			'prestataire' => $user['prestataire'] ?? null,
+			'annonce' => $annonce,
+			'using_http_requests' => true
+		]);
+	}
+
+	#[Route('/prestataire/annonce/{id}/accept', name: 'dashboard_prestataire_accept_annonce', methods: ['POST'])]
+	public function prestataireAcceptAnnonce(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer les données du formulaire
+		$dateHeureRdv = $request->request->get('date_heure_rdv');
+		$dureePrevu = $request->request->get('duree_prevu');
+
+		if (!$dateHeureRdv || !$dureePrevu) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La date/heure de RDV et la durée prévue sont obligatoires'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// 🔄 NOUVEAU : Utiliser ApiClientService pour accepter l'annonce via requête HTTP
+		try {
+			// Préparer les données pour l'API
+			$apiData = [
+				'date_heure_rdv' => $dateHeureRdv,
+				'duree_prevu' => $dureePrevu
+			];
+
+			// Appeler l'API via requête HTTP
+			$result = $this->apiClient->post('/api/annonces/' . $id . '/accept', $apiData);
+
+			// Retourner la réponse de l'API
+			return $this->json($result);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de l\'acceptation : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[Route('/commercant', name: 'dashboard_commercant')]
@@ -681,209 +885,26 @@ class DashboardController extends AbstractController
 		}
 	}
 
-	#[Route('/prestataire/annonce/{id}', name: 'dashboard_prestataire_annonce_details')]
-	public function prestataireAnnonceDetails(int $id, Request $request): Response
-	{
-		$session = $request->getSession();
 
-		// Vérifier que l'utilisateur est connecté
-		if (!$session->has('user_id')) {
-			return $this->redirectToRoute('login_page');
-		}
 
-		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get('/api/users/' . $userId);
 
-		if (!$userData || $userData['status'] !== 'success') {
-			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] API call failed: " . json_encode($userData));
-			$session->clear();
-			return $this->redirectToRoute('login_page');
-		}
 
-		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les détails de l'annonce via requête HTTP
-		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
+	// /**
+	//  * 🔄 ROUTES DE COMPATIBILITÉ : Redirection des anciennes URLs
+	//  */
+	// #[Route('/mes-annonces', name: 'dashboard_mes_annonces')]
+	// public function mesAnnoncesRedirect(): Response
+	// {
+	// 	return $this->redirectToRoute('dashboard_particulier_mes_annonces', [], 301);
+	// }
 
-		if (!$annonceData || $annonceData['status'] !== 'success') {
-			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] Annonce API call failed: " . json_encode($annonceData));
-			return $this->redirectToRoute('dashboard_prestataire');
-		}
-
-		$annonce = $annonceData['data'];
-
-		return $this->render('dashboard/prestataire_annonce_details.html.twig', [
-			'user' => $user,
-			'prestataire' => $user['prestataire'] ?? null,
-			'annonce' => $annonce,
-			'using_http_requests' => true
-		]);
-	}
-
-	#[Route('/prestataire/annonce/{id}/accept', name: 'dashboard_prestataire_accept_annonce', methods: ['POST'])]
-	public function prestataireAcceptAnnonce(int $id, Request $request): JsonResponse
-	{
-		$session = $request->getSession();
-
-		// Vérifier que l'utilisateur est connecté
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
-
-		$userId = $session->get('user_id');
-
-		// Récupérer les données du formulaire
-		$dateHeureRdv = $request->request->get('date_heure_rdv');
-		$dureePrevu = $request->request->get('duree_prevu');
-
-		if (!$dateHeureRdv || !$dureePrevu) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'La date/heure de RDV et la durée prévue sont obligatoires'
-			], Response::HTTP_BAD_REQUEST);
-		}
-
-		// 🔄 NOUVEAU : Utiliser ApiClientService pour accepter l'annonce via requête HTTP
-		try {
-			// Préparer les données pour l'API
-			$apiData = [
-				'date_heure_rdv' => $dateHeureRdv,
-				'duree_prevu' => $dureePrevu
-			];
-
-			// Appeler l'API via requête HTTP
-			$result = $this->apiClient->post('/api/annonces/' . $id . '/accept', $apiData);
-
-			// Retourner la réponse de l'API
-			return $this->json($result);
-		} catch (\Exception $e) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Erreur lors de l\'acceptation : ' . $e->getMessage()
-			], Response::HTTP_INTERNAL_SERVER_ERROR);
-		}
-	}
-
-	#[Route('/particulier/gestion', name: 'dashboard_particulier_gestion')]
-	public function gestionParticulier(Request $request): Response
-	{
-		$session = $request->getSession();
-
-		// Vérifier que l'utilisateur est connecté
-		if (!$session->has('user_id')) {
-			return $this->redirectToRoute('login_page');
-		}
-
-		$userId = $session->get('user_id');
-
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get('/api/users/' . $userId);
-
-		if (!$userData || $userData['status'] !== 'success') {
-			error_log("🚨 [GESTION PARTICULIER] API call failed: " . json_encode($userData));
-			$session->clear();
-			return $this->redirectToRoute('login_page');
-		}
-
-		$user = $userData['data'];
-
-		// 🔄 NOUVEAU : Récupérer les créations de l'utilisateur via requêtes HTTP
-		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
-		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
-
-		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
-		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
-
-		return $this->render('dashboard/particulier_gestion.html.twig', [
-			'user' => $user,
-			'particulier' => $user['particulier'] ?? null,
-			'lieux' => $lieux,
-			'colis' => $colis,
-			'using_http_requests' => true
-		]);
-	}
-
-	/**
-	 * 🔄 NOUVEAU : Route pour remplacer annonces_list - Gestion des annonces de l'utilisateur
-	 */
-	#[Route('/mes-annonces', name: 'dashboard_mes_annonces')]
-	public function mesAnnonces(Request $request): Response
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->redirectToRoute('login_page');
-		}
-
-		$userId = $session->get('user_id');
-
-		// Récupérer l'utilisateur via API
-		$userData = $this->apiClient->get('/api/users/' . $userId);
-		if (!$userData || $userData['status'] !== 'success') {
-			$session->clear();
-			return $this->redirectToRoute('login_page');
-		}
-
-		$user = $userData['data'];
-
-		// Récupérer les annonces de l'utilisateur via API
-		$page = $request->query->getInt('page', 1);
-		$annoncesData = $this->apiClient->get('/api/annonces?user_id=' . $userId . '&page=' . $page);
-		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
-		$pagination = $annoncesData['pagination'] ?? [];
-
-		return $this->render('dashboard/mes_annonces.html.twig', [
-			'user' => $user,
-			'annonces' => $annonces,
-			'pagination' => $pagination,
-			'current_page' => $page,
-			'using_http_requests' => true
-		]);
-	}
-
-	/**
-	 * 🔄 NOUVEAU : Route pour remplacer annonces_create - Création d'annonces
-	 */
-	#[Route('/nouvelle-annonce', name: 'dashboard_nouvelle_annonce')]
-	public function nouvelleAnnonce(Request $request): Response
-	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->redirectToRoute('login_page');
-		}
-
-		$userId = $session->get('user_id');
-
-		// Récupérer l'utilisateur via API
-		$userData = $this->apiClient->get('/api/users/' . $userId);
-		if (!$userData || $userData['status'] !== 'success') {
-			$session->clear();
-			return $this->redirectToRoute('login_page');
-		}
-
-		$user = $userData['data'];
-
-		// Récupérer les données nécessaires pour le formulaire via API
-		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
-		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
-
-		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
-		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
-
-		$typesData = $this->apiClient->get('/api/types-prestation');
-		$types = $typesData && $typesData['status'] === 'success' ? $typesData['data'] : [];
-
-		return $this->render('dashboard/nouvelle_annonce.html.twig', [
-			'user' => $user,
-			'lieux' => $lieux,
-			'colis' => $colis,
-			'types_prestation' => $types,
-			'using_http_requests' => true
-		]);
-	}
+	// #[Route('/nouvelle-annonce', name: 'dashboard_nouvelle_annonce')]
+	// public function nouvelleAnnonceRedirect(): Response
+	// {
+	// 	return $this->redirectToRoute('dashboard_particulier_nouvelle_annonce', [], 301);
+	// }
 
 	/**
 	 * 🔄 NOUVEAU : Route pour voir une annonce via dashboard

@@ -1,0 +1,692 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Annonce - Dashboard Particulier
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
+
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+		margin: 0;
+		padding: 20px;
+	}
+
+	.dashboard-container {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		text-align: center;
+	}
+
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 10px;
+	}
+
+	.breadcrumb {
+		background: var(--background-light);
+		padding: 15px 20px;
+		border-radius: 10px;
+		display: inline-block;
+		margin-bottom: 20px;
+	}
+
+	.breadcrumb a {
+		color: var(--primary-color);
+		text-decoration: none;
+		margin-right: 10px;
+	}
+
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
+
+	.card {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.card-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.type-selection {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 20px;
+		margin-bottom: 30px;
+	}
+
+	.type-card {
+		background: white;
+		border: 3px solid var(--border-color);
+		border-radius: 15px;
+		padding: 30px 20px;
+		text-align: center;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+	}
+
+	.type-card:hover {
+		transform: translateY(-5px);
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+		border-color: var(--primary-color);
+	}
+
+	.type-card.selected {
+		border-color: var(--primary-color);
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		color: white;
+		transform: translateY(-5px);
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+	}
+
+	.type-icon {
+		font-size: 3.5rem;
+		margin-bottom: 15px;
+	}
+
+	.type-title {
+		font-size: 1.5rem;
+		font-weight: 600;
+		margin-bottom: 10px;
+	}
+
+	.type-description {
+		color: var(--text-muted);
+		line-height: 1.5;
+		font-size: 1rem;
+	}
+
+	.type-card.selected .type-description {
+		color: rgba(255, 255, 255, 0.9);
+	}
+
+	.form-container {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		margin-bottom: 30px;
+	}
+
+	.form-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 25px;
+		text-align: center;
+	}
+
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 20px;
+		margin-bottom: 20px;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.form-group.full-width {
+		grid-column: 1 / -1;
+	}
+
+	.form-group label {
+		font-weight: 500;
+		color: var(--text-dark);
+		margin-bottom: 8px;
+		font-size: 1rem;
+	}
+
+	.form-group input,
+	.form-group select,
+	.form-group textarea {
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: all 0.3s ease;
+		background: white;
+	}
+
+	.form-group input:focus,
+	.form-group select:focus,
+	.form-group textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	}
+
+	.form-actions {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+		margin-top: 30px;
+		padding-top: 20px;
+		border-top: 1px solid var(--border-color);
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 1rem;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		color: white;
+	}
+
+	.btn-primary:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+		text-decoration: none;
+		color: white;
+	}
+
+	.btn-outline {
+		background: transparent;
+		color: var(--text-dark);
+		border: 2px solid var(--border-color);
+	}
+
+	.btn-outline:hover {
+		background: var(--background-light);
+		border-color: var(--primary-color);
+		color: var(--primary-color);
+		text-decoration: none;
+	}
+
+	.help-section {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.help-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+		gap: 20px;
+	}
+
+	.help-item {
+		text-align: center;
+		padding: 20px;
+		background: var(--background-light);
+		border-radius: 10px;
+	}
+
+	.help-icon {
+		font-size: 2.5rem;
+		margin-bottom: 15px;
+	}
+
+	.help-item h4 {
+		font-weight: 600;
+		margin-bottom: 8px;
+		color: var(--text-dark);
+	}
+
+	.help-item p {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		line-height: 1.5;
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 10px;
+		margin-bottom: 20px;
+		border: 1px solid transparent;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border-color: #c3e6cb;
+	}
+
+	.alert-danger {
+		background: #f8d7da;
+		color: #721c24;
+		border-color: #f5c6cb;
+	}
+
+	.alert.show {
+		animation: slideDown 0.3s ease;
+	}
+
+	@keyframes slideDown {
+		from {
+			opacity: 0;
+			transform: translateY(-20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@media(max-width: 768px) {
+		.type-selection {
+			grid-template-columns: 1fr;
+		}
+
+		.form-row {
+			grid-template-columns: 1fr;
+		}
+
+		.form-actions {
+			flex-direction: column;
+		}
+
+		.header h1 {
+			font-size: 2rem;
+		}
+
+		.help-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div
+	class="dashboard-container">
+	<!-- Header -->
+	<div class="header">
+		<h1>➕ Nouvelle Annonce</h1>
+		<div class="breadcrumb">
+			<a href="{{ path('dashboard_particulier') }}">🏠 Dashboard Particulier</a>
+			<a href="{{ path('dashboard_particulier_mes_annonces') }}">📦 Mes Annonces</a>
+			<span>➕ Nouvelle Annonce</span>
+		</div>
+	</div>
+
+	<!-- Flash Messages -->
+	{% for flash_error in app.flashes('error') %}
+		<div class="alert alert-danger">
+			❌
+			{{ flash_error }}
+		</div>
+	{% endfor %}
+
+	<!-- Type Selection -->
+	<div class="card">
+		<h2 class="card-title">🎯 Choisissez le type d'annonce</h2>
+		<div class="type-selection">
+			<div class="type-card" data-type="livraison" onclick="selectType('livraison')">
+				<div class="type-icon">🚚</div>
+				<div class="type-title">Livraison</div>
+				<div class="type-description">Demandez la livraison d'un colis d'un point A vers un point B</div>
+			</div>
+
+			<div class="type-card" data-type="prestation" onclick="selectType('prestation')">
+				<div class="type-icon">🔧</div>
+				<div class="type-title">Prestation</div>
+				<div class="type-description">Besoin d'un service ou d'une intervention professionnelle</div>
+			</div>
+
+			<div class="type-card" data-type="trajet" onclick="selectType('trajet')">
+				<div class="type-icon">🚗</div>
+				<div class="type-title">Trajet</div>
+				<div class="type-description">Partagez un trajet et proposez des places disponibles</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Form Container -->
+	<div id="form-container" class="form-container" style="display: none;">
+		<h2 id="form-title" class="form-title">📝 Détails de l'annonce</h2>
+
+		<form
+			id="annonce-form">
+			<!-- Common Fields -->
+			<div class="form-row">
+				<div class="form-group">
+					<label for="titre">Titre de l'annonce *</label>
+					<input type="text" id="titre" name="titre" required placeholder="Ex: Livraison urgent documents">
+				</div>
+				<div class="form-group">
+					<label for="prix">Prix proposé (€) *</label>
+					<input type="number" id="prix" name="prix" step="0.01" min="0" required placeholder="25.00">
+				</div>
+			</div>
+
+			<div class="form-group full-width">
+				<label for="description">Description détaillée *</label>
+				<textarea id="description" name="description" required rows="4" placeholder="Décrivez votre demande en détail..."></textarea>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="date_debut">Date et heure de début *</label>
+					<input type="datetime-local" id="date_debut" name="date_debut" required>
+				</div>
+				<div class="form-group">
+					<label for="date_fin">Date et heure de fin (optionnel)</label>
+					<input type="datetime-local" id="date_fin" name="date_fin">
+				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="lieu_depart">Lieu de départ *</label>
+					<select id="lieu_depart" name="lieu_depart" required>
+						<option value="">-- Sélectionnez un lieu --</option>
+						{% for lieu in lieux %}
+							<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+								{{ lieu.nom_rue }},
+								{{ lieu.ville }}
+								{% if lieu.description %}
+									-
+									{{ lieu.description }}
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+			</div>
+
+			<!-- Livraison Fields -->
+			<div id="livraison-fields" style="display: none;">
+				<div class="form-row">
+					<div class="form-group">
+						<label for="lieu_arrivee">Lieu d'arrivée *</label>
+						<select id="lieu_arrivee" name="lieu_arrivee">
+							<option value="">-- Sélectionnez un lieu --</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+									{{ lieu.nom_rue }},
+									{{ lieu.ville }}
+									{% if lieu.description %}
+										-
+										{{ lieu.description }}
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="colis">Colis à transporter *</label>
+						<select id="colis" name="colis">
+							<option value="">-- Sélectionnez un colis --</option>
+							{% for coli in colis %}
+								<option value="{{ coli.id }}">{{ coli.nom }}
+									({{ coli.poids }}kg)</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Prestation Fields -->
+			<div id="prestation-fields" style="display: none;">
+				<div class="form-row">
+					<div class="form-group">
+						<label for="type_prestation">Type de prestation *</label>
+						<select id="type_prestation" name="type_prestation">
+							<option value="">-- Sélectionnez un type --</option>
+							{% for type in types_prestation %}
+								<option value="{{ type.id }}">{{ type.nom }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Trajet Fields -->
+			<div id="trajet-fields" style="display: none;">
+				<div class="form-row">
+					<div class="form-group">
+						<label for="lieu_destination">Lieu de destination *</label>
+						<select id="lieu_destination" name="lieu_destination">
+							<option value="">-- Sélectionnez un lieu --</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+									{{ lieu.nom_rue }},
+									{{ lieu.ville }}
+									{% if lieu.description %}
+										-
+										{{ lieu.description }}
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="nb_places">Nombre de places disponibles *</label>
+						<input type="number" id="nb_places" name="nb_places" min="1" max="8" value="1">
+					</div>
+				</div>
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="form-actions">
+				<button type="button" onclick="resetForm()" class="btn btn-outline">
+					🔄 Recommencer
+				</button>
+				<button type="submit" class="btn btn-primary" id="submit-btn">
+					✅ Créer l'annonce
+				</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- Help Section -->
+	<div class="help-section">
+		<h2 class="card-title">💡 Aide et conseils</h2>
+		<div class="help-grid">
+			<div class="help-item">
+				<div class="help-icon">📋</div>
+				<h4>Titre attractif</h4>
+				<p>Utilisez un titre clair et descriptif pour attirer l'attention</p>
+			</div>
+
+			<div class="help-item">
+				<div class="help-icon">💰</div>
+				<h4>Prix juste</h4>
+				<p>Proposez un prix équitable en fonction du service demandé</p>
+			</div>
+
+			<div class="help-item">
+				<div class="help-icon">⏰</div>
+				<h4>Planning précis</h4>
+				<p>Indiquez des créneaux horaires réalistes et flexibles</p>
+			</div>
+
+			<div class="help-item">
+				<div class="help-icon">📍</div>
+				<h4>Lieux précis</h4>
+				<p>Assurez-vous que vos lieux sont bien définis et accessibles</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	let selectedType = null;
+
+function selectType(type) { // Remove previous selection
+document.querySelectorAll('.type-card').forEach(card => {
+card.classList.remove('selected');
+});
+
+// Mark current selection
+document.querySelector (`[data-type="${type}"]`).classList.add('selected');
+selectedType = type;
+
+// Show form
+document.getElementById('form-container').style.display = 'block';
+document.getElementById('form-title').textContent = `📝 Détails de ${type}`;
+
+// Hide all type-specific fields
+document.querySelectorAll('[id$="-fields"]').forEach(fields => {
+fields.style.display = 'none';
+});
+
+// Show relevant fields
+const fieldsContainer = document.getElementById (`${type}-fields`);
+if (fieldsContainer) {
+fieldsContainer.style.display = 'block';
+
+// Make type-specific fields required
+fieldsContainer.querySelectorAll('input, select').forEach(input => {
+if (input.hasAttribute('data-required')) {
+input.setAttribute('required', 'required');
+}
+});
+}
+
+// Remove required from hidden fields
+document.querySelectorAll('[id$="-fields"]:not([id="' + type + '-fields"])').forEach(hiddenFields => {
+hiddenFields.querySelectorAll('input, select').forEach(input => {
+input.removeAttribute('required');
+});
+});
+
+// Scroll to form
+document.getElementById('form-container').scrollIntoView({behavior: 'smooth'});
+}
+
+function resetForm() { // Reset type selection
+document.querySelectorAll('.type-card').forEach(card => {
+card.classList.remove('selected');
+});
+
+// Hide form
+document.getElementById('form-container').style.display = 'none';
+
+// Reset form data
+document.getElementById('annonce-form').reset();
+selectedType = null;
+}
+
+// Form submission
+document.getElementById('annonce-form').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+if (! selectedType) {
+showError('Veuillez sélectionner un type d\'annonce');
+return;
+}
+
+const formData = new FormData(this);
+const data = Object.fromEntries(formData.entries());
+
+// Disable submit button
+const submitBtn = document.getElementById('submit-btn');
+const originalText = submitBtn.textContent;
+submitBtn.disabled = true;
+submitBtn.textContent = '⏳ Création...';
+
+try {
+const response = await fetch(`{{ path('dashboard_api_annonce_create', {type: '__TYPE__'}) }}`.replace('__TYPE__', selectedType), {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+body: JSON.stringify(data)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showSuccess('Annonce créée avec succès !');
+
+// Redirect after 2 seconds
+setTimeout(() => {
+const annonceId = result.annonce_id || result.data ?. id || '';
+if (annonceId) {
+window.location.href = `{{ path('dashboard_annonce_show', {id: 1}) }}`.replace('1', annonceId);
+} else {
+window.location.href = `{{ path('dashboard_particulier_mes_annonces') }}`;
+}
+}, 2000);
+} else {
+showError(result.message || 'Erreur lors de la création');
+if (result.errors) {
+console.error('Validation errors:', result.errors);
+}
+}
+} catch (error) {
+showError('Erreur de connexion');
+console.error('Error:', error);
+} finally {
+submitBtn.disabled = false;
+submitBtn.textContent = originalText;
+}
+});
+
+function showSuccess(message) {
+const alert = document.createElement('div');
+alert.className = 'alert alert-success show';
+alert.innerHTML = `✅ ${message}`;
+document.querySelector('.dashboard-container').insertBefore(alert, document.querySelector('.card'));
+
+setTimeout(() => alert.remove(), 10000);
+}
+
+function showError(message) {
+const alert = document.createElement('div');
+alert.className = 'alert alert-danger show';
+alert.innerHTML = `❌ ${message}`;
+document.querySelector('.dashboard-container').insertBefore(alert, document.querySelector('.card'));
+
+setTimeout(() => alert.remove(), 7000);
+}
+
+// Set minimum date to today
+document.addEventListener('DOMContentLoaded', function () {
+const now = new Date();
+const localISOTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+document.getElementById('date_debut').min = localISOTime;
+document.getElementById('date_fin').min = localISOTime;
+});
+</script>{% endblock %}
