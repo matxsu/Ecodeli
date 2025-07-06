@@ -336,7 +336,7 @@
 			<p>Consultez et gérez votre annonce</p>
 		</div>
 		<div style="display: flex; gap: 15px;">
-			<a href="{{ path('dashboard_mes_annonces') }}" class="btn btn-secondary">
+			<a href="{{ path('dashboard_particulier_mes_annonces') }}" class="btn btn-secondary">
 				← Retour aux annonces
 			</a>
 			<a href="{{ path('dashboard_nouvelle_annonce') }}" class="btn btn-primary">
@@ -477,7 +477,7 @@
 									🎉
 									<strong>Félicitations !</strong>
 									Votre annonce a été acceptée par un prestataire. 
-																																																																																																																					Vous pouvez maintenant le contacter pour finaliser les détails.
+																																																																																																																																							Vous pouvez maintenant le contacter pour finaliser les détails.
 								</p>
 							</div>
 						</div>
@@ -660,7 +660,7 @@ console.log('🔍 DEBUG: Résultat JSON:', result);
 if (result.status === 'success') {
 console.log('🔍 DEBUG: Suppression réussie, redirection...');
 alert('Annonce supprimée avec succès');
-window.location.href = '{{ path('dashboard_mes_annonces') }}';
+window.location.href = '{{ path('dashboard_particulier_mes_annonces') }}';
 } else {
 console.error('🔍 DEBUG: Erreur de suppression:', result.message);
 alert('Erreur: ' + result.message);
