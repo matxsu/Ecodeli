@@ -86,13 +86,13 @@
 
 							<div class="detail-item">
 								<span class="detail-label">📅 Date de début</span>
-								<span class="detail-value">{{ annonce.date_heure_debut|date('d/m/Y à H:i') }}</span>
+								<span class="detail-value">{{ annonce.date_heure_debut_intervalle|date('d/m/Y à H:i') }}</span>
 							</div>
 
-							{% if annonce.date_heure_fin %}
+							{% if annonce.date_heure_fin_intervalle %}
 								<div class="detail-item">
 									<span class="detail-label">🏁 Date de fin</span>
-									<span class="detail-value">{{ annonce.date_heure_fin|date('d/m/Y à H:i') }}</span>
+									<span class="detail-value">{{ annonce.date_heure_fin_intervalle|date('d/m/Y à H:i') }}</span>
 								</div>
 							{% endif %}
 						</div>
@@ -110,22 +110,22 @@
 							<div class="detail-grid">
 								<div class="detail-item">
 									<span class="detail-label">📍 Lieu de départ</span>
-									<span class="detail-value">{{ annonce.lieu_depart.nom }}
-										-
-										{{ annonce.lieu_depart.adresse }}</span>
+									<span class="detail-value">{{ annonce.lieu_depart.num_rue }}
+										{{ annonce.lieu_depart.nom_rue }},
+										{{ annonce.lieu_depart.ville }}</span>
 								</div>
 
 								<div class="detail-item">
 									<span class="detail-label">🎯 Lieu d'arrivée</span>
-									<span class="detail-value">{{ annonce.lieu_arrivee.nom }}
-										-
-										{{ annonce.lieu_arrivee.adresse }}</span>
+									<span class="detail-value">{{ annonce.details.lieu_arrivee.num_rue }}
+										{{ annonce.details.lieu_arrivee.nom_rue }},
+										{{ annonce.details.lieu_arrivee.ville }}</span>
 								</div>
 
 								<div class="detail-item">
 									<span class="detail-label">📦 Colis</span>
-									<span class="detail-value">{{ annonce.colis.nom }}
-										({{ annonce.colis.poids }}kg)</span>
+									<span class="detail-value">{{ annonce.details.colis.nom }}
+										({{ annonce.details.colis.poids }}kg)</span>
 								</div>
 							</div>
 						</div>
@@ -141,14 +141,14 @@
 							<div class="detail-grid">
 								<div class="detail-item">
 									<span class="detail-label">📍 Lieu d'intervention</span>
-									<span class="detail-value">{{ annonce.lieu_depart.nom }}
-										-
-										{{ annonce.lieu_depart.adresse }}</span>
+									<span class="detail-value">{{ annonce.lieu_depart.num_rue }}
+										{{ annonce.lieu_depart.nom_rue }},
+										{{ annonce.lieu_depart.ville }}</span>
 								</div>
 
 								<div class="detail-item">
 									<span class="detail-label">🔧 Type de prestation</span>
-									<span class="detail-value">{{ annonce.type_prestation.nom }}</span>
+									<span class="detail-value">{{ annonce.details.type_prestation.nom }}</span>
 								</div>
 							</div>
 
@@ -192,21 +192,21 @@
 							<div class="detail-grid">
 								<div class="detail-item">
 									<span class="detail-label">📍 Lieu de départ</span>
-									<span class="detail-value">{{ annonce.lieu_depart.nom }}
-										-
-										{{ annonce.lieu_depart.adresse }}</span>
+									<span class="detail-value">{{ annonce.lieu_depart.num_rue }}
+										{{ annonce.lieu_depart.nom_rue }},
+										{{ annonce.lieu_depart.ville }}</span>
 								</div>
 
 								<div class="detail-item">
 									<span class="detail-label">🎯 Destination</span>
-									<span class="detail-value">{{ annonce.lieu_destination.nom }}
-										-
-										{{ annonce.lieu_destination.adresse }}</span>
+									<span class="detail-value">{{ annonce.details.lieu_destination.num_rue }}
+										{{ annonce.details.lieu_destination.nom_rue }},
+										{{ annonce.details.lieu_destination.ville }}</span>
 								</div>
 
 								<div class="detail-item">
 									<span class="detail-label">👥 Places disponibles</span>
-									<span class="detail-value">{{ annonce.nombre_passager }}
+									<span class="detail-value">{{ annonce.details.nb_places }}
 										place(s)</span>
 								</div>
 							</div>

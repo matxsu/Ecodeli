@@ -93,14 +93,14 @@
 							</div>
 							<div class="form-group">
 								<label for="date_debut">Date et heure de début *</label>
-								<input type="datetime-local" id="date_debut" name="date_debut" value="{{ annonce.date_heure_debut|date('Y-m-d\\TH:i') }}" required>
+								<input type="datetime-local" id="date_debut" name="date_debut" value="{{ annonce.date_heure_debut_intervalle|date('Y-m-d\\TH:i') }}" required>
 							</div>
 						</div>
 
 						<div class="form-row">
 							<div class="form-group">
 								<label for="date_fin">Date et heure de fin (optionnel)</label>
-								<input type="datetime-local" id="date_fin" name="date_fin" value="{{ annonce.date_heure_fin ? annonce.date_heure_fin|date('Y-m-d\\TH:i') : '' }}">
+								<input type="datetime-local" id="date_fin" name="date_fin" value="{{ annonce.date_heure_fin_intervalle ? annonce.date_heure_fin_intervalle|date('Y-m-d\\TH:i') : '' }}">
 							</div>
 							<div class="form-group">
 								<label for="lieu_depart">Lieu de départ *</label>
@@ -108,9 +108,13 @@
 									<option value="">-- Sélectionnez un lieu --</option>
 									{% for lieu in lieux %}
 										<option value="{{ lieu.id }}" {% if lieu.id == annonce.lieu_depart.id %} selected {% endif %}>
-											{{ lieu.nom }}
-											-
-											{{ lieu.adresse }}
+											{{ lieu.num_rue }}
+											{{ lieu.nom_rue }},
+											{{ lieu.ville }}
+											{% if lieu.description %}
+												-
+												{{ lieu.description }}
+											{% endif %}
 										</option>
 									{% endfor %}
 								</select>
@@ -127,10 +131,14 @@
 										<select id="lieu_arrivee" name="lieu_arrivee" required>
 											<option value="">-- Sélectionnez un lieu --</option>
 											{% for lieu in lieux %}
-												<option value="{{ lieu.id }}" {% if lieu.id == annonce.lieu_arrivee.id %} selected {% endif %}>
-													{{ lieu.nom }}
-													-
-													{{ lieu.adresse }}
+												<option value="{{ lieu.id }}" {% if lieu.id == annonce.details.lieu_arrivee.id %} selected {% endif %}>
+													{{ lieu.num_rue }}
+													{{ lieu.nom_rue }},
+													{{ lieu.ville }}
+													{% if lieu.description %}
+														-
+														{{ lieu.description }}
+													{% endif %}
 												</option>
 											{% endfor %}
 										</select>
@@ -140,7 +148,7 @@
 										<select id="colis" name="colis" required>
 											<option value="">-- Sélectionnez un colis --</option>
 											{% for coli in colis %}
-												<option value="{{ coli.id }}" {% if coli.id == annonce.colis.id %} selected {% endif %}>
+												<option value="{{ coli.id }}" {% if coli.id == annonce.details.colis.id %} selected {% endif %}>
 													{{ coli.nom }}
 													({{ coli.poids }}kg)
 												</option>
@@ -159,7 +167,7 @@
 										<select id="type_prestation" name="type_prestation" required>
 											<option value="">-- Sélectionnez un type --</option>
 											{% for type in types_prestation %}
-												<option value="{{ type.id }}" {% if type.id == annonce.type_prestation.id %} selected {% endif %}>
+												<option value="{{ type.id }}" {% if type.id == annonce.details.type_prestation.id %} selected {% endif %}>
 													{{ type.nom }}
 												</option>
 											{% endfor %}
@@ -177,17 +185,21 @@
 										<select id="lieu_destination" name="lieu_destination" required>
 											<option value="">-- Sélectionnez un lieu --</option>
 											{% for lieu in lieux %}
-												<option value="{{ lieu.id }}" {% if lieu.id == annonce.lieu_destination.id %} selected {% endif %}>
-													{{ lieu.nom }}
-													-
-													{{ lieu.adresse }}
+												<option value="{{ lieu.id }}" {% if lieu.id == annonce.details.lieu_destination.id %} selected {% endif %}>
+													{{ lieu.num_rue }}
+													{{ lieu.nom_rue }},
+													{{ lieu.ville }}
+													{% if lieu.description %}
+														-
+														{{ lieu.description }}
+													{% endif %}
 												</option>
 											{% endfor %}
 										</select>
 									</div>
 									<div class="form-group">
 										<label for="nb_places">Nombre de places disponibles *</label>
-										<input type="number" id="nb_places" name="nb_places" min="1" max="8" value="{{ annonce.nombre_passager }}" required>
+										<input type="number" id="nb_places" name="nb_places" min="1" max="8" value="{{ annonce.details.nb_places }}" required>
 									</div>
 								</div>
 							</div>
@@ -221,30 +233,36 @@
 
 						<div class="value-item">
 							<span class="value-label">📅 Date de début</span>
-							<span class="value-current">{{ annonce.date_heure_debut|date('d/m/Y à H:i') }}</span>
+							<span class="value-current">{{ annonce.date_heure_debut_intervalle|date('d/m/Y à H:i') }}</span>
 						</div>
 
-						{% if annonce.date_heure_fin %}
+						{% if annonce.date_heure_fin_intervalle %}
 							<div class="value-item">
 								<span class="value-label">🏁 Date de fin</span>
-								<span class="value-current">{{ annonce.date_heure_fin|date('d/m/Y à H:i') }}</span>
+								<span class="value-current">{{ annonce.date_heure_fin_intervalle|date('d/m/Y à H:i') }}</span>
 							</div>
 						{% endif %}
 
 						<div class="value-item">
 							<span class="value-label">📍 Lieu de départ</span>
-							<span class="value-current">{{ annonce.lieu_depart.nom }}</span>
+							<span class="value-current">{{ annonce.lieu_depart.num_rue }}
+								{{ annonce.lieu_depart.nom_rue }},
+								{{ annonce.lieu_depart.ville }}</span>
 						</div>
 
 						{% if annonce.type == 'livraison' %}
 							<div class="value-item">
 								<span class="value-label">🎯 Lieu d'arrivée</span>
-								<span class="value-current">{{ annonce.lieu_arrivee.nom }}</span>
+								<span class="value-current">{{ annonce.details.lieu_arrivee.num_rue }}
+									{{ annonce.details.lieu_arrivee.nom_rue }},
+									{{ annonce.details.lieu_arrivee.ville }}</span>
 							</div>
 						{% elseif annonce.type == 'trajet' %}
 							<div class="value-item">
 								<span class="value-label">🎯 Destination</span>
-								<span class="value-current">{{ annonce.lieu_destination.nom }}</span>
+								<span class="value-current">{{ annonce.details.lieu_destination.num_rue }}
+									{{ annonce.details.lieu_destination.nom_rue }},
+									{{ annonce.details.lieu_destination.ville }}</span>
 							</div>
 						{% endif %}
 					</div>
@@ -381,8 +399,7 @@ description: "{{ annonce.description }}",
 prix: "{{ annonce.prix }}",
 date_debut: "{{ annonce.date_heure_debut|date('Y-m-d\\TH:i') }}",
 date_fin: "{{ annonce.date_heure_fin ? annonce.date_heure_fin|date('Y-m-d\\TH:i') : '' }}",
-lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}
-lieu_arrivee : "{{ annonce.lieu_arrivee.id }}",
+lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}lieu_arrivee : "{{ annonce.lieu_arrivee.id }}",
 colis : "{{ annonce.colis.id }}"
 {% elseif annonce.type == 'prestation' %}
 type_prestation : "{{ annonce.type_prestation.id }}"

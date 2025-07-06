@@ -414,12 +414,12 @@
 
 				<div class="form-group">
 					<label class="form-label" for="ville_habituelle">Ville habituelle</label>
-					<input type="text" id="ville_habituelle" name="ville_habituelle" class="form-input" value="{{ particulier.villeHabituelle ?? '' }}" placeholder="Ville où vous habitez"/>
+					<input type="text" id="ville_habituelle" name="ville_habituelle" class="form-input" value="{{ particulier.ville_habituelle ?? '' }}" placeholder="Ville où vous habitez"/>
 				</div>
 
 				<div class="form-group">
 					<label class="form-label" for="code_postal">Code postal</label>
-					<input type="text" id="code_postal" name="code_postal" class="form-input" value="{{ particulier.codePostal ?? '' }}" pattern="[0-9]{5}" maxlength="5" placeholder="75001"/>
+					<input type="text" id="code_postal" name="code_postal" class="form-input" value="{{ particulier.code_postal ?? '' }}" pattern="[0-9]{5}" maxlength="5" placeholder="75001"/>
 				</div>
 
 				<div class="form-group">

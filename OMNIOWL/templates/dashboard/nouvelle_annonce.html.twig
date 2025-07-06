@@ -106,9 +106,14 @@
 								<select id="lieu_depart" name="lieu_depart" required>
 									<option value="">-- Sélectionnez un lieu --</option>
 									{% for lieu in lieux %}
-										<option value="{{ lieu.id }}">{{ lieu.nom }}
-											-
-											{{ lieu.adresse }}</option>
+										<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+											{{ lieu.nom_rue }},
+											{{ lieu.ville }}
+											{% if lieu.description %}
+												-
+												{{ lieu.description }}
+											{% endif %}
+										</option>
 									{% endfor %}
 								</select>
 							</div>
@@ -124,9 +129,14 @@
 									<select id="lieu_arrivee" name="lieu_arrivee">
 										<option value="">-- Sélectionnez un lieu --</option>
 										{% for lieu in lieux %}
-											<option value="{{ lieu.id }}">{{ lieu.nom }}
-												-
-												{{ lieu.adresse }}</option>
+											<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+												{{ lieu.nom_rue }},
+												{{ lieu.ville }}
+												{% if lieu.description %}
+													-
+													{{ lieu.description }}
+												{% endif %}
+											</option>
 										{% endfor %}
 									</select>
 								</div>
@@ -166,9 +176,14 @@
 									<select id="lieu_destination" name="lieu_destination">
 										<option value="">-- Sélectionnez un lieu --</option>
 										{% for lieu in lieux %}
-											<option value="{{ lieu.id }}">{{ lieu.nom }}
-												-
-												{{ lieu.adresse }}</option>
+											<option value="{{ lieu.id }}">{{ lieu.num_rue }}
+												{{ lieu.nom_rue }},
+												{{ lieu.ville }}
+												{% if lieu.description %}
+													-
+													{{ lieu.description }}
+												{% endif %}
+											</option>
 										{% endfor %}
 									</select>
 								</div>
