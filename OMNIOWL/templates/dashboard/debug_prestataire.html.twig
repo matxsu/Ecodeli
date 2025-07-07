@@ -56,6 +56,9 @@
 			<button onclick="testAPI()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
 				Tester API Prestataires Available
 			</button>
+			<button onclick="debugAllAnnonces()" style="background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+				Debug Toutes Annonces
+			</button>
 			<button onclick="createTestAnnonce()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
 				Créer Annonce de Test
 			</button>
@@ -103,6 +106,33 @@ console.error('Test API Error:', error);
 }
 }
 
+async function debugAllAnnonces() {
+const resultDiv = document.getElementById('api-result');
+const dataDiv = document.getElementById('api-data');
+
+resultDiv.style.display = 'block';
+dataDiv.textContent = 'Chargement des données complètes...';
+
+try {
+const response = await fetch('/api/annonces/prestataires/debug-all', {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include'
+});
+
+const data = await response.json();
+dataDiv.textContent = JSON.stringify(data, null, 2);
+
+console.log('Debug All Annonces Response:', data);
+} catch (error) {
+dataDiv.textContent = 'Erreur: ' + error.message;
+console.error('Debug All Annonces Error:', error);
+}
+}
+
 async function createTestAnnonce() {
 const resultDiv = document.getElementById('api-result');
 const dataDiv = document.getElementById('api-data');
@@ -110,7 +140,27 @@ const dataDiv = document.getElementById('api-data');
 resultDiv.style.display = 'block';
 dataDiv.textContent = 'Création d\'une annonce de test...';
 
-try { // Créer d'abord un lieu de test
+try { // D'abord récupérer les types de prestation disponibles
+const typesResponse = await fetch('/api/types-prestation', {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include'
+});
+
+const typesData = await typesResponse.json();
+if (typesData.status !== 'success' || ! typesData.data || typesData.data.length === 0) {
+throw new Error('Aucun type de prestation disponible: ' + (
+typesData.message || 'types vides'
+));
+}
+
+const premierType = typesData.data[0];
+dataDiv.textContent = 'Premier type trouvé: ' + JSON.stringify(premierType, null, 2) + '\n\nCréation du lieu...';
+
+// Créer d'abord un lieu de test
 const lieuData = {
 ville: 'Paris',
 code_postal: '75001',
@@ -135,14 +185,16 @@ if (lieu.status !== 'success') {
 throw new Error('Erreur création lieu: ' + lieu.message);
 }
 
-// Créer l'annonce de prestation
+dataDiv.textContent = 'Lieu créé: ' + JSON.stringify(lieu.data, null, 2) + '\n\nCréation de l\'annonce...';
+
+// Créer l'annonce de prestation avec le premier type disponible
 const annonceData = {
 titre: 'Test Prestation Debug - ' + new Date().toLocaleString(),
 description: 'Annonce de test créée automatiquement pour debug',
 prix: 50.00,
 date_heure_debut: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
 lieu_depart_id: lieu.data.id,
-type_prestation_id: 1 // Supposons que le type 1 existe
+type_prestation_id: premierType.id
 };
 
 const annonceResponse = await fetch('/api/annonces/prestataires', {

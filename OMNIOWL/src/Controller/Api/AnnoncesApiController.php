@@ -1766,4 +1766,126 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	#[Route('/prestataires/debug-all', name: 'api_annonces_prestataires_debug_all', methods: ['GET'])]
+	public function debugAllAnnoncesPrestataires(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user || !$user->getPrestataire()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux prestataires uniquement'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		try {
+			// Récupérer TOUTES les annonces de prestation, peu importe leur statut
+			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->join('ap.annonce_parent', 'a')
+				->join('ap.type_presta', 'tp')
+				->join('a.lieu_depart_connu', 'l')
+				->join('a.auteur', 'auteur')
+				->leftJoin('ap.Prestation', 'p')
+				->orderBy('a.timestamp_upload', 'DESC');
+
+			$annoncesPrestataire = $qb->getQuery()->getResult();
+
+			$annoncesList = [];
+			$statistiques = [
+				'total' => 0,
+				'par_statut' => [],
+				'avec_prestation' => 0,
+				'sans_prestation' => 0,
+				'actives_sans_prestation' => 0
+			];
+
+			foreach ($annoncesPrestataire as $annoncePrestataire) {
+				$annonce = $annoncePrestataire->getAnnonceParent();
+				$estMonAnnonce = $annonce->getAuteur()->getId() == $userId;
+				$aPrestation = $annoncePrestataire->getPrestation() !== null;
+				$statut = $annonce->getStatut()->value;
+
+				// Statistiques
+				$statistiques['total']++;
+				$statistiques['par_statut'][$statut] = ($statistiques['par_statut'][$statut] ?? 0) + 1;
+
+				if ($aPrestation) {
+					$statistiques['avec_prestation']++;
+				} else {
+					$statistiques['sans_prestation']++;
+					if ($statut === \App\Enum\StatutAnnonce::ACTIVE->value) {
+						$statistiques['actives_sans_prestation']++;
+					}
+				}
+
+				$annoncesList[] = [
+					'id' => $annoncePrestataire->getId(),
+					'annonce_id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+					'statut' => $statut,
+					'a_prestation' => $aPrestation,
+					'prestation_id' => $aPrestation ? $annoncePrestataire->getPrestation()->getId() : null,
+					'auteur' => [
+						'id' => $annonce->getAuteur()->getId(),
+						'nom' => $annonce->getAuteur()->getNom(),
+						'prenom' => $annonce->getAuteur()->getPrenom(),
+						'email' => $annonce->getAuteur()->getEmail()
+					],
+					'lieu_depart' => [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+						'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
+						'pays' => $annonce->getLieuDepartConnu()->getPays()
+					],
+					'type_prestation' => [
+						'id' => $annoncePrestataire->getTypePresta()->getId(),
+						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
+						'description' => $annoncePrestataire->getTypePresta()->getDescription()
+					],
+					'est_disponible' => !$estMonAnnonce && !$aPrestation,
+					'est_mon_annonce' => $estMonAnnonce
+				];
+			}
+
+			// Vérifier aussi les types de prestation disponibles
+			$typesPrestation = $this->entityManager->getRepository(\App\Entity\TYPESPRESTATION::class)->findAll();
+			$typesData = [];
+			foreach ($typesPrestation as $type) {
+				$typesData[] = [
+					'id' => $type->getId(),
+					'nom' => $type->getNom(),
+					'description' => $type->getDescription()
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $annoncesList,
+				'statistiques' => $statistiques,
+				'types_prestation_disponibles' => $typesData,
+				'total' => count($annoncesList)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage(),
+				'trace' => $e->getTraceAsString()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }
