@@ -312,6 +312,20 @@
 		<div class="alert alert-error">{{ message }}</div>
 	{% endfor %}
 
+	<!-- DEBUG: Affichage des données de l'annonce -->
+	<div style="background: #f8f9fa; padding: 15px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 5px;">
+		<h4>🔍 DEBUG - Données de l'annonce :</h4>
+		<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ annonce|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+
+		<h4>🔍 DEBUG - Lieux disponibles ({{ lieux|length }}) :</h4>
+		<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ lieux|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+
+		{% if annonce.type == 'prestation' %}
+			<h4>🔍 DEBUG - Types de prestation disponibles ({{ types_prestation|length }}) :</h4>
+			<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ types_prestation|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+		{% endif %}
+	</div>
+
 	<div class="form-container">
 		<h2 class="form-title">📝 Modifier votre annonce
 			{{ annonce.type }}</h2>
@@ -460,8 +474,7 @@ description: "{{ annonce.description }}",
 prix: "{{ annonce.prix }}",
 date_debut: "{{ annonce.date_heure_debut_intervalle|date('Y-m-d\\TH:i') }}",
 date_fin: "{{ annonce.date_heure_fin_intervalle ? annonce.date_heure_fin_intervalle|date('Y-m-d\\TH:i') : '' }}",
-lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}
-lieu_arrivee : "{{ annonce.details.lieu_arrivee.id }}",
+lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}lieu_arrivee : "{{ annonce.details.lieu_arrivee.id }}",
 colis : "{{ annonce.details.colis.id }}"
 {% elseif annonce.type == 'prestation' %}
 type_prestation : "{{ annonce.details.type_prestation.id }}"
@@ -492,9 +505,7 @@ lieu_depart_id: rawData.lieu_depart
 data.colis_id = rawData.colis;
 {% elseif annonce.type == 'prestation' %}data.type_prestation_id = rawData.type_prestation;
 {% elseif annonce.type == 'trajet' %}data.lieu_destination_id = rawData.lieu_destination;
-data.nombre_passager = rawData.nb_places;{% endif %}
-
-const submitBtn = document.getElementById('submit-btn');
+data.nombre_passager = rawData.nb_places;{% endif %}const submitBtn = document.getElementById('submit-btn');
 submitBtn.disabled = true;
 submitBtn.innerHTML = '⏳ Sauvegarde...';
 

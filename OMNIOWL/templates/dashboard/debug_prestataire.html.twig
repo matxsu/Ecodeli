@@ -24,11 +24,9 @@
 				{{ user.prestataire ? '✅ OUI' : '❌ NON' }}</p>
 			{% if user.prestataire %}
 				<p>
-					<strong>Prestataire ID:</strong>
-					{{ user.prestataire.id }}</p>
-				<p>
-					<strong>Siret:</strong>
-					{{ user.prestataire.siret ?? 'Non défini' }}</p>
+					<strong>Données prestataire:</strong>
+				</p>
+				<pre style="background: #fff; padding: 10px; border: 1px solid #ddd;">{{ user.prestataire|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
 			{% endif %}
 		</div>
 
