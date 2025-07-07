@@ -1006,11 +1006,21 @@ class DashboardController extends AbstractController
 		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
 		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
 
+		// Debug: afficher les réponses des APIs
+		error_log("[ANNONCE EDIT] Réponse API lieux: " . json_encode($lieuxData, JSON_PRETTY_PRINT));
+		error_log("[ANNONCE EDIT] Nombre de lieux récupérés: " . count($lieux));
+
 		$colisData = $this->apiClient->get('/api/colis/user/' . $userId);
 		$colis = $colisData && $colisData['status'] === 'success' ? $colisData['data'] : [];
 
+		error_log("[ANNONCE EDIT] Réponse API colis: " . json_encode($colisData, JSON_PRETTY_PRINT));
+		error_log("[ANNONCE EDIT] Nombre de colis récupérés: " . count($colis));
+
 		$typesData = $this->apiClient->get('/api/types-prestation');
 		$types = $typesData && $typesData['status'] === 'success' ? $typesData['data'] : [];
+
+		error_log("[ANNONCE EDIT] Réponse API types: " . json_encode($typesData, JSON_PRETTY_PRINT));
+		error_log("[ANNONCE EDIT] Nombre de types récupérés: " . count($types));
 
 		return $this->render('dashboard/annonce_edit.html.twig', [
 			'annonce' => $annonce,

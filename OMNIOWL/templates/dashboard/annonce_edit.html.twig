@@ -367,7 +367,7 @@
 					<select id="lieu_depart" name="lieu_depart" required>
 						<option value="">-- Sélectionnez un lieu --</option>
 						{% for lieu in lieux %}
-							<option value="{{ lieu.id }}" {% if annonce.lieu_depart.id == lieu.id %} selected {% endif %}>
+							<option value="{{ lieu.id }}" {% if annonce.lieu_depart.id|string == lieu.id|string %} selected {% endif %}>
 								{{ lieu.num_rue }}
 								{{ lieu.nom_rue }},
 								{{ lieu.ville }}
@@ -389,7 +389,7 @@
 						<select id="lieu_arrivee" name="lieu_arrivee" required>
 							<option value="">-- Sélectionnez un lieu --</option>
 							{% for lieu in lieux %}
-								<option value="{{ lieu.id }}" {% if annonce.details.lieu_arrivee.id == lieu.id %} selected {% endif %}>
+								<option value="{{ lieu.id }}" {% if annonce.details.lieu_arrivee.id|string == lieu.id|string %} selected {% endif %}>
 									{{ lieu.num_rue }}
 									{{ lieu.nom_rue }},
 									{{ lieu.ville }}
@@ -406,7 +406,7 @@
 						<select id="colis" name="colis" required>
 							<option value="">-- Sélectionnez un colis --</option>
 							{% for coli in colis %}
-								<option value="{{ coli.id }}" {% if annonce.details.colis.id == coli.id %} selected {% endif %}>
+								<option value="{{ coli.id }}" {% if annonce.details.colis.id|string == coli.id|string %} selected {% endif %}>
 									{{ coli.nom }}
 									({{ coli.poids }}kg)
 								</option>
@@ -421,7 +421,7 @@
 						<select id="type_prestation" name="type_prestation" required>
 							<option value="">-- Sélectionnez un type --</option>
 							{% for type in types_prestation %}
-								<option value="{{ type.id }}" {% if annonce.details.type_prestation.id == type.id %} selected {% endif %}>
+								<option value="{{ type.id }}" {% if annonce.details.type_prestation.id|string == type.id|string %} selected {% endif %}>
 									{{ type.nom }}
 								</option>
 							{% endfor %}
@@ -435,7 +435,7 @@
 						<select id="lieu_destination" name="lieu_destination" required>
 							<option value="">-- Sélectionnez un lieu --</option>
 							{% for lieu in lieux %}
-								<option value="{{ lieu.id }}" {% if annonce.details.lieu_destination.id == lieu.id %} selected {% endif %}>
+								<option value="{{ lieu.id }}" {% if annonce.details.lieu_destination.id|string == lieu.id|string %} selected {% endif %}>
 									{{ lieu.num_rue }}
 									{{ lieu.nom_rue }},
 									{{ lieu.ville }}
