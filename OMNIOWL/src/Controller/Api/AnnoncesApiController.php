@@ -1217,7 +1217,7 @@ class AnnoncesApiController extends AbstractController
 
 		try {
 			// Récupérer toutes les annonces de prestation actives qui ne sont pas encore acceptées
-			// (y compris celles de l'utilisateur pour les afficher différemment)
+			// UNIQUEMENT celles des autres utilisateurs (pas les siennes)
 			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
 				->join('ap.annonce_parent', 'a')
 				->join('ap.type_presta', 'tp')
@@ -1226,7 +1226,9 @@ class AnnoncesApiController extends AbstractController
 				->leftJoin('ap.Prestation', 'p')
 				->where('a.statut = :statut')
 				->andWhere('p.id IS NULL') // Pas encore de prestation créée (donc disponible)
+				->andWhere('a.auteur != :currentUser') // NE PAS inclure les annonces de l'utilisateur actuel
 				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
+				->setParameter('currentUser', $user)
 				->orderBy('a.timestamp_upload', 'DESC');
 
 			$annoncesPrestataire = $qb->getQuery()->getResult();
@@ -1234,7 +1236,6 @@ class AnnoncesApiController extends AbstractController
 			$annoncesList = [];
 			foreach ($annoncesPrestataire as $annoncePrestataire) {
 				$annonce = $annoncePrestataire->getAnnonceParent();
-				$estMonAnnonce = $annonce->getAuteur()->getId() == $userId;
 
 				$annoncesList[] = [
 					'id' => $annoncePrestataire->getId(),
@@ -1265,8 +1266,8 @@ class AnnoncesApiController extends AbstractController
 						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
 						'description' => $annoncePrestataire->getTypePresta()->getDescription()
 					],
-					'est_disponible' => !$estMonAnnonce, // Disponible seulement si ce n'est pas son annonce
-					'est_mon_annonce' => $estMonAnnonce
+					'est_disponible' => true, // Toujours disponible car on ne récupère que celles des autres
+					'est_mon_annonce' => false // Jamais les siennes dans cette API
 				];
 			}
 
