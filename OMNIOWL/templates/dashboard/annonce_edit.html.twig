@@ -1,405 +1,467 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Modifier
+{% block title %}
 	{{ annonce.titre }}
-	| OMNIOWL
+	- Modifier l'annonce | OMNIOWL
 {% endblock %}
 
-{% block body %}
-	<div class="dashboard-container">
-		<div
-			class="main-content">
-			<!-- Header Section -->
-			<div class="dashboard-header">
-				<div class="header-content">
-					<h1 class="dashboard-title">
-						✏️ Modifier
-						{{ annonce.titre }}
-					</h1>
-					<div class="status-badge status-{{ annonce.statut }}">
-						{% if annonce.statut == 'active' %}
-							🟢 Active
-						{% elseif annonce.statut == 'acceptee' %}
-							🔄 Acceptée
-						{% elseif annonce.statut == 'terminee' %}
-							✅ Terminée
-						{% elseif annonce.statut == 'annulee' %}
-							❌ Annulée
-						{% endif %}
-					</div>
-				</div>
-				<div class="header-actions">
-					<a href="{{ path('dashboard_annonce_show', {id: annonce.id}) }}" class="btn btn-secondary">
-						← Retour à l'annonce
-					</a>
-					<a href="{{ path('dashboard_particulier_mes_annonces') }}" class="btn btn-outline">
-						📦 Mes Annonces
-					</a>
-				</div>
-			</div>
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #667eea;
+		--secondary-color: #764ba2;
+		--success-color: #28a745;
+		--error-color: #dc3545;
+		--warning-color: #ffc107;
+		--background-light: #f8f9ff;
+		--border-color: #e0e6ed;
+		--text-dark: #2c3e50;
+		--text-muted: #6c757d;
+	}
 
-			<!-- Flash Messages -->
-			{% for flash_error in app.flashes('error') %}
-				<div class="alert alert-danger show">
-					❌
-					{{ flash_error }}
-				</div>
-			{% endfor %}
+	body {
+		font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+		margin: 0;
+		padding: 20px;
+	}
 
-			{% for flash_success in app.flashes('success') %}
-				<div class="alert alert-success show">
-					✅
-					{{ flash_success }}
-				</div>
-			{% endfor %}
+	.dashboard-container {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 20px;
+	}
 
-			<!-- Edit Form -->
-			<div class="card">
-				<div class="card-header">
-					<h2 class="card-title">
-						📝 Modifier l'annonce
-						{% if annonce.type == 'livraison' %}
-							🚚 Livraison
-						{% elseif annonce.type == 'prestation' %}
-							🔧 Prestation
-						{% elseif annonce.type == 'trajet' %}
-							🚗 Trajet
-						{% endif %}
-					</h2>
-				</div>
+	.header {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		text-align: center;
+	}
 
-				<div class="card-content">
-					<form
-						id="edit-form">
-						<!-- Common Fields -->
-						<div class="form-row">
-							<div class="form-group">
-								<label for="titre">Titre de l'annonce *</label>
-								<input type="text" id="titre" name="titre" value="{{ annonce.titre }}" required>
-							</div>
-						</div>
+	.header h1 {
+		color: var(--primary-color);
+		font-size: 2.5rem;
+		margin-bottom: 10px;
+	}
 
-						<div class="form-row">
-							<div class="form-group full-width">
-								<label for="description">Description *</label>
-								<textarea id="description" name="description" required rows="4">{{ annonce.description }}</textarea>
-							</div>
-						</div>
+	.breadcrumb {
+		background: var(--background-light);
+		padding: 15px 20px;
+		border-radius: 10px;
+		display: inline-block;
+		margin-bottom: 20px;
+	}
 
-						<div class="form-row">
-							<div class="form-group">
-								<label for="prix">Prix proposé (€) *</label>
-								<input type="number" id="prix" name="prix" step="0.01" min="0" value="{{ annonce.prix }}" required>
-							</div>
-							<div class="form-group">
-								<label for="date_debut">Date et heure de début *</label>
-								<input type="datetime-local" id="date_debut" name="date_debut" value="{{ annonce.date_heure_debut_intervalle|date('Y-m-d\\TH:i') }}" required>
-							</div>
-						</div>
+	.breadcrumb a {
+		color: var(--primary-color);
+		text-decoration: none;
+		margin-right: 10px;
+	}
 
-						<div class="form-row">
-							<div class="form-group">
-								<label for="date_fin">Date et heure de fin (optionnel)</label>
-								<input type="datetime-local" id="date_fin" name="date_fin" value="{{ annonce.date_heure_fin_intervalle ? annonce.date_heure_fin_intervalle|date('Y-m-d\\TH:i') : '' }}">
-							</div>
-							<div class="form-group">
-								<label for="lieu_depart">Lieu de départ *</label>
-								<select id="lieu_depart" name="lieu_depart" required>
-									<option value="">-- Sélectionnez un lieu --</option>
-									{% for lieu in lieux %}
-										<option value="{{ lieu.id }}" {% if lieu.id == annonce.lieu_depart.id %} selected {% endif %}>
-											{{ lieu.num_rue }}
-											{{ lieu.nom_rue }},
-											{{ lieu.ville }}
-											{% if lieu.description %}
-												-
-												{{ lieu.description }}
-											{% endif %}
-										</option>
-									{% endfor %}
-								</select>
-							</div>
-						</div>
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
 
-						<!-- Type-specific fields -->
-						{% if annonce.type == 'livraison' %}
-							<div class="form-section">
-								<h3>🚚 Informations Livraison</h3>
-								<div class="form-row">
-									<div class="form-group">
-										<label for="lieu_arrivee">Lieu d'arrivée *</label>
-										<select id="lieu_arrivee" name="lieu_arrivee" required>
-											<option value="">-- Sélectionnez un lieu --</option>
-											{% for lieu in lieux %}
-												<option value="{{ lieu.id }}" {% if lieu.id == annonce.details.lieu_arrivee.id %} selected {% endif %}>
-													{{ lieu.num_rue }}
-													{{ lieu.nom_rue }},
-													{{ lieu.ville }}
-													{% if lieu.description %}
-														-
-														{{ lieu.description }}
-													{% endif %}
-												</option>
-											{% endfor %}
-										</select>
-									</div>
-									<div class="form-group">
-										<label for="colis">Colis à transporter *</label>
-										<select id="colis" name="colis" required>
-											<option value="">-- Sélectionnez un colis --</option>
-											{% for coli in colis %}
-												<option value="{{ coli.id }}" {% if coli.id == annonce.details.colis.id %} selected {% endif %}>
-													{{ coli.nom }}
-													({{ coli.poids }}kg)
-												</option>
-											{% endfor %}
-										</select>
-									</div>
-								</div>
-							</div>
+	.card {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		margin-bottom: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
 
-						{% elseif annonce.type == 'prestation' %}
-							<div class="form-section">
-								<h3>🔧 Informations Prestation</h3>
-								<div class="form-row">
-									<div class="form-group">
-										<label for="type_prestation">Type de prestation *</label>
-										<select id="type_prestation" name="type_prestation" required>
-											<option value="">-- Sélectionnez un type --</option>
-											{% for type in types_prestation %}
-												<option value="{{ type.id }}" {% if type.id == annonce.details.type_prestation.id %} selected {% endif %}>
-													{{ type.nom }}
-												</option>
-											{% endfor %}
-										</select>
-									</div>
-								</div>
-							</div>
+	.card-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
 
-						{% elseif annonce.type == 'trajet' %}
-							<div class="form-section">
-								<h3>🚗 Informations Trajet</h3>
-								<div class="form-row">
-									<div class="form-group">
-										<label for="lieu_destination">Lieu de destination *</label>
-										<select id="lieu_destination" name="lieu_destination" required>
-											<option value="">-- Sélectionnez un lieu --</option>
-											{% for lieu in lieux %}
-												<option value="{{ lieu.id }}" {% if lieu.id == annonce.details.lieu_destination.id %} selected {% endif %}>
-													{{ lieu.num_rue }}
-													{{ lieu.nom_rue }},
-													{{ lieu.ville }}
-													{% if lieu.description %}
-														-
-														{{ lieu.description }}
-													{% endif %}
-												</option>
-											{% endfor %}
-										</select>
-									</div>
-									<div class="form-group">
-										<label for="nb_places">Nombre de places disponibles *</label>
-										<input type="number" id="nb_places" name="nb_places" min="1" max="8" value="{{ annonce.details.nb_places }}" required>
-									</div>
-								</div>
-							</div>
-						{% endif %}
+	.form-container {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		margin-bottom: 30px;
+	}
 
-						<!-- Action Buttons -->
-						<div class="form-actions">
-							<button type="button" onclick="resetForm()" class="btn btn-outline">
-								🔄 Annuler les modifications
-							</button>
-							<button type="submit" class="btn btn-primary" id="submit-btn">
-								✅ Sauvegarder les modifications
-							</button>
-						</div>
-					</form>
-				</div>
-			</div>
+	.form-title {
+		color: var(--primary-color);
+		font-size: 1.8rem;
+		margin-bottom: 25px;
+		text-align: center;
+	}
 
-			<!-- Current Values Summary -->
-			<div class="card">
-				<div class="card-header">
-					<h2 class="card-title">📊 Résumé des informations actuelles</h2>
-				</div>
+	.form-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 20px;
+		margin-bottom: 20px;
+	}
 
-				<div class="card-content">
-					<div class="current-values">
-						<div class="value-item">
-							<span class="value-label">💰 Prix actuel</span>
-							<span class="value-current">{{ annonce.prix }}€</span>
-						</div>
+	.form-group {
+		display: flex;
+		flex-direction: column;
+	}
 
-						<div class="value-item">
-							<span class="value-label">📅 Date de début</span>
-							<span class="value-current">{{ annonce.date_heure_debut_intervalle|date('d/m/Y à H:i') }}</span>
-						</div>
+	.form-group.full-width {
+		grid-column: 1 / -1;
+	}
 
-						{% if annonce.date_heure_fin_intervalle %}
-							<div class="value-item">
-								<span class="value-label">🏁 Date de fin</span>
-								<span class="value-current">{{ annonce.date_heure_fin_intervalle|date('d/m/Y à H:i') }}</span>
-							</div>
-						{% endif %}
+	.form-group label {
+		font-weight: 500;
+		color: var(--text-dark);
+		margin-bottom: 8px;
+		font-size: 1rem;
+	}
 
-						<div class="value-item">
-							<span class="value-label">📍 Lieu de départ</span>
-							<span class="value-current">{{ annonce.lieu_depart.num_rue }}
-								{{ annonce.lieu_depart.nom_rue }},
-								{{ annonce.lieu_depart.ville }}</span>
-						</div>
+	.form-group input,
+	.form-group select,
+	.form-group textarea {
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: all 0.3s ease;
+		background: white;
+	}
 
-						{% if annonce.type == 'livraison' %}
-							<div class="value-item">
-								<span class="value-label">🎯 Lieu d'arrivée</span>
-								<span class="value-current">{{ annonce.details.lieu_arrivee.num_rue }}
-									{{ annonce.details.lieu_arrivee.nom_rue }},
-									{{ annonce.details.lieu_arrivee.ville }}</span>
-							</div>
-						{% elseif annonce.type == 'trajet' %}
-							<div class="value-item">
-								<span class="value-label">🎯 Destination</span>
-								<span class="value-current">{{ annonce.details.lieu_destination.num_rue }}
-									{{ annonce.details.lieu_destination.nom_rue }},
-									{{ annonce.details.lieu_destination.ville }}</span>
-							</div>
-						{% endif %}
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+	.form-group input:focus,
+	.form-group select:focus,
+	.form-group textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+	}
 
-	<style>
+	.form-actions {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+		margin-top: 30px;
+		padding-top: 20px;
+		border-top: 2px solid var(--border-color);
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 8px;
+		font-size: 1rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+		color: white;
+	}
+
+	.btn-primary:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+	}
+
+	.btn-secondary {
+		background: var(--text-muted);
+		color: white;
+	}
+
+	.btn-secondary:hover {
+		background: var(--text-dark);
+		transform: translateY(-2px);
+	}
+
+	.btn-outline {
+		background: transparent;
+		color: var(--primary-color);
+		border: 2px solid var(--primary-color);
+	}
+
+	.btn-outline:hover {
+		background: var(--primary-color);
+		color: white;
+	}
+
+	.select-with-button {
+		display: flex;
+		gap: 10px;
+		align-items: flex-end;
+	}
+
+	.select-with-button select {
+		flex: 1;
+	}
+
+	.btn-small {
+		padding: 8px 15px;
+		font-size: 0.85rem;
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 8px;
+		margin-bottom: 20px;
+		border-left: 4px solid;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border-color: var(--success-color);
+	}
+
+	.alert-error {
+		background: #f8d7da;
+		color: #721c24;
+		border-color: var(--error-color);
+	}
+
+	.header-actions {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+		margin-top: 20px;
+	}
+
+	.type-badge {
+		display: inline-block;
+		padding: 5px 12px;
+		border-radius: 20px;
+		font-size: 0.85rem;
+		font-weight: 500;
+		margin-bottom: 15px;
+	}
+
+	.type-livraison {
+		background: #e3f2fd;
+		color: #1976d2;
+	}
+
+	.type-prestation {
+		background: #f3e5f5;
+		color: #7b1fa2;
+	}
+
+	.type-trajet {
+		background: #e8f5e8;
+		color: #388e3c;
+	}
+
+	@media(max-width: 768px) {
 		.form-row {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 20px;
-			margin-bottom: 20px;
+			grid-template-columns: 1fr;
 		}
 
-		.form-group.full-width {
-			grid-column: 1 / -1;
-		}
-
-		.form-group label {
-			display: block;
-			margin-bottom: 8px;
-			font-weight: 500;
-			color: #333;
-		}
-
-		.form-group input,
-		.form-group select,
-		.form-group textarea {
-			width: 100%;
-			padding: 12px;
-			border: 2px solid #e0e0e0;
-			border-radius: 8px;
-			font-size: 14px;
-			transition: border-color 0.3s ease;
-		}
-
-		.form-group input:focus,
-		.form-group select:focus,
-		.form-group textarea:focus {
-			outline: none;
-			border-color: #007bff;
-		}
-
-		.form-section {
-			margin: 30px 0;
-			padding: 20px;
-			background: #f8f9fa;
-			border-radius: 8px;
-			border-left: 4px solid #007bff;
-		}
-
-		.form-section h3 {
-			margin-bottom: 20px;
-			color: #333;
+		.header-actions {
+			flex-direction: column;
 		}
 
 		.form-actions {
-			display: flex;
-			gap: 15px;
-			justify-content: flex-end;
-			margin-top: 30px;
-			padding-top: 20px;
-			border-top: 1px solid #e0e0e0;
-		}
-
-		.status-badge {
-			padding: 8px 16px;
-			border-radius: 20px;
-			font-size: 14px;
-			font-weight: 600;
-			white-space: nowrap;
-		}
-
-		.status-active {
-			background: #d4edda;
-			color: #155724;
-		}
-		.status-acceptee {
-			background: #d1ecf1;
-			color: #0c5460;
-		}
-		.status-terminee {
-			background: #d1e7dd;
-			color: #0f5132;
-		}
-		.status-annulee {
-			background: #f8d7da;
-			color: #721c24;
-		}
-
-		.current-values {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-			gap: 15px;
-		}
-
-		.value-item {
-			display: flex;
 			flex-direction: column;
-			padding: 15px;
-			background: #f8f9fa;
-			border-radius: 8px;
-			border: 1px solid #e0e0e0;
 		}
+	}
+</style>{% endblock %}{% block body %}
+<div class="dashboard-container">
+	<div class="header">
+		<h1>✏️ Modifier l'annonce</h1>
+		<div class="breadcrumb">
+			<a href="{{ path('dashboard_selection') }}">🏠 Dashboard</a>
+			→
+			<a href="{{ path('dashboard_particulier_mes_annonces') }}">📦 Mes Annonces</a>
+			→
+			<a href="{{ path('dashboard_annonce_show', {id: annonce.id}) }}">📋
+				{{ annonce.titre|slice(0, 30) }}
+				{% if annonce.titre|length > 30 %}...
+				{% endif %}
+			</a>
+			→ ✏️ Modifier
+		</div>
 
-		.value-label {
-			font-size: 14px;
-			color: #666;
-			margin-bottom: 5px;
-		}
+		<div class="type-badge type-{{ annonce.type }}">
+			{{ annonce.type|title }}
+		</div>
 
-		.value-current {
-			font-weight: 600;
-			color: #333;
-		}
+		<div class="header-actions">
+			<a href="{{ path('dashboard_annonce_show', {id: annonce.id}) }}" class="btn btn-secondary">
+				← Retour à l'annonce
+			</a>
+			<a href="{{ path('dashboard_particulier_mes_annonces') }}" class="btn btn-outline">
+				📦 Mes Annonces
+			</a>
+		</div>
+	</div>
 
-		@media(max-width: 768px) {
-			.form-row {
-				grid-template-columns: 1fr;
-			}
+	{% for message in app.flashes('success') %}
+		<div class="alert alert-success">{{ message }}</div>
+	{% endfor %}
 
-			.form-actions {
-				flex-direction: column;
-			}
-		}
-	</style>
+	{% for message in app.flashes('error') %}
+		<div class="alert alert-error">{{ message }}</div>
+	{% endfor %}
 
-	<script>
-		const originalValues = {
+	<div class="form-container">
+		<h2 class="form-title">📝 Modifier votre annonce
+			{{ annonce.type }}</h2>
+
+		<form id="edit-form">
+			<div class="form-row">
+				<div class="form-group">
+					<label for="titre">Titre de l'annonce *</label>
+					<input type="text" id="titre" name="titre" value="{{ annonce.titre }}" required maxlength="100">
+				</div>
+				<div class="form-group">
+					<label for="prix">Prix (€) *</label>
+					<input type="number" id="prix" name="prix" value="{{ annonce.prix }}" required step="0.01" min="0">
+				</div>
+			</div>
+
+			<div class="form-group full-width">
+				<label for="description">Description détaillée *</label>
+				<textarea id="description" name="description" required rows="4">{{ annonce.description }}</textarea>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="date_debut">Date et heure de début *</label>
+					<input type="datetime-local" id="date_debut" name="date_debut" value="{{ annonce.date_heure_debut_intervalle|date('Y-m-d\\TH:i') }}" required>
+				</div>
+				<div class="form-group">
+					<label for="date_fin">Date et heure de fin
+						{% if annonce.type != 'prestation' %}*
+						{% endif %}
+					</label>
+					<input type="datetime-local" id="date_fin" name="date_fin" value="{{ annonce.date_heure_fin_intervalle ? annonce.date_heure_fin_intervalle|date('Y-m-d\\TH:i') : '' }}" {% if annonce.type != 'prestation' %} required {% endif %}>
+				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="lieu_depart">Lieu de départ *</label>
+					<select id="lieu_depart" name="lieu_depart" required>
+						<option value="">-- Sélectionnez un lieu --</option>
+						{% for lieu in lieux %}
+							<option value="{{ lieu.id }}" {% if annonce.lieu_depart.id == lieu.id %} selected {% endif %}>
+								{{ lieu.num_rue }}
+								{{ lieu.nom_rue }},
+								{{ lieu.ville }}
+								{% if lieu.description %}
+									-
+									{{ lieu.description }}
+								{% endif %}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+			</div>
+
+			<!-- Champs spécifiques selon le type -->
+			{% if annonce.type == 'livraison' %}
+				<div class="form-row">
+					<div class="form-group">
+						<label for="lieu_arrivee">Lieu d'arrivée *</label>
+						<select id="lieu_arrivee" name="lieu_arrivee" required>
+							<option value="">-- Sélectionnez un lieu --</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if annonce.details.lieu_arrivee.id == lieu.id %} selected {% endif %}>
+									{{ lieu.num_rue }}
+									{{ lieu.nom_rue }},
+									{{ lieu.ville }}
+									{% if lieu.description %}
+										-
+										{{ lieu.description }}
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="colis">Colis à transporter *</label>
+						<select id="colis" name="colis" required>
+							<option value="">-- Sélectionnez un colis --</option>
+							{% for coli in colis %}
+								<option value="{{ coli.id }}" {% if annonce.details.colis.id == coli.id %} selected {% endif %}>
+									{{ coli.nom }}
+									({{ coli.poids }}kg)
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+			{% elseif annonce.type == 'prestation' %}
+				<div class="form-row">
+					<div class="form-group">
+						<label for="type_prestation">Type de prestation *</label>
+						<select id="type_prestation" name="type_prestation" required>
+							<option value="">-- Sélectionnez un type --</option>
+							{% for type in types_prestation %}
+								<option value="{{ type.id }}" {% if annonce.details.type_prestation.id == type.id %} selected {% endif %}>
+									{{ type.nom }}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+			{% elseif annonce.type == 'trajet' %}
+				<div class="form-row">
+					<div class="form-group">
+						<label for="lieu_destination">Lieu de destination *</label>
+						<select id="lieu_destination" name="lieu_destination" required>
+							<option value="">-- Sélectionnez un lieu --</option>
+							{% for lieu in lieux %}
+								<option value="{{ lieu.id }}" {% if annonce.details.lieu_destination.id == lieu.id %} selected {% endif %}>
+									{{ lieu.num_rue }}
+									{{ lieu.nom_rue }},
+									{{ lieu.ville }}
+									{% if lieu.description %}
+										-
+										{{ lieu.description }}
+									{% endif %}
+								</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="nb_places">Nombre de places disponibles *</label>
+						<input type="number" id="nb_places" name="nb_places" min="1" max="8" value="{{ annonce.details.nb_places }}" required>
+					</div>
+				</div>
+			{% endif %}
+
+			<div class="form-actions">
+				<button type="button" onclick="window.history.back()" class="btn btn-outline">
+					🔙 Annuler
+				</button>
+				<button type="submit" class="btn btn-primary" id="submit-btn">
+					💾 Sauvegarder les modifications
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+	// Valeurs originales pour comparaison
+const originalValues = {
 titre: "{{ annonce.titre }}",
 description: "{{ annonce.description }}",
 prix: "{{ annonce.prix }}",
 date_debut: "{{ annonce.date_heure_debut_intervalle|date('Y-m-d\\TH:i') }}",
 date_fin: "{{ annonce.date_heure_fin_intervalle ? annonce.date_heure_fin_intervalle|date('Y-m-d\\TH:i') : '' }}",
-lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}lieu_arrivee : "{{ annonce.details.lieu_arrivee.id }}",
+lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}
+lieu_arrivee : "{{ annonce.details.lieu_arrivee.id }}",
 colis : "{{ annonce.details.colis.id }}"
 {% elseif annonce.type == 'prestation' %}
 type_prestation : "{{ annonce.details.type_prestation.id }}"
@@ -407,17 +469,6 @@ type_prestation : "{{ annonce.details.type_prestation.id }}"
 lieu_destination : "{{ annonce.details.lieu_destination.id }}",
 nb_places : "{{ annonce.details.nb_places }}"{% endif %}
 };
-
-function resetForm() { // Reset all form fields to original values
-for (const [key, value] of Object.entries(originalValues)) {
-const field = document.getElementById(key);
-if (field) {
-field.value = value;
-}
-}
-
-showSuccess('Formulaire réinitialisé avec les valeurs originales');
-}
 
 // Form submission
 document.getElementById('edit-form').addEventListener('submit', async function (e) {
@@ -443,11 +494,9 @@ data.colis_id = rawData.colis;
 {% elseif annonce.type == 'trajet' %}data.lieu_destination_id = rawData.lieu_destination;
 data.nombre_passager = rawData.nb_places;{% endif %}
 
-// Disable submit button
 const submitBtn = document.getElementById('submit-btn');
-const originalText = submitBtn.textContent;
 submitBtn.disabled = true;
-submitBtn.textContent = '⏳ Sauvegarde...';
+submitBtn.innerHTML = '⏳ Sauvegarde...';
 
 try {
 const apiUrl = `/api/annonces/{% if annonce.type == 'livraison' %}livraisons{% elseif annonce.type == 'prestation' %}prestataires{% elseif annonce.type == 'trajet' %}trajets{% endif %}/{{ annonce.specialized_id }}`;
@@ -457,55 +506,62 @@ headers: {
 'Content-Type': 'application/json',
 'X-Requested-With': 'XMLHttpRequest'
 },
-credentials: 'include', // Include cookies for session
+credentials: 'include',
 body: JSON.stringify(data)
 });
 
 const result = await response.json();
 
-if (result.status === 'success') {
-showSuccess('Annonce modifiée avec succès !');
+if (result.status === 'success') { // Show success message
+const container = document.querySelector('.dashboard-container');
+const alert = document.createElement('div');
+alert.className = 'alert alert-success';
+alert.innerHTML = '✅ Annonce modifiée avec succès !';
+container.insertBefore(alert, container.firstChild);
 
-// Redirect after 2 seconds
+// Scroll to top
+window.scrollTo(0, 0);
+
+// Update original values
+Object.assign(originalValues, rawData);
+
+// Optional: redirect after success
 setTimeout(() => {
-window.location.href = '{{ path('dashboard_annonce_show', {id: annonce.id}) }}';
+window.location.href = "{{ path('dashboard_annonce_show', {id: annonce.id}) }}";
 }, 2000);
 } else {
-showError(result.message || 'Erreur lors de la modification');
+throw new Error(result.message || 'Erreur lors de la modification');
 }
 } catch (error) {
-showError('Erreur de connexion');
-console.error('Error:', error);
+console.error('Erreur:', error);
+const container = document.querySelector('.dashboard-container');
+const alert = document.createElement('div');
+alert.className = 'alert alert-error';
+alert.innerHTML = '❌ Erreur lors de la modification : ' + error.message;
+container.insertBefore(alert, container.firstChild);
+window.scrollTo(0, 0);
 } finally {
 submitBtn.disabled = false;
-submitBtn.textContent = originalText;
+submitBtn.innerHTML = '💾 Sauvegarder les modifications';
 }
 });
 
-function showSuccess(message) {
-const alert = document.createElement('div');
-alert.className = 'alert alert-success show';
-alert.innerHTML = `✅ ${message}`;
-document.querySelector('.main-content').insertBefore(alert, document.querySelector('.card'));
+// Check for changes before leaving page
+window.addEventListener('beforeunload', function (e) {
+const formData = new FormData(document.getElementById('edit-form'));
+const currentData = Object.fromEntries(formData.entries());
 
-setTimeout(() => alert.remove(), 5000);
+let hasChanges = false;
+for (const [key, value] of Object.entries(originalValues)) {
+if (currentData[key] !== value) {
+hasChanges = true;
+break;
+}
 }
 
-function showError(message) {
-const alert = document.createElement('div');
-alert.className = 'alert alert-danger show';
-alert.innerHTML = `❌ ${message}`;
-document.querySelector('.main-content').insertBefore(alert, document.querySelector('.card'));
-
-setTimeout(() => alert.remove(), 7000);
+if (hasChanges) {
+e.preventDefault();
+e.returnValue = '';
 }
-
-// Set minimum date to today
-document.addEventListener('DOMContentLoaded', function () {
-const now = new Date();
-const localISOTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-document.getElementById('date_debut').min = localISOTime;
-document.getElementById('date_fin').min = localISOTime;
 });
-	</script>
-{% endblock %}
+</script>{% endblock %}

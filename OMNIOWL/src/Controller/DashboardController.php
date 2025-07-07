@@ -405,9 +405,15 @@ class DashboardController extends AbstractController
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
 
+		// Debug: afficher la réponse de l'API
+		error_log("[DASHBOARD PRESTATAIRE] Réponse API annonces: " . json_encode($annoncesData, JSON_PRETTY_PRINT));
+
 		$annonces = [];
 		if ($annoncesData && $annoncesData['status'] === 'success') {
 			$annonces = $annoncesData['data'];
+			error_log("[DASHBOARD PRESTATAIRE] Nombre d'annonces récupérées: " . count($annonces));
+		} else {
+			error_log("[DASHBOARD PRESTATAIRE] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
 
 		return $this->render('dashboard/prestataire.html.twig', [
