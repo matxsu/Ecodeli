@@ -60,6 +60,7 @@ class AnnoncesApiController extends AbstractController
 	public function index(Request $request): JsonResponse
 	{
 		$userId = $request->query->get('user_id');
+		$typeFilter = $request->query->get('type'); // Nouveau: filtrage par type
 
 		if ($userId) {
 			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
@@ -69,6 +70,22 @@ class AnnoncesApiController extends AbstractController
 			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
 		} else {
 			$annonces = $this->annoncesRepository->findAll();
+		}
+
+		// Filtrer par type si demandé
+		if ($typeFilter) {
+			$annonces = array_filter($annonces, function ($annonce) use ($typeFilter) {
+				switch ($typeFilter) {
+					case 'livraison':
+						return $annonce->getAnnonceLivraison() !== null;
+					case 'prestation':
+						return $annonce->getAnnoncePrestataire() !== null;
+					case 'trajet':
+						return $annonce->getAnnonceTrajet() !== null;
+					default:
+						return true;
+				}
+			});
 		}
 
 		// Transformer les données pour éviter les problèmes de sérialisation
@@ -118,6 +135,7 @@ class AnnoncesApiController extends AbstractController
 			// Ajouter les détails spécifiques selon le type d'annonce
 			if ($annonce->getAnnonceLivraison()) {
 				$data['type'] = 'livraison';
+				$data['specialized_id'] = $annonce->getAnnonceLivraison()->getId();
 				$data['details'] = [];
 
 				// Lieu d'arrivée
@@ -150,6 +168,7 @@ class AnnoncesApiController extends AbstractController
 				}
 			} elseif ($annonce->getAnnoncePrestataire()) {
 				$data['type'] = 'prestation';
+				$data['specialized_id'] = $annonce->getAnnoncePrestataire()->getId();
 				$data['details'] = [];
 
 				// Type de prestation
@@ -163,6 +182,7 @@ class AnnoncesApiController extends AbstractController
 				}
 			} elseif ($annonce->getAnnonceTrajet()) {
 				$data['type'] = 'trajet';
+				$data['specialized_id'] = $annonce->getAnnonceTrajet()->getId();
 				$data['details'] = [];
 
 				// Lieu de destination

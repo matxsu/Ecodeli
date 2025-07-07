@@ -78,7 +78,7 @@ class TypesPrestationApiController extends AbstractController
 					]
 				]);
 			} else {
-				// Récupérer tous les types
+				// Récupérer tous les types (de tous les utilisateurs)
 				$types = $this->typesRepository->findBy([], ['nom' => 'ASC'], $limit, $offset);
 				$total = $this->typesRepository->count([]);
 
@@ -88,6 +88,7 @@ class TypesPrestationApiController extends AbstractController
 						'id' => $type->getId(),
 						'nom' => $type->getNom(),
 						'description' => $type->getDescription(),
+						'compte_submit_id' => $type->getCompteSubmit() ? $type->getCompteSubmit()->getId() : null
 					];
 				}
 

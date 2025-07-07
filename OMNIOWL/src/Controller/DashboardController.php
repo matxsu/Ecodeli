@@ -398,9 +398,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les annonces disponibles pour prestataires via requête HTTP
+		// 🔄 RÉCUPÉRER VOS PROPRES ANNONCES DE PRESTATION (comme particulier)
 		$annoncesStartTime = microtime(true);
-		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/available');
+		$annoncesData = $this->apiClient->get('/api/annonces?user_id=' . $userId . '&type=prestation');
 		$annoncesEndTime = microtime(true);
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
@@ -416,13 +416,29 @@ class DashboardController extends AbstractController
 			error_log("[DASHBOARD PRESTATAIRE] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
 
+		// 🔄 RÉCUPÉRER AUSSI LES ANNONCES DISPONIBLES POUR ACCEPTATION
+		$disponiblesStartTime = microtime(true);
+		$disponiblesData = $this->apiClient->get('/api/annonces/prestataires/available');
+		$disponiblesEndTime = microtime(true);
+
+		$disponiblesResponseTime = round(($disponiblesEndTime - $disponiblesStartTime) * 1000, 2);
+
+		$annoncesDisponibles = [];
+		if ($disponiblesData && $disponiblesData['status'] === 'success') {
+			$annoncesDisponibles = $disponiblesData['data'];
+			error_log("[DASHBOARD PRESTATAIRE] Nombre d'annonces disponibles: " . count($annoncesDisponibles));
+		}
+
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
-			'annonces' => $annonces,
+			'annonces' => $annonces, // VOS annonces de prestation
+			'annonces_disponibles' => $annoncesDisponibles, // Annonces à accepter
 			'total_annonces' => count($annonces),
+			'total_disponibles' => count($annoncesDisponibles),
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
+			'disponibles_response_time' => $disponiblesResponseTime,
 			'using_http_requests' => true
 		]);
 	}
@@ -1016,6 +1032,7 @@ class DashboardController extends AbstractController
 		error_log("[ANNONCE EDIT] Réponse API colis: " . json_encode($colisData, JSON_PRETTY_PRINT));
 		error_log("[ANNONCE EDIT] Nombre de colis récupérés: " . count($colis));
 
+		// Récupérer TOUS les types de prestation disponibles (de tous les utilisateurs)
 		$typesData = $this->apiClient->get('/api/types-prestation');
 		$types = $typesData && $typesData['status'] === 'success' ? $typesData['data'] : [];
 
