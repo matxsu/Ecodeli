@@ -1,0 +1,175 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Debug API Prestataire
+{% endblock %}
+
+{% block body %}
+	<div style="padding: 20px; font-family: monospace;">
+		<h1>🔍 Debug API Prestataire</h1>
+
+		<div style="background: #f8f9fa; padding: 15px; border-left: 4px solid #007bff; margin-bottom: 20px;">
+			<h3>📊 Informations Utilisateur</h3>
+			<p>
+				<strong>User ID:</strong>
+				{{ user.id }}</p>
+			<p>
+				<strong>Nom:</strong>
+				{{ user.nom }}
+				{{ user.prenom }}</p>
+			<p>
+				<strong>Email:</strong>
+				{{ user.email }}</p>
+			<p>
+				<strong>A le rôle Prestataire:</strong>
+				{{ user.prestataire ? '✅ OUI' : '❌ NON' }}</p>
+			{% if user.prestataire %}
+				<p>
+					<strong>Prestataire ID:</strong>
+					{{ user.prestataire.id }}</p>
+				<p>
+					<strong>Siret:</strong>
+					{{ user.prestataire.siret ?? 'Non défini' }}</p>
+			{% endif %}
+		</div>
+
+		<div style="background: #f8f9fa; padding: 15px; border-left: 4px solid #28a745; margin-bottom: 20px;">
+			<h3>🔗 Appels API</h3>
+			<p>
+				<strong>Temps de réponse utilisateur:</strong>
+				{{ api_response_time }}ms</p>
+			<p>
+				<strong>Temps de réponse annonces:</strong>
+				{{ annonces_response_time }}ms</p>
+		</div>
+
+		<div style="background: #f8f9fa; padding: 15px; border-left: 4px solid #dc3545; margin-bottom: 20px;">
+			<h3>📋 Données Annonces</h3>
+			<p>
+				<strong>Nombre d'annonces:</strong>
+				{{ total_annonces }}</p>
+			<p>
+				<strong>Annonces reçues:</strong>
+			</p>
+			<pre style="background: #fff; padding: 10px; border: 1px solid #ddd; white-space: pre-wrap;">{{ annonces|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+		</div>
+
+		<div style="background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin-bottom: 20px;">
+			<h3>🧪 Tests API</h3>
+			<button onclick="testAPI()" style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+				Tester API Prestataires Available
+			</button>
+			<button onclick="createTestAnnonce()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+				Créer Annonce de Test
+			</button>
+			<div id="api-result" style="margin-top: 15px; padding: 10px; background: #f8f9fa; border: 1px solid #ddd; display: none;">
+				<h4>Résultat du test:</h4>
+				<pre id="api-data"></pre>
+			</div>
+		</div>
+
+		<div style="margin-top: 30px;">
+			<a href="{{ path('dashboard_prestataire') }}" style="background: #6c757d; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px;">
+				← Retour au Dashboard Prestataire
+			</a>
+			<a href="{{ path('dashboard_selection') }}" style="background: #28a745; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px;">
+				🏠 Dashboard Principal
+			</a>
+		</div>
+	</div>
+
+	<script>
+		async function testAPI() {
+const resultDiv = document.getElementById('api-result');
+const dataDiv = document.getElementById('api-data');
+
+resultDiv.style.display = 'block';
+dataDiv.textContent = 'Chargement...';
+
+try {
+const response = await fetch('/api/annonces/prestataires/available', {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include'
+});
+
+const data = await response.json();
+dataDiv.textContent = JSON.stringify(data, null, 2);
+
+console.log('Test API Response:', data);
+} catch (error) {
+dataDiv.textContent = 'Erreur: ' + error.message;
+console.error('Test API Error:', error);
+}
+}
+
+async function createTestAnnonce() {
+const resultDiv = document.getElementById('api-result');
+const dataDiv = document.getElementById('api-data');
+
+resultDiv.style.display = 'block';
+dataDiv.textContent = 'Création d\'une annonce de test...';
+
+try { // Créer d'abord un lieu de test
+const lieuData = {
+ville: 'Paris',
+code_postal: '75001',
+nom_rue: 'rue de la Paix',
+num_rue: 10,
+pays: 'France'
+};
+
+const lieuResponse = await fetch('/api/lieux', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include',
+body: JSON.stringify(lieuData)
+});
+
+const lieu = await lieuResponse.json();
+
+if (lieu.status !== 'success') {
+throw new Error('Erreur création lieu: ' + lieu.message);
+}
+
+// Créer l'annonce de prestation
+const annonceData = {
+titre: 'Test Prestation Debug - ' + new Date().toLocaleString(),
+description: 'Annonce de test créée automatiquement pour debug',
+prix: 50.00,
+date_heure_debut: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
+lieu_depart_id: lieu.data.id,
+type_prestation_id: 1 // Supposons que le type 1 existe
+};
+
+const annonceResponse = await fetch('/api/annonces/prestataires', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include',
+body: JSON.stringify(annonceData)
+});
+
+const annonce = await annonceResponse.json();
+dataDiv.textContent = JSON.stringify(annonce, null, 2);
+
+if (annonce.status === 'success') {
+setTimeout(() => {
+window.location.reload();
+}, 2000);
+}
+
+} catch (error) {
+dataDiv.textContent = 'Erreur: ' + error.message;
+console.error('Create Test Annonce Error:', error);
+}
+}
+	</script>
+{% endblock %}

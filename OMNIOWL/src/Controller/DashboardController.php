@@ -427,6 +427,49 @@ class DashboardController extends AbstractController
 		]);
 	}
 
+	#[Route('/prestataire/debug', name: 'dashboard_prestataire_debug')]
+	public function prestataireDebug(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur avec création auto prestataire
+		$startTime = microtime(true);
+		$userData = $this->apiClient->get('/api/users/' . $userId . '?create_prestataire=true');
+		$endTime = microtime(true);
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
+
+		if (!$userData || $userData['status'] !== 'success') {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les annonces pour debug
+		$annoncesStartTime = microtime(true);
+		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/available');
+		$annoncesEndTime = microtime(true);
+		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
+
+		$annonces = [];
+		if ($annoncesData && $annoncesData['status'] === 'success') {
+			$annonces = $annoncesData['data'];
+		}
+
+		return $this->render('dashboard/debug_prestataire.html.twig', [
+			'user' => $user,
+			'annonces' => $annonces,
+			'total_annonces' => count($annonces),
+			'api_response_time' => $responseTime,
+			'annonces_response_time' => $annoncesResponseTime,
+		]);
+	}
+
 	#[Route('/prestataire/annonce/{id}', name: 'dashboard_prestataire_annonce_details')]
 	public function prestataireAnnonceDetails(int $id, Request $request): Response
 	{
