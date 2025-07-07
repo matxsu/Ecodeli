@@ -898,7 +898,7 @@ class DashboardController extends AbstractController
 		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
 		if (!$annonceData || $annonceData['status'] !== 'success') {
 			$this->addFlash('error', 'Annonce non trouvée');
-			return $this->redirectToRoute('dashboard_mes_annonces');
+			return $this->redirectToRoute('dashboard_particulier_mes_annonces');
 		}
 
 		$annonce = $annonceData['data'];
@@ -937,7 +937,7 @@ class DashboardController extends AbstractController
 		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
 		if (!$annonceData || $annonceData['status'] !== 'success') {
 			$this->addFlash('error', 'Annonce non trouvée');
-			return $this->redirectToRoute('dashboard_mes_annonces');
+			return $this->redirectToRoute('dashboard_particulier_mes_annonces');
 		}
 
 		$annonce = $annonceData['data'];

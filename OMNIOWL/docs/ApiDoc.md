@@ -119,11 +119,49 @@
      - `id` (int, path) : ID de l'annonce
 - **Réponse** : Détails complets de l'annonce
 
-### `PUT /api/annonces/{id}`
+### `PUT /api/annonces/livraisons/{id}`
 
-- **Fonction** : Mettre à jour une annonce
-- **Paramètres** : Mêmes que la création selon le type
-- **Réponse** : Annonce mise à jour
+- **Fonction** : Mettre à jour une annonce de livraison
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de livraison
+     - `titre` (string, optionnel) : Nouveau titre
+     - `description` (string, optionnel) : Nouvelle description
+     - `prix` (float, optionnel) : Nouveau prix
+     - `lieu_depart_id` (int, optionnel) : Nouveau lieu de départ
+     - `lieu_arrivee_id` (int, optionnel) : Nouveau lieu d'arrivée
+     - `colis_id` (int, optionnel) : Nouveau colis
+     - `date_heure_debut` (datetime, optionnel) : Nouvelle date/heure de début
+     - `date_heure_fin` (datetime, optionnel) : Nouvelle date/heure de fin
+- **Réponse** : Annonce de livraison mise à jour
+
+### `PUT /api/annonces/prestataires/{id}`
+
+- **Fonction** : Mettre à jour une annonce de prestation
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de prestation
+     - `titre` (string, optionnel) : Nouveau titre
+     - `description` (string, optionnel) : Nouvelle description
+     - `prix` (float, optionnel) : Nouveau prix
+     - `lieu_depart_id` (int, optionnel) : Nouveau lieu de prestation
+     - `type_prestation_id` (int, optionnel) : Nouveau type de prestation
+     - `date_heure_debut` (datetime, optionnel) : Nouvelle date/heure de début
+     - `date_heure_fin` (datetime, optionnel) : Nouvelle date/heure de fin
+- **Réponse** : Annonce de prestation mise à jour
+
+### `PUT /api/annonces/trajets/{id}`
+
+- **Fonction** : Mettre à jour une annonce de trajet
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de trajet
+     - `titre` (string, optionnel) : Nouveau titre
+     - `description` (string, optionnel) : Nouvelle description
+     - `prix` (float, optionnel) : Nouveau prix
+     - `lieu_depart_id` (int, optionnel) : Nouveau lieu de départ
+     - `lieu_destination_id` (int, optionnel) : Nouveau lieu de destination
+     - `nombre_passager` (int, optionnel) : Nouveau nombre de passagers
+     - `date_heure_debut` (datetime, optionnel) : Nouvelle date/heure de début
+     - `date_heure_fin` (datetime, optionnel) : Nouvelle date/heure de fin
+- **Réponse** : Annonce de trajet mise à jour
 
 ### `DELETE /api/annonces/{id}`
 
