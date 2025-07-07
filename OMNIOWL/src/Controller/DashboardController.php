@@ -400,7 +400,7 @@ class DashboardController extends AbstractController
 
 		// 🔄 NOUVEAU : Récupérer les annonces disponibles pour prestataires via requête HTTP
 		$annoncesStartTime = microtime(true);
-		$annoncesData = $this->apiClient->get('/api/annonces/prestataires');
+		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/available');
 		$annoncesEndTime = microtime(true);
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);

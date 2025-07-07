@@ -397,15 +397,15 @@
 titre: "{{ annonce.titre }}",
 description: "{{ annonce.description }}",
 prix: "{{ annonce.prix }}",
-date_debut: "{{ annonce.date_heure_debut|date('Y-m-d\\TH:i') }}",
-date_fin: "{{ annonce.date_heure_fin ? annonce.date_heure_fin|date('Y-m-d\\TH:i') : '' }}",
-lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}lieu_arrivee : "{{ annonce.lieu_arrivee.id }}",
-colis : "{{ annonce.colis.id }}"
+date_debut: "{{ annonce.date_heure_debut_intervalle|date('Y-m-d\\TH:i') }}",
+date_fin: "{{ annonce.date_heure_fin_intervalle ? annonce.date_heure_fin_intervalle|date('Y-m-d\\TH:i') : '' }}",
+lieu_depart: "{{ annonce.lieu_depart.id }}",{% if annonce.type == 'livraison' %}lieu_arrivee : "{{ annonce.details.lieu_arrivee.id }}",
+colis : "{{ annonce.details.colis.id }}"
 {% elseif annonce.type == 'prestation' %}
-type_prestation : "{{ annonce.type_prestation.id }}"
+type_prestation : "{{ annonce.details.type_prestation.id }}"
 {% elseif annonce.type == 'trajet' %}
-lieu_destination : "{{ annonce.lieu_destination.id }}",
-nb_places : "{{ annonce.nombre_passager }}"{% endif %}
+lieu_destination : "{{ annonce.details.lieu_destination.id }}",
+nb_places : "{{ annonce.details.nb_places }}"{% endif %}
 };
 
 function resetForm() { // Reset all form fields to original values
@@ -424,7 +424,24 @@ document.getElementById('edit-form').addEventListener('submit', async function (
 e.preventDefault();
 
 const formData = new FormData(this);
-const data = Object.fromEntries(formData.entries());
+const rawData = Object.fromEntries(formData.entries());
+
+// Transform field names to match API expectations
+const data = {
+titre: rawData.titre,
+description: rawData.description,
+prix: rawData.prix,
+date_heure_debut: rawData.date_debut,
+date_heure_fin: rawData.date_fin,
+lieu_depart_id: rawData.lieu_depart
+};
+
+// Add type-specific fields with correct names
+{% if annonce.type == 'livraison' %}data.lieu_arrivee_id = rawData.lieu_arrivee;
+data.colis_id = rawData.colis;
+{% elseif annonce.type == 'prestation' %}data.type_prestation_id = rawData.type_prestation;
+{% elseif annonce.type == 'trajet' %}data.lieu_destination_id = rawData.lieu_destination;
+data.nombre_passager = rawData.nb_places;{% endif %}
 
 // Disable submit button
 const submitBtn = document.getElementById('submit-btn');
@@ -433,10 +450,9 @@ submitBtn.disabled = true;
 submitBtn.textContent = '⏳ Sauvegarde...';
 
 try {
-const response = await fetch (`/api/annonces/${
-annonce.id
-}`, {
-method: 'POST',
+const apiUrl = `/api/annonces/{% if annonce.type == 'livraison' %}livraisons{% elseif annonce.type == 'prestation' %}prestataires{% elseif annonce.type == 'trajet' %}trajets{% endif %}/{{ annonce.specialized_id }}`;
+const response = await fetch(apiUrl, {
+method: 'PUT',
 headers: {
 'Content-Type': 'application/json',
 'X-Requested-With': 'XMLHttpRequest'
