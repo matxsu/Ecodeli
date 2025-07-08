@@ -583,27 +583,37 @@
 		<form id="form-lieu">
 			<div class="form-row">
 				<div class="form-group">
-					<label for="lieu-ville">Ville *</label>
-					<input type="text" id="lieu-ville" name="ville" required>
+					<label for="lieu-pays">Pays *</label>
+					<input type="text" id="lieu-pays" name="pays" required placeholder="France" value="France">
 				</div>
 				<div class="form-group">
-					<label for="lieu-code-postal">Code postal *</label>
-					<input type="text" id="lieu-code-postal" name="code_postal" required maxlength="5" pattern="[0-9]{5}">
+					<label for="lieu-region">Région *</label>
+					<input type="text" id="lieu-region" name="region" required placeholder="Île-de-France">
 				</div>
 			</div>
 			<div class="form-row">
 				<div class="form-group">
-					<label for="lieu-num-rue">Numéro de rue</label>
-					<input type="number" id="lieu-num-rue" name="num_rue" min="1">
+					<label for="lieu-ville">Ville *</label>
+					<input type="text" id="lieu-ville" name="ville" required placeholder="Paris">
 				</div>
 				<div class="form-group">
-					<label for="lieu-nom-rue">Nom de rue</label>
-					<input type="text" id="lieu-nom-rue" name="nom_rue">
+					<label for="lieu-code-postal">Code postal *</label>
+					<input type="text" id="lieu-code-postal" name="code_postal" required maxlength="5" pattern="[0-9]{5}" placeholder="75001">
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label for="lieu-num-rue">Numéro de rue *</label>
+					<input type="number" id="lieu-num-rue" name="num_rue" required min="1" placeholder="123">
+				</div>
+				<div class="form-group">
+					<label for="lieu-nom-rue">Nom de rue *</label>
+					<input type="text" id="lieu-nom-rue" name="nom_rue" required placeholder="Rue de la Paix">
 				</div>
 			</div>
 			<div class="form-group">
 				<label for="lieu-description">Description</label>
-				<textarea id="lieu-description" name="description"></textarea>
+				<textarea id="lieu-description" name="description" placeholder="Description optionnelle"></textarea>
 			</div>
 			<div class="modal-actions">
 				<button type="button" onclick="closeModal('modal-lieu')" class="btn btn-outline">Annuler</button>
@@ -623,25 +633,54 @@
 		<form id="form-colis">
 			<div class="form-group">
 				<label for="colis-nom">Nom du colis *</label>
-				<input type="text" id="colis-nom" name="nom" required>
-			</div>
-			<div class="form-group">
-				<label for="colis-description">Description</label>
-				<textarea id="colis-description" name="description"></textarea>
+				<input type="text" id="colis-nom" name="nom" required placeholder="Mon colis">
 			</div>
 
 			<div class="form-row">
 				<div class="form-group">
-					<label for="colis-poids">Poids (kg)</label>
-					<input type="number" id="colis-poids" name="poids" step="0.1" min="0.1">
+					<label for="colis-hauteur">Hauteur (cm) *</label>
+					<input type="number" id="colis-hauteur" name="hauteur" required min="0.1" step="0.1" placeholder="10.5">
 				</div>
 				<div class="form-group">
-					<label for="colis-fragile">Fragile</label>
-					<select id="colis-fragile" name="fragile">
-						<option value="false">Non</option>
-						<option value="true">Oui</option>
-					</select>
+					<label for="colis-longueur">Longueur (cm) *</label>
+					<input type="number" id="colis-longueur" name="longueur" required min="0.1" step="0.1" placeholder="20.0">
 				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-largeur">Largeur (cm) *</label>
+					<input type="number" id="colis-largeur" name="largeur" required min="0.1" step="0.1" placeholder="15.0">
+				</div>
+				<div class="form-group">
+					<label for="colis-poids">Poids (kg) *</label>
+					<input type="number" id="colis-poids" name="poids" required step="0.1" min="0.1" placeholder="2.5">
+				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-couleur">Couleur</label>
+					<input type="text" id="colis-couleur" name="couleur_maj" placeholder="Rouge">
+				</div>
+				<div class="form-group">
+					<label for="colis-materiau">Matériau</label>
+					<input type="text" id="colis-materiau" name="materiau_maj" placeholder="Plastique">
+				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-fragile">
+						<input type="checkbox" id="colis-fragile" name="fragile" style="margin-right: 8px;">
+						Fragile
+					</label>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="colis-infos">Informations supplémentaires</label>
+				<textarea id="colis-infos" name="infos" placeholder="Informations additionnelles"></textarea>
 			</div>
 
 			<div class="modal-actions">
@@ -868,8 +907,19 @@ const originalText = submitBtn.textContent;
 submitBtn.disabled = true;
 submitBtn.textContent = '⏳ Création...';
 
-try {
-const response = await fetch (`/api/annonces/${selectedType}s`, {
+try { // 🔧 CORRECTIF : Mapping correct des URLs API
+let apiEndpoint;
+if (selectedType === 'livraison') {
+apiEndpoint = '/api/annonces/livraisons';
+} else if (selectedType === 'prestation') {
+apiEndpoint = '/api/annonces/prestataires'; // ⚠️ CORRECTION : prestataires et non prestations
+} else if (selectedType === 'trajet') {
+apiEndpoint = '/api/annonces/trajets';
+}
+
+console.log(`🚀 OMNIOWL DEBUG: Création annonce ${selectedType} vers ${apiEndpoint}`, data);
+
+const response = await fetch(apiEndpoint, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',
@@ -879,7 +929,36 @@ credentials: 'include', // Include cookies for session
 body: JSON.stringify(data)
 });
 
+console.log(`🚀 OMNIOWL DEBUG: Réponse API`, {
+status: response.status,
+statusText: response.statusText
+});
+
+// 🔧 AMÉLIORATION : Meilleure gestion des erreurs
+if (! response.ok) {
+const errorText = await response.text();
+console.error (`🚨 OMNIOWL ERROR: HTTP ${
+response.status
+}`, errorText);
+
+if (response.status === 405) {
+showError (`Erreur 405: Route API non trouvée (${apiEndpoint})`);
+} else if (response.status === 401) {
+showError('Erreur 401: Non authentifié - Veuillez vous reconnecter');
+} else if (response.status === 403) {
+showError('Erreur 403: Accès refusé');
+} else {
+showError(`Erreur HTTP ${
+response.status
+}: ${
+response.statusText
+}`);
+}
+return;
+}
+
 const result = await response.json();
+console.log(`🚀 OMNIOWL DEBUG: Résultat API`, result);
 
 if (result.status === 'success') {
 showSuccess('Annonce créée avec succès !');
@@ -894,14 +973,21 @@ window.location.href = `{{ path('dashboard_particulier_mes_annonces') }}`;
 }
 }, 2000);
 } else {
+console.error(`🚨 OMNIOWL ERROR: Erreur API`, result);
 showError(result.message || 'Erreur lors de la création');
 if (result.errors) {
-console.error('Validation errors:', result.errors);
+console.error('🚨 OMNIOWL VALIDATION:', result.errors);
 }
 }
 } catch (error) {
-showError('Erreur de connexion');
-console.error('Error:', error);
+console.error(`🚨 OMNIOWL EXCEPTION:`, error);
+if (error.name === 'SyntaxError' && error.message.includes('json')) {
+showError('Erreur: La réponse du serveur n\'est pas au format JSON valide');
+} else {
+showError (`Erreur de connexion: ${
+error.message
+}`);
+}
 } finally {
 submitBtn.disabled = false;
 submitBtn.textContent = originalText;
@@ -1060,7 +1146,7 @@ const formData = new FormData(this);
 const data = Object.fromEntries(formData.entries());
 
 try {
-const response = await fetch('/api/colis', {
+const response = await fetch('/api/colis-personal', {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',
