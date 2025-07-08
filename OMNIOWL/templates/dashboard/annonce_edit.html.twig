@@ -312,19 +312,19 @@
 		<div class="alert alert-error">{{ message }}</div>
 	{% endfor %}
 
-	<!-- DEBUG: Affichage des données de l'annonce -->
-	<div style="background: #f8f9fa; padding: 15px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 5px;">
-		<h4>🔍 DEBUG - Données de l'annonce :</h4>
-		<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ annonce|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
-
-		<h4>🔍 DEBUG - Lieux disponibles ({{ lieux|length }}) :</h4>
-		<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ lieux|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
-
-		{% if annonce.type == 'prestation' %}
-			<h4>🔍 DEBUG - Types de prestation disponibles ({{ types_prestation|length }}) :</h4>
-			<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ types_prestation|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
-		{% endif %}
-	</div>
+	{# <!-- DEBUG: Affichage des données de l'annonce -->
+		<div style="background: #f8f9fa; padding: 15px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 5px;">
+			<h4>🔍 DEBUG - Données de l'annonce :</h4>
+			<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ annonce|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+	
+			<h4>🔍 DEBUG - Lieux disponibles ({{ lieux|length }}) :</h4>
+			<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ lieux|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+	
+			{% if annonce.type == 'prestation' %}
+				<h4>🔍 DEBUG - Types de prestation disponibles ({{ types_prestation|length }}) :</h4>
+				<pre style="background: #fff; padding: 10px; border: 1px solid #ccc; overflow-x: auto; font-size: 12px;">{{ types_prestation|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+			{% endif %}
+		</div> #}
 
 	<div class="form-container">
 		<h2 class="form-title">📝 Modifier votre annonce
