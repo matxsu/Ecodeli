@@ -20,7 +20,9 @@
 			</style>
 		{% endblock %}
 
-		{% block javascripts %}{% endblock %}
+		{% block javascripts %}
+			{{ encore_entry_script_tags('app') }}
+		{% endblock %}
 
 		<!-- Console de débogage -->
 		<script src="{{ asset('assets/js/debug-console.js') }}"></script>
@@ -32,12 +34,9 @@
 		{% endif %}
 		{% block body %}{% endblock %}
 
-		{% block javascripts %}
-			{{ encore_entry_script_tags('app') }}
-
-			<!-- Console API Tracker -->
-			<script>
-				window.OmniowlDebug = {
+		<!-- Console API Tracker -->
+		<script>
+			window.OmniowlDebug = {
 enabled: true,
 logs: [],
 apiCalls: [],
@@ -55,6 +54,7 @@ maxLogs: 100
 log: function (type, message, data = null) {
 if (!this.enabled) 
 return;
+
 
 
 const logEntry = {
@@ -79,7 +79,7 @@ success: 'color: #28a745;',
 info: 'color: #6c757d;'
 };
 
-console.log (`%c🚀 OMNIOWL ${
+console.log(`%c🚀 OMNIOWL ${
 type.toUpperCase()
 }`, styles[type] || styles.info, message, data || '');
 }
@@ -127,15 +127,11 @@ if (this.userActions.length > this.config.maxLogs) {
 this.userActions.pop();
 }
 
-this.log(
-'action',
-`User ${action} on ${
+this.log('action', `User ${action} on ${
 element ?. tagName
 }${
 element ?. id ? '#' + element.id : ''
-}`,
-data
-);
+}`, data);
 },
 
 // Get logs
@@ -244,6 +240,7 @@ if (!window.OmniowlDebug.enabled || !window.OmniowlDebug.config.trackUserActions
 return;
 
 
+
 const form = e.target;
 const formData = new FormData(form);
 const data = Object.fromEntries(formData.entries());
@@ -261,6 +258,7 @@ if (!window.OmniowlDebug.enabled || !window.OmniowlDebug.config.trackUserActions
 return;
 
 
+
 const button = e.target.closest('button, .btn, [onclick]');
 if (button) {
 window.OmniowlDebug.trackUserAction('button_click', button, {
@@ -274,6 +272,7 @@ onclick: button.getAttribute('onclick')
 window.addEventListener('beforeunload', function () {
 if (!window.OmniowlDebug.enabled) 
 return;
+
 
 window.OmniowlDebug.log('action', 'Page unload', {url: window.location.href});
 });
@@ -296,7 +295,6 @@ console.log('• OmniowlDebug.clearLogs() - Effacer les logs');
 console.log('• OmniowlDebug.exportLogs() - Exporter en JSON');
 console.log('• OmniowlDebug.enabled = false - Désactiver le tracking');
 });
-			</script>
-		{% endblock %}
+		</script>
 	</body>
 </html>
