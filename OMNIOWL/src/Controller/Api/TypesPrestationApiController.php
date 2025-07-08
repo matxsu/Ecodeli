@@ -33,11 +33,11 @@ class TypesPrestationApiController extends AbstractController
 	#[Route('', name: 'api_types_prestation_list', methods: ['GET'])]
 	public function list(Request $request): JsonResponse
 	{
-		$session = $request->getSession();
+		// $session = $request->getSession();
 
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
+		// if (!$session->has('user_id')) {
+		// 	return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		// }
 
 		try {
 			$userId = $request->query->get('user_id');
@@ -70,6 +70,7 @@ class TypesPrestationApiController extends AbstractController
 
 				return $this->json([
 					'status' => 'success',
+					'user_id' => $userId,
 					'data' => $typesWithStats,
 					'pagination' => [
 						'page' => $page,
