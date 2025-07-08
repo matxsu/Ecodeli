@@ -54,11 +54,7 @@ class TypesPrestationApiController extends AbstractController
 			return $this->json([
 				'status' => 'success',
 				'data' => $typesData,
-				'pagination' => [
-					'page' => 1,
-					'limit' => $total,
-					'total' => $total
-				]
+				'total' => $total
 			]);
 		} catch (\Exception $e) {
 			return $this->json([
