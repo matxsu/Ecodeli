@@ -426,9 +426,9 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les annonces disponibles pour prestataires via requête HTTP
+		// ✅ CORRECTION : Utiliser l'API debug-all qui fonctionne au lieu de available qui ne retourne rien
 		$annoncesStartTime = microtime(true);
-		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/available');
+		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/debug-all');
 		$annoncesEndTime = microtime(true);
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
@@ -441,13 +441,29 @@ class DashboardController extends AbstractController
 		$diagnosticResponseTime = round(($diagnosticEndTime - $diagnosticStartTime) * 1000, 2);
 
 		// Debug: afficher les réponses des APIs
-		error_log("[DASHBOARD PRESTATAIRE] Réponse API annonces: " . json_encode($annoncesData, JSON_PRETTY_PRINT));
+		error_log("[DASHBOARD PRESTATAIRE] Réponse API annonces debug-all: " . json_encode($annoncesData, JSON_PRETTY_PRINT));
 		error_log("[DASHBOARD PRESTATAIRE] Diagnostic: " . json_encode($diagnosticData, JSON_PRETTY_PRINT));
 
+		// ✅ CORRECTION : Filtrer les annonces pour ne garder que celles disponibles pour le prestataire
 		$annonces = [];
+		$annoncesFiltrees = [];
 		if ($annoncesData && $annoncesData['status'] === 'success') {
 			$annonces = $annoncesData['data'];
-			error_log("[DASHBOARD PRESTATAIRE] Nombre d'annonces récupérées: " . count($annonces));
+
+			// Filtrer pour ne garder que les annonces vraiment disponibles
+			foreach ($annonces as $annonce) {
+				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
+				$aPrestation = $annonce['a_prestation'];
+				$estActive = $annonce['statut'] === 'active';
+
+				// Un prestataire peut voir : les annonces des autres qui sont actives et sans prestation
+				if (!$estMonAnnonce && $estActive && !$aPrestation) {
+					$annoncesFiltrees[] = $annonce;
+				}
+			}
+
+			error_log("[DASHBOARD PRESTATAIRE] Total annonces récupérées: " . count($annonces));
+			error_log("[DASHBOARD PRESTATAIRE] Annonces filtrées disponibles: " . count($annoncesFiltrees));
 		} else {
 			error_log("[DASHBOARD PRESTATAIRE] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
@@ -460,8 +476,8 @@ class DashboardController extends AbstractController
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
-			'annonces' => $annonces,
-			'total_annonces' => count($annonces),
+			'annonces' => $annoncesFiltrees, // ✅ Utiliser les annonces filtrées
+			'total_annonces' => count($annoncesFiltrees), // ✅ Nombre correct d'annonces disponibles
 			'diagnostic' => $diagnostic,
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
