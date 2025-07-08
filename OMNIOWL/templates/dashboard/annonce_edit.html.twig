@@ -421,7 +421,7 @@
 						<select id="type_prestation" name="type_prestation" required>
 							<option value="">-- Sélectionnez un type --</option>
 							{% for type in types_prestation %}
-								<option value="{{ type.id }}">
+								<option value="{{ type.id }}" {% if annonce.details.type_prestation.id ~ '' == type.id ~ '' %} selected {% endif %}>
 									{{ type.nom }}
 								</option>
 							{% endfor %}

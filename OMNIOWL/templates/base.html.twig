@@ -31,5 +31,272 @@
 			{% include 'includes/header.html.twig' %}
 		{% endif %}
 		{% block body %}{% endblock %}
+
+		{% block javascripts %}
+			{{ encore_entry_script_tags('app') }}
+
+			<!-- Console API Tracker -->
+			<script>
+				window.OmniowlDebug = {
+enabled: true,
+logs: [],
+apiCalls: [],
+userActions: [],
+
+// Configuration
+config: {
+showInConsole: true,
+trackAPI: true,
+trackUserActions: true,
+maxLogs: 100
+},
+
+// Logging functions
+log: function (type, message, data = null) {
+if (!this.enabled) 
+return;
+
+
+const logEntry = {
+timestamp: new Date().toISOString(),
+type: type,
+message: message,
+data: data,
+url: window.location.pathname
+};
+
+this.logs.unshift(logEntry);
+if (this.logs.length > this.config.maxLogs) {
+this.logs.pop();
+}
+
+if (this.config.showInConsole) {
+const styles = {
+api: 'color: #007bff; font-weight: bold;',
+action: 'color: #28a745; font-weight: bold;',
+error: 'color: #dc3545; font-weight: bold;',
+success: 'color: #28a745;',
+info: 'color: #6c757d;'
+};
+
+console.log (`%c🚀 OMNIOWL ${
+type.toUpperCase()
+}`, styles[type] || styles.info, message, data || '');
+}
+},
+
+// API tracking
+trackApiCall: function (method, url, data, response, duration) {
+const apiCall = {
+timestamp: new Date().toISOString(),
+method: method,
+url: url,
+requestData: data,
+response: response,
+duration: duration,
+status: response ?. status || 'unknown',
+success: response ?. status === 'success'
+};
+
+this.apiCalls.unshift(apiCall);
+if (this.apiCalls.length > this.config.maxLogs) {
+this.apiCalls.pop();
+}
+
+this.log('api', `${method} ${url} (${duration}ms)`, {
+request: data,
+response: response,
+duration: duration
+});
+},
+
+// User action tracking
+trackUserAction: function (action, element, data = null) {
+const userAction = {
+timestamp: new Date().toISOString(),
+action: action,
+element: element ?. tagName || 'unknown',
+elementId: element ?. id || null,
+elementClass: element ?. className || null,
+data: data,
+page: window.location.pathname
+};
+
+this.userActions.unshift(userAction);
+if (this.userActions.length > this.config.maxLogs) {
+this.userActions.pop();
+}
+
+this.log(
+'action',
+`User ${action} on ${
+element ?. tagName
+}${
+element ?. id ? '#' + element.id : ''
+}`,
+data
+);
+},
+
+// Get logs
+getAllLogs: function () {
+return this.logs;
+},
+
+getApiLogs: function () {
+return this.apiCalls;
+},
+
+getUserActionLogs: function () {
+return this.userActions;
+},
+
+// Clear logs
+clearLogs: function () {
+this.logs = [];
+this.apiCalls = [];
+this.userActions = [];
+console.clear();
+this.log('info', 'Logs cleared');
+},
+
+// Show summary
+showSummary: function () {
+console.group('🚀 OMNIOWL Debug Summary');
+console.log('📊 Total logs:', this.logs.length);
+console.log('🌐 API calls:', this.apiCalls.length);
+console.log('👤 User actions:', this.userActions.length);
+console.log('✅ Successful API calls:', this.apiCalls.filter(call => call.success).length);
+console.log('❌ Failed API calls:', this.apiCalls.filter(call => !call.success).length);
+console.groupEnd();
+},
+
+// Export logs
+exportLogs: function () {
+const exportData = {
+timestamp: new Date().toISOString(),
+url: window.location.href,
+userAgent: navigator.userAgent,
+logs: this.logs,
+apiCalls: this.apiCalls,
+userActions: this.userActions
+};
+
+const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = `omniowl-debug-${
+Date.now()
+}.json`;
+a.click();
+URL.revokeObjectURL(url);
+
+this.log('info', 'Debug logs exported');
+}
+};
+
+// Intercept fetch requests
+const originalFetch = window.fetch;
+window.fetch = async function (url, options = {}) {
+if (!window.OmniowlDebug.enabled || !window.OmniowlDebug.config.trackAPI) {
+return originalFetch(url, options);
+}
+
+const startTime = performance.now();
+const method = options.method || 'GET';
+const requestData = options.body ? JSON.parse(options.body) : null;
+
+try {
+const response = await originalFetch(url, options);
+const endTime = performance.now();
+const duration = Math.round(endTime - startTime);
+
+// Clone response to read it without consuming the original
+const clonedResponse = response.clone();
+let responseData = null;
+
+try {
+responseData = await clonedResponse.json();
+} catch (e) {
+responseData = {
+error: 'Could not parse response as JSON'
+};
+}
+
+window.OmniowlDebug.trackApiCall(method, url, requestData, responseData, duration);
+
+return response;
+} catch (error) {
+const endTime = performance.now();
+const duration = Math.round(endTime - startTime);
+
+window.OmniowlDebug.trackApiCall(method, url, requestData, {
+error: error.message
+}, duration);
+throw error;
+}
+};
+
+// Track form submissions
+document.addEventListener('submit', function (e) {
+if (!window.OmniowlDebug.enabled || !window.OmniowlDebug.config.trackUserActions) 
+return;
+
+
+const form = e.target;
+const formData = new FormData(form);
+const data = Object.fromEntries(formData.entries());
+
+window.OmniowlDebug.trackUserAction('form_submit', form, {
+action: form.action,
+method: form.method,
+fields: Object.keys(data)
+});
+});
+
+// Track button clicks
+document.addEventListener('click', function (e) {
+if (!window.OmniowlDebug.enabled || !window.OmniowlDebug.config.trackUserActions) 
+return;
+
+
+const button = e.target.closest('button, .btn, [onclick]');
+if (button) {
+window.OmniowlDebug.trackUserAction('button_click', button, {
+text: button.textContent ?. trim(),
+onclick: button.getAttribute('onclick')
+});
+}
+});
+
+// Track navigation
+window.addEventListener('beforeunload', function () {
+if (!window.OmniowlDebug.enabled) 
+return;
+
+window.OmniowlDebug.log('action', 'Page unload', {url: window.location.href});
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function () {
+window.OmniowlDebug.log('info', 'OMNIOWL Debug Console initialized', {
+page: window.location.pathname,
+timestamp: new Date().toISOString()
+});
+
+// Add console commands info
+console.log('%c🚀 OMNIOWL Debug Console', 'color: #667eea; font-size: 16px; font-weight: bold;');
+console.log('%cCommandes disponibles:', 'color: #6c757d; font-weight: bold;');
+console.log('• OmniowlDebug.showSummary() - Affiche un résumé');
+console.log('• OmniowlDebug.getAllLogs() - Tous les logs');
+console.log('• OmniowlDebug.getApiLogs() - Logs API uniquement');
+console.log('• OmniowlDebug.getUserActionLogs() - Actions utilisateur uniquement');
+console.log('• OmniowlDebug.clearLogs() - Effacer les logs');
+console.log('• OmniowlDebug.exportLogs() - Exporter en JSON');
+console.log('• OmniowlDebug.enabled = false - Désactiver le tracking');
+});
+			</script>
+		{% endblock %}
 	</body>
 </html>
