@@ -1269,66 +1269,91 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
-			// Récupérer toutes les annonces de prestation actives qui ne sont pas encore acceptées
-			// UNIQUEMENT celles des autres utilisateurs (pas les siennes)
+			// ✅ CORRECTION : Utiliser la même logique que debugAllAnnoncesPrestataires qui fonctionne
+			// Récupérer TOUTES les annonces de prestation, puis filtrer en PHP pour éviter les problèmes SQL
 			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
 				->join('ap.annonce_parent', 'a')
 				->join('ap.type_presta', 'tp')
 				->join('a.lieu_depart_connu', 'l')
 				->join('a.auteur', 'auteur')
 				->leftJoin('ap.Prestation', 'p')
-				->where('a.statut = :statut')
-				->andWhere('p.id IS NULL') // Pas encore de prestation créée (donc disponible)
-				->andWhere('a.auteur != :currentUser') // NE PAS inclure les annonces de l'utilisateur actuel
-				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
-				->setParameter('currentUser', $user)
 				->orderBy('a.timestamp_upload', 'DESC');
 
 			$annoncesPrestataire = $qb->getQuery()->getResult();
 
 			$annoncesList = [];
+			$totalFiltered = 0;
+			$debugInfo = [
+				'total_found' => count($annoncesPrestataire),
+				'after_filters' => 0,
+				'filter_details' => []
+			];
+
 			foreach ($annoncesPrestataire as $annoncePrestataire) {
 				$annonce = $annoncePrestataire->getAnnonceParent();
+				$estMonAnnonce = $annonce->getAuteur()->getId() == $userId;
+				$aPrestation = $annoncePrestataire->getPrestation() !== null;
+				$statut = $annonce->getStatut()->value;
+				$estActive = $statut === \App\Enum\StatutAnnonce::ACTIVE->value;
 
-				$annoncesList[] = [
+				// ✅ CORRECTION : Critères exacts pour les annonces disponibles
+				$estDisponible = $estActive && !$estMonAnnonce && !$aPrestation;
+
+				// Debug info pour chaque annonce
+				$debugInfo['filter_details'][] = [
 					'id' => $annoncePrestataire->getId(),
-					'annonce_id' => $annonce->getId(),
 					'titre' => $annonce->getTitre(),
-					'description' => $annonce->getDescription(),
-					'prix' => $annonce->getPrix(),
-					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
-					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
-					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
-					'statut' => $annonce->getStatut()->value,
-					'auteur' => [
-						'id' => $annonce->getAuteur()->getId(),
-						'nom' => $annonce->getAuteur()->getNom(),
-						'prenom' => $annonce->getAuteur()->getPrenom(),
-						'email' => $annonce->getAuteur()->getEmail()
-					],
-					'lieu_depart' => [
-						'id' => $annonce->getLieuDepartConnu()->getId(),
-						'ville' => $annonce->getLieuDepartConnu()->getVille(),
-						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
-						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
-						'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
-						'pays' => $annonce->getLieuDepartConnu()->getPays()
-					],
-					'type_prestation' => [
-						'id' => $annoncePrestataire->getTypePresta()->getId(),
-						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
-						'description' => $annoncePrestataire->getTypePresta()->getDescription()
-					],
-					'est_disponible' => true, // Toujours disponible car on ne récupère que celles des autres
-					'est_mon_annonce' => false // Jamais les siennes dans cette API
+					'est_active' => $estActive,
+					'est_mon_annonce' => $estMonAnnonce,
+					'a_prestation' => $aPrestation,
+					'est_disponible' => $estDisponible
 				];
+
+				// ✅ CORRECTION : Inclure seulement les annonces vraiment disponibles
+				if ($estDisponible) {
+					$totalFiltered++;
+					$annoncesList[] = [
+						'id' => $annoncePrestataire->getId(),
+						'annonce_id' => $annonce->getId(),
+						'titre' => $annonce->getTitre(),
+						'description' => $annonce->getDescription(),
+						'prix' => $annonce->getPrix(),
+						'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+						'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+						'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+						'statut' => $statut,
+						'auteur' => [
+							'id' => $annonce->getAuteur()->getId(),
+							'nom' => $annonce->getAuteur()->getNom(),
+							'prenom' => $annonce->getAuteur()->getPrenom(),
+							'email' => $annonce->getAuteur()->getEmail()
+						],
+						'lieu_depart' => [
+							'id' => $annonce->getLieuDepartConnu()->getId(),
+							'ville' => $annonce->getLieuDepartConnu()->getVille(),
+							'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+							'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+							'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
+							'pays' => $annonce->getLieuDepartConnu()->getPays()
+						],
+						'type_prestation' => [
+							'id' => $annoncePrestataire->getTypePresta()->getId(),
+							'nom' => $annoncePrestataire->getTypePresta()->getNom(),
+							'description' => $annoncePrestataire->getTypePresta()->getDescription()
+						],
+						'est_disponible' => true,
+						'est_mon_annonce' => false
+					];
+				}
 			}
+
+			$debugInfo['after_filters'] = $totalFiltered;
 
 			return $this->json([
 				'status' => 'success',
 				'data' => $annoncesList,
-				'total' => count($annoncesList),
-				'debug_info' => [
+				'total' => $totalFiltered,
+				'debug_info' => array_merge([
 					'user_id' => $userId,
 					'is_prestataire' => $user->getPrestataire() !== null,
 					'query_parameters' => [
@@ -1336,12 +1361,13 @@ class AnnoncesApiController extends AbstractController
 						'exclude_own_annonces' => true,
 						'only_without_prestation' => true
 					]
-				]
+				], $debugInfo)
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage()
+				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage(),
+				'trace' => $e->getTraceAsString()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
