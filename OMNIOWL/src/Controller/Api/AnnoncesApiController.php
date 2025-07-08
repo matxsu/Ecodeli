@@ -1275,6 +1275,7 @@ class AnnoncesApiController extends AbstractController
 				$annoncesList[] = [
 					'id' => $annoncePrestataire->getId(),
 					'annonce_id' => $annonce->getId(),
+					'type' => 'prestation',
 					'titre' => $annonce->getTitre(),
 					'description' => $annonce->getDescription(),
 					'prix' => $annonce->getPrix(),
@@ -1328,6 +1329,7 @@ class AnnoncesApiController extends AbstractController
 				->join('al.annonce_parent', 'a')
 				->join('a.lieu_depart_connu', 'ld')
 				->join('al.lieu_arrivee', 'la')
+				->join('al.colis', 'c')
 				->join('a.auteur', 'auteur')
 				->leftJoin('al.Livraison', 'l')
 				->where('a.statut = :statut')
@@ -1345,6 +1347,7 @@ class AnnoncesApiController extends AbstractController
 				$annoncesList[] = [
 					'id' => $annonceLivraison->getId(),
 					'annonce_id' => $annonce->getId(),
+					'type' => 'livraison',
 					'titre' => $annonce->getTitre(),
 					'description' => $annonce->getDescription(),
 					'prix' => $annonce->getPrix(),
@@ -1374,8 +1377,21 @@ class AnnoncesApiController extends AbstractController
 						'numero_rue' => $annonceLivraison->getLieuArrivee()->getNumRue(),
 						'pays' => $annonceLivraison->getLieuArrivee()->getPays()
 					],
-					'poids_max' => $annonceLivraison->getPoidsMax(),
-					'taille_max' => $annonceLivraison->getTailleMax(),
+					'details_livraison' => [
+						'colis' => [
+							'nom' => $annonceLivraison->getColis()->getNom(),
+							'poids' => $annonceLivraison->getColis()->getPoids(),
+							'dimensions' => [
+								'hauteur' => $annonceLivraison->getColis()->getHauteur(),
+								'longueur' => $annonceLivraison->getColis()->getLongueur(),
+								'largeur' => $annonceLivraison->getColis()->getLargeur()
+							],
+							'fragile' => $annonceLivraison->getColis()->isFragile(),
+							'couleur' => $annonceLivraison->getColis()->getCouleurMaj(),
+							'materiau' => $annonceLivraison->getColis()->getMateriauMaj(),
+							'infos' => $annonceLivraison->getColis()->getInfos()
+						]
+					],
 					'a_livraison' => $aLivraison
 				];
 			}
@@ -1402,7 +1418,7 @@ class AnnoncesApiController extends AbstractController
 			$qb = $this->annoncesTrajetsRepository->createQueryBuilder('at')
 				->join('at.annonce_parent', 'a')
 				->join('a.lieu_depart_connu', 'ld')
-				->join('at.lieu_arrivee', 'la')
+				->join('at.lieu_destination', 'la')
 				->join('a.auteur', 'auteur')
 				->leftJoin('at.Trajet', 't')
 				->where('a.statut = :statut')
@@ -1420,6 +1436,7 @@ class AnnoncesApiController extends AbstractController
 				$annoncesList[] = [
 					'id' => $annonceTrajet->getId(),
 					'annonce_id' => $annonce->getId(),
+					'type' => 'trajet',
 					'titre' => $annonce->getTitre(),
 					'description' => $annonce->getDescription(),
 					'prix' => $annonce->getPrix(),
@@ -1442,14 +1459,16 @@ class AnnoncesApiController extends AbstractController
 						'pays' => $annonce->getLieuDepartConnu()->getPays()
 					],
 					'lieu_arrivee' => [
-						'id' => $annonceTrajet->getLieuArrivee()->getId(),
-						'ville' => $annonceTrajet->getLieuArrivee()->getVille(),
-						'code_postal' => $annonceTrajet->getLieuArrivee()->getCodePostal(),
-						'nom_rue' => $annonceTrajet->getLieuArrivee()->getNomRue(),
-						'numero_rue' => $annonceTrajet->getLieuArrivee()->getNumRue(),
-						'pays' => $annonceTrajet->getLieuArrivee()->getPays()
+						'id' => $annonceTrajet->getLieuDestination()->getId(),
+						'ville' => $annonceTrajet->getLieuDestination()->getVille(),
+						'code_postal' => $annonceTrajet->getLieuDestination()->getCodePostal(),
+						'nom_rue' => $annonceTrajet->getLieuDestination()->getNomRue(),
+						'numero_rue' => $annonceTrajet->getLieuDestination()->getNumRue(),
+						'pays' => $annonceTrajet->getLieuDestination()->getPays()
 					],
-					'nb_places' => $annonceTrajet->getNbPlaces(),
+					'details_trajet' => [
+						'nb_places' => $annonceTrajet->getNombrePassager()
+					],
 					'a_trajet' => $aTrajet
 				];
 			}
