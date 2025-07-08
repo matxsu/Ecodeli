@@ -95,6 +95,7 @@ class TypesPrestationApiController extends AbstractController
 				return $this->json([
 					'status' => 'success',
 					'data' => $typesData,
+					'user_id' => $userId,
 					'pagination' => [
 						'page' => $page,
 						'limit' => $limit,
