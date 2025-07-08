@@ -622,8 +622,128 @@ console.log('🔄 Bouton restauré');
 				</div>
 			</div>
 		</div>
+
+		<!-- ✅ NOUVELLE SECTION : Annonces de Prestations Disponibles -->
+		<div class="card prestations-section" style="grid-column: 1 / -1;">
+			<h2 class="card-title">🔧 Prestations Disponibles ({{ stats_annonces.total }})</h2>
+
+			<div class="prestations-stats" style="display: flex; gap: 20px; margin-bottom: 25px; flex-wrap: wrap;">
+				<div class="stat-badge available">
+					<span class="stat-number">{{ stats_annonces.disponibles }}</span>
+					<span class="stat-label">Disponibles</span>
+				</div>
+				<div class="stat-badge own">
+					<span class="stat-number">{{ stats_annonces.mes_annonces }}</span>
+					<span class="stat-label">Mes Annonces</span>
+				</div>
+			</div>
+
+			{% if annonces_prestations|length > 0 %}
+				<div class="prestations-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+					{% for annonce in annonces_prestations %}
+						<div class="prestation-card {{ annonce.auteur.id == app.session.get('user_id') ? 'own-annonce' : 'available-annonce' }}" style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 3px 15px rgba(0,0,0,0.1); border-left: 4px solid {{ annonce.auteur.id == app.session.get('user_id') ? '#6c757d' : '#28a745' }}; transition: transform 0.3s ease;">
+
+							<div class="prestation-status" style="display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 15px; {{ annonce.auteur.id == app.session.get('user_id') ? 'background: #f8f9fa; color: #6c757d;' : 'background: #d4edda; color: #155724;' }}">
+								{{ annonce.auteur.id == app.session.get('user_id') ? '👤 Mon annonce' : '✅ Disponible' }}
+							</div>
+
+							<div class="prestation-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+								<h3 style="margin: 0; color: #333; font-size: 1.2rem; line-height: 1.3;">{{ annonce.titre }}</h3>
+								<span style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; padding: 6px 12px; border-radius: 15px; font-weight: 700; font-size: 0.9rem;">{{ annonce.prix }}€</span>
+							</div>
+
+							<p style="color: #666; margin-bottom: 15px; line-height: 1.4; font-size: 0.95rem;">
+								{{ annonce.description|length > 80 ? annonce.description|slice(0, 80) ~ '...' : annonce.description }}
+							</p>
+
+							<div class="prestation-meta" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; font-size: 0.85rem;">
+								<div style="display: flex; align-items: center; gap: 6px; color: #666;">
+									<span>👤</span>
+									<span>{{ annonce.auteur.nom }}
+										{{ annonce.auteur.prenom|default('') }}</span>
+								</div>
+								<div style="display: flex; align-items: center; gap: 6px; color: #666;">
+									<span>📅</span>
+									<span>{{ annonce.timestamp_upload|date('d/m/Y') }}</span>
+								</div>
+								<div style="display: flex; align-items: center; gap: 6px; color: #666;">
+									<span>🔧</span>
+									<span>{{ annonce.type_prestation.nom }}</span>
+								</div>
+								<div style="display: flex; align-items: center; gap: 6px; color: #666;">
+									<span>📍</span>
+									<span>{{ annonce.lieu_depart.ville }}</span>
+								</div>
+							</div>
+
+							<div class="prestation-actions" style="display: flex; gap: 10px;">
+								{% if annonce.auteur.id != app.session.get('user_id') %}
+									<button onclick="consulterPrestation({{ annonce.id }})" style="flex: 1; padding: 10px 16px; background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+										<span style="margin-right: 6px;">👁️</span>
+										Consulter
+									</button>
+								{% else %}
+									<button disabled style="flex: 1; padding: 10px 16px; background: #f8f9fa; color: #6c757d; border: 2px solid #e9ecef; border-radius: 8px; font-weight: 600; cursor: not-allowed;">
+										<span style="margin-right: 6px;">👤</span>
+										Votre annonce
+									</button>
+								{% endif %}
+							</div>
+						</div>
+					{% endfor %}
+				</div>
+			{% else %}
+				<div class="empty-prestations" style="text-align: center; padding: 40px 20px; background: #f8f9fa; border-radius: 12px; color: #666;">
+					<div style="font-size: 3rem; margin-bottom: 15px;">🔧</div>
+					<h3 style="margin: 0 0 10px 0; color: #666;">Aucune prestation disponible</h3>
+					<p style="margin: 0;">Il n'y a actuellement aucune prestation disponible. Créez votre première annonce de prestation !</p>
+				</div>
+			{% endif %}
+		</div>
 	</div>
 </div>
+
+<style>
+	/* Styles pour les cards prestations */
+	.prestation-card:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15) !important;
+	}
+
+	.stat-badge {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 15px 20px;
+		border-radius: 12px;
+		min-width: 100px;
+	}
+
+	.stat-badge.available {
+		background: linear-gradient(135deg, #d4edda, #c3e6cb);
+		border: 1px solid #b8dac1;
+	}
+
+	.stat-badge.own {
+		background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+		border: 1px solid #dee2e6;
+	}
+
+	.stat-badge .stat-number {
+		font-size: 1.8rem;
+		font-weight: 900;
+		color: #333;
+		margin-bottom: 5px;
+	}
+
+	.stat-badge .stat-label {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: #666;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+	}
+</style>
 
 <script>
 	// Form submission with AJAX
@@ -668,6 +788,125 @@ spinner.style.display = 'none';
 
 function navigateToSection(section) { // TODO: Implement navigation to different sections
 showError (`Section "${section}" en cours de développement`);
+}
+
+// ✅ NOUVELLE FONCTION : Consulter une prestation
+function consulterPrestation(annonceId) {
+console.log('👁️ Consultation de la prestation ID:', annonceId);
+
+// Créer une modal simple pour afficher les détails de la prestation
+const modal = document.createElement('div');
+modal.style.cssText = `
+		position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+		background: rgba(0,0,0,0.5); z-index: 1000; display: flex; 
+		align-items: center; justify-content: center; padding: 20px;
+	`;
+
+modal.innerHTML = `
+		<div style="background: white; border-radius: 15px; padding: 30px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto;">
+			<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+				<h2 style="margin: 0; color: #333;">🔧 Détails de la Prestation</h2>
+				<button onclick="this.closest('div[style*=\"fixed\"]').remove()" 
+				        style="background: #dc3545; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 18px;">×</button>
+			</div>
+			<div id="prestation-details" style="text-align: center; color: #666;">
+				<div style="font-size: 2rem; margin-bottom: 15px;">⏳</div>
+				<p>Chargement des détails...</p>
+			</div>
+		</div>
+	`;
+
+document.body.appendChild(modal);
+
+// Récupérer les détails via AJAX
+fetch (`/api/annonces/prestataires/${annonceId}/details`).then(response => response.json()).then(data => {
+if (data.status === 'success') {
+const annonce = data.data;
+document.getElementById('prestation-details').innerHTML = `
+					<div style="text-align: left;">
+						<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+							<h3 style="margin: 0 0 10px 0; color: #333;">${
+annonce.titre
+}</h3>
+							<div style="color: #666; margin-bottom: 15px;">${
+annonce.description
+}</div>
+							<div style="display: flex; justify-content: space-between; align-items: center;">
+								<span style="font-size: 1.2rem; font-weight: 700; color: #ff6b6b;">${
+annonce.prix
+}€</span>
+								<span style="color: #666;">Type: ${
+annonce.type_prestation.nom
+}</span>
+							</div>
+						</div>
+						
+						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+							<div>
+								<strong>👤 Client:</strong><br>
+								${
+annonce.auteur.nom
+} ${
+annonce.auteur.prenom || ''
+}
+							</div>
+							<div>
+								<strong>📅 Publié le:</strong><br>
+								${
+new Date(annonce.timestamp_upload).toLocaleDateString('fr-FR')
+}
+							</div>
+							<div>
+								<strong>📍 Lieu:</strong><br>
+								${
+annonce.lieu_depart.ville
+} (${
+annonce.lieu_depart.code_postal
+})
+							</div>
+							<div>
+								<strong>📋 Statut:</strong><br>
+								<span style="color: #28a745; font-weight: 600;">Disponible</span>
+							</div>
+						</div>
+						
+						<div style="text-align: center; padding-top: 20px; border-top: 1px solid #e9ecef;">
+							<button onclick="contacterClient(${
+annonce.auteur.id
+})" 
+							        style="background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 10px;">
+								📞 Contacter le Client
+							</button>
+							<button onclick="this.closest('div[style*=\"fixed\"]').remove()" 
+							        style="background: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+								Fermer
+							</button>
+						</div>
+					</div>
+				`;
+} else {
+document.getElementById('prestation-details').innerHTML = `
+					<div style="text-align: center; color: #dc3545;">
+						<div style="font-size: 2rem; margin-bottom: 15px;">❌</div>
+						<p>Erreur lors du chargement des détails de la prestation.</p>
+					</div>
+				`;
+}
+}).catch(error => {
+console.error('❌ Erreur lors de la récupération des détails:', error);
+document.getElementById('prestation-details').innerHTML = `
+				<div style="text-align: center; color: #dc3545;">
+					<div style="font-size: 2rem; margin-bottom: 15px;">🚫</div>
+					<p>Impossible de charger les détails de la prestation.</p>
+				</div>
+			`;
+});
+}
+
+// ✅ NOUVELLE FONCTION : Contacter le client
+function contacterClient(clientId) {
+console.log('📞 Contacter le client ID:', clientId);
+showSuccess('Fonctionnalité de contact en cours de développement. ID du client: ' + clientId);
 }
 
 // Alert functions

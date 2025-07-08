@@ -122,12 +122,40 @@ class DashboardController extends AbstractController
 			$memberSince = $dateCreation->diff(new \DateTime())->days;
 		}
 
+		// ✅ NOUVEAU : Récupérer les annonces de prestations disponibles pour les particuliers
+		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/debug-all');
+		$annoncesPrestations = [];
+		$statsAnnonces = ['total' => 0, 'disponibles' => 0, 'mes_annonces' => 0];
+
+		if ($annoncesData && $annoncesData['status'] === 'success' && isset($annoncesData['data'])) {
+			// Filtrer pour ne garder que les annonces actives et disponibles pour un particulier
+			foreach ($annoncesData['data'] as $annonce) {
+				// Un particulier peut voir : ses propres annonces + annonces des autres sans prestation
+				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
+				$estDisponible = !$annonce['a_prestation'] && $annonce['statut'] === 'active';
+
+				if ($estMonAnnonce || ($estDisponible && !$estMonAnnonce)) {
+					$annoncesPrestations[] = $annonce;
+					$statsAnnonces['total']++;
+
+					if ($estMonAnnonce) {
+						$statsAnnonces['mes_annonces']++;
+					} elseif ($estDisponible) {
+						$statsAnnonces['disponibles']++;
+					}
+				}
+			}
+		}
+
 		return $this->render('dashboard/particulier.html.twig', [
 			'user' => $user,
 			'particulier' => $user['particulier'] ?? null,
 			'member_since' => $memberSince,
 			'api_response_time' => $responseTime,
-			'using_http_requests' => true
+			'using_http_requests' => true,
+			// ✅ NOUVEAU : Données des annonces de prestations
+			'annonces_prestations' => $annoncesPrestations,
+			'stats_annonces' => $statsAnnonces
 		]);
 	}
 

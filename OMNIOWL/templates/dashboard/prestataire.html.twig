@@ -9,7 +9,7 @@
 		.dashboard-prestataire {
 			min-height: 100vh;
 			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-			padding: 120px 20px 40px;
+			padding: 40px 20px;
 			color: #333;
 		}
 
@@ -713,11 +713,7 @@
 					<div class="empty-state">
 						<i class="fas fa-briefcase"></i>
 						<h3>Aucune prestation disponible</h3>
-						<p>Il n'y a actuellement aucune prestation disponible.</p>
-						<a href="{{ path('dashboard_selection') }}" class="dashboard-button">
-							<i class="fas fa-home"></i>
-							Retour à l'accueil
-						</a>
+						<p>Il n'y a actuellement aucune prestation disponible pour le moment. Revenez plus tard pour consulter de nouvelles opportunités.</p>
 					</div>
 				{% endif %}
 			</div>
