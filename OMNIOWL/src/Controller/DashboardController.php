@@ -374,23 +374,141 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les annonces de livraison via requête HTTP
+		// 🔄 NOUVEAU : Récupérer les annonces de livraison disponibles via requête HTTP
 		$annoncesStartTime = microtime(true);
-		$annoncesData = $this->apiClient->get('/api/annonces/livraisons');
+		$annoncesData = $this->apiClient->get('/api/annonces/livraisons/available');
 		$annoncesEndTime = microtime(true);
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
 
+		// Traitement des annonces avec filtrage côté contrôleur
 		$annonces = [];
+		$mesAnnonces = [];
+		$annoncesDisponibles = [];
+
 		if ($annoncesData && $annoncesData['status'] === 'success') {
-			$annonces = $annoncesData['data'];
+			$toutesLesAnnonces = $annoncesData['data'];
+
+			foreach ($toutesLesAnnonces as $annonce) {
+				// Vérifier si c'est l'annonce de l'utilisateur connecté
+				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
+				$aLivraison = $annonce['a_livraison'];
+
+				// Marquer le statut pour le template
+				$annonce['est_mon_annonce'] = $estMonAnnonce;
+				$annonce['est_disponible'] = !$estMonAnnonce && !$aLivraison;
+				$annonce['peut_accepter'] = !$estMonAnnonce && !$aLivraison;
+
+				if ($estMonAnnonce) {
+					$mesAnnonces[] = $annonce;
+				} elseif (!$aLivraison) {
+					$annoncesDisponibles[] = $annonce;
+				}
+
+				$annonces[] = $annonce;
+			}
+
+			error_log("[DASHBOARD LIVREUR] Total annonces: " . count($annonces));
+			error_log("[DASHBOARD LIVREUR] Mes annonces: " . count($mesAnnonces));
+			error_log("[DASHBOARD LIVREUR] Annonces disponibles: " . count($annoncesDisponibles));
+		} else {
+			error_log("[DASHBOARD LIVREUR] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
 
 		return $this->render('dashboard/livreur.html.twig', [
 			'user' => $user,
 			'livreur' => $user['livreur'] ?? null,
 			'annonces' => $annonces,
+			'mes_annonces' => $mesAnnonces,
+			'annonces_disponibles' => $annoncesDisponibles,
 			'total_annonces' => count($annonces),
+			'total_mes_annonces' => count($mesAnnonces),
+			'total_disponibles' => count($annoncesDisponibles),
+			'api_response_time' => $responseTime,
+			'annonces_response_time' => $annoncesResponseTime,
+			'using_http_requests' => true
+		]);
+	}
+
+	/*Partie Conducteur*/
+
+	#[Route('/conducteur', name: 'dashboard_conducteur')]
+	public function conducteur(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec ApiClientService
+		$startTime = microtime(true);
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		$endTime = microtime(true);
+
+		$responseTime = round(($endTime - $startTime) * 1000, 2);
+
+		if (!$userData || !isset($userData['status']) || $userData['status'] !== 'success') {
+			error_log("🚨 [DASHBOARD CONDUCTEUR] API call failed: " . json_encode($userData));
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// 🔄 NOUVEAU : Récupérer les annonces de trajet disponibles via requête HTTP
+		$annoncesStartTime = microtime(true);
+		$annoncesData = $this->apiClient->get('/api/annonces/trajets/available');
+		$annoncesEndTime = microtime(true);
+
+		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
+
+		// Traitement des annonces avec filtrage côté contrôleur
+		$annonces = [];
+		$mesAnnonces = [];
+		$annoncesDisponibles = [];
+
+		if ($annoncesData && $annoncesData['status'] === 'success') {
+			$toutesLesAnnonces = $annoncesData['data'];
+
+			foreach ($toutesLesAnnonces as $annonce) {
+				// Vérifier si c'est l'annonce de l'utilisateur connecté
+				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
+				$aTrajet = $annonce['a_trajet'];
+
+				// Marquer le statut pour le template
+				$annonce['est_mon_annonce'] = $estMonAnnonce;
+				$annonce['est_disponible'] = !$estMonAnnonce && !$aTrajet;
+				$annonce['peut_accepter'] = !$estMonAnnonce && !$aTrajet;
+
+				if ($estMonAnnonce) {
+					$mesAnnonces[] = $annonce;
+				} elseif (!$aTrajet) {
+					$annoncesDisponibles[] = $annonce;
+				}
+
+				$annonces[] = $annonce;
+			}
+
+			error_log("[DASHBOARD CONDUCTEUR] Total annonces: " . count($annonces));
+			error_log("[DASHBOARD CONDUCTEUR] Mes annonces: " . count($mesAnnonces));
+			error_log("[DASHBOARD CONDUCTEUR] Annonces disponibles: " . count($annoncesDisponibles));
+		} else {
+			error_log("[DASHBOARD CONDUCTEUR] Erreur API ou pas de données: " . json_encode($annoncesData));
+		}
+
+		return $this->render('dashboard/conducteur.html.twig', [
+			'user' => $user,
+			'conducteur' => $user['conducteur'] ?? null,
+			'annonces' => $annonces,
+			'mes_annonces' => $mesAnnonces,
+			'annonces_disponibles' => $annoncesDisponibles,
+			'total_annonces' => count($annonces),
+			'total_mes_annonces' => count($mesAnnonces),
+			'total_disponibles' => count($annoncesDisponibles),
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
 			'using_http_requests' => true
@@ -426,62 +544,58 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// ✅ CORRECTION : Utiliser l'API debug-all qui fonctionne au lieu de available qui ne retourne rien
+		// 🔄 NOUVEAU : Récupérer les annonces disponibles pour prestataires via requête HTTP
 		$annoncesStartTime = microtime(true);
-		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/debug-all');
+		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/available');
 		$annoncesEndTime = microtime(true);
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
 
-		// 🔍 NOUVEAU : Diagnostic pour comprendre pourquoi aucune annonce n'est disponible
-		$diagnosticStartTime = microtime(true);
-		$diagnosticData = $this->apiClient->get('/api/annonces/debug/prestataires-diagnostic');
-		$diagnosticEndTime = microtime(true);
-
-		$diagnosticResponseTime = round(($diagnosticEndTime - $diagnosticStartTime) * 1000, 2);
-
-		// Debug: afficher les réponses des APIs
-		error_log("[DASHBOARD PRESTATAIRE] Réponse API annonces debug-all: " . json_encode($annoncesData, JSON_PRETTY_PRINT));
-		error_log("[DASHBOARD PRESTATAIRE] Diagnostic: " . json_encode($diagnosticData, JSON_PRETTY_PRINT));
-
-		// ✅ CORRECTION : Filtrer les annonces pour ne garder que celles disponibles pour le prestataire
+		// Traitement des annonces avec filtrage côté contrôleur
 		$annonces = [];
-		$annoncesFiltrees = [];
-		if ($annoncesData && $annoncesData['status'] === 'success') {
-			$annonces = $annoncesData['data'];
+		$mesAnnonces = [];
+		$annoncesDisponibles = [];
 
-			// Filtrer pour ne garder que les annonces vraiment disponibles
-			foreach ($annonces as $annonce) {
+		if ($annoncesData && $annoncesData['status'] === 'success') {
+			$toutesLesAnnonces = $annoncesData['data'];
+
+			foreach ($toutesLesAnnonces as $annonce) {
+				// Vérifier si c'est l'annonce de l'utilisateur connecté
 				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
 				$aPrestation = $annonce['a_prestation'];
-				$estActive = $annonce['statut'] === 'active';
 
-				// Un prestataire peut voir : les annonces des autres qui sont actives et sans prestation
-				if (!$estMonAnnonce && $estActive && !$aPrestation) {
-					$annoncesFiltrees[] = $annonce;
+				// Marquer le statut pour le template
+				$annonce['est_mon_annonce'] = $estMonAnnonce;
+				$annonce['est_disponible'] = !$estMonAnnonce && !$aPrestation;
+				$annonce['peut_accepter'] = !$estMonAnnonce && !$aPrestation;
+
+				if ($estMonAnnonce) {
+					$mesAnnonces[] = $annonce;
+				} elseif (!$aPrestation) {
+					$annoncesDisponibles[] = $annonce;
 				}
+
+				$annonces[] = $annonce;
 			}
 
-			error_log("[DASHBOARD PRESTATAIRE] Total annonces récupérées: " . count($annonces));
-			error_log("[DASHBOARD PRESTATAIRE] Annonces filtrées disponibles: " . count($annoncesFiltrees));
+			error_log("[DASHBOARD PRESTATAIRE] Total annonces: " . count($annonces));
+			error_log("[DASHBOARD PRESTATAIRE] Mes annonces: " . count($mesAnnonces));
+			error_log("[DASHBOARD PRESTATAIRE] Annonces disponibles: " . count($annoncesDisponibles));
 		} else {
 			error_log("[DASHBOARD PRESTATAIRE] Erreur API ou pas de données: " . json_encode($annoncesData));
-		}
-
-		$diagnostic = [];
-		if ($diagnosticData && $diagnosticData['status'] === 'success') {
-			$diagnostic = $diagnosticData['diagnostic'];
 		}
 
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
-			'annonces' => $annoncesFiltrees, // ✅ Utiliser les annonces filtrées
-			'total_annonces' => count($annoncesFiltrees), // ✅ Nombre correct d'annonces disponibles
-			'diagnostic' => $diagnostic,
+			'annonces' => $annonces,
+			'mes_annonces' => $mesAnnonces,
+			'annonces_disponibles' => $annoncesDisponibles,
+			'total_annonces' => count($annonces),
+			'total_mes_annonces' => count($mesAnnonces),
+			'total_disponibles' => count($annoncesDisponibles),
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
-			'diagnostic_response_time' => $diagnosticResponseTime,
 			'using_http_requests' => true
 		]);
 	}

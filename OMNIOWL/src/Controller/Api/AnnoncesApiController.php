@@ -1252,116 +1252,212 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires/available', name: 'api_annonces_prestataires_available', methods: ['GET'])]
 	public function getAvailableForPrestataires(Request $request): JsonResponse
 	{
-		$session = $request->getSession();
-
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
-		}
-
-		$userId = $session->get('user_id');
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
-
-		if (!$user || !$user->getPrestataire()) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Accès autorisé aux prestataires uniquement'
-			], Response::HTTP_FORBIDDEN);
-		}
-
 		try {
-			// ✅ CORRECTION : Utiliser la même logique que debugAllAnnoncesPrestataires qui fonctionne
-			// Récupérer TOUTES les annonces de prestation, puis filtrer en PHP pour éviter les problèmes SQL
+			// Récupérer TOUTES les annonces de prestation actives avec leurs relations
 			$qb = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
 				->join('ap.annonce_parent', 'a')
 				->join('ap.type_presta', 'tp')
 				->join('a.lieu_depart_connu', 'l')
 				->join('a.auteur', 'auteur')
 				->leftJoin('ap.Prestation', 'p')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
 				->orderBy('a.timestamp_upload', 'DESC');
 
 			$annoncesPrestataire = $qb->getQuery()->getResult();
 
 			$annoncesList = [];
-			$totalFiltered = 0;
-			$debugInfo = [
-				'total_found' => count($annoncesPrestataire),
-				'after_filters' => 0,
-				'filter_details' => []
-			];
 
 			foreach ($annoncesPrestataire as $annoncePrestataire) {
 				$annonce = $annoncePrestataire->getAnnonceParent();
-				$estMonAnnonce = $annonce->getAuteur()->getId() == $userId;
 				$aPrestation = $annoncePrestataire->getPrestation() !== null;
-				$statut = $annonce->getStatut()->value;
-				$estActive = $statut === \App\Enum\StatutAnnonce::ACTIVE->value;
 
-				// ✅ CORRECTION : Critères exacts pour les annonces disponibles
-				$estDisponible = $estActive && !$estMonAnnonce && !$aPrestation;
-
-				// Debug info pour chaque annonce
-				$debugInfo['filter_details'][] = [
+				$annoncesList[] = [
 					'id' => $annoncePrestataire->getId(),
+					'annonce_id' => $annonce->getId(),
 					'titre' => $annonce->getTitre(),
-					'est_active' => $estActive,
-					'est_mon_annonce' => $estMonAnnonce,
-					'a_prestation' => $aPrestation,
-					'est_disponible' => $estDisponible
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+					'statut' => $annonce->getStatut()->value,
+					'auteur' => [
+						'id' => $annonce->getAuteur()->getId(),
+						'nom' => $annonce->getAuteur()->getNom(),
+						'prenom' => $annonce->getAuteur()->getPrenom(),
+						'email' => $annonce->getAuteur()->getEmail()
+					],
+					'lieu_depart' => [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+						'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
+						'pays' => $annonce->getLieuDepartConnu()->getPays()
+					],
+					'type_prestation' => [
+						'id' => $annoncePrestataire->getTypePresta()->getId(),
+						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
+						'description' => $annoncePrestataire->getTypePresta()->getDescription()
+					],
+					'a_prestation' => $aPrestation
 				];
-
-				// ✅ CORRECTION : Inclure seulement les annonces vraiment disponibles
-				if ($estDisponible) {
-					$totalFiltered++;
-					$annoncesList[] = [
-						'id' => $annoncePrestataire->getId(),
-						'annonce_id' => $annonce->getId(),
-						'titre' => $annonce->getTitre(),
-						'description' => $annonce->getDescription(),
-						'prix' => $annonce->getPrix(),
-						'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
-						'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
-						'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
-						'statut' => $statut,
-						'auteur' => [
-							'id' => $annonce->getAuteur()->getId(),
-							'nom' => $annonce->getAuteur()->getNom(),
-							'prenom' => $annonce->getAuteur()->getPrenom(),
-							'email' => $annonce->getAuteur()->getEmail()
-						],
-						'lieu_depart' => [
-							'id' => $annonce->getLieuDepartConnu()->getId(),
-							'ville' => $annonce->getLieuDepartConnu()->getVille(),
-							'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
-							'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
-							'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
-							'pays' => $annonce->getLieuDepartConnu()->getPays()
-						],
-						'type_prestation' => [
-							'id' => $annoncePrestataire->getTypePresta()->getId(),
-							'nom' => $annoncePrestataire->getTypePresta()->getNom(),
-							'description' => $annoncePrestataire->getTypePresta()->getDescription()
-						],
-						'est_disponible' => true,
-						'est_mon_annonce' => false
-					];
-				}
 			}
-
-			$debugInfo['after_filters'] = $totalFiltered;
 
 			return $this->json([
 				'status' => 'success',
 				'data' => $annoncesList,
-				'total' => $totalFiltered,
-				'debug_info' => array_merge([
-					'user_id' => $userId,
-					'is_prestataire' => $user->getPrestataire() !== null,
-					'query_parameters' => [
-						'statut_recherche' => 'active',
-						'exclude_own_annonces' => true,
-						'only_without_prestation' => true
-					]
-				], $debugInfo)
+				'total' => count($annoncesList)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage(),
+				'trace' => $e->getTraceAsString()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/livraisons/available', name: 'api_annonces_livraisons_available', methods: ['GET'])]
+	public function getAvailableForLivraisons(Request $request): JsonResponse
+	{
+		try {
+			// Récupérer TOUTES les annonces de livraison actives avec leurs relations
+			$qb = $this->annoncesLivraisonsRepository->createQueryBuilder('al')
+				->join('al.annonce_parent', 'a')
+				->join('a.lieu_depart_connu', 'ld')
+				->join('al.lieu_arrivee', 'la')
+				->join('a.auteur', 'auteur')
+				->leftJoin('al.Livraison', 'l')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
+				->orderBy('a.timestamp_upload', 'DESC');
+
+			$annoncesLivraison = $qb->getQuery()->getResult();
+
+			$annoncesList = [];
+
+			foreach ($annoncesLivraison as $annonceLivraison) {
+				$annonce = $annonceLivraison->getAnnonceParent();
+				$aLivraison = $annonceLivraison->getLivraison() !== null;
+
+				$annoncesList[] = [
+					'id' => $annonceLivraison->getId(),
+					'annonce_id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+					'statut' => $annonce->getStatut()->value,
+					'auteur' => [
+						'id' => $annonce->getAuteur()->getId(),
+						'nom' => $annonce->getAuteur()->getNom(),
+						'prenom' => $annonce->getAuteur()->getPrenom(),
+						'email' => $annonce->getAuteur()->getEmail()
+					],
+					'lieu_depart' => [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+						'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
+						'pays' => $annonce->getLieuDepartConnu()->getPays()
+					],
+					'lieu_arrivee' => [
+						'id' => $annonceLivraison->getLieuArrivee()->getId(),
+						'ville' => $annonceLivraison->getLieuArrivee()->getVille(),
+						'code_postal' => $annonceLivraison->getLieuArrivee()->getCodePostal(),
+						'nom_rue' => $annonceLivraison->getLieuArrivee()->getNomRue(),
+						'numero_rue' => $annonceLivraison->getLieuArrivee()->getNumRue(),
+						'pays' => $annonceLivraison->getLieuArrivee()->getPays()
+					],
+					'poids_max' => $annonceLivraison->getPoidsMax(),
+					'taille_max' => $annonceLivraison->getTailleMax(),
+					'a_livraison' => $aLivraison
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $annoncesList,
+				'total' => count($annoncesList)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage(),
+				'trace' => $e->getTraceAsString()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	#[Route('/trajets/available', name: 'api_annonces_trajets_available', methods: ['GET'])]
+	public function getAvailableForTrajets(Request $request): JsonResponse
+	{
+		try {
+			// Récupérer TOUTES les annonces de trajet actives avec leurs relations
+			$qb = $this->annoncesTrajetsRepository->createQueryBuilder('at')
+				->join('at.annonce_parent', 'a')
+				->join('a.lieu_depart_connu', 'ld')
+				->join('at.lieu_arrivee', 'la')
+				->join('a.auteur', 'auteur')
+				->leftJoin('at.Trajet', 't')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
+				->orderBy('a.timestamp_upload', 'DESC');
+
+			$annoncesTrajets = $qb->getQuery()->getResult();
+
+			$annoncesList = [];
+
+			foreach ($annoncesTrajets as $annonceTrajet) {
+				$annonce = $annonceTrajet->getAnnonceParent();
+				$aTrajet = $annonceTrajet->getTrajet() !== null;
+
+				$annoncesList[] = [
+					'id' => $annonceTrajet->getId(),
+					'annonce_id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'description' => $annonce->getDescription(),
+					'prix' => $annonce->getPrix(),
+					'date_debut' => $annonce->getDateHeureDebutIntervalle()?->format('Y-m-d H:i:s'),
+					'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
+					'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
+					'statut' => $annonce->getStatut()->value,
+					'auteur' => [
+						'id' => $annonce->getAuteur()->getId(),
+						'nom' => $annonce->getAuteur()->getNom(),
+						'prenom' => $annonce->getAuteur()->getPrenom(),
+						'email' => $annonce->getAuteur()->getEmail()
+					],
+					'lieu_depart' => [
+						'id' => $annonce->getLieuDepartConnu()->getId(),
+						'ville' => $annonce->getLieuDepartConnu()->getVille(),
+						'code_postal' => $annonce->getLieuDepartConnu()->getCodePostal(),
+						'nom_rue' => $annonce->getLieuDepartConnu()->getNomRue(),
+						'numero_rue' => $annonce->getLieuDepartConnu()->getNumRue(),
+						'pays' => $annonce->getLieuDepartConnu()->getPays()
+					],
+					'lieu_arrivee' => [
+						'id' => $annonceTrajet->getLieuArrivee()->getId(),
+						'ville' => $annonceTrajet->getLieuArrivee()->getVille(),
+						'code_postal' => $annonceTrajet->getLieuArrivee()->getCodePostal(),
+						'nom_rue' => $annonceTrajet->getLieuArrivee()->getNomRue(),
+						'numero_rue' => $annonceTrajet->getLieuArrivee()->getNumRue(),
+						'pays' => $annonceTrajet->getLieuArrivee()->getPays()
+					],
+					'nb_places' => $annonceTrajet->getNbPlaces(),
+					'a_trajet' => $aTrajet
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $annoncesList,
+				'total' => count($annoncesList)
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
