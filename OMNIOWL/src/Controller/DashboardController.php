@@ -405,8 +405,16 @@ class DashboardController extends AbstractController
 
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
 
-		// Debug: afficher la réponse de l'API
+		// 🔍 NOUVEAU : Diagnostic pour comprendre pourquoi aucune annonce n'est disponible
+		$diagnosticStartTime = microtime(true);
+		$diagnosticData = $this->apiClient->get('/api/annonces/debug/prestataires-diagnostic');
+		$diagnosticEndTime = microtime(true);
+
+		$diagnosticResponseTime = round(($diagnosticEndTime - $diagnosticStartTime) * 1000, 2);
+
+		// Debug: afficher les réponses des APIs
 		error_log("[DASHBOARD PRESTATAIRE] Réponse API annonces: " . json_encode($annoncesData, JSON_PRETTY_PRINT));
+		error_log("[DASHBOARD PRESTATAIRE] Diagnostic: " . json_encode($diagnosticData, JSON_PRETTY_PRINT));
 
 		$annonces = [];
 		if ($annoncesData && $annoncesData['status'] === 'success') {
@@ -416,13 +424,20 @@ class DashboardController extends AbstractController
 			error_log("[DASHBOARD PRESTATAIRE] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
 
+		$diagnostic = [];
+		if ($diagnosticData && $diagnosticData['status'] === 'success') {
+			$diagnostic = $diagnosticData['diagnostic'];
+		}
+
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
 			'annonces' => $annonces,
 			'total_annonces' => count($annonces),
+			'diagnostic' => $diagnostic,
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
+			'diagnostic_response_time' => $diagnosticResponseTime,
 			'using_http_requests' => true
 		]);
 	}

@@ -1175,25 +1175,78 @@ class AnnoncesApiController extends AbstractController
 		}
 	}
 
+	/**
+	 * 🔄 NOUVEAU : Soft delete - Change le statut en "supprimée" au lieu de supprimer physiquement
+	 */
 	#[Route('/{id}', name: 'api_annonces_delete', methods: ['DELETE'])]
-	public function delete(int $id): JsonResponse
+	public function delete(int $id, Request $request): JsonResponse
 	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(\App\Entity\COMPTE::class)->find($userId);
+
 		$annonce = $this->annoncesRepository->find($id);
 
 		if (!$annonce) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Annonce not found',
+				'message' => 'Annonce non trouvée',
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		$this->entityManager->remove($annonce);
-		$this->entityManager->flush();
+		// Vérifier que l'utilisateur est propriétaire de l'annonce
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous ne pouvez supprimer que vos propres annonces'
+			], Response::HTTP_FORBIDDEN);
+		}
 
-		return $this->json([
-			'status' => 'success',
-			'message' => 'Annonce deleted successfully',
-		], Response::HTTP_OK);
+		// Vérifier que l'annonce n'est pas déjà supprimée
+		if ($annonce->getStatut() === \App\Enum\StatutAnnonce::SUPPRIMEE) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce est déjà supprimée'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$ancienStatut = $annonce->getStatut()->value;
+
+			// ✅ SOFT DELETE : Changer le statut au lieu de supprimer physiquement
+			$annonce->setStatut(\App\Enum\StatutAnnonce::SUPPRIMEE);
+			$this->entityManager->persist($annonce);
+			$this->entityManager->flush();
+
+			// Logger la suppression soft
+			$this->apiLogger->logUpdate(
+				'ANNONCES',
+				$annonce->getId(),
+				$user,
+				['statut' => $ancienStatut],
+				['statut' => 'supprimee']
+			);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Annonce supprimée avec succès',
+				'data' => [
+					'annonce_id' => $annonce->getId(),
+					'ancien_statut' => $ancienStatut,
+					'nouveau_statut' => 'supprimee'
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la suppression : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[Route('/prestataires/available', name: 'api_annonces_prestataires_available', methods: ['GET'])]
@@ -1274,12 +1327,126 @@ class AnnoncesApiController extends AbstractController
 			return $this->json([
 				'status' => 'success',
 				'data' => $annoncesList,
-				'total' => count($annoncesList)
+				'total' => count($annoncesList),
+				'debug_info' => [
+					'user_id' => $userId,
+					'is_prestataire' => $user->getPrestataire() !== null,
+					'query_parameters' => [
+						'statut_recherche' => 'active',
+						'exclude_own_annonces' => true,
+						'only_without_prestation' => true
+					]
+				]
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🔍 NOUVEAU : Route de diagnostic pour comprendre pourquoi les prestataires ne voient rien
+	 */
+	#[Route('/debug/prestataires-diagnostic', name: 'api_annonces_debug_prestataires_diagnostic', methods: ['GET'])]
+	public function debugPrestataireDiagnostic(Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(\App\Entity\COMPTE::class)->find($userId);
+
+		try {
+			// 1. Compter toutes les annonces de prestation par statut
+			$qbStats = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->select('a.statut as statut, COUNT(ap.id) as count')
+				->join('ap.annonce_parent', 'a')
+				->groupBy('a.statut');
+
+			$statsParStatut = $qbStats->getQuery()->getResult();
+
+			// 2. Compter les annonces de prestation actives
+			$qbActives = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->join('ap.annonce_parent', 'a')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
+
+			$totalActives = $qbActives->getQuery()->getSingleScalarResult();
+
+			// 3. Compter celles avec déjà une prestation
+			$qbAvecPrestation = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->join('ap.annonce_parent', 'a')
+				->join('ap.Prestation', 'p')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE);
+
+			$totalAvecPrestation = $qbAvecPrestation->getQuery()->getSingleScalarResult();
+
+			// 4. Compter celles de l'utilisateur actuel
+			$qbMesAnnonces = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->select('COUNT(ap.id)')
+				->join('ap.annonce_parent', 'a')
+				->where('a.statut = :statut')
+				->andWhere('a.auteur = :user')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
+				->setParameter('user', $user);
+
+			$totalMesAnnonces = $qbMesAnnonces->getQuery()->getSingleScalarResult();
+
+			// 5. Quelques exemples d'annonces actives
+			$qbExemples = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+				->join('ap.annonce_parent', 'a')
+				->join('ap.type_presta', 'tp')
+				->leftJoin('ap.Prestation', 'p')
+				->where('a.statut = :statut')
+				->setParameter('statut', \App\Enum\StatutAnnonce::ACTIVE)
+				->setMaxResults(5);
+
+			$exemples = [];
+			foreach ($qbExemples->getQuery()->getResult() as $ap) {
+				$annonce = $ap->getAnnonceParent();
+				$exemples[] = [
+					'id' => $ap->getId(),
+					'annonce_id' => $annonce->getId(),
+					'titre' => $annonce->getTitre(),
+					'auteur_id' => $annonce->getAuteur()->getId(),
+					'auteur_nom' => $annonce->getAuteur()->getNom(),
+					'est_mes_annonces' => $annonce->getAuteur()->getId() === $userId,
+					'a_prestation' => $ap->getPrestation() !== null,
+					'statut' => $annonce->getStatut()->value,
+					'type_prestation' => $ap->getTypePresta()->getNom()
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'diagnostic' => [
+					'user_info' => [
+						'user_id' => $userId,
+						'is_prestataire' => $user->getPrestataire() !== null,
+						'nom' => $user->getNom() . ' ' . $user->getPrenom()
+					],
+					'stats_par_statut' => $statsParStatut,
+					'annonces_actives_total' => (int)$totalActives,
+					'annonces_avec_prestation' => (int)$totalAvecPrestation,
+					'annonces_sans_prestation' => (int)$totalActives - (int)$totalAvecPrestation,
+					'mes_annonces_actives' => (int)$totalMesAnnonces,
+					'annonces_autres_disponibles' => (int)$totalActives - (int)$totalAvecPrestation - (int)$totalMesAnnonces,
+					'exemples_annonces' => $exemples
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors du diagnostic : ' . $e->getMessage(),
+				'trace' => $e->getTraceAsString()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
