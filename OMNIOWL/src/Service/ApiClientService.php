@@ -4,16 +4,50 @@ namespace App\Service;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class ApiClientService
 {
     private HttpClientInterface $httpClient;
     private string $baseUrl;
+    private ?RequestStack $requestStack;
 
-    public function __construct(HttpClientInterface $httpClient)
+    public function __construct(HttpClientInterface $httpClient, RequestStack $requestStack = null)
     {
         $this->httpClient = $httpClient;
         $this->baseUrl = 'http://localhost:727';/*'http://192.168.1.212:727';*/ // Même URL que ROOT_SERVER
+        $this->requestStack = $requestStack;
+    }
+
+    /**
+     * Récupère les cookies de session pour les transmettre aux requêtes API
+     */
+    private function getSessionCookieHeader(): array
+    {
+        if (!$this->requestStack) {
+            return [];
+        }
+
+        $request = $this->requestStack->getCurrentRequest();
+        if (!$request) {
+            return [];
+        }
+
+        $cookies = $request->cookies->all();
+        if (empty($cookies)) {
+            return [];
+        }
+
+        // Construire l'en-tête Cookie
+        $cookieString = '';
+        foreach ($cookies as $name => $value) {
+            if ($cookieString !== '') {
+                $cookieString .= '; ';
+            }
+            $cookieString .= $name . '=' . $value;
+        }
+
+        return ['Cookie' => $cookieString];
     }
 
     /**
@@ -27,11 +61,17 @@ class ApiClientService
                 $url .= '?' . http_build_query($queryParams);
             }
 
+            $headers = [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ];
+
+            // Ajouter les cookies de session
+            $sessionCookies = $this->getSessionCookieHeader();
+            $headers = array_merge($headers, $sessionCookies);
+
             $response = $this->httpClient->request('GET', $url, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $headers,
                 'timeout' => 30,
             ]);
 
@@ -51,11 +91,17 @@ class ApiClientService
     public function post(string $endpoint, array $data = []): array
     {
         try {
+            $headers = [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ];
+
+            // Ajouter les cookies de session
+            $sessionCookies = $this->getSessionCookieHeader();
+            $headers = array_merge($headers, $sessionCookies);
+
             $response = $this->httpClient->request('POST', $this->baseUrl . $endpoint, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $headers,
                 'json' => $data,
                 'timeout' => 30,
             ]);
@@ -76,11 +122,17 @@ class ApiClientService
     public function put(string $endpoint, array $data = []): array
     {
         try {
+            $headers = [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ];
+
+            // Ajouter les cookies de session
+            $sessionCookies = $this->getSessionCookieHeader();
+            $headers = array_merge($headers, $sessionCookies);
+
             $response = $this->httpClient->request('PUT', $this->baseUrl . $endpoint, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $headers,
                 'json' => $data,
                 'timeout' => 30,
             ]);
@@ -101,11 +153,17 @@ class ApiClientService
     public function delete(string $endpoint): array
     {
         try {
+            $headers = [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ];
+
+            // Ajouter les cookies de session
+            $sessionCookies = $this->getSessionCookieHeader();
+            $headers = array_merge($headers, $sessionCookies);
+
             $response = $this->httpClient->request('DELETE', $this->baseUrl . $endpoint, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $headers,
                 'timeout' => 30,
             ]);
 

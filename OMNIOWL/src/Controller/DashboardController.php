@@ -655,8 +655,8 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
-		$userData = $this->apiClient->get('/api/users/' . $userId);
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec création auto prestataire
+		$userData = $this->apiClient->get('/api/users/' . $userId . '?create_prestataire=true');
 
 		if (!$userData || $userData['status'] !== 'success') {
 			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] API call failed: " . json_encode($userData));
