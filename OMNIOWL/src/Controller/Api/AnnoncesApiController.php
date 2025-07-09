@@ -2256,7 +2256,8 @@ class AnnoncesApiController extends AbstractController
 					'annonce_id' => $annonce->getId(),
 					'annonce_prestataire_id' => $annoncePrestataire->getId(),
 					'user_id' => $userId,
-					'user_prestataire_id' => $user->getPrestataire()->getId()
+					'user_prestataire_id' => $user->getPrestataire()->getId(),
+					'auteur_id' => $annonce->getAuteur()->getId()
 				]
 			], Response::HTTP_FORBIDDEN);
 		}
