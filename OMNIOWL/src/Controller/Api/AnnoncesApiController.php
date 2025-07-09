@@ -2251,7 +2251,13 @@ class AnnoncesApiController extends AbstractController
 		if ($annonce->getAuteur()->getId() === $userId) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Vous ne pouvez pas faire une proposition sur votre propre annonce'
+				'message' => 'Vous ne pouvez pas faire une proposition sur votre propre annonce',
+				'debug' => [
+					'annonce_id' => $annonce->getId(),
+					'annonce_prestataire_id' => $annoncePrestataire->getId(),
+					'user_id' => $userId,
+					'user_prestataire_id' => $user->getPrestataire()->getId()
+				]
 			], Response::HTTP_FORBIDDEN);
 		}
 
