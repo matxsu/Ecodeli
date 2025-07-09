@@ -655,8 +655,8 @@ class DashboardController extends AbstractController
 
 		$userId = $session->get('user_id');
 
-		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP avec création auto prestataire
-		$userData = $this->apiClient->get('/api/users/' . $userId . '?create_prestataire=true');
+		// 🔄 NOUVEAU : Récupérer l'utilisateur via requête HTTP
+		$userData = $this->apiClient->get('/api/users/' . $userId);
 
 		if (!$userData || $userData['status'] !== 'success') {
 			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] API call failed: " . json_encode($userData));
@@ -680,7 +680,9 @@ class DashboardController extends AbstractController
 		$propositions = [];
 		$maProposition = null;
 		// On sait déjà que c'est une prestation puisqu'on utilise l'API prestataires/{id}/details
-		$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $id . '/propositions');
+		$session = $request->getSession();
+		$userId = $session->get('user_id');
+		$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $id . '/propositions?user_id=' . $userId);
 		if ($propositionsData && $propositionsData['status'] === 'success') {
 			$propositions = $propositionsData['data']['propositions'] ?? [];
 
@@ -715,7 +717,11 @@ class DashboardController extends AbstractController
 			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
 		}
 
+		$userId = $session->get('user_id');
 		$data = json_decode($request->getContent(), true);
+
+		// 🆕 Ajouter l'ID utilisateur aux données
+		$data['user_id'] = $userId;
 
 		// Validation des données
 		$requiredFields = ['date_heure_proposed'];
@@ -1207,7 +1213,7 @@ class DashboardController extends AbstractController
 		if ($annonce['type'] === 'prestation' && $annonce['auteur']['id'] === $userId) {
 			// Utiliser l'ID de l'annonce spécialisée (specialized_id)
 			if (isset($annonce['specialized_id'])) {
-				$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions');
+				$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId);
 				if ($propositionsData && $propositionsData['status'] === 'success') {
 					$propositions = $propositionsData['data']['propositions'] ?? [];
 				}
@@ -1235,6 +1241,7 @@ class DashboardController extends AbstractController
 			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
 		}
 
+		$userId = $session->get('user_id');
 		$data = json_decode($request->getContent(), true);
 		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
 
@@ -1245,8 +1252,14 @@ class DashboardController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
+		// 🆕 Inclure l'ID utilisateur dans les données envoyées à l'API
+		$apiData = [
+			'reponse' => $reponse,
+			'user_id' => $userId
+		];
+
 		// Faire appel à l'API pour répondre à la proposition
-		$responseData = $this->apiClient->post('/api/annonces/propositions/' . $propositionId . '/respond', ['reponse' => $reponse]);
+		$responseData = $this->apiClient->post('/api/annonces/propositions/' . $propositionId . '/respond', $apiData);
 
 		if ($responseData && $responseData['status'] === 'success') {
 			return $this->json([

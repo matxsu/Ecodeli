@@ -2215,13 +2215,15 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires/{id}/propose', name: 'api_annonces_prestataires_propose', methods: ['POST'])]
 	public function proposeAnnonce(int $id, Request $request): JsonResponse
 	{
-		$session = $request->getSession();
+		$data = json_decode($request->getContent(), true);
 
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		// 🆕 Récupérer l'ID utilisateur depuis les données de la requête
+		$userId = $data['user_id'] ?? null;
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
 		}
 
-		$userId = $session->get('user_id');
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
 		if (!$user || !$user->getPrestataire()) {
@@ -2278,7 +2280,7 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_CONFLICT);
 		}
 
-		$data = json_decode($request->getContent(), true);
+		// Les données ont déjà été parsées au début de la fonction
 		$dateHeureProposed = $data['date_heure_proposed'] ?? null;
 		$dateHeureFinProposed = $data['date_heure_fin_proposed'] ?? null;
 		$description = $data['description'] ?? '';
@@ -2358,13 +2360,13 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires/{id}/propositions', name: 'api_annonces_prestataires_propositions', methods: ['GET'])]
 	public function getPropositionsAnnonce(int $id, Request $request): JsonResponse
 	{
-		$session = $request->getSession();
+		// 🆕 Récupérer l'ID utilisateur depuis les paramètres de requête pour les GET
+		$userId = $request->query->get('user_id');
 
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
 		}
 
-		$userId = $session->get('user_id');
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
 		if (!$user) {
@@ -2470,13 +2472,15 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/propositions/{propositionId}/respond', name: 'api_annonces_propositions_respond', methods: ['POST'])]
 	public function respondToProposition(int $propositionId, Request $request): JsonResponse
 	{
-		$session = $request->getSession();
+		$data = json_decode($request->getContent(), true);
 
-		if (!$session->has('user_id')) {
-			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		// 🆕 Récupérer l'ID utilisateur depuis les données de la requête
+		$userId = $data['user_id'] ?? null;
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
 		}
 
-		$userId = $session->get('user_id');
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
 		if (!$user) {
@@ -2522,7 +2526,7 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_CONFLICT);
 		}
 
-		$data = json_decode($request->getContent(), true);
+		// Les données ont déjà été parsées au début de la fonction
 		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
 
 		if (!in_array($reponse, ['accepter', 'refuser'])) {
