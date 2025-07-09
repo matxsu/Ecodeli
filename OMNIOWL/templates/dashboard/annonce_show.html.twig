@@ -530,10 +530,12 @@
 											{{ prestation_acceptee.prestataire.prenom }}</span>
 									</div>
 
-									<div class="detail-item">
-										<span class="detail-label">📞 Téléphone</span>
-										<span class="detail-value">{{ prestation_acceptee.prestataire.telephone }}</span>
-									</div>
+									{% if prestation_acceptee.prestataire.telephone is defined and prestation_acceptee.prestataire.telephone %}
+										<div class="detail-item">
+											<span class="detail-label">📞 Téléphone</span>
+											<span class="detail-value">{{ prestation_acceptee.prestataire.telephone }}</span>
+										</div>
+									{% endif %}
 
 									<div class="detail-item">
 										<span class="detail-label">📧 Email</span>
@@ -582,39 +584,8 @@
 				</div>
 			{% endif %}
 
-			<!-- 🆕 Section Historique des Propositions (seulement pour les prestations) -->
-			{% if annonce.type == 'prestation' %}
-				<!-- 🔍 DEBUG INFO -->
-				<div class="debug-info">
-					<h4>🔍 DEBUG - Informations de récupération des propositions</h4>
-					<div class="debug-grid">
-						<div>
-							<strong>Type annonce:</strong>
-							{{ annonce.type }}</div>
-						<div>
-							<strong>Est auteur:</strong>
-							{{ est_auteur ? 'OUI' : 'NON' }}</div>
-						<div>
-							<strong>ID Annonce:</strong>
-							{{ annonce.id }}</div>
-						<div>
-							<strong>Specialized ID:</strong>
-							{{ annonce.specialized_id ?? 'MANQUANT' }}</div>
-						<div>
-							<strong>ID Auteur annonce:</strong>
-							{{ annonce.auteur.id }}</div>
-						<div>
-							<strong>ID User session:</strong>
-							{{ app.session.get('user_id') }}</div>
-						<div>
-							<strong>Nombre propositions:</strong>
-							{{ propositions|length }}</div>
-					</div>
-					<div class="debug-url">
-						<strong>URL API:</strong>
-						/api/annonces/prestataires/{{ annonce.specialized_id ?? 'UNKNOWN' }}/propositions?user_id={{ app.session.get('user_id') }}
-					</div>
-				</div>
+			<!-- 🆕 Section Historique des Propositions (seulement pour les prestations et si l'utilisateur est l'auteur) -->
+			{% if annonce.type == 'prestation' and est_auteur %}
 
 				<div class="card">
 					<div class="card-header">
@@ -624,18 +595,6 @@
 					</div>
 
 					<div class="card-content">
-						{% if not est_auteur %}
-							<div class="alert alert-warning">
-								⚠️
-								<strong>Problème détecté :</strong>
-								Vous n'êtes pas reconnu comme l'auteur de cette annonce.
-								<br>Votre ID:
-								{{ app.session.get('user_id') }}, ID Auteur annonce:
-								{{ annonce.auteur.id }}
-								<br>Les propositions ne peuvent s'afficher que si vous êtes l'auteur.
-							</div>
-						{% endif %}
-
 						{% if propositions|length > 0 %}
 							<div class="timeline">
 								{% for proposition in propositions %}
@@ -735,7 +694,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																		Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																	Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1397,50 +1356,6 @@
 			margin: 20px;
 			padding: 20px;
 		}
-	}
-
-	.debug-info {
-		background: #f8f9fa;
-		border: 2px solid #007bff;
-		border-radius: 8px;
-		padding: 20px;
-		margin-bottom: 20px;
-		font-family: monospace;
-	}
-
-	.debug-info h4 {
-		margin: 0 0 15px;
-		color: #007bff;
-	}
-
-	.debug-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-		gap: 10px;
-		margin-bottom: 15px;
-	}
-
-	.debug-grid div {
-		padding: 8px;
-		background: white;
-		border-radius: 4px;
-		border-left: 4px solid #007bff;
-	}
-
-	.debug-url {
-		background: #e9ecef;
-		padding: 10px;
-		border-radius: 4px;
-		word-break: break-all;
-	}
-
-	.alert-warning {
-		background: #fff3cd;
-		border: 1px solid #ffeaa7;
-		color: #856404;
-		padding: 15px;
-		border-radius: 8px;
-		margin-bottom: 20px;
 	}
 </style>
 
