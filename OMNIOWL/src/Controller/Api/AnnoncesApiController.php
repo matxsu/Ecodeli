@@ -2729,7 +2729,15 @@ class AnnoncesApiController extends AbstractController
 				$this->entityManager->persist($prestation);
 				$this->entityManager->persist($annonce);
 
-				// Logger l'acceptation finale
+				$this->entityManager->persist($prestation);
+				$this->entityManager->persist($annonce);
+			}
+
+			$this->entityManager->persist($reponseProposition);
+			$this->entityManager->flush(); // ✅ Flush AVANT les logs pour que les IDs soient générés
+
+			// 🆕 Logger l'acceptation de prestation si c'est une acceptation
+			if ($reponse === 'accepter') {
 				$this->apiLogger->logCreate('PRESTATIONS', $prestation->getId(), $user, [
 					'annonce_id' => $annonce->getId(),
 					'annonce_prestataire_id' => $annoncePrestataire->getId(),
@@ -2741,9 +2749,7 @@ class AnnoncesApiController extends AbstractController
 				]);
 			}
 
-			$this->entityManager->flush();
-
-			// Logger la réponse à la proposition
+			// Logger la réponse à la proposition (APRÈS flush)
 			$this->apiLogger->logCreate('STATUTANNONCEPRESTATION', $reponseProposition->getId(), $user, [
 				'proposition_originale_id' => $proposition->getId(),
 				'annonce_id' => $annonce->getId(),
