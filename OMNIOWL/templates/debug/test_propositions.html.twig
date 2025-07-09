@@ -1,236 +1,249 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Test API Propositions - Debug EcoDeli
-{% endblock %}
-
-{% block stylesheets %}
-	<style>
-		body {
-			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-			min-height: 100vh;
-			padding: 20px;
-		}
-
-		.debug-container {
-			max-width: 1200px;
-			margin: 0 auto;
-			background: white;
-			border-radius: 15px;
-			padding: 30px;
-			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-		}
-
-		.debug-header {
-			text-align: center;
-			margin-bottom: 30px;
-			padding-bottom: 20px;
-			border-bottom: 2px solid #eee;
-		}
-
-		.test-section {
-			background: #f8f9fa;
-			border-radius: 10px;
-			padding: 25px;
-			margin-bottom: 25px;
-			border-left: 4px solid #667eea;
-		}
-
-		.api-test {
-			background: white;
-			border-radius: 8px;
-			padding: 20px;
-			margin-bottom: 20px;
-			border: 1px solid #dee2e6;
-		}
-
-		.btn {
-			padding: 10px 20px;
-			border-radius: 6px;
-			border: none;
-			cursor: pointer;
-			margin: 5px;
-			font-weight: 500;
-			transition: all 0.3s ease;
-		}
-
-		.btn-primary {
-			background: #667eea;
-			color: white;
-		}
-		.btn-success {
-			background: #28a745;
-			color: white;
-		}
-		.btn-warning {
-			background: #ffc107;
-			color: black;
-		}
-		.btn-danger {
-			background: #dc3545;
-			color: white;
-		}
-
-		.btn:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-		}
-
-		.form-group {
-			margin-bottom: 15px;
-		}
-
-		.form-control {
-			width: 100%;
-			padding: 10px;
-			border: 1px solid #ced4da;
-			border-radius: 5px;
-			font-size: 14px;
-		}
-
-		.result-area {
-			background: #f8f9fa;
-			border: 1px solid #dee2e6;
-			border-radius: 5px;
-			padding: 15px;
-			margin-top: 15px;
-			font-family: 'Courier New', monospace;
-			font-size: 12px;
-			max-height: 300px;
-			overflow-y: auto;
-			white-space: pre-wrap;
-		}
-
-		.result-success {
-			background: #d4edda;
-			border-color: #c3e6cb;
-		}
-		.result-error {
-			background: #f8d7da;
-			border-color: #f5c6cb;
-		}
-
-		.grid-2 {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 20px;
-		}
-
-		@media(max-width: 768px) {
-			.grid-2 {
-				grid-template-columns: 1fr;
+<!DOCTYPE html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Test API Propositions - Debug EcoDeli</title>
+		<style>
+			body {
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+				background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+				min-height: 100vh;
+				padding: 20px;
+				margin: 0;
 			}
-		}
-	</style>
-{% endblock %}
 
-{% block content %}
-	<div class="debug-container">
-		<div class="debug-header">
-			<h1>🧪 Test API Propositions</h1>
-			<p>User ID:
-				<strong>{{ current_user_id }}</strong>
-			</p>
-			<p>
-				<em>Testez le nouveau système de propositions/négociation</em>
-			</p>
+			.debug-container {
+				max-width: 1200px;
+				margin: 0 auto;
+				background: white;
+				border-radius: 15px;
+				padding: 30px;
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+			}
+
+			.debug-header {
+				text-align: center;
+				margin-bottom: 30px;
+				padding-bottom: 20px;
+				border-bottom: 2px solid #eee;
+			}
+
+			.test-section {
+				background: #f8f9fa;
+				border-radius: 10px;
+				padding: 25px;
+				margin-bottom: 25px;
+				border-left: 4px solid #667eea;
+			}
+
+			.api-test {
+				background: white;
+				border-radius: 8px;
+				padding: 20px;
+				margin-bottom: 20px;
+				border: 1px solid #dee2e6;
+			}
+
+			.btn {
+				padding: 10px 20px;
+				border-radius: 6px;
+				border: none;
+				cursor: pointer;
+				margin: 5px;
+				font-weight: 500;
+				transition: all 0.3s ease;
+			}
+
+			.btn-primary {
+				background: #667eea;
+				color: white;
+			}
+			.btn-success {
+				background: #28a745;
+				color: white;
+			}
+			.btn-warning {
+				background: #ffc107;
+				color: black;
+			}
+			.btn-danger {
+				background: #dc3545;
+				color: white;
+			}
+
+			.btn:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+			}
+
+			.form-group {
+				margin-bottom: 15px;
+			}
+
+			.form-control {
+				width: 100%;
+				padding: 10px;
+				border: 1px solid #ced4da;
+				border-radius: 5px;
+				font-size: 14px;
+				box-sizing: border-box;
+			}
+
+			.result-area {
+				background: #f8f9fa;
+				border: 1px solid #dee2e6;
+				border-radius: 5px;
+				padding: 15px;
+				margin-top: 15px;
+				font-family: 'Courier New', monospace;
+				font-size: 12px;
+				max-height: 300px;
+				overflow-y: auto;
+				white-space: pre-wrap;
+			}
+
+			.result-success {
+				background: #d4edda;
+				border-color: #c3e6cb;
+			}
+			.result-error {
+				background: #f8d7da;
+				border-color: #f5c6cb;
+			}
+
+			.grid-2 {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 20px;
+			}
+
+			@media(max-width: 768px) {
+				.grid-2 {
+					grid-template-columns: 1fr;
+				}
+			}
+
+			h1 {
+				color: #667eea;
+			}
+			h3 {
+				color: #333;
+				margin-top: 0;
+			}
+			h4 {
+				color: #666;
+				margin-bottom: 20px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="debug-container">
+			<div class="debug-header">
+				<h1>🧪 Test API Propositions</h1>
+				<p>User ID:
+					<strong>{{ current_user_id }}</strong>
+				</p>
+				<p>
+					<em>Testez le nouveau système de propositions/négociation</em>
+				</p>
+			</div>
+
+			<div
+				class="grid-2">
+				<!-- Test 1: Faire une proposition -->
+				<div class="test-section">
+					<h3>🚀 1. Faire une Proposition (Prestataire)</h3>
+					<div class="api-test">
+						<h4>POST /api/annonces/prestataires/{id}/propose</h4>
+
+						<div class="form-group">
+							<label>ID Annonce Prestataire:</label>
+							<input type="number" id="annonce_id_propose" class="form-control" placeholder="Ex: 1" value="1">
+						</div>
+
+						<div class="form-group">
+							<label>Date/Heure Proposée:</label>
+							<input type="datetime-local" id="date_proposed" class="form-control">
+						</div>
+
+						<div class="form-group">
+							<label>Date/Heure Fin (optionnel):</label>
+							<input type="datetime-local" id="date_fin_proposed" class="form-control">
+						</div>
+
+						<div class="form-group">
+							<label>Description:</label>
+							<textarea id="description_propose" class="form-control" rows="3" placeholder="Votre proposition..."></textarea>
+						</div>
+
+						<button class="btn btn-primary" onclick="faireProposition()">Faire Proposition</button>
+
+						<div id="result_propose" class="result-area" style="display: none;"></div>
+					</div>
+				</div>
+
+				<!-- Test 2: Voir les propositions -->
+				<div class="test-section">
+					<h3>🔍 2. Voir Propositions</h3>
+					<div class="api-test">
+						<h4>GET /api/annonces/prestataires/{id}/propositions</h4>
+
+						<div class="form-group">
+							<label>ID Annonce Prestataire:</label>
+							<input type="number" id="annonce_id_voir" class="form-control" placeholder="Ex: 1" value="1">
+						</div>
+
+						<button class="btn btn-success" onclick="voirPropositions()">Voir Propositions</button>
+
+						<div id="result_voir" class="result-area" style="display: none;"></div>
+					</div>
+				</div>
+
+				<!-- Test 3: Répondre à une proposition -->
+				<div class="test-section">
+					<h3>✅❌ 3. Répondre à Proposition (Particulier)</h3>
+					<div class="api-test">
+						<h4>POST /api/annonces/propositions/{id}/respond</h4>
+
+						<div class="form-group">
+							<label>ID Proposition:</label>
+							<input type="number" id="proposition_id" class="form-control" placeholder="Ex: 1">
+						</div>
+
+						<div class="form-group">
+							<label>Réponse:</label>
+							<select id="reponse" class="form-control">
+								<option value="accepter">Accepter</option>
+								<option value="refuser">Refuser</option>
+							</select>
+						</div>
+
+						<button class="btn btn-success" onclick="repondreProposition('accepter')">✅ Accepter</button>
+						<button class="btn btn-danger" onclick="repondreProposition('refuser')">❌ Refuser</button>
+
+						<div id="result_repondre" class="result-area" style="display: none;"></div>
+					</div>
+				</div>
+
+				<!-- Test 4: Actions utiles -->
+				<div class="test-section">
+					<h3>🛠️ 4. Actions Utiles</h3>
+					<div class="api-test">
+						<button class="btn btn-warning" onclick="window.location.href='/debug/annonces-api'">🔍 Debug Annonces API</button>
+						<button class="btn btn-primary" onclick="window.location.href='/dashboard/prestataire'">👷 Dashboard Prestataire</button>
+						<button class="btn btn-primary" onclick="window.location.href='/dashboard/particulier'">🏠 Dashboard Particulier</button>
+
+						<div class="form-group" style="margin-top: 15px;">
+							<button class="btn btn-warning" onclick="clearAllResults()">🧹 Clear Results</button>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 
-		<div
-			class="grid-2">
-			<!-- Test 1: Faire une proposition -->
-			<div class="test-section">
-				<h3>🚀 1. Faire une Proposition (Prestataire)</h3>
-				<div class="api-test">
-					<h4>POST /api/annonces/prestataires/{id}/propose</h4>
-
-					<div class="form-group">
-						<label>ID Annonce Prestataire:</label>
-						<input type="number" id="annonce_id_propose" class="form-control" placeholder="Ex: 1" value="1">
-					</div>
-
-					<div class="form-group">
-						<label>Date/Heure Proposée:</label>
-						<input type="datetime-local" id="date_proposed" class="form-control">
-					</div>
-
-					<div class="form-group">
-						<label>Date/Heure Fin (optionnel):</label>
-						<input type="datetime-local" id="date_fin_proposed" class="form-control">
-					</div>
-
-					<div class="form-group">
-						<label>Description:</label>
-						<textarea id="description_propose" class="form-control" rows="3" placeholder="Votre proposition..."></textarea>
-					</div>
-
-					<button class="btn btn-primary" onclick="faireProposition()">Faire Proposition</button>
-
-					<div id="result_propose" class="result-area" style="display: none;"></div>
-				</div>
-			</div>
-
-			<!-- Test 2: Voir les propositions -->
-			<div class="test-section">
-				<h3>🔍 2. Voir Propositions</h3>
-				<div class="api-test">
-					<h4>GET /api/annonces/prestataires/{id}/propositions</h4>
-
-					<div class="form-group">
-						<label>ID Annonce Prestataire:</label>
-						<input type="number" id="annonce_id_voir" class="form-control" placeholder="Ex: 1" value="1">
-					</div>
-
-					<button class="btn btn-success" onclick="voirPropositions()">Voir Propositions</button>
-
-					<div id="result_voir" class="result-area" style="display: none;"></div>
-				</div>
-			</div>
-
-			<!-- Test 3: Répondre à une proposition -->
-			<div class="test-section">
-				<h3>✅❌ 3. Répondre à Proposition (Particulier)</h3>
-				<div class="api-test">
-					<h4>POST /api/annonces/propositions/{id}/respond</h4>
-
-					<div class="form-group">
-						<label>ID Proposition:</label>
-						<input type="number" id="proposition_id" class="form-control" placeholder="Ex: 1">
-					</div>
-
-					<div class="form-group">
-						<label>Réponse:</label>
-						<select id="reponse" class="form-control">
-							<option value="accepter">Accepter</option>
-							<option value="refuser">Refuser</option>
-						</select>
-					</div>
-
-					<button class="btn btn-success" onclick="repondreProposition('accepter')">✅ Accepter</button>
-					<button class="btn btn-danger" onclick="repondreProposition('refuser')">❌ Refuser</button>
-
-					<div id="result_repondre" class="result-area" style="display: none;"></div>
-				</div>
-			</div>
-
-			<!-- Test 4: Actions utiles -->
-			<div class="test-section">
-				<h3>🛠️ 4. Actions Utiles</h3>
-				<div class="api-test">
-					<button class="btn btn-warning" onclick="window.location.href='/debug/annonces-api'">🔍 Debug Annonces API</button>
-					<button class="btn btn-primary" onclick="window.location.href='/dashboard/prestataire'">👷 Dashboard Prestataire</button>
-					<button class="btn btn-primary" onclick="window.location.href='/dashboard/particulier'">🏠 Dashboard Particulier</button>
-
-					<div class="form-group" style="margin-top: 15px;">
-						<button class="btn btn-warning" onclick="clearAllResults()">🧹 Clear Results</button>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<script>
-		// Utilitaire pour faire des requêtes AJAX
+		<script>
+			// Utilitaire pour faire des requêtes AJAX
 async function apiRequest(method, url, data = null) {
 const options = {
 method: method,
@@ -344,6 +357,10 @@ const now = new Date();
 now.setHours(now.getHours() + 1);
 const defaultDateTime = now.toISOString().slice(0, 16);
 document.getElementById('date_proposed').value = defaultDateTime;
+
+console.log('🧪 Page de test des propositions chargée !');
+console.log('User ID:  {{ current_user_id }}');
 });
-	</script>
-{% endblock %}
+		</script>
+	</body>
+</html>
