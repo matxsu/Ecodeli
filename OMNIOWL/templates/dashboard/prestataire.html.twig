@@ -666,7 +666,7 @@
 				{% if annonces|length > 0 %}
 					<div class="annonces-grid" id="annonces-container">
 						{% for annonce in annonces %}
-							<div class="annonce-card {{ annonce.est_mon_annonce ? 'disabled' : '' }}" data-id="{{ annonce.id }}" data-titre="{{ annonce.titre|lower }}" data-type="{{ annonce.type_prestation.nom|lower }}">
+							<div class="annonce-card {{ annonce.est_mon_annonce ? 'disabled' : '' }}" data-id="{{ annonce.id }}" data-titre="{{ annonce.titre|lower }}" data-type="{{ annonce.type_prestation ? annonce.type_prestation.nom|lower : 'non-specifie' }}">
 
 								<div class="status-badge {{ annonce.est_mon_annonce ? 'mon-annonce' : 'disponible' }}">
 									{{ annonce.est_mon_annonce ? 'Mon annonce' : 'Disponible' }}
@@ -676,6 +676,13 @@
 									<h3 class="annonce-title">{{ annonce.titre }}</h3>
 									<div class="annonce-prix">{{ annonce.prix }}€</div>
 								</div>
+
+								{% if annonce.type_prestation %}
+									<div class="annonce-type-badge" style="background: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: 500; margin-bottom: 15px; display: inline-block;">
+										🔧
+										{{ annonce.type_prestation.nom }}
+									</div>
+								{% endif %}
 
 								<div class="annonce-description">
 									{{ annonce.description|length > 100 ? annonce.description|slice(0, 100) ~ '...' : annonce.description }}
@@ -761,7 +768,7 @@ const filterType = document.getElementById('filter-type');
 const annoncesContainer = document.getElementById('annonces-container');
 
 // Peupler le filtre par type
-const types = new Set();{% for annonce in annonces %}types.add('{{ annonce.type_prestation.nom }}');{% endfor %}types.forEach(type => {
+const types = new Set();{% for annonce in annonces %}{% if annonce.type_prestation and annonce.type_prestation.nom %}types.add('{{ annonce.type_prestation.nom }}');{% endif %}{% endfor %}types.forEach(type => {
 const option = document.createElement('option');
 option.value = type.toLowerCase();
 option.textContent = type;

@@ -666,11 +666,11 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les détails de l'annonce via requête HTTP
-		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
+		// 🔄 NOUVEAU : Récupérer les détails de l'annonce prestataire via l'endpoint spécialisé
+		$annonceData = $this->apiClient->get('/api/annonces/prestataires/' . $id . '/details');
 
 		if (!$annonceData || $annonceData['status'] !== 'success') {
-			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] Annonce API call failed: " . json_encode($annonceData));
+			error_log("🚨 [PRESTATAIRE ANNONCE DETAILS] Annonce prestataire API call failed: " . json_encode($annonceData));
 			return $this->redirectToRoute('dashboard_prestataire');
 		}
 
@@ -715,8 +715,8 @@ class DashboardController extends AbstractController
 				'duree_prevu' => $dureePrevu
 			];
 
-			// Appeler l'API via requête HTTP
-			$result = $this->apiClient->post('/api/annonces/' . $id . '/accept', $apiData);
+			// Appeler l'API d'acceptation pour les prestations
+			$result = $this->apiClient->post('/api/annonces/prestataires/' . $id . '/accept', $apiData);
 
 			// Retourner la réponse de l'API
 			return $this->json($result);
