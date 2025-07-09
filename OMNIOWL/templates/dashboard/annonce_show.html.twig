@@ -584,6 +584,25 @@
 
 			<!-- 🆕 Section Historique des Propositions (seulement pour les prestations et si l'utilisateur est l'auteur) -->
 			{% if annonce.type == 'prestation' and est_auteur %}
+				<!-- 🔍 DEBUG INFO -->
+				<div class="alert alert-info" style="background-color: #e3f2fd; border: 1px solid #2196f3; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
+					<strong>🔍 DEBUG - Informations de la récupération des propositions:</strong><br>
+					<strong>Type annonce:</strong>
+					{{ annonce.type }}<br>
+					<strong>Est auteur:</strong>
+					{{ est_auteur ? 'OUI' : 'NON' }}<br>
+					<strong>ID Annonce:</strong>
+					{{ annonce.id }}<br>
+					<strong>Specialized ID:</strong>
+					{{ annonce.specialized_id ?? 'MANQUANT' }}<br>
+					<strong>Nombre de propositions:</strong>
+					{{ propositions|length }}<br>
+					<strong>URL qui devrait être appelée:</strong>
+					/api/annonces/prestataires/{{ annonce.specialized_id ?? 'UNKNOWN' }}/propositions<br>
+					<strong>Data propositions:</strong><br>
+					<pre style="background: white; padding: 10px; font-size: 12px; max-height: 200px; overflow-y: auto;">{{ propositions|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+				</div>
+
 				<div class="card">
 					<div class="card-header">
 						<h2 class="card-title">📋 Historique des Propositions ({{ propositions|length }}

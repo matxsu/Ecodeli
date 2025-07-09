@@ -1213,11 +1213,27 @@ class DashboardController extends AbstractController
 		if ($annonce['type'] === 'prestation' && $annonce['auteur']['id'] === $userId) {
 			// Utiliser l'ID de l'annonce spécialisée (specialized_id)
 			if (isset($annonce['specialized_id'])) {
-				$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId);
+				$apiUrl = '/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId;
+				error_log("🔍 [DEBUG PROPOSITIONS] URL API: " . $apiUrl);
+				error_log("🔍 [DEBUG PROPOSITIONS] Annonce ID: " . $id);
+				error_log("🔍 [DEBUG PROPOSITIONS] Specialized ID: " . $annonce['specialized_id']);
+				error_log("🔍 [DEBUG PROPOSITIONS] User ID: " . $userId);
+				error_log("🔍 [DEBUG PROPOSITIONS] Annonce data: " . json_encode($annonce, JSON_PRETTY_PRINT));
+
+				$propositionsData = $this->apiClient->get($apiUrl);
+				error_log("🔍 [DEBUG PROPOSITIONS] API Response: " . json_encode($propositionsData, JSON_PRETTY_PRINT));
+
 				if ($propositionsData && $propositionsData['status'] === 'success') {
 					$propositions = $propositionsData['data']['propositions'] ?? [];
+					error_log("🔍 [DEBUG PROPOSITIONS] Propositions found: " . count($propositions));
+				} else {
+					error_log("🚨 [DEBUG PROPOSITIONS] API Error: " . json_encode($propositionsData));
 				}
+			} else {
+				error_log("🚨 [DEBUG PROPOSITIONS] specialized_id manquant dans l'annonce");
 			}
+		} else {
+			error_log("🔍 [DEBUG PROPOSITIONS] Conditions non remplies - Type: " . $annonce['type'] . ", Auteur ID: " . $annonce['auteur']['id'] . ", User ID: " . $userId);
 		}
 
 		return $this->render('dashboard/annonce_show.html.twig', [
