@@ -1364,4 +1364,66 @@ class DashboardController extends AbstractController
 			'using_http_requests' => true
 		]);
 	}
+
+	/**
+	 * 🆕 NOUVELLE ROUTE : Annuler une prestation acceptée
+	 */
+	#[Route('/annonce/{id}/cancel-prestation', name: 'dashboard_cancel_prestation', methods: ['POST'])]
+	public function cancelPrestation(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'annonce pour vérifier les permissions
+		$annonceData = $this->apiClient->get('/api/annonces/' . $id);
+		if (!$annonceData || $annonceData['status'] !== 'success') {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annonceData['data'];
+
+		// Vérifications de sécurité
+		if ((int)$annonce['auteur']['id'] !== (int)$userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous ne pouvez annuler que vos propres prestations'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		if ($annonce['statut'] !== 'acceptee') {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Seules les prestations acceptées peuvent être annulées'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Faire appel à l'API pour annuler la prestation
+		$apiData = [
+			'user_id' => $userId,
+			'raison' => 'Annulation demandée par le particulier depuis le dashboard'
+		];
+
+		$responseData = $this->apiClient->post('/api/annonces/' . $id . '/cancel-prestation', $apiData);
+
+		if ($responseData && $responseData['status'] === 'success') {
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Prestation annulée avec succès',
+				'data' => $responseData['data'] ?? []
+			]);
+		} else {
+			return $this->json([
+				'status' => 'error',
+				'message' => $responseData['message'] ?? 'Erreur lors de l\'annulation de la prestation'
+			], Response::HTTP_BAD_REQUEST);
+		}
+	}
 }

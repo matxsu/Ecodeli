@@ -579,6 +579,13 @@
 										</div>
 									{% endif %}
 								</div>
+
+								<!-- Bouton d'annulation de la prestation -->
+								<div class="prestation-actions">
+									<button class="btn btn-danger btn-cancel-prestation" onclick="annulerPrestation({{ annonce.id }})">
+										🚫 Annuler la prestation
+									</button>
+								</div>
 							</div>
 						{% endif %}
 					</div>
@@ -723,7 +730,7 @@
 													</div>
 												{% endif %}
 
-												{% if proposition.statut is defined and proposition.statut == 'proposé' and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined %}
+												{% if proposition.statut is defined and proposition.statut == 'proposé' and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined and not prestation_acceptee %}
 													<div class="timeline-actions">
 														<button class="btn-timeline btn-accept" onclick="repondreProposition({{ proposition.id }}, 'accepter')">
 															✅ Accepter cette proposition
@@ -744,7 +751,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																												Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																				Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1407,6 +1414,32 @@
 			padding: 20px;
 		}
 	}
+
+	/* Styles pour les actions de prestation */
+	.prestation-actions {
+		margin-top: 20px;
+		padding-top: 15px;
+		border-top: 1px solid #e9ecef;
+		text-align: center;
+	}
+
+	.btn-cancel-prestation {
+		background-color: #dc3545;
+		color: white;
+		border: none;
+		padding: 12px 24px;
+		border-radius: 8px;
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.3s ease;
+	}
+
+	.btn-cancel-prestation:hover {
+		background-color: #c82333;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+	}
 </style>
 
 <!-- Modal de refus -->
@@ -1540,6 +1573,40 @@ if (e.target === this) {
 fermerModalRefus();
 }
 });
+
+// 🆕 Fonction pour annuler une prestation acceptée
+async function annulerPrestation(annonceId) {
+if (!confirm('⚠️ Êtes-vous sûr de vouloir annuler cette prestation ?\n\nCette action va :\n- Annuler la prestation en cours\n- Changer le statut de l\'annonce à "annulé"\n- Créer un historique de l\'annulation\n\nCette action est irréversible.')) {
+return;
+}
+
+try {
+const response = await fetch (`/dashboard/annonce/${annonceId}/cancel-prestation`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include'
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+showSuccess('✅ Prestation annulée avec succès');
+
+// Recharger la page après 2 secondes pour voir les changements
+setTimeout(() => {
+window.location.reload();
+}, 2000);
+} else {
+showError(result.message || 'Erreur lors de l\'annulation de la prestation');
+}
+} catch (error) {
+console.error('Erreur:', error);
+showError('Erreur de connexion lors de l\'annulation');
+}
+}
 
 // 🔍 DEBUG: Fonction pour logger les appels API
 function debugApiCall(method, url, requestData, responseData, status) {

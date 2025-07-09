@@ -2728,9 +2728,6 @@ class AnnoncesApiController extends AbstractController
 
 				$this->entityManager->persist($prestation);
 				$this->entityManager->persist($annonce);
-
-				$this->entityManager->persist($prestation);
-				$this->entityManager->persist($annonce);
 			}
 
 			$this->entityManager->persist($reponseProposition);
@@ -2780,6 +2777,132 @@ class AnnoncesApiController extends AbstractController
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Erreur lors de la réponse à la proposition : ' . $e->getMessage(),
+				'debug' => [
+					'trace' => $e->getTraceAsString()
+				]
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🚫 NOUVELLE API : Annuler une prestation acceptée
+	 */
+	#[Route('/{id}/cancel-prestation', name: 'api_annonces_cancel_prestation', methods: ['POST'])]
+	public function cancelPrestation(int $id, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+		$userId = $data['user_id'] ?? null;
+		$raison = $data['raison'] ?? 'Annulation sans raison spécifiée';
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $this->annoncesRepository->find($id);
+		if (!$annonce) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que c'est bien l'auteur de l'annonce
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Seul l\'auteur de l\'annonce peut annuler la prestation'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier que l'annonce est en statut "acceptee"
+		if ($annonce->getStatut() !== \App\Enum\StatutAnnonce::ACCEPTEE) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Seules les prestations acceptées peuvent être annulées'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Récupérer l'annonce prestataire associée
+			$annoncePrestataire = $annonce->getAnnoncePrestataire();
+			if (!$annoncePrestataire) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Aucune prestation associée à cette annonce'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Récupérer la prestation acceptée
+			$prestation = $annoncePrestataire->getPrestation();
+			if (!$prestation) {
+				return $this->json([
+					'status' => 'error',
+					'message' => 'Aucune prestation acceptée trouvée'
+				], Response::HTTP_BAD_REQUEST);
+			}
+
+			// Changer le statut de l'annonce à ARCHIVEE (annulée)
+			$annonce->setStatut(\App\Enum\StatutAnnonce::ARCHIVEE);
+
+			// Créer une entrée dans STATUTANNONCEPRESTATION pour documenter l'annulation
+			$statutAnnulation = new STATUTANNONCEPRESTATION();
+			$statutAnnulation->setIdAnnoncePrestation($annoncePrestataire);
+			$statutAnnulation->setIdPrestataire($prestation->getIdPrestataire());
+			$statutAnnulation->setStatut('annulé');
+			$statutAnnulation->setDescription('ANNULATION: ' . $raison);
+			$statutAnnulation->setTimestamp(new \DateTimeImmutable());
+			$statutAnnulation->setDateHeureProposed($prestation->getDateHeureRdv());
+			$statutAnnulation->setPrix(0.0); // Prix à 0 pour l'annulation
+
+			$this->entityManager->persist($statutAnnulation);
+			$this->entityManager->persist($annonce);
+			$this->entityManager->flush();
+
+			// Logger l'annulation
+			$this->apiLogger->logUpdate(
+				'ANNONCES',
+				$annonce->getId(),
+				$user,
+				// Old data
+				[
+					'statut' => 'ACCEPTEE',
+					'prestation_active' => true
+				],
+				// New data
+				[
+					'statut' => 'ARCHIVEE',
+					'prestation_active' => false,
+					'action' => 'ANNULATION_PRESTATION',
+					'prestation_id' => $prestation->getId(),
+					'prestataire_id' => $prestation->getIdPrestataire()->getId(),
+					'raison' => $raison,
+					'statut_annulation_id' => $statutAnnulation->getId()
+				]
+			);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Prestation annulée avec succès',
+				'data' => [
+					'annonce_id' => $annonce->getId(),
+					'ancien_statut' => 'ACCEPTEE',
+					'nouveau_statut' => 'ARCHIVEE',
+					'statut_annulation_id' => $statutAnnulation->getId(),
+					'timestamp_annulation' => $statutAnnulation->getTimestamp()->format('Y-m-d H:i:s')
+				]
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de l\'annulation de la prestation : ' . $e->getMessage(),
 				'debug' => [
 					'trace' => $e->getTraceAsString()
 				]
