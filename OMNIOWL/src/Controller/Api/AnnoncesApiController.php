@@ -2280,6 +2280,7 @@ class AnnoncesApiController extends AbstractController
 		$dateHeureProposed = $data['date_heure_proposed'] ?? null;
 		$dateHeureFinProposed = $data['date_heure_fin_proposed'] ?? null;
 		$description = $data['description'] ?? '';
+		$prixPropose = $data['prix_propose'] ?? null;
 
 		if (!$dateHeureProposed) {
 			return $this->json([
@@ -2302,6 +2303,10 @@ class AnnoncesApiController extends AbstractController
 				$proposition->setDateHeureFinProposed(new \DateTime($dateHeureFinProposed));
 			}
 
+			if ($prixPropose !== null && is_numeric($prixPropose)) {
+				$proposition->setPrix((float) $prixPropose);
+			}
+
 			$this->entityManager->persist($proposition);
 			$this->entityManager->flush();
 
@@ -2313,7 +2318,8 @@ class AnnoncesApiController extends AbstractController
 				'statut' => 'proposé',
 				'date_heure_proposed' => $proposition->getDateHeureProposed()->format('Y-m-d H:i:s'),
 				'date_heure_fin_proposed' => $proposition->getDateHeureFinProposed()?->format('Y-m-d H:i:s'),
-				'description' => $description
+				'description' => $description,
+				'prix_propose' => $proposition->getPrix()
 			]);
 
 			return $this->json([
@@ -2329,6 +2335,7 @@ class AnnoncesApiController extends AbstractController
 					'date_heure_proposed' => $proposition->getDateHeureProposed()->format('Y-m-d H:i:s'),
 					'date_heure_fin_proposed' => $proposition->getDateHeureFinProposed()?->format('Y-m-d H:i:s'),
 					'description' => $proposition->getDescription(),
+					'prix_propose' => $proposition->getPrix(),
 					'timestamp' => $proposition->getTimestamp()->format('Y-m-d H:i:s')
 				]
 			], Response::HTTP_CREATED);
@@ -2418,6 +2425,7 @@ class AnnoncesApiController extends AbstractController
 					'description' => $proposition->getDescription(),
 					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
 					'date_heure_fin_proposed' => $proposition->getDateHeureFinProposed()?->format('Y-m-d H:i:s'),
+					'prix_propose' => $proposition->getPrix(),
 					'timestamp' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
 					'prestataire' => [
 						'id' => $prestataire->getId(),
@@ -2534,6 +2542,7 @@ class AnnoncesApiController extends AbstractController
 			$reponseProposition->setTimestamp(new \DateTimeImmutable());
 			$reponseProposition->setDateHeureProposed($proposition->getDateHeureProposed());
 			$reponseProposition->setDateHeureFinProposed($proposition->getDateHeureFinProposed());
+			$reponseProposition->setPrix($proposition->getPrix());
 
 			$this->entityManager->persist($reponseProposition);
 

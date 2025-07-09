@@ -676,12 +676,81 @@ class DashboardController extends AbstractController
 
 		$annonce = $annonceData['data'];
 
+		// 🆕 Récupérer les propositions pour cette annonce (pour voir si le prestataire a déjà proposé)
+		$propositions = [];
+		$maProposition = null;
+		if ($annonce['type'] === 'prestation' && isset($annonce['prestataire_id'])) {
+			$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['prestataire_id'] . '/propositions');
+			if ($propositionsData && $propositionsData['status'] === 'success') {
+				$propositions = $propositionsData['data']['propositions'] ?? [];
+
+				// Trouver la proposition de ce prestataire s'il y en a une
+				foreach ($propositions as $proposition) {
+					if ($proposition['est_ma_proposition']) {
+						$maProposition = $proposition;
+						break;
+					}
+				}
+			}
+		}
+
 		return $this->render('dashboard/prestataire_annonce_details.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
 			'annonce' => $annonce,
+			'ma_proposition' => $maProposition,
+			'peut_proposer' => !$maProposition && $annonce['statut'] === 'active',
 			'using_http_requests' => true
 		]);
+	}
+
+	/**
+	 * 🆕 NOUVELLE ROUTE : Prestataire fait une proposition sur une annonce
+	 */
+	#[Route('/prestataire/annonce/{id}/propose', name: 'dashboard_prestataire_propose_annonce', methods: ['POST'])]
+	public function prestataireProposer(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$data = json_decode($request->getContent(), true);
+
+		// Validation des données
+		$requiredFields = ['date_heure_proposed'];
+		foreach ($requiredFields as $field) {
+			if (!isset($data[$field]) || empty($data[$field])) {
+				return $this->json([
+					'status' => 'error',
+					'message' => "Le champ {$field} est obligatoire"
+				], Response::HTTP_BAD_REQUEST);
+			}
+		}
+
+		try {
+			// Appeler l'API de proposition
+			$result = $this->apiClient->post('/api/annonces/prestataires/' . $id . '/propose', $data);
+
+			if ($result && $result['status'] === 'success') {
+				return $this->json([
+					'status' => 'success',
+					'message' => 'Proposition envoyée avec succès',
+					'data' => $result['data'] ?? []
+				]);
+			} else {
+				return $this->json([
+					'status' => 'error',
+					'message' => $result['message'] ?? 'Erreur lors de l\'envoi de la proposition'
+				], Response::HTTP_BAD_REQUEST);
+			}
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de l\'envoi de la proposition : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	#[Route('/prestataire/annonce/{id}/accept', name: 'dashboard_prestataire_accept_annonce', methods: ['POST'])]
@@ -1134,11 +1203,64 @@ class DashboardController extends AbstractController
 			}
 		}
 
+		// 🆕 Récupérer les propositions si c'est une annonce de prestation et que l'utilisateur est l'auteur
+		$propositions = [];
+		if ($annonce['type'] === 'prestation' && $annonce['auteur']['id'] === $userId) {
+			// Trouver l'ID de l'annonce prestataire
+			if (isset($annonce['prestataire_id'])) {
+				$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['prestataire_id'] . '/propositions');
+				if ($propositionsData && $propositionsData['status'] === 'success') {
+					$propositions = $propositionsData['data']['propositions'] ?? [];
+				}
+			}
+		}
+
 		return $this->render('dashboard/annonce_show.html.twig', [
 			'annonce' => $annonce,
 			'prestation_acceptee' => $prestationAcceptee,
+			'propositions' => $propositions,
+			'est_auteur' => $annonce['auteur']['id'] === $userId,
 			'using_http_requests' => true
 		]);
+	}
+
+	/**
+	 * 🆕 NOUVELLE ROUTE : Répondre à une proposition depuis le dashboard
+	 */
+	#[Route('/annonce/proposition/{propositionId}/respond', name: 'dashboard_proposition_respond', methods: ['POST'])]
+	public function propositionRespond(int $propositionId, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$data = json_decode($request->getContent(), true);
+		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+
+		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Réponse invalide'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Faire appel à l'API pour répondre à la proposition
+		$responseData = $this->apiClient->post('/api/annonces/propositions/' . $propositionId . '/respond', ['reponse' => $reponse]);
+
+		if ($responseData && $responseData['status'] === 'success') {
+			return $this->json([
+				'status' => 'success',
+				'message' => $reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée',
+				'data' => $responseData['data'] ?? []
+			]);
+		} else {
+			return $this->json([
+				'status' => 'error',
+				'message' => $responseData['message'] ?? 'Erreur lors du traitement de la proposition'
+			], Response::HTTP_BAD_REQUEST);
+		}
 	}
 
 	/**
