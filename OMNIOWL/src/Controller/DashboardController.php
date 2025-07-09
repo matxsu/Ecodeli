@@ -679,17 +679,16 @@ class DashboardController extends AbstractController
 		// 🆕 Récupérer les propositions pour cette annonce (pour voir si le prestataire a déjà proposé)
 		$propositions = [];
 		$maProposition = null;
-		if ($annonce['type'] === 'prestation' && isset($annonce['prestataire_id'])) {
-			$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['prestataire_id'] . '/propositions');
-			if ($propositionsData && $propositionsData['status'] === 'success') {
-				$propositions = $propositionsData['data']['propositions'] ?? [];
+		// On sait déjà que c'est une prestation puisqu'on utilise l'API prestataires/{id}/details
+		$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $id . '/propositions');
+		if ($propositionsData && $propositionsData['status'] === 'success') {
+			$propositions = $propositionsData['data']['propositions'] ?? [];
 
-				// Trouver la proposition de ce prestataire s'il y en a une
-				foreach ($propositions as $proposition) {
-					if ($proposition['est_ma_proposition']) {
-						$maProposition = $proposition;
-						break;
-					}
+			// Trouver la proposition de ce prestataire s'il y en a une
+			foreach ($propositions as $proposition) {
+				if ($proposition['est_ma_proposition']) {
+					$maProposition = $proposition;
+					break;
 				}
 			}
 		}
@@ -1206,9 +1205,9 @@ class DashboardController extends AbstractController
 		// 🆕 Récupérer les propositions si c'est une annonce de prestation et que l'utilisateur est l'auteur
 		$propositions = [];
 		if ($annonce['type'] === 'prestation' && $annonce['auteur']['id'] === $userId) {
-			// Trouver l'ID de l'annonce prestataire
-			if (isset($annonce['prestataire_id'])) {
-				$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['prestataire_id'] . '/propositions');
+			// Utiliser l'ID de l'annonce spécialisée (specialized_id)
+			if (isset($annonce['specialized_id'])) {
+				$propositionsData = $this->apiClient->get('/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions');
 				if ($propositionsData && $propositionsData['status'] === 'success') {
 					$propositions = $propositionsData['data']['propositions'] ?? [];
 				}

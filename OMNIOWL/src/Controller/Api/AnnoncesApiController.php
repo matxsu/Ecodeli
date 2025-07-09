@@ -1756,6 +1756,8 @@ class AnnoncesApiController extends AbstractController
 				'date_fin' => $annonce->getDateHeureFinIntervalle()?->format('Y-m-d H:i:s'),
 				'timestamp_upload' => $annonce->getTimestampUpload()?->format('Y-m-d H:i:s'),
 				'statut' => $annonce->getStatut()->value,
+				'type' => 'prestation', // 🆕 Ajouter le type pour cohérence
+				'specialized_id' => $annoncePrestataire->getId(), // 🆕 Ajouter l'ID spécialisé
 				'auteur' => [
 					'id' => $annonce->getAuteur()->getId(),
 					'nom' => $annonce->getAuteur()->getNom(),
