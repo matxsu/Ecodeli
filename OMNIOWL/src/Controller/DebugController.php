@@ -380,4 +380,20 @@ class DebugController extends AbstractController
 			'current_user_id' => $userId,
 		]);
 	}
+
+	#[Route('/test-propositions', name: 'debug_test_propositions')]
+	public function testPropositions(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		return $this->render('debug/test_propositions.html.twig', [
+			'current_user_id' => $userId,
+		]);
+	}
 }

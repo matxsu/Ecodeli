@@ -6,10 +6,12 @@ use App\Entity\ANNONCES;
 use App\Entity\ANNONCESLIVRAISONS;
 use App\Entity\ANNONCESPRESTATAIRE;
 use App\Entity\ANNONCESTRAJETS;
+use App\Entity\STATUTANNONCEPRESTATION;
 use App\Repository\ANNONCESRepository;
 use App\Repository\ANNONCESLIVRAISONSRepository;
 use App\Repository\ANNONCESPRESTATAIRERepository;
 use App\Repository\ANNONCESTRAJETSRepository;
+use App\Repository\STATUTANNONCEPRESTATIONRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,6 +35,7 @@ class AnnoncesApiController extends AbstractController
 	private $annoncesLivraisonsRepository;
 	private $annoncesPrestataireRepository;
 	private $annoncesTrajetsRepository;
+	private $statutAnnoncePrestationRepository;
 	private ApiLoggerService $apiLogger;
 	private AnnonceValidationService $validationService;
 
@@ -43,6 +46,7 @@ class AnnoncesApiController extends AbstractController
 		ANNONCESLIVRAISONSRepository $annoncesLivraisonsRepository,
 		ANNONCESPRESTATAIRERepository $annoncesPrestataireRepository,
 		ANNONCESTRAJETSRepository $annoncesTrajetsRepository,
+		STATUTANNONCEPRESTATIONRepository $statutAnnoncePrestationRepository,
 		ApiLoggerService $apiLogger,
 		AnnonceValidationService $validationService
 	) {
@@ -52,6 +56,7 @@ class AnnoncesApiController extends AbstractController
 		$this->annoncesLivraisonsRepository = $annoncesLivraisonsRepository;
 		$this->annoncesPrestataireRepository = $annoncesPrestataireRepository;
 		$this->annoncesTrajetsRepository = $annoncesTrajetsRepository;
+		$this->statutAnnoncePrestationRepository = $statutAnnoncePrestationRepository;
 		$this->apiLogger = $apiLogger;
 		$this->validationService = $validationService;
 	}
@@ -2194,6 +2199,413 @@ class AnnoncesApiController extends AbstractController
 				'status' => 'error',
 				'message' => 'Erreur lors de la récupération des annonces : ' . $e->getMessage(),
 				'trace' => $e->getTraceAsString()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	// ================================
+	// 🆕 NOUVEAU SYSTÈME DE PROPOSITIONS
+	// ================================
+
+	/**
+	 * 🚀 NOUVELLE API : Prestataire fait une proposition sur une annonce
+	 */
+	#[Route('/prestataires/{id}/propose', name: 'api_annonces_prestataires_propose', methods: ['POST'])]
+	public function proposeAnnonce(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user || !$user->getPrestataire()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux prestataires uniquement'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+
+		if (!$annoncePrestataire) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de prestation non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		// Vérifier que l'annonce n'est pas déjà acceptée définitivement
+		if ($annoncePrestataire->getPrestation()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà été acceptée par un prestataire'
+			], Response::HTTP_CONFLICT);
+		}
+
+		// Vérifier que ce n'est pas sa propre annonce
+		$annonce = $annoncePrestataire->getAnnonceParent();
+		if ($annonce->getAuteur()->getId() === $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous ne pouvez pas faire une proposition sur votre propre annonce'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier que le prestataire n'a pas déjà une proposition en cours
+		$propositionExistante = $this->statutAnnoncePrestationRepository->findOneBy([
+			'id_annonce_prestation' => $annoncePrestataire,
+			'id_prestataire' => $user->getPrestataire(),
+			'statut' => 'proposé'
+		]);
+
+		if ($propositionExistante) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous avez déjà une proposition en cours pour cette annonce'
+			], Response::HTTP_CONFLICT);
+		}
+
+		$data = json_decode($request->getContent(), true);
+		$dateHeureProposed = $data['date_heure_proposed'] ?? null;
+		$dateHeureFinProposed = $data['date_heure_fin_proposed'] ?? null;
+		$description = $data['description'] ?? '';
+
+		if (!$dateHeureProposed) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La date/heure de début proposée est obligatoire'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			// Créer la proposition
+			$proposition = new STATUTANNONCEPRESTATION();
+			$proposition->setIdAnnoncePrestation($annoncePrestataire);
+			$proposition->setIdPrestataire($user->getPrestataire());
+			$proposition->setStatut('proposé');
+			$proposition->setDescription($description);
+			$proposition->setTimestamp(new \DateTimeImmutable());
+			$proposition->setDateHeureProposed(new \DateTime($dateHeureProposed));
+
+			if ($dateHeureFinProposed) {
+				$proposition->setDateHeureFinProposed(new \DateTime($dateHeureFinProposed));
+			}
+
+			$this->entityManager->persist($proposition);
+			$this->entityManager->flush();
+
+			// Logger la proposition
+			$this->apiLogger->logCreate('STATUTANNONCEPRESTATION', $proposition->getId(), $user, [
+				'annonce_id' => $annonce->getId(),
+				'annonce_prestataire_id' => $annoncePrestataire->getId(),
+				'prestataire_id' => $user->getPrestataire()->getId(),
+				'statut' => 'proposé',
+				'date_heure_proposed' => $proposition->getDateHeureProposed()->format('Y-m-d H:i:s'),
+				'date_heure_fin_proposed' => $proposition->getDateHeureFinProposed()?->format('Y-m-d H:i:s'),
+				'description' => $description
+			]);
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Proposition envoyée avec succès',
+				'data' => [
+					'proposition_id' => $proposition->getId(),
+					'annonce_prestataire_id' => $annoncePrestataire->getId(),
+					'annonce_id' => $annonce->getId(),
+					'prestataire_id' => $user->getPrestataire()->getId(),
+					'prestataire_nom' => $user->getNom() . ' ' . $user->getPrenom(),
+					'statut' => $proposition->getStatut(),
+					'date_heure_proposed' => $proposition->getDateHeureProposed()->format('Y-m-d H:i:s'),
+					'date_heure_fin_proposed' => $proposition->getDateHeureFinProposed()?->format('Y-m-d H:i:s'),
+					'description' => $proposition->getDescription(),
+					'timestamp' => $proposition->getTimestamp()->format('Y-m-d H:i:s')
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création de la proposition : ' . $e->getMessage(),
+				'debug' => [
+					'trace' => $e->getTraceAsString()
+				]
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🔍 NOUVELLE API : Voir toutes les propositions d'une annonce de prestation
+	 */
+	#[Route('/prestataires/{id}/propositions', name: 'api_annonces_prestataires_propositions', methods: ['GET'])]
+	public function getPropositionsAnnonce(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+
+		if (!$annoncePrestataire) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de prestation non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annoncePrestataire->getAnnonceParent();
+
+		// Vérifier les permissions : 
+		// - Le particulier auteur peut voir toutes les propositions
+		// - Un prestataire peut voir ses propres propositions et celles acceptées
+		$estAuteur = $annonce->getAuteur()->getId() === $userId;
+		$estPrestataire = $user->getPrestataire() !== null;
+
+		if (!$estAuteur && !$estPrestataire) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès non autorisé'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		try {
+			// Récupérer les propositions selon les permissions
+			$qb = $this->statutAnnoncePrestationRepository->createQueryBuilder('sap')
+				->join('sap.id_prestataire', 'p')
+				->join('p.compte', 'c')
+				->where('sap.id_annonce_prestation = :annonceId')
+				->setParameter('annonceId', $annoncePrestataire->getId())
+				->orderBy('sap.timestamp', 'DESC');
+
+			// Si c'est un prestataire (pas l'auteur), il ne voit que ses propositions + les acceptées
+			if (!$estAuteur && $estPrestataire) {
+				$qb->andWhere('(sap.id_prestataire = :prestataireId OR sap.statut = :statutAccepte)')
+					->setParameter('prestataireId', $user->getPrestataire()->getId())
+					->setParameter('statutAccepte', 'accepté');
+			}
+
+			$propositions = $qb->getQuery()->getResult();
+
+			$propositionsData = [];
+			foreach ($propositions as $proposition) {
+				$prestataire = $proposition->getIdPrestataire();
+				$prestataireCompte = $prestataire->getCompte();
+
+				$propositionsData[] = [
+					'id' => $proposition->getId(),
+					'statut' => $proposition->getStatut(),
+					'description' => $proposition->getDescription(),
+					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
+					'date_heure_fin_proposed' => $proposition->getDateHeureFinProposed()?->format('Y-m-d H:i:s'),
+					'timestamp' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'prestataire' => [
+						'id' => $prestataire->getId(),
+						'compte_id' => $prestataireCompte->getId(),
+						'nom' => $prestataireCompte->getNom(),
+						'prenom' => $prestataireCompte->getPrenom(),
+						'email' => $prestataireCompte->getEmail()
+					],
+					'est_ma_proposition' => $estPrestataire && $prestataire->getId() === $user->getPrestataire()->getId(),
+					'peut_repondre' => $estAuteur && $proposition->getStatut() === 'proposé'
+				];
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'data' => [
+					'annonce_id' => $annonce->getId(),
+					'annonce_prestataire_id' => $annoncePrestataire->getId(),
+					'titre_annonce' => $annonce->getTitre(),
+					'propositions' => $propositionsData,
+					'permissions' => [
+						'est_auteur' => $estAuteur,
+						'est_prestataire' => $estPrestataire,
+						'peut_faire_proposition' => $estPrestataire && !$estAuteur && !$annoncePrestataire->getPrestation()
+					]
+				],
+				'total' => count($propositionsData)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des propositions : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * ✅❌ NOUVELLE API : Particulier accepte ou refuse une proposition
+	 */
+	#[Route('/propositions/{propositionId}/respond', name: 'api_annonces_propositions_respond', methods: ['POST'])]
+	public function respondToProposition(int $propositionId, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$proposition = $this->statutAnnoncePrestationRepository->find($propositionId);
+
+		if (!$proposition) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Proposition non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annoncePrestataire = $proposition->getIdAnnoncePrestation();
+		$annonce = $annoncePrestataire->getAnnonceParent();
+
+		// Vérifier que c'est bien l'auteur de l'annonce
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Seul l\'auteur de l\'annonce peut répondre aux propositions'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier que la proposition est en statut "proposé"
+		if ($proposition->getStatut() !== 'proposé') {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette proposition a déjà reçu une réponse'
+			], Response::HTTP_CONFLICT);
+		}
+
+		// Vérifier que l'annonce n'est pas déjà acceptée
+		if ($annoncePrestataire->getPrestation()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà été acceptée par un prestataire'
+			], Response::HTTP_CONFLICT);
+		}
+
+		$data = json_decode($request->getContent(), true);
+		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+
+		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La réponse doit être "accepter" ou "refuser"'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$nouveauStatut = $reponse === 'accepter' ? 'accepté' : 'refusé';
+
+			// Créer une nouvelle ligne dans STATUTANNONCEPRESTATION avec la réponse
+			$reponseProposition = new STATUTANNONCEPRESTATION();
+			$reponseProposition->setIdAnnoncePrestation($proposition->getIdAnnoncePrestation());
+			$reponseProposition->setIdPrestataire($proposition->getIdPrestataire());
+			$reponseProposition->setStatut($nouveauStatut);
+			$reponseProposition->setDescription($proposition->getDescription());
+			$reponseProposition->setTimestamp(new \DateTimeImmutable());
+			$reponseProposition->setDateHeureProposed($proposition->getDateHeureProposed());
+			$reponseProposition->setDateHeureFinProposed($proposition->getDateHeureFinProposed());
+
+			$this->entityManager->persist($reponseProposition);
+
+			// Si accepté, créer la PRESTATIONS et changer le statut de l'annonce
+			if ($reponse === 'accepter') {
+				// Créer la prestation
+				$prestation = new \App\Entity\PRESTATIONS();
+				$prestation->setDateHeureRdv($proposition->getDateHeureProposed());
+
+				// Calculer la durée si on a une fin
+				if ($proposition->getDateHeureFinProposed()) {
+					$debut = $proposition->getDateHeureProposed();
+					$fin = $proposition->getDateHeureFinProposed();
+					$duree = $debut->diff($fin);
+					$dureeDateTime = new \DateTime('00:00:00');
+					$dureeDateTime->add($duree);
+					$prestation->setDureePrevu($dureeDateTime);
+				} else {
+					// Durée par défaut de 1 heure
+					$prestation->setDureePrevu(new \DateTime('01:00:00'));
+				}
+
+				$prestation->setAnnoncePrestationParent($annoncePrestataire);
+				$prestation->setIdPrestataire($proposition->getIdPrestataire());
+
+				// Changer le statut de l'annonce à ACCEPTEE
+				$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
+
+				$this->entityManager->persist($prestation);
+				$this->entityManager->persist($annonce);
+
+				// Logger l'acceptation finale
+				$this->apiLogger->logCreate('PRESTATIONS', $prestation->getId(), $user, [
+					'annonce_id' => $annonce->getId(),
+					'annonce_prestataire_id' => $annoncePrestataire->getId(),
+					'proposition_id' => $proposition->getId(),
+					'prestataire_id' => $proposition->getIdPrestataire()->getId(),
+					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
+					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
+					'statut_annonce' => 'ACCEPTEE'
+				]);
+			}
+
+			$this->entityManager->flush();
+
+			// Logger la réponse à la proposition
+			$this->apiLogger->logCreate('STATUTANNONCEPRESTATION', $reponseProposition->getId(), $user, [
+				'proposition_originale_id' => $proposition->getId(),
+				'annonce_id' => $annonce->getId(),
+				'reponse' => $reponse,
+				'nouveau_statut' => $nouveauStatut,
+				'prestation_creee' => $reponse === 'accepter'
+			]);
+
+			$responseData = [
+				'status' => 'success',
+				'message' => $reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée',
+				'data' => [
+					'reponse_id' => $reponseProposition->getId(),
+					'proposition_originale_id' => $proposition->getId(),
+					'statut' => $nouveauStatut,
+					'annonce_id' => $annonce->getId(),
+					'prestataire_id' => $proposition->getIdPrestataire()->getId()
+				]
+			];
+
+			if ($reponse === 'accepter') {
+				$responseData['data']['prestation_id'] = $prestation->getId();
+				$responseData['data']['annonce_statut'] = 'ACCEPTEE';
+			}
+
+			return $this->json($responseData, Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la réponse à la proposition : ' . $e->getMessage(),
+				'debug' => [
+					'trace' => $e->getTraceAsString()
+				]
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
