@@ -710,7 +710,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																													Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																	Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1507,14 +1507,63 @@ fermerModalRefus();
 }
 });
 
+// 🔍 DEBUG: Fonction pour logger les appels API
+function debugApiCall(method, url, requestData, responseData, status) {
+console.group(`🔍 API CALL DEBUG: ${method} ${url}`);
+console.log('📤 Request Data:', requestData);
+console.log('📥 Response Data:', responseData);
+console.log('🔢 HTTP Status:', status);
+console.log('⏰ Timestamp:', new Date().toISOString());
+console.groupEnd();
+}
+
+// 🔍 DEBUG: Au chargement de la page, tester l'API de récupération des propositions
+document.addEventListener('DOMContentLoaded', function (){
+{% if annonce.type == 'prestation' and est_auteur and annonce.specialized_id %}
+const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
+console.group('🔍 DEBUG: Test récupération propositions au chargement');
+console.log('🌐 URL testée:', testUrl);
+console.log('📊 Specialized ID:', {{ annonce.specialized_id }});
+console.log('👤 User ID:', {{ app.session.get('user_id') }});
+
+fetch(testUrl, {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include'
+}).then(response => {
+console.log('📡 Response status:', response.status);
+console.log('📡 Response headers:', response.headers);
+return response.json();
+}).then(data => {
+console.log('📥 API Response:', data);
+if (data && data.data && data.data.propositions) {
+console.log('🎯 Propositions trouvées:', data.data.propositions.length);
+console.log('📋 Détail propositions:', data.data.propositions);
+} else {
+console.log('⚠️ Structure de données inattendue');
+}
+}).catch(error => {
+console.error('🚨 Erreur test API:', error);
+});
+console.groupEnd();{% endif %}
+});
+
 // 🆕 Fonction pour répondre à une proposition (améliorée)
 async function repondreProposition(propositionId, reponse, messageRefus = null) {
+console.group(`🔍 PROPOSITION RESPONSE: ${reponse} (ID: ${propositionId})`);
+console.log('💬 Message refus:', messageRefus);
+
 const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';
 
 // Pour l'acceptation, demander confirmation
 if (reponse === 'accepter') {
 const confirmText = `Êtes-vous sûr de vouloir accepter cette proposition ?`;
 if (!confirm(confirmText)) {
+console.log('❌ Action annulée par l\'utilisateur');
+console.groupEnd();
 return;
 }
 }
@@ -1535,7 +1584,11 @@ if (reponse === 'refuser' && messageRefus) {
 data.message_refus = messageRefus;
 }
 
-const response = await fetch (`/dashboard/annonce/proposition/${propositionId}/respond`, {
+const url = `/dashboard/annonce/proposition/${propositionId}/respond`;
+console.log('🌐 URL proposition response:', url);
+console.log('📤 Data à envoyer:', data);
+
+const response = await fetch(url, {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',
@@ -1545,17 +1598,25 @@ credentials: 'include',
 body: JSON.stringify(data)
 });
 
+console.log('📡 Response status:', response.status);
+console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
+
 const result = await response.json();
+console.log('📥 Response data:', result);
+
+debugApiCall('POST', url, data, result, response.status);
 
 if (result.status === 'success') {
 const message = reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée avec succès';
 showSuccess(result.message || message);
+console.log('✅ Succès - rechargement dans 2s');
 
 // Recharger la page après 2 secondes pour voir les changements
 setTimeout(() => {
 window.location.reload();
 }, 2000);
 } else {
+console.error('🚨 Erreur API:', result.message);
 showError(result.message || `Erreur lors du traitement de la proposition`);
 // Réactiver les boutons en cas d'erreur
 buttons.forEach(btn => {
@@ -1564,6 +1625,8 @@ btn.style.opacity = '1';
 });
 }
 } catch (error) {
+console.error('🚨 Erreur réseau:', error);
+debugApiCall('POST', url, data, error, 'NETWORK_ERROR');
 showError('Erreur de connexion');
 // Réactiver les boutons en cas d'erreur
 buttons.forEach(btn => {
@@ -1571,5 +1634,6 @@ btn.disabled = false;
 btn.style.opacity = '1';
 });
 }
+console.groupEnd();
 }
 </script>{% endblock %}

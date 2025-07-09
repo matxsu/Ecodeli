@@ -2360,16 +2360,25 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires/{id}/propositions', name: 'api_annonces_prestataires_propositions', methods: ['GET'])]
 	public function getPropositionsAnnonce(int $id, Request $request): JsonResponse
 	{
+		// 🔍 DEBUG: Logger toutes les informations reçues
+		error_log("🔍 [API PROPOSITIONS] === DEBUT DEBUG ===");
+		error_log("🔍 [API PROPOSITIONS] Annonce Prestataire ID reçu: " . $id);
+		error_log("🔍 [API PROPOSITIONS] Query parameters: " . json_encode($request->query->all()));
+
 		// 🆕 Récupérer l'ID utilisateur depuis les paramètres de requête pour les GET
 		$userId = $request->query->get('user_id');
+		error_log("🔍 [API PROPOSITIONS] User ID extrait: " . ($userId ?? 'NULL'));
 
 		if (!$userId) {
+			error_log("🚨 [API PROPOSITIONS] User ID manquant");
 			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
 		}
 
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+		error_log("🔍 [API PROPOSITIONS] User trouvé: " . ($user ? $user->getEmail() . " (ID: " . $user->getId() . ")" : 'NULL'));
 
 		if (!$user) {
+			error_log("🚨 [API PROPOSITIONS] User non trouvé");
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Utilisateur non trouvé'
@@ -2377,8 +2386,10 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		$annoncePrestataire = $this->annoncesPrestataireRepository->find($id);
+		error_log("🔍 [API PROPOSITIONS] Annonce Prestataire trouvée: " . ($annoncePrestataire ? "ID " . $annoncePrestataire->getId() : 'NULL'));
 
 		if (!$annoncePrestataire) {
+			error_log("🚨 [API PROPOSITIONS] Annonce Prestataire non trouvée pour ID: " . $id);
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Annonce de prestation non trouvée'
@@ -2386,12 +2397,17 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		$annonce = $annoncePrestataire->getAnnonceParent();
+		error_log("🔍 [API PROPOSITIONS] Annonce parent: " . ($annonce ? "ID " . $annonce->getId() . " - " . $annonce->getTitre() : 'NULL'));
 
 		// Vérifier les permissions : 
 		// - Le particulier auteur peut voir toutes les propositions
 		// - Un prestataire peut voir ses propres propositions et celles acceptées
 		$estAuteur = $annonce->getAuteur()->getId() === $userId;
 		$estPrestataire = $user->getPrestataire() !== null;
+		error_log("🔍 [API PROPOSITIONS] Est auteur: " . ($estAuteur ? 'OUI' : 'NON'));
+		error_log("🔍 [API PROPOSITIONS] Est prestataire: " . ($estPrestataire ? 'OUI' : 'NON'));
+		error_log("🔍 [API PROPOSITIONS] Auteur annonce ID: " . $annonce->getAuteur()->getId());
+		error_log("🔍 [API PROPOSITIONS] User ID: " . $userId);
 
 		if (!$estAuteur && !$estPrestataire) {
 			return $this->json([
@@ -2401,7 +2417,10 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
-			// Récupérer les propositions selon les permissions
+			// 🔍 DEBUG: Récupérer les propositions selon les permissions
+			error_log("🔍 [API PROPOSITIONS] === CONSTRUCTION REQUETE ===");
+			error_log("🔍 [API PROPOSITIONS] Annonce Prestataire ID pour requête: " . $annoncePrestataire->getId());
+
 			$qb = $this->statutAnnoncePrestationRepository->createQueryBuilder('sap')
 				->join('sap.id_prestataire', 'p')
 				->join('p.compte', 'c')
@@ -2411,12 +2430,48 @@ class AnnoncesApiController extends AbstractController
 
 			// Si c'est un prestataire (pas l'auteur), il ne voit que ses propositions + les acceptées
 			if (!$estAuteur && $estPrestataire) {
+				error_log("🔍 [API PROPOSITIONS] Ajout de filtres prestataire - ID: " . $user->getPrestataire()->getId());
 				$qb->andWhere('(sap.id_prestataire = :prestataireId OR sap.statut = :statutAccepte)')
 					->setParameter('prestataireId', $user->getPrestataire()->getId())
 					->setParameter('statutAccepte', 'accepté');
 			}
 
-			$propositions = $qb->getQuery()->getResult();
+			// 🔍 DEBUG: Logger la requête SQL générée
+			$query = $qb->getQuery();
+			error_log("🔍 [API PROPOSITIONS] SQL: " . $query->getSQL());
+			error_log("🔍 [API PROPOSITIONS] Paramètres: " . json_encode($query->getParameters()->toArray()));
+
+			$propositions = $query->getResult();
+			error_log("🔍 [API PROPOSITIONS] Nombre de propositions trouvées: " . count($propositions));
+
+			// 🔍 DEBUG: Logger les détails de chaque proposition
+			if (count($propositions) > 0) {
+				foreach ($propositions as $prop) {
+					error_log("🔍 [API PROPOSITIONS] - Proposition ID: " . $prop->getId() .
+						", Statut: " . $prop->getStatut() .
+						", Prestataire ID: " . $prop->getIdPrestataire()->getId() .
+						", Date: " . $prop->getTimestamp()->format('Y-m-d H:i:s'));
+				}
+			} else {
+				error_log("🔍 [API PROPOSITIONS] Aucune proposition trouvée - vérification directe en DB...");
+
+				// 🔍 DEBUG: Vérifier directement dans la DB s'il y a des données
+				$allPropositions = $this->statutAnnoncePrestationRepository->findBy(['id_annonce_prestation' => $annoncePrestataire->getId()]);
+				error_log("🔍 [API PROPOSITIONS] Propositions totales dans la DB pour cette annonce prestataire: " . count($allPropositions));
+
+				// Vérifier aussi toutes les annonces prestataires disponibles
+				$allAnnoncesPrestataires = $this->annoncesPrestataireRepository->findAll();
+				error_log("🔍 [API PROPOSITIONS] Total annonces prestataires en DB: " . count($allAnnoncesPrestataires));
+
+				foreach ($allAnnoncesPrestataires as $ap) {
+					if ($ap->getAnnonceParent() && $ap->getAnnonceParent()->getId() === $annonce->getId()) {
+						error_log("🔍 [API PROPOSITIONS] - Trouvé annonce prestataire ID: " . $ap->getId() . " pour annonce parent: " . $annonce->getId());
+
+						$propsForThis = $this->statutAnnoncePrestationRepository->findBy(['id_annonce_prestation' => $ap->getId()]);
+						error_log("🔍 [API PROPOSITIONS] - Propositions pour cette annonce prestataire: " . count($propsForThis));
+					}
+				}
+			}
 
 			// 🆕 Grouper les propositions par prestataire pour créer un historique
 			$propositionsGroupees = [];
@@ -2463,7 +2518,8 @@ class AnnoncesApiController extends AbstractController
 				$propositionsData[] = $propositionData;
 			}
 
-			return $this->json([
+			// 🔍 DEBUG: Logger la réponse finale
+			$responseData = [
 				'status' => 'success',
 				'data' => [
 					'annonce_id' => $annonce->getId(),
@@ -2478,7 +2534,14 @@ class AnnoncesApiController extends AbstractController
 					]
 				],
 				'total' => count($propositionsData)
-			], Response::HTTP_OK);
+			];
+
+			error_log("🔍 [API PROPOSITIONS] === REPONSE FINALE ===");
+			error_log("🔍 [API PROPOSITIONS] Total propositions retournées: " . count($propositionsData));
+			error_log("🔍 [API PROPOSITIONS] Response data: " . json_encode($responseData, JSON_PRETTY_PRINT));
+			error_log("🔍 [API PROPOSITIONS] === FIN DEBUG ===");
+
+			return $this->json($responseData, Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
