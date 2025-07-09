@@ -523,29 +523,61 @@
 						{% if prestation_acceptee %}
 							<div class="prestation-acceptee">
 								<h3>✅ Prestation acceptée</h3>
-								<div class="detail-grid">
-									<div class="detail-item">
-										<span class="detail-label">👤 Prestataire</span>
-										<span class="detail-value">{{ prestation_acceptee.prestataire.nom }}
-											{{ prestation_acceptee.prestataire.prenom }}</span>
-									</div>
-
-									{% if prestation_acceptee.prestataire.telephone is defined and prestation_acceptee.prestataire.telephone %}
+								<div
+									class="detail-grid">
+									<!-- Informations du prestataire -->
+									{% if prestation_acceptee.prestataire is defined %}
 										<div class="detail-item">
-											<span class="detail-label">📞 Téléphone</span>
-											<span class="detail-value">{{ prestation_acceptee.prestataire.telephone }}</span>
+											<span class="detail-label">👤 Prestataire</span>
+											<span class="detail-value">
+												{{ prestation_acceptee.prestataire.nom is defined ? prestation_acceptee.prestataire.nom : '' }}
+												{{ prestation_acceptee.prestataire.prenom is defined ? prestation_acceptee.prestataire.prenom : '' }}
+											</span>
+										</div>
+
+										{% if prestation_acceptee.prestataire.email is defined and prestation_acceptee.prestataire.email %}
+											<div class="detail-item">
+												<span class="detail-label">📧 Email</span>
+												<span class="detail-value">{{ prestation_acceptee.prestataire.email }}</span>
+											</div>
+										{% endif %}
+
+										{% if prestation_acceptee.prestataire.telephone is defined and prestation_acceptee.prestataire.telephone %}
+											<div class="detail-item">
+												<span class="detail-label">📞 Téléphone</span>
+												<span class="detail-value">{{ prestation_acceptee.prestataire.telephone }}</span>
+											</div>
+										{% endif %}
+									{% endif %}
+
+									<!-- Informations de la prestation -->
+									{% if prestation_acceptee.date_heure_rdv is defined and prestation_acceptee.date_heure_rdv %}
+										<div class="detail-item">
+											<span class="detail-label">📅 Date de rendez-vous</span>
+											<span class="detail-value">{{ prestation_acceptee.date_heure_rdv|date('d/m/Y à H:i') }}</span>
 										</div>
 									{% endif %}
 
-									<div class="detail-item">
-										<span class="detail-label">📧 Email</span>
-										<span class="detail-value">{{ prestation_acceptee.prestataire.email }}</span>
-									</div>
+									{% if prestation_acceptee.duree_prevu is defined and prestation_acceptee.duree_prevu %}
+										<div class="detail-item">
+											<span class="detail-label">⏱️ Durée prévue</span>
+											<span class="detail-value">{{ prestation_acceptee.duree_prevu|date('H:i') }}</span>
+										</div>
+									{% endif %}
 
-									<div class="detail-item">
-										<span class="detail-label">📅 Date d'acceptation</span>
-										<span class="detail-value">{{ prestation_acceptee.date_acceptation|date('d/m/Y à H:i') }}</span>
-									</div>
+									{% if prestation_acceptee.note is defined and prestation_acceptee.note %}
+										<div class="detail-item">
+											<span class="detail-label">⭐ Note</span>
+											<span class="detail-value">{{ prestation_acceptee.note }}/5</span>
+										</div>
+									{% endif %}
+
+									{% if prestation_acceptee.commentaire is defined and prestation_acceptee.commentaire %}
+										<div class="detail-item">
+											<span class="detail-label">💬 Commentaire</span>
+											<span class="detail-value">{{ prestation_acceptee.commentaire }}</span>
+										</div>
+									{% endif %}
 								</div>
 							</div>
 						{% endif %}
@@ -598,14 +630,20 @@
 						{% if propositions|length > 0 %}
 							<div class="timeline">
 								{% for proposition in propositions %}
-									<div class="timeline-item" data-id="{{ proposition.id }}">
-										<div class="timeline-marker status-{{ proposition.statut }}">
-											{% if proposition.statut == 'proposé' %}
-												💭
-											{% elseif proposition.statut == 'accepté' %}
-												✅
-											{% elseif proposition.statut == 'refusé' %}
-												❌
+									<div class="timeline-item" data-id="{{ proposition.id is defined ? proposition.id : '' }}">
+										<div class="timeline-marker status-{{ proposition.statut is defined ? proposition.statut : 'inconnu' }}">
+											{% if proposition.statut is defined %}
+												{% if proposition.statut == 'proposé' %}
+													💭
+												{% elseif proposition.statut == 'accepté' %}
+													✅
+												{% elseif proposition.statut == 'refusé' %}
+													❌
+												{% else %}
+													❓
+												{% endif %}
+											{% else %}
+												❓
 											{% endif %}
 										</div>
 
@@ -613,43 +651,55 @@
 											<div class="timeline-header">
 												<div class="timeline-prestataire">
 													<h4>👤
-														{{ proposition.prestataire.nom }}
-														{{ proposition.prestataire.prenom }}</h4>
-													<p class="timeline-email">📧
-														{{ proposition.prestataire.email }}</p>
+														{{ proposition.prestataire.nom is defined ? proposition.prestataire.nom : 'N/A' }}
+														{{ proposition.prestataire.prenom is defined ? proposition.prestataire.prenom : '' }}</h4>
+													{% if proposition.prestataire.email is defined and proposition.prestataire.email %}
+														<p class="timeline-email">📧
+															{{ proposition.prestataire.email }}</p>
+													{% endif %}
 												</div>
 												<div class="timeline-status">
-													<span class="status-badge-timeline status-{{ proposition.statut }}">
-														{% if proposition.statut == 'proposé' %}
-															🔄 En attente de réponse
-														{% elseif proposition.statut == 'accepté' %}
-															✅ Proposition acceptée
-														{% elseif proposition.statut == 'refusé' %}
-															❌ Proposition refusée
+													<span class="status-badge-timeline status-{{ proposition.statut is defined ? proposition.statut : 'inconnu' }}">
+														{% if proposition.statut is defined %}
+															{% if proposition.statut == 'proposé' %}
+																🔄 En attente de réponse
+															{% elseif proposition.statut == 'accepté' %}
+																✅ Proposition acceptée
+															{% elseif proposition.statut == 'refusé' %}
+																❌ Proposition refusée
+															{% else %}
+																❓ Statut inconnu
+															{% endif %}
+														{% else %}
+															❓ Statut inconnu
 														{% endif %}
 													</span>
 												</div>
-												<div class="timeline-date">
-													⏰
-													{{ proposition.timestamp|date('d/m/Y à H:i') }}
-												</div>
+												{% if proposition.timestamp is defined and proposition.timestamp %}
+													<div class="timeline-date">
+														⏰
+														{{ proposition.timestamp|date('d/m/Y à H:i') }}
+													</div>
+												{% endif %}
 											</div>
 
 											<div class="timeline-details">
 												<div class="timeline-grid">
-													<div class="timeline-detail">
-														<span class="detail-icon">📅</span>
-														<span class="detail-text">{{ proposition.date_heure_proposed|date('d/m/Y à H:i') }}</span>
-													</div>
+													{% if proposition.date_heure_proposed is defined and proposition.date_heure_proposed %}
+														<div class="timeline-detail">
+															<span class="detail-icon">📅</span>
+															<span class="detail-text">{{ proposition.date_heure_proposed|date('d/m/Y à H:i') }}</span>
+														</div>
+													{% endif %}
 
-													{% if proposition.date_heure_fin_proposed %}
+													{% if proposition.date_heure_fin_proposed is defined and proposition.date_heure_fin_proposed %}
 														<div class="timeline-detail">
 															<span class="detail-icon">🏁</span>
 															<span class="detail-text">{{ proposition.date_heure_fin_proposed|date('d/m/Y à H:i') }}</span>
 														</div>
 													{% endif %}
 
-													{% if proposition.prix_propose %}
+													{% if proposition.prix_propose is defined and proposition.prix_propose %}
 														<div class="timeline-detail">
 															<span class="detail-icon">💰</span>
 															<span class="detail-text price">{{ proposition.prix_propose }}€</span>
@@ -657,9 +707,9 @@
 													{% endif %}
 												</div>
 
-												{% if proposition.description %}
+												{% if proposition.description is defined and proposition.description %}
 													<div class="timeline-message">
-														{% if proposition.est_refus_avec_message and proposition.message_refus %}
+														{% if proposition.est_refus_avec_message is defined and proposition.est_refus_avec_message and proposition.message_refus is defined and proposition.message_refus %}
 															<div class="refus-message">
 																<span class="refus-label">💬 Raison du refus :</span>
 																<span class="refus-text">{{ proposition.message_refus }}</span>
@@ -673,7 +723,7 @@
 													</div>
 												{% endif %}
 
-												{% if proposition.statut == 'proposé' and proposition.peut_repondre %}
+												{% if proposition.statut is defined and proposition.statut == 'proposé' and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined %}
 													<div class="timeline-actions">
 														<button class="btn-timeline btn-accept" onclick="repondreProposition({{ proposition.id }}, 'accepter')">
 															✅ Accepter cette proposition
@@ -694,7 +744,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																	Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																												Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
