@@ -582,84 +582,128 @@
 				</div>
 			{% endif %}
 
-			<!-- 🆕 Section Propositions (seulement pour les prestations et si l'utilisateur est l'auteur) -->
-			{% if annonce.type == 'prestation' and est_auteur and propositions|length > 0 %}
+			<!-- 🆕 Section Historique des Propositions (seulement pour les prestations et si l'utilisateur est l'auteur) -->
+			{% if annonce.type == 'prestation' and est_auteur %}
 				<div class="card">
 					<div class="card-header">
-						<h2 class="card-title">💼 Propositions reçues ({{ propositions|length }})</h2>
+						<h2 class="card-title">📋 Historique des Propositions ({{ propositions|length }}
+							entrées)</h2>
+						<p class="card-subtitle">Suivez toutes les propositions et négociations sur votre annonce</p>
 					</div>
 
 					<div class="card-content">
-						{% for proposition in propositions %}
-							<div class="proposition-item" data-id="{{ proposition.id }}">
-								<div class="proposition-header">
-									<div class="proposition-prestataire">
-										<h4>👤
-											{{ proposition.prestataire.nom }}
-											{{ proposition.prestataire.prenom }}</h4>
-										<p class="proposition-email">📧
-											{{ proposition.prestataire.email }}</p>
-									</div>
-									<div class="proposition-status">
-										<span class="status-badge-small status-{{ proposition.statut }}">
+						{% if propositions|length > 0 %}
+							<div class="timeline">
+								{% for proposition in propositions %}
+									<div class="timeline-item" data-id="{{ proposition.id }}">
+										<div class="timeline-marker status-{{ proposition.statut }}">
 											{% if proposition.statut == 'proposé' %}
-												🔄 En attente
+												💭
 											{% elseif proposition.statut == 'accepté' %}
-												✅ Accepté
+												✅
 											{% elseif proposition.statut == 'refusé' %}
-												❌ Refusé
+												❌
 											{% endif %}
-										</span>
+										</div>
+
+										<div class="timeline-content">
+											<div class="timeline-header">
+												<div class="timeline-prestataire">
+													<h4>👤
+														{{ proposition.prestataire.nom }}
+														{{ proposition.prestataire.prenom }}</h4>
+													<p class="timeline-email">📧
+														{{ proposition.prestataire.email }}</p>
+												</div>
+												<div class="timeline-status">
+													<span class="status-badge-timeline status-{{ proposition.statut }}">
+														{% if proposition.statut == 'proposé' %}
+															🔄 En attente de réponse
+														{% elseif proposition.statut == 'accepté' %}
+															✅ Proposition acceptée
+														{% elseif proposition.statut == 'refusé' %}
+															❌ Proposition refusée
+														{% endif %}
+													</span>
+												</div>
+												<div class="timeline-date">
+													⏰
+													{{ proposition.timestamp|date('d/m/Y à H:i') }}
+												</div>
+											</div>
+
+											<div class="timeline-details">
+												<div class="timeline-grid">
+													<div class="timeline-detail">
+														<span class="detail-icon">📅</span>
+														<span class="detail-text">{{ proposition.date_heure_proposed|date('d/m/Y à H:i') }}</span>
+													</div>
+
+													{% if proposition.date_heure_fin_proposed %}
+														<div class="timeline-detail">
+															<span class="detail-icon">🏁</span>
+															<span class="detail-text">{{ proposition.date_heure_fin_proposed|date('d/m/Y à H:i') }}</span>
+														</div>
+													{% endif %}
+
+													{% if proposition.prix_propose %}
+														<div class="timeline-detail">
+															<span class="detail-icon">💰</span>
+															<span class="detail-text price">{{ proposition.prix_propose }}€</span>
+														</div>
+													{% endif %}
+												</div>
+
+												{% if proposition.description %}
+													<div class="timeline-message">
+														{% if proposition.est_refus_avec_message and proposition.message_refus %}
+															<div class="refus-message">
+																<span class="refus-label">💬 Raison du refus :</span>
+																<span class="refus-text">{{ proposition.message_refus }}</span>
+															</div>
+														{% else %}
+															<div class="proposition-message">
+																<span class="message-label">📝 Message :</span>
+																<span class="message-text">{{ proposition.description }}</span>
+															</div>
+														{% endif %}
+													</div>
+												{% endif %}
+
+												{% if proposition.statut == 'proposé' and proposition.peut_repondre %}
+													<div class="timeline-actions">
+														<button class="btn-timeline btn-accept" onclick="repondreProposition({{ proposition.id }}, 'accepter')">
+															✅ Accepter cette proposition
+														</button>
+														<button class="btn-timeline btn-refuse" onclick="ouvrirModalRefus({{ proposition.id }})">
+															❌ Refuser avec un message
+														</button>
+													</div>
+												{% endif %}
+											</div>
+										</div>
 									</div>
-								</div>
-
-								<div class="proposition-details">
-									<div class="detail-grid">
-										<div class="detail-item">
-											<span class="detail-label">📅 Date proposée</span>
-											<span class="detail-value">{{ proposition.date_heure_proposed|date('d/m/Y à H:i') }}</span>
-										</div>
-
-										{% if proposition.date_heure_fin_proposed %}
-											<div class="detail-item">
-												<span class="detail-label">🏁 Fin proposée</span>
-												<span class="detail-value">{{ proposition.date_heure_fin_proposed|date('d/m/Y à H:i') }}</span>
-											</div>
-										{% endif %}
-
-										{% if proposition.prix_propose %}
-											<div class="detail-item">
-												<span class="detail-label">💰 Prix proposé</span>
-												<span class="detail-value price">{{ proposition.prix_propose }}€</span>
-											</div>
-										{% endif %}
-
-										{% if proposition.description %}
-											<div class="detail-item">
-												<span class="detail-label">📝 Message</span>
-												<span class="detail-value">{{ proposition.description }}</span>
-											</div>
-										{% endif %}
-
-										<div class="detail-item">
-											<span class="detail-label">⏰ Reçue le</span>
-											<span class="detail-value">{{ proposition.timestamp|date('d/m/Y à H:i') }}</span>
-										</div>
-									</div>
-
-									{% if proposition.statut == 'proposé' and proposition.peut_repondre %}
-										<div class="proposition-actions">
-											<button class="btn btn-success" onclick="repondreProposition({{ proposition.id }}, 'accepter')">
-												✅ Accepter
-											</button>
-											<button class="btn btn-danger" onclick="repondreProposition({{ proposition.id }}, 'refuser')">
-												❌ Refuser
-											</button>
-										</div>
-									{% endif %}
+								{% endfor %}
+							</div>
+						{% else %}
+							<div class="empty-state">
+								<div class="empty-state-icon">📭</div>
+								<h3 class="empty-state-title">Aucune proposition reçue</h3>
+								<p class="empty-state-description">
+									Votre annonce de prestation est active et visible par les prestataires. 
+																											Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+								</p>
+								<div class="empty-state-tips">
+									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
+									<ul>
+										<li>✨ Assurez-vous que votre description est claire et détaillée</li>
+										<li>💰 Vérifiez que le prix proposé est attractif</li>
+										<li>📅 Proposez des créneaux flexibles</li>
+										<li>📍 Vérifiez que votre localisation est correcte</li>
+									</ul>
 								</div>
 							</div>
-						{% endfor %}
+						{% endif %}
 					</div>
 				</div>
 			{% endif %}
@@ -853,6 +897,415 @@
 		color: #666;
 	}
 
+	/* 🆕 Styles pour la timeline des propositions */
+	.timeline {
+		position: relative;
+		padding: 20px 0;
+	}
+
+	.timeline-item {
+		position: relative;
+		display: flex;
+		margin-bottom: 30px;
+		align-items: flex-start;
+	}
+
+	.timeline-marker {
+		width: 50px;
+		height: 50px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.5rem;
+		margin-right: 20px;
+		flex-shrink: 0;
+		border: 3px solid white;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		position: relative;
+		z-index: 2;
+	}
+
+	.timeline-marker.status-proposé {
+		background: linear-gradient(135deg, #ffc107, #ffeb3b);
+	}
+
+	.timeline-marker.status-accepté {
+		background: linear-gradient(135deg, #28a745, #4caf50);
+	}
+
+	.timeline-marker.status-refusé {
+		background: linear-gradient(135deg, #dc3545, #f44336);
+	}
+
+	.timeline-content {
+		flex: 1;
+		background: white;
+		border-radius: 15px;
+		padding: 20px;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+		border: 1px solid #e0e6ed;
+		position: relative;
+	}
+
+	.timeline-content::before {
+		content: '';
+		position: absolute;
+		left: -10px;
+		top: 20px;
+		width: 0;
+		height: 0;
+		border: 10px solid transparent;
+		border-right-color: white;
+	}
+
+	.timeline-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 15px;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.timeline-prestataire h4 {
+		margin: 0;
+		color: var(--primary-color);
+		font-size: 1.1rem;
+	}
+
+	.timeline-email {
+		margin: 5px 0 0;
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+
+	.timeline-status {
+		text-align: center;
+	}
+
+	.status-badge-timeline {
+		padding: 8px 16px;
+		border-radius: 20px;
+		font-weight: 600;
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+
+	.status-badge-timeline.status-proposé {
+		background: #fff3cd;
+		color: #856404;
+		border: 1px solid #ffeaa7;
+	}
+
+	.status-badge-timeline.status-accepté {
+		background: #d4edda;
+		color: #155724;
+		border: 1px solid #00b894;
+	}
+
+	.status-badge-timeline.status-refusé {
+		background: #f8d7da;
+		color: #721c24;
+		border: 1px solid #e17055;
+	}
+
+	.timeline-date {
+		font-size: 0.9rem;
+		color: var(--text-muted);
+		text-align: right;
+	}
+
+	.timeline-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 15px;
+		margin-bottom: 15px;
+	}
+
+	.timeline-detail {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px;
+		background: var(--background-light);
+		border-radius: 8px;
+	}
+
+	.detail-icon {
+		font-size: 1.1rem;
+	}
+
+	.detail-text {
+		font-weight: 500;
+		color: var(--text-dark);
+	}
+
+	.detail-text.price {
+		color: var(--success-color);
+		font-weight: bold;
+		font-size: 1.1rem;
+	}
+
+	.timeline-message {
+		margin: 15px 0;
+		padding: 15px;
+		border-radius: 10px;
+	}
+
+	.proposition-message {
+		background: #f8f9ff;
+		border-left: 4px solid var(--primary-color);
+		padding: 15px;
+		border-radius: 8px;
+	}
+
+	.refus-message {
+		background: #fff5f5;
+		border-left: 4px solid var(--error-color);
+		padding: 15px;
+		border-radius: 8px;
+	}
+
+	.message-label,
+	.refus-label {
+		font-weight: 600;
+		display: block;
+		margin-bottom: 8px;
+		color: var(--text-dark);
+	}
+
+	.message-text,
+	.refus-text {
+		color: var(--text-dark);
+		line-height: 1.5;
+	}
+
+	.timeline-actions {
+		display: flex;
+		gap: 15px;
+		margin-top: 20px;
+		padding-top: 15px;
+		border-top: 1px solid #f0f0f0;
+	}
+
+	.btn-timeline {
+		padding: 12px 20px;
+		border: none;
+		border-radius: 25px;
+		cursor: pointer;
+		font-weight: 600;
+		font-size: 0.9rem;
+		transition: all 0.3s ease;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.btn-accept {
+		background: linear-gradient(135deg, var(--success-color), #38ef7d);
+		color: white;
+	}
+
+	.btn-accept:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+	}
+
+	.btn-refuse {
+		background: linear-gradient(135deg, var(--error-color), #e74c3c);
+		color: white;
+	}
+
+	.btn-refuse:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+	}
+
+	.card-subtitle {
+		margin: 5px 0 0;
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		font-weight: normal;
+	}
+
+	/* Modal pour le refus */
+	.modal-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.7);
+		display: none;
+		align-items: center;
+		justify-content: center;
+		z-index: 1000;
+	}
+
+	.modal-overlay.show {
+		display: flex;
+	}
+
+	.modal-refus {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		max-width: 500px;
+		width: 90%;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+		animation: modalSlideIn 0.3s ease;
+	}
+
+	@keyframes modalSlideIn {
+		from {
+			opacity: 0;
+			transform: translateY(-50px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.modal-header {
+		text-align: center;
+		margin-bottom: 20px;
+	}
+
+	.modal-title {
+		color: var(--error-color);
+		font-size: 1.4rem;
+		margin: 0;
+	}
+
+	.modal-subtitle {
+		color: var(--text-muted);
+		margin: 5px 0 0;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-textarea {
+		width: 100%;
+		min-height: 100px;
+		padding: 12px;
+		border: 2px solid #e0e6ed;
+		border-radius: 8px;
+		font-size: 1rem;
+		resize: vertical;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-textarea:focus {
+		outline: none;
+		border-color: var(--primary-color);
+	}
+
+	.modal-actions {
+		display: flex;
+		gap: 15px;
+		justify-content: center;
+	}
+
+	.btn-modal {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 25px;
+		cursor: pointer;
+		font-weight: 600;
+		transition: all 0.3s ease;
+	}
+
+	.btn-cancel {
+		background: #f8f9fa;
+		color: var(--text-dark);
+		border: 2px solid #e0e6ed;
+	}
+
+	.btn-cancel:hover {
+		background: #e9ecef;
+	}
+
+	.btn-confirm-refus {
+		background: linear-gradient(135deg, var(--error-color), #e74c3c);
+		color: white;
+	}
+
+	.btn-confirm-refus:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+	}
+
+	/* État vide */
+	.empty-state {
+		text-align: center;
+		padding: 40px 20px;
+		background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
+		border-radius: 15px;
+		border: 2px dashed #c1d7f0;
+	}
+
+	.empty-state-icon {
+		font-size: 4rem;
+		margin-bottom: 20px;
+		opacity: 0.7;
+	}
+
+	.empty-state-title {
+		color: var(--primary-color);
+		font-size: 1.4rem;
+		margin-bottom: 15px;
+	}
+
+	.empty-state-description {
+		color: var(--text-muted);
+		margin-bottom: 25px;
+		line-height: 1.5;
+		max-width: 600px;
+		margin-left: auto;
+		margin-right: auto;
+	}
+
+	.empty-state-tips {
+		background: white;
+		border-radius: 10px;
+		padding: 20px;
+		margin-top: 20px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+	.empty-state-tips h4 {
+		color: var(--primary-color);
+		margin-bottom: 15px;
+		font-size: 1.1rem;
+	}
+
+	.empty-state-tips ul {
+		list-style: none;
+		padding: 0;
+		text-align: left;
+	}
+
+	.empty-state-tips li {
+		padding: 8px 0;
+		color: var(--text-dark);
+		border-bottom: 1px solid #f0f0f0;
+	}
+
+	.empty-state-tips li:last-child {
+		border-bottom: none;
+	}
+
 	@media(max-width: 768px) {
 		.content-grid {
 			grid-template-columns: 1fr;
@@ -866,8 +1319,68 @@
 		.detail-value {
 			text-align: left;
 		}
+
+		.timeline-item {
+			margin-bottom: 20px;
+		}
+
+		.timeline-marker {
+			width: 40px;
+			height: 40px;
+			font-size: 1.2rem;
+			margin-right: 15px;
+		}
+
+		.timeline-header {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.timeline-date {
+			text-align: left;
+			margin-top: 10px;
+		}
+
+		.timeline-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.timeline-actions {
+			flex-direction: column;
+		}
+
+		.modal-refus {
+			margin: 20px;
+			padding: 20px;
+		}
 	}
 </style>
+
+<!-- Modal de refus -->
+<div id="modalRefus" class="modal-overlay">
+	<div class="modal-refus">
+		<div class="modal-header">
+			<h3 class="modal-title">❌ Refuser la proposition</h3>
+			<p class="modal-subtitle">Expliquez pourquoi vous refusez cette proposition</p>
+		</div>
+
+		<form id="formRefus">
+			<div class="form-group">
+				<label class="form-label" for="messageRefus">💬 Raison du refus :</label>
+				<textarea id="messageRefus" class="form-textarea" placeholder="Expliquez pourquoi vous refusez cette proposition (prix trop élevé, dates non convenables, etc.)..." required></textarea>
+			</div>
+
+			<div class="modal-actions">
+				<button type="button" class="btn-modal btn-cancel" onclick="fermerModalRefus()">
+					Annuler
+				</button>
+				<button type="submit" class="btn-modal btn-confirm-refus">
+					❌ Confirmer le refus
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
 
 <script>
 	async function deleteAnnonce(annonceId) {
@@ -920,24 +1433,89 @@ document.querySelector('.main-content').insertBefore(alert, document.querySelect
 setTimeout(() => alert.remove(), 7000);
 }
 
-// 🆕 Fonction pour répondre à une proposition
-async function repondreProposition(propositionId, reponse) {
-const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';
-const confirmText = `Êtes-vous sûr de vouloir ${actionText} cette proposition ?`;
+// 🆕 Variables globales pour le modal
+let propositionIdToRefuse = null;
 
+// 🆕 Fonction pour ouvrir le modal de refus
+function ouvrirModalRefus(propositionId) {
+propositionIdToRefuse = propositionId;
+document.getElementById('modalRefus').classList.add('show');
+document.getElementById('messageRefus').focus();
+}
+
+// 🆕 Fonction pour fermer le modal de refus
+function fermerModalRefus() {
+document.getElementById('modalRefus').classList.remove('show');
+document.getElementById('messageRefus').value = '';
+propositionIdToRefuse = null;
+}
+
+// 🆕 Gestion du formulaire de refus
+document.getElementById('formRefus').addEventListener('submit', async function (e) {
+e.preventDefault();
+
+const messageRefus = document.getElementById('messageRefus').value.trim();
+
+if (! messageRefus) {
+showError('Veuillez expliquer la raison du refus');
+return;
+}
+
+if (! propositionIdToRefuse) {
+showError('Erreur: aucune proposition sélectionnée');
+return;
+}
+
+// Désactiver le bouton pour éviter les double-clics
+const submitBtn = e.target.querySelector('.btn-confirm-refus');
+const originalText = submitBtn.textContent;
+submitBtn.disabled = true;
+submitBtn.textContent = 'Refus en cours...';
+
+try {
+await repondreProposition(propositionIdToRefuse, 'refuser', messageRefus);
+fermerModalRefus();
+} catch (error) { // Réactiver le bouton en cas d'erreur
+submitBtn.disabled = false;
+submitBtn.textContent = originalText;
+}
+});
+
+// 🆕 Fermer le modal en cliquant à l'extérieur
+document.getElementById('modalRefus').addEventListener('click', function (e) {
+if (e.target === this) {
+fermerModalRefus();
+}
+});
+
+// 🆕 Fonction pour répondre à une proposition (améliorée)
+async function repondreProposition(propositionId, reponse, messageRefus = null) {
+const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';
+
+// Pour l'acceptation, demander confirmation
+if (reponse === 'accepter') {
+const confirmText = `Êtes-vous sûr de vouloir accepter cette proposition ?`;
 if (!confirm(confirmText)) {
 return;
+}
 }
 
 // Désactiver les boutons pour éviter les double-clics
 const propositionElement = document.querySelector (`[data-id="${propositionId}"]`);
-const buttons = propositionElement.querySelectorAll('.proposition-actions button');
+const buttons = propositionElement.querySelectorAll('.timeline-actions button');
 buttons.forEach(btn => {
 btn.disabled = true;
 btn.style.opacity = '0.6';
 });
 
-try {
+try { // Préparer les données
+const data = {
+reponse: reponse
+};
+if (reponse === 'refuser' && messageRefus) {
+data.message_refus = messageRefus;
+}
+
 const response = await fetch (`/dashboard/annonce/proposition/${propositionId}/respond`, {
 method: 'POST',
 headers: {
@@ -945,19 +1523,14 @@ headers: {
 'X-Requested-With': 'XMLHttpRequest'
 },
 credentials: 'include',
-body: JSON.stringify(
-{reponse: reponse}
-)
+body: JSON.stringify(data)
 });
 
 const result = await response.json();
 
 if (result.status === 'success') {
-showSuccess(
-result.message || `Proposition ${
-reponse === 'accepter' ? 'acceptée' : 'refusée'
-} avec succès`
-);
+const message = reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée avec succès';
+showSuccess(result.message || message);
 
 // Recharger la page après 2 secondes pour voir les changements
 setTimeout(() => {

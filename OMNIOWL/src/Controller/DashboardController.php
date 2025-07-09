@@ -1244,6 +1244,7 @@ class DashboardController extends AbstractController
 		$userId = $session->get('user_id');
 		$data = json_decode($request->getContent(), true);
 		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+		$messageRefus = $data['message_refus'] ?? null; // Message personnalisé de refus
 
 		if (!in_array($reponse, ['accepter', 'refuser'])) {
 			return $this->json([
@@ -1252,11 +1253,16 @@ class DashboardController extends AbstractController
 			], Response::HTTP_BAD_REQUEST);
 		}
 
-		// 🆕 Inclure l'ID utilisateur dans les données envoyées à l'API
+		// 🆕 Inclure l'ID utilisateur et le message de refus dans les données envoyées à l'API
 		$apiData = [
 			'reponse' => $reponse,
 			'user_id' => $userId
 		];
+
+		// Ajouter le message de refus si fourni
+		if ($reponse === 'refuser' && $messageRefus) {
+			$apiData['message_refus'] = $messageRefus;
+		}
 
 		// Faire appel à l'API pour répondre à la proposition
 		$responseData = $this->apiClient->post('/api/annonces/propositions/' . $propositionId . '/respond', $apiData);

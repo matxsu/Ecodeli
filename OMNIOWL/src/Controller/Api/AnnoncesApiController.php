@@ -2418,12 +2418,16 @@ class AnnoncesApiController extends AbstractController
 
 			$propositions = $qb->getQuery()->getResult();
 
+			// 🆕 Grouper les propositions par prestataire pour créer un historique
+			$propositionsGroupees = [];
 			$propositionsData = [];
+
 			foreach ($propositions as $proposition) {
 				$prestataire = $proposition->getIdPrestataire();
 				$prestataireCompte = $prestataire->getCompte();
+				$prestataireId = $prestataire->getId();
 
-				$propositionsData[] = [
+				$propositionData = [
 					'id' => $proposition->getId(),
 					'statut' => $proposition->getStatut(),
 					'description' => $proposition->getDescription(),
@@ -2439,8 +2443,24 @@ class AnnoncesApiController extends AbstractController
 						'email' => $prestataireCompte->getEmail()
 					],
 					'est_ma_proposition' => $estPrestataire && $prestataire->getId() === $user->getPrestataire()->getId(),
-					'peut_repondre' => $estAuteur && $proposition->getStatut() === 'proposé'
+					'peut_repondre' => $estAuteur && $proposition->getStatut() === 'proposé',
+					'est_refus_avec_message' => $proposition->getStatut() === 'refusé' && str_starts_with($proposition->getDescription(), 'REFUS:'),
+					'message_refus' => $proposition->getStatut() === 'refusé' && str_starts_with($proposition->getDescription(), 'REFUS:') ?
+						substr($proposition->getDescription(), 7) : null
 				];
+
+				// Grouper par prestataire pour l'historique
+				if (!isset($propositionsGroupees[$prestataireId])) {
+					$propositionsGroupees[$prestataireId] = [
+						'prestataire' => $propositionData['prestataire'],
+						'historique' => []
+					];
+				}
+
+				$propositionsGroupees[$prestataireId]['historique'][] = $propositionData;
+
+				// Ajouter aussi à la liste plate pour compatibilité
+				$propositionsData[] = $propositionData;
 			}
 
 			return $this->json([
@@ -2449,7 +2469,8 @@ class AnnoncesApiController extends AbstractController
 					'annonce_id' => $annonce->getId(),
 					'annonce_prestataire_id' => $annoncePrestataire->getId(),
 					'titre_annonce' => $annonce->getTitre(),
-					'propositions' => $propositionsData,
+					'propositions' => $propositionsData, // Liste plate pour compatibilité
+					'historique_par_prestataire' => array_values($propositionsGroupees), // 🆕 Historique groupé
 					'permissions' => [
 						'est_auteur' => $estAuteur,
 						'est_prestataire' => $estPrestataire,
@@ -2528,6 +2549,7 @@ class AnnoncesApiController extends AbstractController
 
 		// Les données ont déjà été parsées au début de la fonction
 		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+		$messageRefus = $data['message_refus'] ?? null; // Message personnalisé en cas de refus
 
 		if (!in_array($reponse, ['accepter', 'refuser'])) {
 			return $this->json([
@@ -2544,7 +2566,14 @@ class AnnoncesApiController extends AbstractController
 			$reponseProposition->setIdAnnoncePrestation($proposition->getIdAnnoncePrestation());
 			$reponseProposition->setIdPrestataire($proposition->getIdPrestataire());
 			$reponseProposition->setStatut($nouveauStatut);
-			$reponseProposition->setDescription($proposition->getDescription());
+
+			// 🆕 Utiliser le message de refus personnalisé ou la description originale
+			if ($reponse === 'refuser' && $messageRefus) {
+				$reponseProposition->setDescription("REFUS: " . $messageRefus);
+			} else {
+				$reponseProposition->setDescription($proposition->getDescription());
+			}
+
 			$reponseProposition->setTimestamp(new \DateTimeImmutable());
 			$reponseProposition->setDateHeureProposed($proposition->getDateHeureProposed());
 			$reponseProposition->setDateHeureFinProposed($proposition->getDateHeureFinProposed());
