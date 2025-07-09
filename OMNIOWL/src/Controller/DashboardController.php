@@ -1210,7 +1210,12 @@ class DashboardController extends AbstractController
 
 		// 🆕 Récupérer les propositions si c'est une annonce de prestation et que l'utilisateur est l'auteur
 		$propositions = [];
-		if ($annonce['type'] === 'prestation' && $annonce['auteur']['id'] === $userId) {
+		$estAuteurDashboard = (int)$annonce['auteur']['id'] === (int)$userId; // Fix: conversion en entier
+		error_log("🔍 [DASHBOARD] Vérification auteur - Annonce auteur ID: " . $annonce['auteur']['id'] . " (type: " . gettype($annonce['auteur']['id']) . ")");
+		error_log("🔍 [DASHBOARD] Vérification auteur - User ID: " . $userId . " (type: " . gettype($userId) . ")");
+		error_log("🔍 [DASHBOARD] Est auteur: " . ($estAuteurDashboard ? 'OUI' : 'NON'));
+
+		if ($annonce['type'] === 'prestation' && $estAuteurDashboard) {
 			// Utiliser l'ID de l'annonce spécialisée (specialized_id)
 			if (isset($annonce['specialized_id'])) {
 				$apiUrl = '/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId;
@@ -1240,7 +1245,7 @@ class DashboardController extends AbstractController
 			'annonce' => $annonce,
 			'prestation_acceptee' => $prestationAcceptee,
 			'propositions' => $propositions,
-			'est_auteur' => $annonce['auteur']['id'] === $userId,
+			'est_auteur' => $estAuteurDashboard, // Utiliser la variable corrigée
 			'using_http_requests' => true
 		]);
 	}

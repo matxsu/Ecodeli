@@ -2402,12 +2402,37 @@ class AnnoncesApiController extends AbstractController
 		// Vérifier les permissions : 
 		// - Le particulier auteur peut voir toutes les propositions
 		// - Un prestataire peut voir ses propres propositions et celles acceptées
-		$estAuteur = $annonce->getAuteur()->getId() === $userId;
+		$auteurId = $annonce->getAuteur()->getId();
+		$userIdInt = (int)$userId; // Conversion explicite en entier
+
+		error_log("🔍 [API PROPOSITIONS] === VERIFICATION AUTEUR ===");
+		error_log("🔍 [API PROPOSITIONS] User ID reçu (string): '" . $userId . "' (type: " . gettype($userId) . ")");
+		error_log("🔍 [API PROPOSITIONS] User ID converti (int): " . $userIdInt . " (type: " . gettype($userIdInt) . ")");
+		error_log("🔍 [API PROPOSITIONS] Auteur annonce ID: " . $auteurId . " (type: " . gettype($auteurId) . ")");
+		error_log("🔍 [API PROPOSITIONS] Auteur annonce objet: " . json_encode([
+			'id' => $auteurId,
+			'email' => $annonce->getAuteur()->getEmail(),
+			'nom' => $annonce->getAuteur()->getNom(),
+			'prenom' => $annonce->getAuteur()->getPrenom()
+		]));
+
+		// Essayer les deux comparaisons
+		$estAuteurString = $annonce->getAuteur()->getId() === $userId;
+		$estAuteurInt = $annonce->getAuteur()->getId() === $userIdInt;
+
+		error_log("🔍 [API PROPOSITIONS] Comparaison string: " . ($estAuteurString ? 'VRAI' : 'FAUX') . " (" . $auteurId . " === '" . $userId . "')");
+		error_log("🔍 [API PROPOSITIONS] Comparaison int: " . ($estAuteurInt ? 'VRAI' : 'FAUX') . " (" . $auteurId . " === " . $userIdInt . ")");
+
+		$estAuteur = $estAuteurInt; // Utiliser la comparaison avec entier
 		$estPrestataire = $user->getPrestataire() !== null;
+
+		error_log("🔍 [API PROPOSITIONS] === RESULTAT FINAL ===");
 		error_log("🔍 [API PROPOSITIONS] Est auteur: " . ($estAuteur ? 'OUI' : 'NON'));
 		error_log("🔍 [API PROPOSITIONS] Est prestataire: " . ($estPrestataire ? 'OUI' : 'NON'));
-		error_log("🔍 [API PROPOSITIONS] Auteur annonce ID: " . $annonce->getAuteur()->getId());
-		error_log("🔍 [API PROPOSITIONS] User ID: " . $userId);
+
+		if ($estPrestataire) {
+			error_log("🔍 [API PROPOSITIONS] Prestataire ID: " . $user->getPrestataire()->getId());
+		}
 
 		if (!$estAuteur && !$estPrestataire) {
 			return $this->json([
@@ -2458,6 +2483,38 @@ class AnnoncesApiController extends AbstractController
 				// 🔍 DEBUG: Vérifier directement dans la DB s'il y a des données
 				$allPropositions = $this->statutAnnoncePrestationRepository->findBy(['id_annonce_prestation' => $annoncePrestataire->getId()]);
 				error_log("🔍 [API PROPOSITIONS] Propositions totales dans la DB pour cette annonce prestataire: " . count($allPropositions));
+
+				// 🔍 DEBUG: Afficher chaque proposition trouvée dans la DB
+				foreach ($allPropositions as $prop) {
+					error_log("🔍 [API PROPOSITIONS] - Proposition DB ID: " . $prop->getId() .
+						", Statut: " . $prop->getStatut() .
+						", Prestataire ID: " . $prop->getIdPrestataire()->getId() .
+						", Description: " . $prop->getDescription() .
+						", Date: " . $prop->getTimestamp()->format('Y-m-d H:i:s'));
+				}
+
+				// 🔍 DEBUG: Vérifier pourquoi la requête avec jointures ne fonctionne pas
+				error_log("🔍 [API PROPOSITIONS] === DEBUG REQUETE AVEC JOINTURES ===");
+				$testQb = $this->statutAnnoncePrestationRepository->createQueryBuilder('sap')
+					->where('sap.id_annonce_prestation = :annonceId')
+					->setParameter('annonceId', $annoncePrestataire->getId());
+
+				$testPropositions = $testQb->getQuery()->getResult();
+				error_log("🔍 [API PROPOSITIONS] Propositions sans jointures: " . count($testPropositions));
+
+				// Test avec jointures
+				$testQbWithJoins = $this->statutAnnoncePrestationRepository->createQueryBuilder('sap')
+					->join('sap.id_prestataire', 'p')
+					->join('p.compte', 'c')
+					->where('sap.id_annonce_prestation = :annonceId')
+					->setParameter('annonceId', $annoncePrestataire->getId());
+
+				try {
+					$testPropositionsWithJoins = $testQbWithJoins->getQuery()->getResult();
+					error_log("🔍 [API PROPOSITIONS] Propositions avec jointures: " . count($testPropositionsWithJoins));
+				} catch (\Exception $e) {
+					error_log("🚨 [API PROPOSITIONS] Erreur avec jointures: " . $e->getMessage());
+				}
 
 				// Vérifier aussi toutes les annonces prestataires disponibles
 				$allAnnoncesPrestataires = $this->annoncesPrestataireRepository->findAll();
