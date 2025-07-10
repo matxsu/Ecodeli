@@ -122,29 +122,31 @@ class DashboardController extends AbstractController
 			$memberSince = $dateCreation->diff(new \DateTime())->days;
 		}
 
-		// ✅ NOUVEAU : Récupérer les annonces de prestations disponibles pour les particuliers
+		// ✅ NOUVEAU : Récupérer les annonces de prestations via API (déjà filtrées par rôle)
 		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/debug-all');
 		$annoncesPrestations = [];
 		$statsAnnonces = ['total' => 0, 'disponibles' => 0, 'mes_annonces' => 0];
 
 		if ($annoncesData && $annoncesData['status'] === 'success' && isset($annoncesData['data'])) {
-			// Filtrer pour ne garder que les annonces actives et disponibles pour un particulier
-			foreach ($annoncesData['data'] as $annonce) {
-				// Un particulier peut voir : ses propres annonces + annonces des autres sans prestation
-				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
-				$estDisponible = !$annonce['a_prestation'] && $annonce['statut'] === 'active';
+			// ✅ L'API filtre déjà selon les rôles, utiliser directement les résultats
+			$annoncesPrestations = $annoncesData['data'];
+			$statsAnnonces['total'] = count($annoncesPrestations);
 
-				if ($estMonAnnonce || ($estDisponible && !$estMonAnnonce)) {
-					$annoncesPrestations[] = $annonce;
-					$statsAnnonces['total']++;
-
-					if ($estMonAnnonce) {
-						$statsAnnonces['mes_annonces']++;
-					} elseif ($estDisponible) {
-						$statsAnnonces['disponibles']++;
-					}
+			// Calculer les statistiques selon les propriétés de l'API
+			foreach ($annoncesPrestations as $annonce) {
+				if ($annonce['est_mon_annonce']) {
+					$statsAnnonces['mes_annonces']++;
+				} elseif ($annonce['est_disponible']) {
+					$statsAnnonces['disponibles']++;
 				}
 			}
+
+			// Ajouter les informations de l'API pour debug
+			$userInfo = $annoncesData['user_info'] ?? null;
+			error_log("🔍 [DASHBOARD PARTICULIER] User " . $userId . " - Role: " .
+				($userInfo ? $userInfo['est_particulier'] ? 'particulier' : ($userInfo['est_prestataire'] ? 'prestataire' : 'autre') : 'unknown'));
+			error_log("🔍 [DASHBOARD PARTICULIER] Annonces filtrées: " . count($annoncesPrestations));
+			error_log("🔍 [DASHBOARD PARTICULIER] Stats: " . json_encode($statsAnnonces));
 		}
 
 		return $this->render('dashboard/particulier.html.twig', [
@@ -330,11 +332,17 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// Récupérer les annonces de l'utilisateur via API
+		// Récupérer les annonces de l'utilisateur via API (utilise automatiquement la session)
 		$page = $request->query->getInt('page', 1);
-		$annoncesData = $this->apiClient->get('/api/annonces?user_id=' . $userId . '&page=' . $page);
+		$annoncesData = $this->apiClient->get('/api/annonces?page=' . $page);
 		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
 		$pagination = $annoncesData['pagination'] ?? [];
+
+		// Debug pour vérifier le filtrage
+		error_log("🔍 [MES ANNONCES] User " . $userId . " - Nombre d'annonces: " . count($annonces));
+		if (!empty($annonces)) {
+			error_log("🔍 [MES ANNONCES] Première annonce auteur ID: " . $annonces[0]['auteur']['id']);
+		}
 
 		return $this->render('dashboard/particulier/mes_annonces.html.twig', [
 			'user' => $user,
