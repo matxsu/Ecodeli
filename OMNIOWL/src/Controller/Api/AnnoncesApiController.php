@@ -64,42 +64,17 @@ class AnnoncesApiController extends AbstractController
 	#[Route('', name: 'api_annonces_index', methods: ['GET'])]
 	public function index(Request $request): JsonResponse
 	{
-		// Récupérer l'ID utilisateur depuis la session (priorité) ou les paramètres de requête
-		$session = $request->getSession();
-		$userId = $session->get('user_id') ?? $request->query->get('user_id');
+		$userId = $request->query->get('user_id');
 
-		// Logs de debug pour comprendre le problème
-		error_log("🔍 [API ANNONCES INDEX] === DEBUG SESSION ===");
-		error_log("🔍 [API ANNONCES INDEX] Session User ID: " . ($session->get('user_id') ?? 'NULL'));
-		error_log("🔍 [API ANNONCES INDEX] Query User ID: " . ($request->query->get('user_id') ?? 'NULL'));
-		error_log("🔍 [API ANNONCES INDEX] Final User ID: " . ($userId ?? 'NULL'));
-		error_log("🔍 [API ANNONCES INDEX] Session exists: " . ($session->isStarted() ? 'YES' : 'NO'));
-		error_log("🔍 [API ANNONCES INDEX] All session data: " . json_encode($session->all()));
-
-		// 🚨 CORRECTION : Exiger une authentification obligatoire pour "mes annonces"
-		if (!$userId) {
-			error_log("🚨 [API ANNONCES INDEX] User ID manquant - retour erreur");
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Authentification requise pour voir les annonces',
-				'debug' => [
-					'session_started' => $session->isStarted(),
-					'session_data' => $session->all(),
-					'query_params' => $request->query->all()
-				]
-			], Response::HTTP_UNAUTHORIZED);
+		if ($userId) {
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+			if (!$user) {
+				return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+			}
+			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
+		} else {
+			$annonces = $this->annoncesRepository->findAll();
 		}
-
-		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
-		if (!$user) {
-			error_log("🚨 [API ANNONCES INDEX] User non trouvé pour ID: " . $userId);
-			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
-		}
-
-		// ✅ CORRECTION : Toujours filtrer par utilisateur pour cette API
-		$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
-
-		error_log("🔍 [API ANNONCES INDEX] User " . $userId . " (" . $user->getEmail() . ") - Nombre d'annonces: " . count($annonces));
 
 		// Transformer les données pour éviter les problèmes de sérialisation
 		$annoncesData = array_map(function ($annonce) {
@@ -2120,13 +2095,12 @@ class AnnoncesApiController extends AbstractController
 		$userId = $session->get('user_id');
 		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 
-		if (!$user) {
-			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		if (!$user || !$user->getPrestataire()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux prestataires uniquement'
+			], Response::HTTP_FORBIDDEN);
 		}
-
-		// ✅ NOUVEAU : Accessible à tous les utilisateurs authentifiés (pas seulement prestataires)
-		$estPrestataire = $user->getPrestataire() !== null;
-		$estParticulier = $user->getParticulier() !== null;
 
 		try {
 			// Récupérer TOUTES les annonces de prestation, peu importe leur statut
@@ -2154,24 +2128,6 @@ class AnnoncesApiController extends AbstractController
 				$estMonAnnonce = $annonce->getAuteur()->getId() == $userId;
 				$aPrestation = $annoncePrestataire->getPrestation() !== null;
 				$statut = $annonce->getStatut()->value;
-
-				// ✅ NOUVEAU : Filtrage selon le rôle de l'utilisateur
-				$peutVoirAnnonce = false;
-
-				if ($estParticulier) {
-					// Un particulier peut voir : ses propres annonces + annonces actives des autres
-					$peutVoirAnnonce = $estMonAnnonce || ($statut === \App\Enum\StatutAnnonce::ACTIVE->value && !$estMonAnnonce);
-				} elseif ($estPrestataire) {
-					// Un prestataire peut voir : ses propres annonces + annonces actives disponibles
-					$peutVoirAnnonce = $estMonAnnonce || (!$estMonAnnonce && !$aPrestation && $statut === \App\Enum\StatutAnnonce::ACTIVE->value);
-				} else {
-					// Autres utilisateurs : seulement leurs propres annonces
-					$peutVoirAnnonce = $estMonAnnonce;
-				}
-
-				if (!$peutVoirAnnonce) {
-					continue;
-				}
 
 				// Statistiques
 				$statistiques['total']++;
@@ -2217,9 +2173,8 @@ class AnnoncesApiController extends AbstractController
 						'nom' => $annoncePrestataire->getTypePresta()->getNom(),
 						'description' => $annoncePrestataire->getTypePresta()->getDescription()
 					],
-					'est_disponible' => !$estMonAnnonce && !$aPrestation && $statut === \App\Enum\StatutAnnonce::ACTIVE->value,
-					'est_mon_annonce' => $estMonAnnonce,
-					'user_role' => $estPrestataire ? 'prestataire' : ($estParticulier ? 'particulier' : 'autre')
+					'est_disponible' => !$estMonAnnonce && !$aPrestation,
+					'est_mon_annonce' => $estMonAnnonce
 				];
 			}
 
@@ -2239,14 +2194,7 @@ class AnnoncesApiController extends AbstractController
 				'data' => $annoncesList,
 				'statistiques' => $statistiques,
 				'types_prestation_disponibles' => $typesData,
-				'total' => count($annoncesList),
-				'user_info' => [
-					'id' => $userId,
-					'email' => $user->getEmail(),
-					'est_prestataire' => $estPrestataire,
-					'est_particulier' => $estParticulier,
-					'roles' => []
-				]
+				'total' => count($annoncesList)
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
@@ -2417,13 +2365,9 @@ class AnnoncesApiController extends AbstractController
 		error_log("🔍 [API PROPOSITIONS] Annonce Prestataire ID reçu: " . $id);
 		error_log("🔍 [API PROPOSITIONS] Query parameters: " . json_encode($request->query->all()));
 
-		// 🆕 Récupérer l'ID utilisateur depuis la session (priorité) ou les paramètres de requête
-		$session = $request->getSession();
-		$userId = $session->get('user_id') ?? $request->query->get('user_id');
-
-		error_log("🔍 [API PROPOSITIONS] Session User ID: " . ($session->get('user_id') ?? 'NULL'));
-		error_log("🔍 [API PROPOSITIONS] Query User ID: " . ($request->query->get('user_id') ?? 'NULL'));
-		error_log("🔍 [API PROPOSITIONS] User ID final: " . ($userId ?? 'NULL'));
+		// 🆕 Récupérer l'ID utilisateur depuis les paramètres de requête pour les GET
+		$userId = $request->query->get('user_id');
+		error_log("🔍 [API PROPOSITIONS] User ID extrait: " . ($userId ?? 'NULL'));
 
 		if (!$userId) {
 			error_log("🚨 [API PROPOSITIONS] User ID manquant");

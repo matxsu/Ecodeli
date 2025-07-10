@@ -122,31 +122,29 @@ class DashboardController extends AbstractController
 			$memberSince = $dateCreation->diff(new \DateTime())->days;
 		}
 
-		// ✅ NOUVEAU : Récupérer les annonces de prestations via API (déjà filtrées par rôle)
+		// ✅ NOUVEAU : Récupérer les annonces de prestations disponibles pour les particuliers
 		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/debug-all');
 		$annoncesPrestations = [];
 		$statsAnnonces = ['total' => 0, 'disponibles' => 0, 'mes_annonces' => 0];
 
 		if ($annoncesData && $annoncesData['status'] === 'success' && isset($annoncesData['data'])) {
-			// ✅ L'API filtre déjà selon les rôles, utiliser directement les résultats
-			$annoncesPrestations = $annoncesData['data'];
-			$statsAnnonces['total'] = count($annoncesPrestations);
+			// Filtrer pour ne garder que les annonces actives et disponibles pour un particulier
+			foreach ($annoncesData['data'] as $annonce) {
+				// Un particulier peut voir : ses propres annonces + annonces des autres sans prestation
+				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
+				$estDisponible = !$annonce['a_prestation'] && $annonce['statut'] === 'active';
 
-			// Calculer les statistiques selon les propriétés de l'API
-			foreach ($annoncesPrestations as $annonce) {
-				if ($annonce['est_mon_annonce']) {
-					$statsAnnonces['mes_annonces']++;
-				} elseif ($annonce['est_disponible']) {
-					$statsAnnonces['disponibles']++;
+				if ($estMonAnnonce || ($estDisponible && !$estMonAnnonce)) {
+					$annoncesPrestations[] = $annonce;
+					$statsAnnonces['total']++;
+
+					if ($estMonAnnonce) {
+						$statsAnnonces['mes_annonces']++;
+					} elseif ($estDisponible) {
+						$statsAnnonces['disponibles']++;
+					}
 				}
 			}
-
-			// Ajouter les informations de l'API pour debug
-			$userInfo = $annoncesData['user_info'] ?? null;
-			error_log("🔍 [DASHBOARD PARTICULIER] User " . $userId . " - Role: " .
-				($userInfo ? $userInfo['est_particulier'] ? 'particulier' : ($userInfo['est_prestataire'] ? 'prestataire' : 'autre') : 'unknown'));
-			error_log("🔍 [DASHBOARD PARTICULIER] Annonces filtrées: " . count($annoncesPrestations));
-			error_log("🔍 [DASHBOARD PARTICULIER] Stats: " . json_encode($statsAnnonces));
 		}
 
 		return $this->render('dashboard/particulier.html.twig', [
@@ -332,37 +330,11 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// Récupérer les annonces de l'utilisateur via API (utilise automatiquement la session)
+		// Récupérer les annonces de l'utilisateur via API
 		$page = $request->query->getInt('page', 1);
-		error_log("🔍 [MES ANNONCES DASHBOARD] User " . $userId . " - Appel API /api/annonces");
-
-		$annoncesData = $this->apiClient->get('/api/annonces?page=' . $page);
-
-		error_log("🔍 [MES ANNONCES DASHBOARD] Réponse API: " . json_encode([
-			'status' => $annoncesData['status'] ?? 'UNKNOWN',
-			'message' => $annoncesData['message'] ?? 'N/A',
-			'data_count' => isset($annoncesData['data']) ? count($annoncesData['data']) : 0
-		]));
-
-		if ($annoncesData && $annoncesData['status'] === 'success') {
-			$annonces = $annoncesData['data'] ?? [];
-			$pagination = $annoncesData['pagination'] ?? [];
-
-			// Debug détaillé pour vérifier le filtrage
-			error_log("🔍 [MES ANNONCES DASHBOARD] User " . $userId . " - Nombre d'annonces: " . count($annonces));
-
-			foreach ($annonces as $index => $annonce) {
-				$auteurId = $annonce['auteur']['id'] ?? 'UNKNOWN';
-				$estMonAnnonce = $auteurId == $userId;
-				error_log("🔍 [MES ANNONCES DASHBOARD] Annonce #$index: ID=" . ($annonce['id'] ?? 'N/A') .
-					", Auteur=" . $auteurId . ", EstMienne=" . ($estMonAnnonce ? 'OUI' : 'NON') .
-					", Titre=" . substr($annonce['titre'] ?? 'N/A', 0, 30));
-			}
-		} else {
-			$annonces = [];
-			$pagination = [];
-			error_log("🚨 [MES ANNONCES DASHBOARD] Erreur API: " . ($annoncesData['message'] ?? 'Erreur inconnue'));
-		}
+		$annoncesData = $this->apiClient->get('/api/annonces?user_id=' . $userId . '&page=' . $page);
+		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
+		$pagination = $annoncesData['pagination'] ?? [];
 
 		return $this->render('dashboard/particulier/mes_annonces.html.twig', [
 			'user' => $user,
