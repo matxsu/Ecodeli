@@ -334,14 +334,34 @@ class DashboardController extends AbstractController
 
 		// Récupérer les annonces de l'utilisateur via API (utilise automatiquement la session)
 		$page = $request->query->getInt('page', 1);
-		$annoncesData = $this->apiClient->get('/api/annonces?page=' . $page);
-		$annonces = $annoncesData && $annoncesData['status'] === 'success' ? $annoncesData['data'] : [];
-		$pagination = $annoncesData['pagination'] ?? [];
+		error_log("🔍 [MES ANNONCES DASHBOARD] User " . $userId . " - Appel API /api/annonces");
 
-		// Debug pour vérifier le filtrage
-		error_log("🔍 [MES ANNONCES] User " . $userId . " - Nombre d'annonces: " . count($annonces));
-		if (!empty($annonces)) {
-			error_log("🔍 [MES ANNONCES] Première annonce auteur ID: " . $annonces[0]['auteur']['id']);
+		$annoncesData = $this->apiClient->get('/api/annonces?page=' . $page);
+
+		error_log("🔍 [MES ANNONCES DASHBOARD] Réponse API: " . json_encode([
+			'status' => $annoncesData['status'] ?? 'UNKNOWN',
+			'message' => $annoncesData['message'] ?? 'N/A',
+			'data_count' => isset($annoncesData['data']) ? count($annoncesData['data']) : 0
+		]));
+
+		if ($annoncesData && $annoncesData['status'] === 'success') {
+			$annonces = $annoncesData['data'] ?? [];
+			$pagination = $annoncesData['pagination'] ?? [];
+
+			// Debug détaillé pour vérifier le filtrage
+			error_log("🔍 [MES ANNONCES DASHBOARD] User " . $userId . " - Nombre d'annonces: " . count($annonces));
+
+			foreach ($annonces as $index => $annonce) {
+				$auteurId = $annonce['auteur']['id'] ?? 'UNKNOWN';
+				$estMonAnnonce = $auteurId == $userId;
+				error_log("🔍 [MES ANNONCES DASHBOARD] Annonce #$index: ID=" . ($annonce['id'] ?? 'N/A') .
+					", Auteur=" . $auteurId . ", EstMienne=" . ($estMonAnnonce ? 'OUI' : 'NON') .
+					", Titre=" . substr($annonce['titre'] ?? 'N/A', 0, 30));
+			}
+		} else {
+			$annonces = [];
+			$pagination = [];
+			error_log("🚨 [MES ANNONCES DASHBOARD] Erreur API: " . ($annoncesData['message'] ?? 'Erreur inconnue'));
 		}
 
 		return $this->render('dashboard/particulier/mes_annonces.html.twig', [

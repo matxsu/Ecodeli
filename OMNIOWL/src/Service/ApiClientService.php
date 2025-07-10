@@ -4,16 +4,41 @@ namespace App\Service;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class ApiClientService
 {
     private HttpClientInterface $httpClient;
     private string $baseUrl;
+    private RequestStack $requestStack;
 
-    public function __construct(HttpClientInterface $httpClient)
+    public function __construct(HttpClientInterface $httpClient, RequestStack $requestStack)
     {
         $this->httpClient = $httpClient;
+        $this->requestStack = $requestStack;
         $this->baseUrl = 'http://localhost:727';/*'http://192.168.1.212:727';*/ // Même URL que ROOT_SERVER
+    }
+
+    /**
+     * Récupère les headers avec cookies de session pour les requêtes API
+     */
+    private function getHeadersWithSession(): array
+    {
+        $headers = [
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/json',
+        ];
+
+        // Récupérer la requête actuelle pour transmettre les cookies de session
+        $currentRequest = $this->requestStack->getCurrentRequest();
+        if ($currentRequest && $currentRequest->headers->has('Cookie')) {
+            $headers['Cookie'] = $currentRequest->headers->get('Cookie');
+            error_log("🔧 [API CLIENT] Transmission cookies: " . substr($headers['Cookie'], 0, 100) . "...");
+        } else {
+            error_log("🚨 [API CLIENT] Aucun cookie de session à transmettre");
+        }
+
+        return $headers;
     }
 
     /**
@@ -28,10 +53,7 @@ class ApiClientService
             }
 
             $response = $this->httpClient->request('GET', $url, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $this->getHeadersWithSession(),
                 'timeout' => 30,
             ]);
 
@@ -52,10 +74,7 @@ class ApiClientService
     {
         try {
             $response = $this->httpClient->request('POST', $this->baseUrl . $endpoint, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $this->getHeadersWithSession(),
                 'json' => $data,
                 'timeout' => 30,
             ]);
@@ -77,10 +96,7 @@ class ApiClientService
     {
         try {
             $response = $this->httpClient->request('PUT', $this->baseUrl . $endpoint, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $this->getHeadersWithSession(),
                 'json' => $data,
                 'timeout' => 30,
             ]);
@@ -102,10 +118,7 @@ class ApiClientService
     {
         try {
             $response = $this->httpClient->request('DELETE', $this->baseUrl . $endpoint, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json',
-                ],
+                'headers' => $this->getHeadersWithSession(),
                 'timeout' => 30,
             ]);
 

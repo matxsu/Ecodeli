@@ -68,15 +68,38 @@ class AnnoncesApiController extends AbstractController
 		$session = $request->getSession();
 		$userId = $session->get('user_id') ?? $request->query->get('user_id');
 
-		if ($userId) {
-			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
-			if (!$user) {
-				return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
-			}
-			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
-		} else {
-			$annonces = $this->annoncesRepository->findAll();
+		// Logs de debug pour comprendre le problème
+		error_log("🔍 [API ANNONCES INDEX] === DEBUG SESSION ===");
+		error_log("🔍 [API ANNONCES INDEX] Session User ID: " . ($session->get('user_id') ?? 'NULL'));
+		error_log("🔍 [API ANNONCES INDEX] Query User ID: " . ($request->query->get('user_id') ?? 'NULL'));
+		error_log("🔍 [API ANNONCES INDEX] Final User ID: " . ($userId ?? 'NULL'));
+		error_log("🔍 [API ANNONCES INDEX] Session exists: " . ($session->isStarted() ? 'YES' : 'NO'));
+		error_log("🔍 [API ANNONCES INDEX] All session data: " . json_encode($session->all()));
+
+		// 🚨 CORRECTION : Exiger une authentification obligatoire pour "mes annonces"
+		if (!$userId) {
+			error_log("🚨 [API ANNONCES INDEX] User ID manquant - retour erreur");
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Authentification requise pour voir les annonces',
+				'debug' => [
+					'session_started' => $session->isStarted(),
+					'session_data' => $session->all(),
+					'query_params' => $request->query->all()
+				]
+			], Response::HTTP_UNAUTHORIZED);
 		}
+
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+		if (!$user) {
+			error_log("🚨 [API ANNONCES INDEX] User non trouvé pour ID: " . $userId);
+			return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+		}
+
+		// ✅ CORRECTION : Toujours filtrer par utilisateur pour cette API
+		$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
+
+		error_log("🔍 [API ANNONCES INDEX] User " . $userId . " (" . $user->getEmail() . ") - Nombre d'annonces: " . count($annonces));
 
 		// Transformer les données pour éviter les problèmes de sérialisation
 		$annoncesData = array_map(function ($annonce) {
