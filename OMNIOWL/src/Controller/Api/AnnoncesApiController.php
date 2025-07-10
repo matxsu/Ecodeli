@@ -200,6 +200,7 @@ class AnnoncesApiController extends AbstractController
 
 		return $this->json([
 			'status' => 'success',
+			'user_id' => $userId,
 			'data' => $annoncesData,
 		]);
 	}
