@@ -424,6 +424,86 @@
 			gap: 10px;
 		}
 	}
+
+	/* CSS Modal compatible avec nouvelle_annonce.html.twig */
+	.modal {
+		position: fixed;
+		z-index: 1000;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+		overflow: auto;
+		background-color: rgba(0, 0, 0, 0.4);
+	}
+
+	.modal-content {
+		background-color: #fefefe;
+		margin: 5% auto;
+		padding: 0;
+		border: none;
+		border-radius: 15px;
+		width: 90%;
+		max-width: 500px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+	}
+
+	.modal-header {
+		padding: 20px;
+		border-bottom: 1px solid #eee;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.modal-header h3 {
+		margin: 0;
+		color: #2c3e50;
+	}
+
+	.modal-close {
+		color: #aaa;
+		font-size: 28px;
+		font-weight: bold;
+		cursor: pointer;
+	}
+
+	.modal-close:hover {
+		color: #000;
+	}
+
+	.modal form {
+		padding: 20px;
+	}
+
+	.modal .form-row {
+		display: flex;
+		gap: 15px;
+		margin-bottom: 15px;
+	}
+
+	.modal .form-row .form-group {
+		flex: 1;
+		margin-bottom: 0;
+	}
+
+	.modal-actions {
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+		margin-top: 20px;
+	}
+
+	.btn-outline {
+		background: transparent;
+		border: 2px solid var(--primary-color);
+		color: var(--primary-color);
+	}
+
+	.btn-outline:hover {
+		background: var(--primary-color);
+		color: white;
+	}
 </style>{% endblock %}{% block body %}
 <div
 	class="dashboard-container">
@@ -622,55 +702,69 @@
 	</div>
 </div>
 
-<!-- Modal Colis -->
-<div id="colisModal" class="modal">
+<!-- Modal for creating new colis -->
+<div id="modal-colis" class="modal" style="display: none;">
 	<div class="modal-content">
 		<div class="modal-header">
-			<h2 class="modal-title" id="colisModalTitle">Créer un nouveau colis</h2>
-			<button class="close" onclick="closeColisModal()">×</button>
+			<h3 id="colis-modal-title">📦 Créer un nouveau colis</h3>
+			<span class="modal-close" onclick="closeModal('modal-colis')">&times;</span>
 		</div>
-		<form id="colisForm">
+		<form id="form-colis">
 			<div class="form-group">
-				<label class="form-label" for="colis_nom">Nom *</label>
-				<input type="text" id="colis_nom" name="nom" class="form-input" required placeholder="Mon colis">
+				<label for="colis-nom">Nom du colis *</label>
+				<input type="text" id="colis-nom" name="nom" required placeholder="Mon colis">
 			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_hauteur">Hauteur (cm) *</label>
-				<input type="number" id="colis_hauteur" name="hauteur" class="form-input" required min="0.1" step="0.1">
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_longueur">Longueur (cm) *</label>
-				<input type="number" id="colis_longueur" name="longueur" class="form-input" required min="0.1" step="0.1">
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_largeur">Largeur (cm) *</label>
-				<input type="number" id="colis_largeur" name="largeur" class="form-input" required min="0.1" step="0.1">
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_poids">Poids (kg) *</label>
-				<input type="number" id="colis_poids" name="poids" class="form-input" required min="0.1" step="0.1">
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_couleur">Couleur</label>
-				<input type="text" id="colis_couleur" name="couleur_maj" class="form-input" placeholder="Rouge">
-			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_materiau">Matériau</label>
-				<input type="text" id="colis_materiau" name="materiau_maj" class="form-input" placeholder="Plastique">
-			</div>
-			<div class="form-group">
-				<div class="form-checkbox">
-					<input type="checkbox" id="colis_fragile" name="fragile">
-					<label for="colis_fragile">Fragile</label>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-hauteur">Hauteur (cm) *</label>
+					<input type="number" id="colis-hauteur" name="hauteur" required min="0.1" step="0.1" placeholder="10.5">
+				</div>
+				<div class="form-group">
+					<label for="colis-longueur">Longueur (cm) *</label>
+					<input type="number" id="colis-longueur" name="longueur" required min="0.1" step="0.1" placeholder="20.0">
 				</div>
 			</div>
-			<div class="form-group">
-				<label class="form-label" for="colis_infos">Informations supplémentaires</label>
-				<textarea id="colis_infos" name="infos" class="form-textarea" placeholder="Informations additionnelles"></textarea>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-largeur">Largeur (cm) *</label>
+					<input type="number" id="colis-largeur" name="largeur" required min="0.1" step="0.1" placeholder="15.0">
+				</div>
+				<div class="form-group">
+					<label for="colis-poids">Poids (kg) *</label>
+					<input type="number" id="colis-poids" name="poids" required step="0.1" min="0.1" placeholder="2.5">
+				</div>
 			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-couleur">Couleur</label>
+					<input type="text" id="colis-couleur" name="couleur_maj" placeholder="Rouge">
+				</div>
+				<div class="form-group">
+					<label for="colis-materiau">Matériau</label>
+					<input type="text" id="colis-materiau" name="materiau_maj" placeholder="Plastique">
+				</div>
+			</div>
+
+			<div class="form-row">
+				<div class="form-group">
+					<label for="colis-fragile">
+						<input type="checkbox" id="colis-fragile" name="fragile" style="margin-right: 8px;">
+						Fragile
+					</label>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="colis-infos">Informations supplémentaires</label>
+				<textarea id="colis-infos" name="infos" placeholder="Informations additionnelles"></textarea>
+			</div>
+
 			<div class="modal-actions">
-				<button type="button" class="btn btn-cancel" onclick="closeColisModal()">Annuler</button>
-				<button type="submit" class="btn btn-primary" id="colisSubmitBtn">Créer</button>
+				<button type="button" onclick="closeModal('modal-colis')" class="btn btn-outline">Annuler</button>
+				<button type="submit" class="btn btn-primary" id="colis-submit-btn">Créer le colis</button>
 			</div>
 		</form>
 	</div>
@@ -744,36 +838,40 @@ currentEditType = null;
 function openCreateColisModal() {
 currentEditId = null;
 currentEditType = 'create';
-document.getElementById('colisModalTitle').textContent = 'Créer un nouveau colis';
-document.getElementById('colisSubmitBtn').textContent = 'Créer';
-document.getElementById('colisForm').reset();
-document.getElementById('colisModal').classList.add('show');
+document.getElementById('colis-modal-title').textContent = '📦 Créer un nouveau colis';
+document.getElementById('colis-submit-btn').textContent = 'Créer le colis';
+document.getElementById('form-colis').reset();
+document.getElementById('modal-colis').style.display = 'block';
 }
 
 function editColis(id, nom, hauteur, longueur, largeur, poids, couleur, materiau, fragile, infos) {
 currentEditId = id;
 currentEditType = 'edit';
-document.getElementById('colisModalTitle').textContent = 'Modifier le colis';
-document.getElementById('colisSubmitBtn').textContent = 'Modifier';
+document.getElementById('colis-modal-title').textContent = '📦 Modifier le colis';
+document.getElementById('colis-submit-btn').textContent = 'Modifier le colis';
 
 // Remplir le formulaire
-document.getElementById('colis_nom').value = nom || '';
-document.getElementById('colis_hauteur').value = hauteur || '';
-document.getElementById('colis_longueur').value = longueur || '';
-document.getElementById('colis_largeur').value = largeur || '';
-document.getElementById('colis_poids').value = poids || '';
-document.getElementById('colis_couleur').value = couleur || '';
-document.getElementById('colis_materiau').value = materiau || '';
-document.getElementById('colis_fragile').checked = fragile;
-document.getElementById('colis_infos').value = infos || '';
+document.getElementById('colis-nom').value = nom || '';
+document.getElementById('colis-hauteur').value = hauteur || '';
+document.getElementById('colis-longueur').value = longueur || '';
+document.getElementById('colis-largeur').value = largeur || '';
+document.getElementById('colis-poids').value = poids || '';
+document.getElementById('colis-couleur').value = couleur || '';
+document.getElementById('colis-materiau').value = materiau || '';
+document.getElementById('colis-fragile').checked = fragile;
+document.getElementById('colis-infos').value = infos || '';
 
-document.getElementById('colisModal').classList.add('show');
+document.getElementById('modal-colis').style.display = 'block';
+}
+
+function closeModal(modalId) {
+document.getElementById(modalId).style.display = 'none';
+currentEditId = null;
+currentEditType = null;
 }
 
 function closeColisModal() {
-document.getElementById('colisModal').classList.remove('show');
-currentEditId = null;
-currentEditType = null;
+closeModal('modal-colis');
 }
 
 
@@ -833,8 +931,10 @@ const method = currentEditType === 'edit' ? 'PUT' : 'POST';
 const response = await fetch(url, {
 method: method,
 headers: {
-'Content-Type': 'application/json'
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
 },
+credentials: 'include',
 body: JSON.stringify(data)
 });
 
@@ -856,10 +956,10 @@ submitBtn.disabled = false;
 });
 
 // Formulaire Colis
-document.getElementById('colisForm').addEventListener('submit', async function (e) {
+document.getElementById('form-colis').addEventListener('submit', async function (e) {
 e.preventDefault();
 
-const submitBtn = document.getElementById('colisSubmitBtn');
+const submitBtn = document.getElementById('colis-submit-btn');
 const originalText = submitBtn.textContent;
 submitBtn.textContent = 'En cours...';
 submitBtn.disabled = true;
@@ -868,7 +968,7 @@ submitBtn.disabled = true;
 const formData = new FormData(this);
 const data = Object.fromEntries(formData.entries());
 data.compte_submit_id = {{ user.id }};
-data.fragile = document.getElementById('colis_fragile').checked;
+data.fragile = document.getElementById('colis-fragile').checked;
 
 try { // Vérifier les dépendances avant modification
 if (currentEditType === 'edit') {
@@ -892,15 +992,15 @@ return;
 const url = currentEditType === 'edit' ? `/api/colis-personal/${currentEditId}` : '/api/colis-personal';
 const method = currentEditType === 'edit' ? 'PUT' : 'POST';
 
-// Créer un FormData propre pour l'API colis-personal
-const apiFormData = new FormData();
-for (const [key, value] of Object.entries(data)) {
-apiFormData.append(key, value);
-}
-
+// 🔧 HARMONISATION : Utiliser la même méthode que nouvelle_annonce.html.twig
 const response = await fetch(url, {
 method: method,
-body: apiFormData
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include',
+body: JSON.stringify(data)
 });
 
 const result = await response.json();
@@ -1020,7 +1120,7 @@ closeLieuModal();
 
 
 
-if (e.target.id === 'colisModal') 
+if (e.target.id === 'modal-colis') 
 closeColisModal();
 
 
