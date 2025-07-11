@@ -61,8 +61,13 @@ class ColisPersonalApiController extends AbstractController
 					'largeur' => $c->getLargeur(),
 					'poids' => $c->getPoids(),
 					'infos' => $c->getInfos(),
+					'couleur_maj' => $c->getCouleurMaj(),
+					'materiau_maj' => $c->getMateriauMaj(),
 					'fragile' => $c->isFragile(),
-					'compte_submit_id' => $c->getCompteSubmit()->getId()
+					'compte_submit_id' => $c->getCompteSubmit()->getId(),
+					// Calculer les dimensions et volume pour l'affichage
+					'dimensions' => $c->getLongueur() . 'x' . $c->getLargeur() . 'x' . $c->getHauteur() . ' cm',
+					'volume' => round($c->getLongueur() * $c->getLargeur() * $c->getHauteur() / 1000, 2) . ' L'
 				];
 			}, $colis);
 
@@ -101,7 +106,7 @@ class ColisPersonalApiController extends AbstractController
 			$qb = $this->entityManager->createQueryBuilder();
 
 			// Récupérer les colis avec le nombre d'utilisations dans les annonces
-			$colisWithStats = $qb->select('c.id, c.nom, c.hauteur, c.longueur, c.largeur, c.poids, c.infos, c.fragile, cs.id as compte_submit_id, COUNT(al.id) as usage_count')
+			$colisWithStats = $qb->select('c.id, c.nom, c.hauteur, c.longueur, c.largeur, c.poids, c.infos, c.couleur_maj, c.materiau_maj, c.fragile, cs.id as compte_submit_id, COUNT(al.id) as usage_count')
 				->from(COLIS::class, 'c')
 				->leftJoin('c.compte_submit', 'cs')
 				->leftJoin('App\Entity\ANNONCESLIVRAISONS', 'al', 'WITH', 'al.colis = c.id')
@@ -113,9 +118,30 @@ class ColisPersonalApiController extends AbstractController
 				->getQuery()
 				->getResult();
 
+			// Transformer les données pour ajouter les champs calculés
+			$colisData = array_map(function ($c) {
+				return [
+					'id' => $c['id'],
+					'nom' => $c['nom'],
+					'hauteur' => $c['hauteur'],
+					'longueur' => $c['longueur'],
+					'largeur' => $c['largeur'],
+					'poids' => $c['poids'],
+					'infos' => $c['infos'],
+					'couleur_maj' => $c['couleur_maj'],
+					'materiau_maj' => $c['materiau_maj'],
+					'fragile' => $c['fragile'],
+					'compte_submit_id' => $c['compte_submit_id'],
+					'usage_count' => $c['usage_count'],
+					// Calculer les dimensions et volume pour l'affichage
+					'dimensions' => $c['longueur'] . 'x' . $c['largeur'] . 'x' . $c['hauteur'] . ' cm',
+					'volume' => round($c['longueur'] * $c['largeur'] * $c['hauteur'] / 1000, 2) . ' L'
+				];
+			}, $colisWithStats);
+
 			return $this->json([
 				'status' => 'success',
-				'data' => $colisWithStats
+				'data' => $colisData
 			]);
 		} catch (\Exception $e) {
 			return $this->json([
@@ -147,7 +173,15 @@ class ColisPersonalApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		$data = $request->request->all();
+		// 🔧 CORRECTION : Gérer les données JSON et FormData
+		$data = json_decode($request->getContent(), true);
+		if (!$data) {
+			// Fallback vers les données de formulaire
+			$data = $request->request->all();
+		}
+
+		// 🔧 DEBUG : Afficher les données reçues
+		error_log("🔍 [COLIS CREATE] Données reçues : " . json_encode($data));
 
 		// Validation des champs requis
 		$required = ['nom', 'hauteur', 'longueur', 'largeur', 'poids'];
@@ -155,7 +189,9 @@ class ColisPersonalApiController extends AbstractController
 			if (!isset($data[$field]) || empty($data[$field])) {
 				return $this->json([
 					'status' => 'error',
-					'message' => "Le champ '$field' est requis"
+					'message' => "Le champ '$field' est requis",
+					'missing_field' => $field,
+					'received_data' => $data
 				], Response::HTTP_BAD_REQUEST);
 			}
 		}
@@ -176,7 +212,9 @@ class ColisPersonalApiController extends AbstractController
 			$colis->setLargeur((float)$data['largeur']);
 			$colis->setPoids((float)$data['poids']);
 			$colis->setInfos($data['infos'] ?? null);
-			$colis->setFragile($data['fragile'] ?? false);
+			$colis->setCouleurMaj($data['couleur_maj'] ?? null);
+			$colis->setMateriauMaj($data['materiau_maj'] ?? null);
+			$colis->setFragile(isset($data['fragile']) && ($data['fragile'] === true || $data['fragile'] === 'true' || $data['fragile'] === '1'));
 			$colis->setCompteSubmit($user);
 
 			$this->entityManager->persist($colis);
@@ -186,7 +224,10 @@ class ColisPersonalApiController extends AbstractController
 			$this->apiLogger->logCreate('COLIS', $colis->getId(), $user, [
 				'nom' => $colis->getNom(),
 				'poids' => $colis->getPoids(),
-				'dimensions' => $colis->getLongueur() . 'x' . $colis->getLargeur() . 'x' . $colis->getHauteur()
+				'dimensions' => $colis->getLongueur() . 'x' . $colis->getLargeur() . 'x' . $colis->getHauteur(),
+				'couleur_maj' => $colis->getCouleurMaj(),
+				'materiau_maj' => $colis->getMateriauMaj(),
+				'fragile' => $colis->isFragile()
 			]);
 
 			return $this->json([
@@ -200,6 +241,8 @@ class ColisPersonalApiController extends AbstractController
 					'largeur' => $colis->getLargeur(),
 					'poids' => $colis->getPoids(),
 					'infos' => $colis->getInfos(),
+					'couleur_maj' => $colis->getCouleurMaj(),
+					'materiau_maj' => $colis->getMateriauMaj(),
 					'fragile' => $colis->isFragile(),
 					'compte_submit_id' => $colis->getCompteSubmit()->getId()
 				]
@@ -241,49 +284,70 @@ class ColisPersonalApiController extends AbstractController
 			], Response::HTTP_FORBIDDEN);
 		}
 
-		$data = $request->request->all();
+		// 🔧 CORRECTION : Gérer les données JSON et FormData
+		$data = json_decode($request->getContent(), true);
+		if (!$data) {
+			// Fallback vers les données de formulaire
+			$data = $request->request->all();
+		}
+
+		// 🔧 DEBUG : Afficher les données reçues
+		error_log("🔍 [COLIS UPDATE] Données reçues : " . json_encode($data));
 
 		// Sauvegarder les anciennes données pour le log
 		$oldData = [
 			'nom' => $colis->getNom(),
 			'poids' => $colis->getPoids(),
-			'dimensions' => $colis->getLongueur() . 'x' . $colis->getLargeur() . 'x' . $colis->getHauteur()
+			'dimensions' => $colis->getLongueur() . 'x' . $colis->getLargeur() . 'x' . $colis->getHauteur(),
+			'couleur_maj' => $colis->getCouleurMaj(),
+			'materiau_maj' => $colis->getMateriauMaj(),
+			'fragile' => $colis->isFragile()
 		];
 
+		// Validation des champs requis
+		$required = ['nom', 'hauteur', 'longueur', 'largeur', 'poids'];
+		foreach ($required as $field) {
+			if (!isset($data[$field]) || empty($data[$field])) {
+				return $this->json([
+					'status' => 'error',
+					'message' => "Le champ '$field' est requis",
+					'missing_field' => $field,
+					'received_data' => $data
+				], Response::HTTP_BAD_REQUEST);
+			}
+		}
+
+		// Validation du poids
+		if (!is_numeric($data['poids']) || $data['poids'] <= 0) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Le poids doit être un nombre positif'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
 		try {
-			// Mettre à jour les champs si fournis
-			if (isset($data['nom']) && !empty($data['nom'])) {
-				$colis->setNom($data['nom']);
-			}
-			if (isset($data['hauteur']) && is_numeric($data['hauteur']) && $data['hauteur'] > 0) {
-				$colis->setHauteur((float)$data['hauteur']);
-			}
-			if (isset($data['longueur']) && is_numeric($data['longueur']) && $data['longueur'] > 0) {
-				$colis->setLongueur((float)$data['longueur']);
-			}
-			if (isset($data['largeur']) && is_numeric($data['largeur']) && $data['largeur'] > 0) {
-				$colis->setLargeur((float)$data['largeur']);
-			}
-			if (isset($data['poids']) && is_numeric($data['poids']) && $data['poids'] > 0) {
-				$colis->setPoids((float)$data['poids']);
-			}
-			if (isset($data['infos'])) {
-				$colis->setInfos($data['infos']);
-			}
-			if (isset($data['fragile']) && is_bool($data['fragile'])) {
-				$colis->setFragile($data['fragile']);
-			}
+			// Mettre à jour le colis
+			$colis->setNom($data['nom']);
+			$colis->setHauteur((float)$data['hauteur']);
+			$colis->setLongueur((float)$data['longueur']);
+			$colis->setLargeur((float)$data['largeur']);
+			$colis->setPoids((float)$data['poids']);
+			$colis->setInfos($data['infos'] ?? null);
+			$colis->setCouleurMaj($data['couleur_maj'] ?? null);
+			$colis->setMateriauMaj($data['materiau_maj'] ?? null);
+			$colis->setFragile(isset($data['fragile']) && ($data['fragile'] === true || $data['fragile'] === 'true' || $data['fragile'] === '1'));
 
 			$this->entityManager->flush();
 
 			// Logger la modification
-			$newData = [
+			$this->apiLogger->logUpdate('COLIS', $colis->getId(), $colis->getCompteSubmit(), $oldData, [
 				'nom' => $colis->getNom(),
 				'poids' => $colis->getPoids(),
-				'dimensions' => $colis->getLongueur() . 'x' . $colis->getLargeur() . 'x' . $colis->getHauteur()
-			];
-
-			$this->apiLogger->logUpdate('COLIS', $colis->getId(), $colis->getCompteSubmit(), $oldData, $newData);
+				'dimensions' => $colis->getLongueur() . 'x' . $colis->getLargeur() . 'x' . $colis->getHauteur(),
+				'couleur_maj' => $colis->getCouleurMaj(),
+				'materiau_maj' => $colis->getMateriauMaj(),
+				'fragile' => $colis->isFragile()
+			]);
 
 			return $this->json([
 				'status' => 'success',
@@ -296,10 +360,12 @@ class ColisPersonalApiController extends AbstractController
 					'largeur' => $colis->getLargeur(),
 					'poids' => $colis->getPoids(),
 					'infos' => $colis->getInfos(),
+					'couleur_maj' => $colis->getCouleurMaj(),
+					'materiau_maj' => $colis->getMateriauMaj(),
 					'fragile' => $colis->isFragile(),
 					'compte_submit_id' => $colis->getCompteSubmit()->getId()
 				]
-			]);
+			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
