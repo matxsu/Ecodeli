@@ -864,6 +864,7 @@ const originalText = submitBtn.textContent;
 submitBtn.textContent = 'En cours...';
 submitBtn.disabled = true;
 
+// Récupérer les données du formulaire
 const formData = new FormData(this);
 const data = Object.fromEntries(formData.entries());
 data.compte_submit_id = {{ user.id }};
@@ -891,15 +892,15 @@ return;
 const url = currentEditType === 'edit' ? `/api/colis-personal/${currentEditId}` : '/api/colis-personal';
 const method = currentEditType === 'edit' ? 'PUT' : 'POST';
 
-// Convertir en FormData pour l'API colis-personal
-const formData = new FormData();
+// Créer un FormData propre pour l'API colis-personal
+const apiFormData = new FormData();
 for (const [key, value] of Object.entries(data)) {
-formData.append(key, value);
+apiFormData.append(key, value);
 }
 
 const response = await fetch(url, {
 method: method,
-body: formData
+body: apiFormData
 });
 
 const result = await response.json();

@@ -370,6 +370,66 @@
 		margin-bottom: 20px;
 	}
 
+	/* Filtres de tri */
+	.filters-section {
+		background: var(--background-light);
+		border-radius: 12px;
+		padding: 20px;
+		margin-bottom: 30px;
+		border: 1px solid var(--border-color);
+	}
+
+	.filters-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 15px;
+		margin-bottom: 15px;
+	}
+
+	.filter-group {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+
+	.filter-group label {
+		font-weight: 500;
+		color: var(--text-dark);
+		font-size: 0.9rem;
+	}
+
+	.filter-input {
+		padding: 8px 12px;
+		border: 1px solid var(--border-color);
+		border-radius: 6px;
+		font-size: 0.9rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.filter-input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+		box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+	}
+
+	.filters-actions {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-top: 15px;
+		border-top: 1px solid var(--border-color);
+	}
+
+	.results-count {
+		font-size: 0.9rem;
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+
+	.annonce-card.hidden {
+		display: none;
+	}
+
 	@media(max-width: 768px) {
 		.stats-grid {
 			grid-template-columns: 1fr;
@@ -394,6 +454,15 @@
 
 		.pagination {
 			flex-wrap: wrap;
+		}
+
+		.filters-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.filters-actions {
+			flex-direction: column;
+			gap: 10px;
 		}
 	}
 </style>{% endblock %}{% block body %}
@@ -465,9 +534,53 @@
 		<h2 class="section-title">📋 Liste de vos annonces</h2>
 
 		{% if annonces|length > 0 %}
+			<!-- Filtres de tri -->
+			<div class="filters-section">
+				<div class="filters-grid">
+					<div class="filter-group">
+						<label for="searchFilter">🔍 Rechercher :</label>
+						<input type="text" id="searchFilter" placeholder="Titre, description..." class="filter-input">
+					</div>
+					<div class="filter-group">
+						<label for="typeFilter">📁 Type :</label>
+						<select id="typeFilter" class="filter-input">
+							<option value="">Tous les types</option>
+							<option value="livraison">🚚 Livraison</option>
+							<option value="prestation">🔧 Prestation</option>
+							<option value="trajet">🚗 Trajet</option>
+						</select>
+					</div>
+					<div class="filter-group">
+						<label for="statutFilter">📍 Statut :</label>
+						<select id="statutFilter" class="filter-input">
+							<option value="">Tous les statuts</option>
+							<option value="active">🟢 Active</option>
+							<option value="acceptee">🔵 Acceptée</option>
+							<option value="terminee">⚫ Terminée</option>
+							<option value="annulee">🔴 Annulée</option>
+						</select>
+					</div>
+					<div class="filter-group">
+						<label for="sortFilter">📊 Trier par :</label>
+						<select id="sortFilter" class="filter-input">
+							<option value="date-desc">📅 Plus récentes</option>
+							<option value="date-asc">📅 Plus anciennes</option>
+							<option value="prix-desc">💰 Prix décroissant</option>
+							<option value="prix-asc">💰 Prix croissant</option>
+							<option value="titre-asc">📝 Titre A-Z</option>
+							<option value="titre-desc">📝 Titre Z-A</option>
+						</select>
+					</div>
+				</div>
+				<div class="filters-actions">
+					<button class="btn btn-secondary" onclick="resetFilters()">🔄 Réinitialiser</button>
+					<span id="results-count" class="results-count">{{ annonces|length }}
+						annonce(s) trouvée(s)</span>
+				</div>
+			</div>
 			<div class="annonces-grid">
 				{% for annonce in annonces %}
-					<div class="annonce-card">
+					<div class="annonce-card" data-type="{{ annonce.type }}" data-statut="{{ annonce.statut }}" data-titre="{{ annonce.titre|lower }}" data-date="{{ annonce.date_heure_debut_intervalle|date('Y-m-d H:i:s') }}" data-prix="{{ annonce.prix }}">
 						<div class="annonce-header">
 							<h3 class="annonce-title">{{ annonce.titre }}</h3>
 							<div class="annonce-type type-{{ annonce.type }}">
@@ -568,4 +681,122 @@
 			</div>
 		{% endif %}
 	</div>
-</div>{% endblock %}
+</div>
+
+<script>
+	// Système de filtres et tri pour les annonces
+document.addEventListener('DOMContentLoaded', function () {
+const searchFilter = document.getElementById('searchFilter');
+const typeFilter = document.getElementById('typeFilter');
+const statutFilter = document.getElementById('statutFilter');
+const sortFilter = document.getElementById('sortFilter');
+const resultsCount = document.getElementById('results-count');
+
+// Récupérer toutes les cartes d'annonces
+const annonceCards = document.querySelectorAll('.annonce-card');
+
+// Fonction pour appliquer tous les filtres
+function applyFilters() {
+const searchTerm = searchFilter.value.toLowerCase().trim();
+const selectedType = typeFilter.value;
+const selectedStatut = statutFilter.value;
+const selectedSort = sortFilter.value;
+
+let visibleCards = [];
+
+// Filtrer les cartes
+annonceCards.forEach(card => {
+const titre = card.dataset.titre || '';
+const type = card.dataset.type || '';
+const statut = card.dataset.statut || '';
+const description = card.querySelector('.detail-value') ? card.querySelector('.detail-value').textContent.toLowerCase() : '';
+
+// Test de recherche
+const matchSearch = ! searchTerm || titre.includes(searchTerm) || description.includes(searchTerm);
+
+// Test de type
+const matchType = ! selectedType || type === selectedType;
+
+// Test de statut
+const matchStatut = ! selectedStatut || statut === selectedStatut;
+
+// Afficher/masquer la carte
+if (matchSearch && matchType && matchStatut) {
+card.classList.remove('hidden');
+visibleCards.push(card);
+} else {
+card.classList.add('hidden');
+}
+});
+
+// Trier les cartes visibles
+if (selectedSort && visibleCards.length > 0) {
+const container = document.querySelector('.annonces-grid');
+const sortedCards = sortCards(visibleCards, selectedSort);
+
+// Réorganiser les cartes dans le DOM
+sortedCards.forEach(card => {
+container.appendChild(card);
+});
+}
+
+// Mettre à jour le compteur
+resultsCount.textContent = `${
+visibleCards.length
+} annonce(s) trouvée(s)`;
+}
+
+// Fonction de tri
+function sortCards(cards, sortType) {
+return cards.sort((a, b) => {
+switch (sortType) {
+case 'date-desc':
+return new Date(getDateFromCard(b)) - new Date(getDateFromCard(a));
+case 'date-asc':
+return new Date(getDateFromCard(a)) - new Date(getDateFromCard(b));
+case 'prix-desc':
+return getPriceFromCard(b) - getPriceFromCard(a);
+case 'prix-asc':
+return getPriceFromCard(a) - getPriceFromCard(b);
+case 'titre-asc':
+return getTitleFromCard(a).localeCompare(getTitleFromCard(b));
+case 'titre-desc':
+return getTitleFromCard(b).localeCompare(getTitleFromCard(a));
+default:
+return 0;
+}
+});
+}
+
+// Fonctions utilitaires pour extraire les données
+function getDateFromCard(card) {
+return card.dataset.date || '';
+}
+
+function getPriceFromCard(card) {
+return parseFloat(card.dataset.prix) || 0;
+}
+
+function getTitleFromCard(card) {
+return card.dataset.titre || '';
+}
+
+// Fonction pour réinitialiser les filtres
+window.resetFilters = function () {
+searchFilter.value = '';
+typeFilter.value = '';
+statutFilter.value = '';
+sortFilter.value = 'date-desc';
+applyFilters();
+};
+
+// Ajouter les écouteurs d'événements
+searchFilter.addEventListener('input', applyFilters);
+typeFilter.addEventListener('change', applyFilters);
+statutFilter.addEventListener('change', applyFilters);
+sortFilter.addEventListener('change', applyFilters);
+
+// Appliquer le tri initial
+applyFilters();
+});
+</script>{% endblock %}
