@@ -20,7 +20,7 @@ class ANNONCESTRAJETS
     #[ORM\JoinColumn(nullable: false)]
     private ?LIEUXCONNU $lieu_destination = null;
 
-    #[ORM\OneToOne(inversedBy: 'AnnonceTrajet', cascade: ['persist', 'remove'])]
+    #[ORM\ManyToOne(targetEntity: ANNONCES::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?ANNONCES $annonce_parent = null;
 
@@ -61,7 +61,7 @@ class ANNONCESTRAJETS
         return $this->annonce_parent;
     }
 
-    public function setAnnonceParent(ANNONCES $annonce_parent): static
+    public function setAnnonceParent(?ANNONCES $annonce_parent): static
     {
         $this->annonce_parent = $annonce_parent;
 

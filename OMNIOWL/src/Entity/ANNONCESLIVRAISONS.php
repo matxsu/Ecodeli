@@ -25,7 +25,7 @@ class ANNONCESLIVRAISONS
     #[Groups(['annonce:read', 'annonce:write'])]
     private ?COLIS $colis = null;
 
-    #[ORM\OneToOne(inversedBy: 'AnnonceLivraison', cascade: ['persist', 'remove'])]
+    #[ORM\ManyToOne(targetEntity: ANNONCES::class)]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['annonce:read'])]
     private ?ANNONCES $annonce_parent = null;
@@ -68,7 +68,7 @@ class ANNONCESLIVRAISONS
         return $this->annonce_parent;
     }
 
-    public function setAnnonceParent(ANNONCES $annonce_parent): static
+    public function setAnnonceParent(?ANNONCES $annonce_parent): static
     {
         $this->annonce_parent = $annonce_parent;
 
