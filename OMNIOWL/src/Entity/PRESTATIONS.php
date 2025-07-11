@@ -23,7 +23,7 @@ class PRESTATIONS
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTimeInterface $date_heure_rdv = null;
 
-    #[ORM\Column(type: Types::TIME_MUTABLE)]
+    #[ORM\Column(type: Types::TIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $duree_prevu = null;
 
     #[ORM\OneToOne(inversedBy: 'Prestation', cascade: ['persist', 'remove'])]
