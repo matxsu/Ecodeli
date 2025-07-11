@@ -32,6 +32,17 @@ All notable changes to this project will be documented in this file.
   - Updated method signatures in `ANNONCESTRAJETS::setAnnonceParent()` to accept nullable `ANNONCES` parameter
   - Removed `getAnnonceTrajet()` and `setAnnonceTrajet()` methods from `ANNONCES` entity
 
+### Fixed
+
+- **API Controllers Compatibility**: Updated API controllers to work with the new unidirectional relationships
+  - **AnnoncesApiController.php**:
+    - Added utility methods `getAnnonceLivraisonByAnnonce()`, `getAnnoncePrestataireByAnnonce()`, and `getAnnonceTrajetByAnnonce()` to replace removed entity methods
+    - Updated `index()` method to use repository-based queries instead of removed entity methods
+    - Updated `show()` method to use repository-based queries instead of removed entity methods
+    - Updated `cancelPrestation()` method to use repository-based queries instead of removed entity methods
+    - All methods now properly determine announcement types using repository queries
+  - **LivraisonsApiController.php**: No changes needed (still compatible)
+
 ### Impact
 
 - These changes allow multiple prestataires, livraisons, and trajets to be associated with a single announcement
@@ -42,3 +53,4 @@ All notable changes to this project will be documented in this file.
   - `ANNONCESTRAJETSRepository` for trajets
 - Database migration will be required to implement these schema changes
 - The `ANNONCES` entity is now much cleaner with no bidirectional relationship management
+- **API endpoints remain fully functional** with the new architecture

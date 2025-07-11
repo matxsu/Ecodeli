@@ -61,47 +61,64 @@ class AnnoncesApiController extends AbstractController
 		$this->validationService = $validationService;
 	}
 
+	/**
+	 * Méthodes utilitaires pour remplacer les relations supprimées
+	 */
+	private function getAnnonceLivraisonByAnnonce(ANNONCES $annonce): ?ANNONCESLIVRAISONS
+	{
+		return $this->annoncesLivraisonsRepository->findOneBy(['annonce_parent' => $annonce]);
+	}
+
+	private function getAnnoncePrestataireByAnnonce(ANNONCES $annonce): ?ANNONCESPRESTATAIRE
+	{
+		return $this->annoncesPrestataireRepository->findOneBy(['annonce_parent' => $annonce]);
+	}
+
+	private function getAnnonceTrajetByAnnonce(ANNONCES $annonce): ?ANNONCESTRAJETS
+	{
+		return $this->annoncesTrajetsRepository->findOneBy(['annonce_parent' => $annonce]);
+	}
+
 	#[Route('', name: 'api_annonces_index', methods: ['GET'])]
 	public function index(Request $request): JsonResponse
 	{
 		$userId = $request->query->get('user_id');
 
+		// Si un user_id est fourni, filtrer par auteur
 		if ($userId) {
 			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
 			if (!$user) {
-				return $this->json(['status' => 'error', 'message' => 'Utilisateur non trouvé'], Response::HTTP_NOT_FOUND);
+				return $this->json([
+					'status' => 'error',
+					'message' => 'User not found',
+				], Response::HTTP_NOT_FOUND);
 			}
-			$annonces = $this->annoncesRepository->findBy(['auteur' => $user], ['timestamp_upload' => 'DESC']);
+
+			$annonces = $this->annoncesRepository->findBy(['auteur' => $user]);
 		} else {
 			$annonces = $this->annoncesRepository->findAll();
 		}
 
-		// Transformer les données pour éviter les problèmes de sérialisation
-		$annoncesData = array_map(function ($annonce) {
+		// Transformer les annonces pour inclure les informations détaillées
+		$annoncesData = array_map(function (ANNONCES $annonce) {
 			$data = [
 				'id' => $annonce->getId(),
 				'titre' => $annonce->getTitre(),
 				'description' => $annonce->getDescription(),
 				'prix' => $annonce->getPrix(),
-				'statut' => $annonce->getStatut() ? $annonce->getStatut()->value : 'unknown', // Convertir enum en string
-				'timestamp_upload' => $annonce->getTimestampUpload() ? $annonce->getTimestampUpload()->format('Y-m-d H:i:s') : null,
-				'date_heure_debut_intervalle' => $annonce->getDateHeureDebutIntervalle() ? $annonce->getDateHeureDebutIntervalle()->format('Y-m-d H:i:s') : null,
-				'date_heure_fin_intervalle' => $annonce->getDateHeureFinIntervalle() ? $annonce->getDateHeureFinIntervalle()->format('Y-m-d H:i:s') : null,
-			];
-
-			// Ajouter les informations de l'auteur si disponible
-			if ($annonce->getAuteur()) {
-				$data['auteur'] = [
+				'timestamp_upload' => $annonce->getTimestampUpload() ? $annonce->getTimestampUpload()->format('c') : null,
+				'date_heure_debut_intervalle' => $annonce->getDateHeureDebutIntervalle() ? $annonce->getDateHeureDebutIntervalle()->format('c') : null,
+				'date_heure_fin_intervalle' => $annonce->getDateHeureFinIntervalle() ? $annonce->getDateHeureFinIntervalle()->format('c') : null,
+				'statut' => $annonce->getStatut() ? $annonce->getStatut()->value : null,
+				'auteur' => [
 					'id' => $annonce->getAuteur()->getId(),
 					'nom' => $annonce->getAuteur()->getNom(),
 					'prenom' => $annonce->getAuteur()->getPrenom(),
 					'email' => $annonce->getAuteur()->getEmail()
-				];
-			} else {
-				$data['auteur'] = null;
-			}
+				],
+			];
 
-			// Ajouter les informations du lieu de départ si disponible
+			// Lieu de départ
 			if ($annonce->getLieuDepartConnu()) {
 				$lieu = $annonce->getLieuDepartConnu();
 				$adresse = ($lieu->getNumRue() ? $lieu->getNumRue() . ' ' : '') . ($lieu->getNomRue() ?? '');
@@ -121,13 +138,17 @@ class AnnoncesApiController extends AbstractController
 			}
 
 			// Ajouter les détails spécifiques selon le type d'annonce
-			if ($annonce->getAnnonceLivraison()) {
+			$annonceLivraison = $this->getAnnonceLivraisonByAnnonce($annonce);
+			$annoncePrestataire = $this->getAnnoncePrestataireByAnnonce($annonce);
+			$annonceTrajet = $this->getAnnonceTrajetByAnnonce($annonce);
+
+			if ($annonceLivraison) {
 				$data['type'] = 'livraison';
 				$data['details'] = [];
 
 				// Lieu d'arrivée
-				if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
-					$lieuArrivee = $annonce->getAnnonceLivraison()->getLieuArrivee();
+				if ($annonceLivraison->getLieuArrivee()) {
+					$lieuArrivee = $annonceLivraison->getLieuArrivee();
 					$adresseArrivee = ($lieuArrivee->getNumRue() ? $lieuArrivee->getNumRue() . ' ' : '') . ($lieuArrivee->getNomRue() ?? '');
 
 					$data['details']['lieu_arrivee'] = [
@@ -145,34 +166,34 @@ class AnnoncesApiController extends AbstractController
 				}
 
 				// Colis
-				if ($annonce->getAnnonceLivraison()->getColis()) {
+				if ($annonceLivraison->getColis()) {
 					$data['details']['colis'] = [
-						'id' => $annonce->getAnnonceLivraison()->getColis()->getId(),
-						'nom' => $annonce->getAnnonceLivraison()->getColis()->getNom()
+						'id' => $annonceLivraison->getColis()->getId(),
+						'nom' => $annonceLivraison->getColis()->getNom()
 					];
 				} else {
 					$data['details']['colis'] = null;
 				}
-			} elseif ($annonce->getAnnoncePrestataire()) {
+			} elseif ($annoncePrestataire) {
 				$data['type'] = 'prestation';
 				$data['details'] = [];
 
 				// Type de prestation
-				if ($annonce->getAnnoncePrestataire()->getTypePresta()) {
+				if ($annoncePrestataire->getTypePresta()) {
 					$data['details']['type_prestation'] = [
-						'id' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
-						'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom()
+						'id' => $annoncePrestataire->getTypePresta()->getId(),
+						'nom' => $annoncePrestataire->getTypePresta()->getNom()
 					];
 				} else {
 					$data['details']['type_prestation'] = null;
 				}
-			} elseif ($annonce->getAnnonceTrajet()) {
+			} elseif ($annonceTrajet) {
 				$data['type'] = 'trajet';
 				$data['details'] = [];
 
 				// Lieu de destination
-				if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
-					$lieuDestination = $annonce->getAnnonceTrajet()->getLieuDestination();
+				if ($annonceTrajet->getLieuDestination()) {
+					$lieuDestination = $annonceTrajet->getLieuDestination();
 					$adresseDestination = ($lieuDestination->getNumRue() ? $lieuDestination->getNumRue() . ' ' : '') . ($lieuDestination->getNomRue() ?? '');
 
 					$data['details']['lieu_destination'] = [
@@ -189,7 +210,7 @@ class AnnoncesApiController extends AbstractController
 					$data['details']['lieu_destination'] = null;
 				}
 
-				$data['details']['nb_places'] = $annonce->getAnnonceTrajet()->getNombrePassager();
+				$data['details']['nb_places'] = $annonceTrajet->getNombrePassager();
 			} else {
 				$data['type'] = 'unknown';
 				$data['details'] = null;
@@ -829,13 +850,17 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		// ✅ Déterminer le type et les détails + ajouter l'ID spécialisé pour la modification
-		if ($annonce->getAnnonceLivraison()) {
+		$annonceLivraison = $this->getAnnonceLivraisonByAnnonce($annonce);
+		$annoncePrestataire = $this->getAnnoncePrestataireByAnnonce($annonce);
+		$annonceTrajet = $this->getAnnonceTrajetByAnnonce($annonce);
+
+		if ($annonceLivraison) {
 			$data['type'] = 'livraison';
-			$data['specialized_id'] = $annonce->getAnnonceLivraison()->getId(); // ✅ ID pour la modification
+			$data['specialized_id'] = $annonceLivraison->getId(); // ✅ ID pour la modification
 			$data['details'] = [];
 
-			if ($annonce->getAnnonceLivraison()->getLieuArrivee()) {
-				$lieuArrivee = $annonce->getAnnonceLivraison()->getLieuArrivee();
+			if ($annonceLivraison->getLieuArrivee()) {
+				$lieuArrivee = $annonceLivraison->getLieuArrivee();
 				$adresseArrivee = ($lieuArrivee->getNumRue() ? $lieuArrivee->getNumRue() . ' ' : '') . ($lieuArrivee->getNomRue() ?? '');
 
 				$data['details']['lieu_arrivee'] = [
@@ -850,8 +875,8 @@ class AnnoncesApiController extends AbstractController
 				];
 			}
 
-			if ($annonce->getAnnonceLivraison()->getColis()) {
-				$colis = $annonce->getAnnonceLivraison()->getColis();
+			if ($annonceLivraison->getColis()) {
+				$colis = $annonceLivraison->getColis();
 				$data['details']['colis'] = [
 					'id' => $colis->getId(),
 					'nom' => $colis->getNom(),
@@ -863,24 +888,24 @@ class AnnoncesApiController extends AbstractController
 					'infos' => $colis->getInfos()
 				];
 			}
-		} elseif ($annonce->getAnnoncePrestataire()) {
+		} elseif ($annoncePrestataire) {
 			$data['type'] = 'prestation';
-			$data['specialized_id'] = $annonce->getAnnoncePrestataire()->getId(); // ✅ ID pour la modification
+			$data['specialized_id'] = $annoncePrestataire->getId(); // ✅ ID pour la modification
 			$data['details'] = [];
 
-			if ($annonce->getAnnoncePrestataire()->getTypePresta()) {
+			if ($annoncePrestataire->getTypePresta()) {
 				$data['details']['type_prestation'] = [
-					'id' => $annonce->getAnnoncePrestataire()->getTypePresta()->getId(),
-					'nom' => $annonce->getAnnoncePrestataire()->getTypePresta()->getNom()
+					'id' => $annoncePrestataire->getTypePresta()->getId(),
+					'nom' => $annoncePrestataire->getTypePresta()->getNom()
 				];
 			}
-		} elseif ($annonce->getAnnonceTrajet()) {
+		} elseif ($annonceTrajet) {
 			$data['type'] = 'trajet';
-			$data['specialized_id'] = $annonce->getAnnonceTrajet()->getId(); // ✅ ID pour la modification
+			$data['specialized_id'] = $annonceTrajet->getId(); // ✅ ID pour la modification
 			$data['details'] = [];
 
-			if ($annonce->getAnnonceTrajet()->getLieuDestination()) {
-				$lieuDestination = $annonce->getAnnonceTrajet()->getLieuDestination();
+			if ($annonceTrajet->getLieuDestination()) {
+				$lieuDestination = $annonceTrajet->getLieuDestination();
 				$adresseDestination = ($lieuDestination->getNumRue() ? $lieuDestination->getNumRue() . ' ' : '') . ($lieuDestination->getNomRue() ?? '');
 
 				$data['details']['lieu_destination'] = [
@@ -895,7 +920,7 @@ class AnnoncesApiController extends AbstractController
 				];
 			}
 
-			$data['details']['nb_places'] = $annonce->getAnnonceTrajet()->getNombrePassager();
+			$data['details']['nb_places'] = $annonceTrajet->getNombrePassager();
 		} else {
 			$data['type'] = 'unknown';
 			$data['specialized_id'] = null;
@@ -2833,7 +2858,7 @@ class AnnoncesApiController extends AbstractController
 
 		try {
 			// Récupérer l'annonce prestataire associée
-			$annoncePrestataire = $annonce->getAnnoncePrestataire();
+			$annoncePrestataire = $this->getAnnoncePrestataireByAnnonce($annonce);
 			if (!$annoncePrestataire) {
 				return $this->json([
 					'status' => 'error',
