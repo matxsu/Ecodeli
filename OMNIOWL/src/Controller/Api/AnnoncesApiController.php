@@ -7,11 +7,13 @@ use App\Entity\ANNONCESLIVRAISONS;
 use App\Entity\ANNONCESPRESTATAIRE;
 use App\Entity\ANNONCESTRAJETS;
 use App\Entity\STATUTANNONCEPRESTATION;
+use App\Entity\EVENEMENT;
 use App\Repository\ANNONCESRepository;
 use App\Repository\ANNONCESLIVRAISONSRepository;
 use App\Repository\ANNONCESPRESTATAIRERepository;
 use App\Repository\ANNONCESTRAJETSRepository;
 use App\Repository\STATUTANNONCEPRESTATIONRepository;
+use App\Repository\EVENEMENTRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,6 +38,7 @@ class AnnoncesApiController extends AbstractController
 	private $annoncesPrestataireRepository;
 	private $annoncesTrajetsRepository;
 	private $statutAnnoncePrestationRepository;
+	private $evenementRepository;
 	private ApiLoggerService $apiLogger;
 	private AnnonceValidationService $validationService;
 
@@ -47,6 +50,7 @@ class AnnoncesApiController extends AbstractController
 		ANNONCESPRESTATAIRERepository $annoncesPrestataireRepository,
 		ANNONCESTRAJETSRepository $annoncesTrajetsRepository,
 		STATUTANNONCEPRESTATIONRepository $statutAnnoncePrestationRepository,
+		EVENEMENTRepository $evenementRepository,
 		ApiLoggerService $apiLogger,
 		AnnonceValidationService $validationService
 	) {
@@ -57,6 +61,7 @@ class AnnoncesApiController extends AbstractController
 		$this->annoncesPrestataireRepository = $annoncesPrestataireRepository;
 		$this->annoncesTrajetsRepository = $annoncesTrajetsRepository;
 		$this->statutAnnoncePrestationRepository = $statutAnnoncePrestationRepository;
+		$this->evenementRepository = $evenementRepository;
 		$this->apiLogger = $apiLogger;
 		$this->validationService = $validationService;
 	}
@@ -77,6 +82,25 @@ class AnnoncesApiController extends AbstractController
 	private function getAnnonceTrajetByAnnonce(ANNONCES $annonce): ?ANNONCESTRAJETS
 	{
 		return $this->annoncesTrajetsRepository->findOneBy(['annonce_parent' => $annonce]);
+	}
+
+	/**
+	 * Créer un événement automatiquement après création d'une prestation
+	 */
+	private function createEvenementFromPrestation(\App\Entity\PRESTATIONS $prestation): \App\Entity\EVENEMENT
+	{
+		$evenement = new \App\Entity\EVENEMENT();
+
+		// Mapper les données de la prestation vers l'événement
+		$evenement->setTimestampDebut($prestation->getDateHeureRdv());
+		$evenement->setDuree($prestation->getDureePrevu());
+		$evenement->setCompte($prestation->getIdPrestataire()->getCompte());
+		$evenement->setAnnonce($prestation->getAnnoncePrestationParent()->getAnnonceParent());
+		$evenement->setTypeEvenement(\App\Enum\TypeEvenement::PRESTATION);
+
+		$this->entityManager->persist($evenement);
+
+		return $evenement;
 	}
 
 	#[Route('', name: 'api_annonces_index', methods: ['GET'])]
@@ -1699,6 +1723,9 @@ class AnnoncesApiController extends AbstractController
 			$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
 			$nouveauStatut = $annonce->getStatut()->value;
 
+			// Créer l'événement automatiquement après la prestation
+			$evenement = $this->createEvenementFromPrestation($prestation);
+
 			$this->entityManager->persist($prestation);
 			$this->entityManager->persist($annonce);
 			$this->entityManager->flush();
@@ -1711,7 +1738,18 @@ class AnnoncesApiController extends AbstractController
 				'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
 				'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
 				'ancien_statut_annonce' => $ancienStatut,
-				'nouveau_statut_annonce' => $nouveauStatut
+				'nouveau_statut_annonce' => $nouveauStatut,
+				'evenement_id' => $evenement->getId()
+			]);
+
+			// Logger la création de l'événement
+			$this->apiLogger->logCreate('EVENEMENT', $evenement->getId(), $user, [
+				'prestation_id' => $prestation->getId(),
+				'annonce_id' => $annonce->getId(),
+				'prestataire_compte_id' => $user->getId(),
+				'type_evenement' => 'prestation',
+				'timestamp_debut' => $evenement->getTimestampDebut()->format('Y-m-d H:i:s'),
+				'duree' => $evenement->getDuree()->format('H:i:s')
 			]);
 
 			// Vérifier que le changement a bien été persisté
@@ -1720,9 +1758,10 @@ class AnnoncesApiController extends AbstractController
 
 			return $this->json([
 				'status' => 'success',
-				'message' => 'Annonce acceptée avec succès',
+				'message' => 'Annonce acceptée avec succès - Prestation et événement créés',
 				'data' => [
 					'prestation_id' => $prestation->getId(),
+					'evenement_id' => $evenement->getId(),
 					'annonce_prestataire_id' => $annoncePrestataire->getId(),
 					'annonce_id' => $annonce->getId(),
 					'prestataire_id' => $user->getPrestataire()->getId(),
@@ -1730,6 +1769,11 @@ class AnnoncesApiController extends AbstractController
 					'prestataire_nom' => $user->getNom() . ' ' . $user->getPrenom(),
 					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
 					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
+					'evenement' => [
+						'timestamp_debut' => $evenement->getTimestampDebut()->format('Y-m-d H:i:s'),
+						'duree' => $evenement->getDuree()->format('H:i:s'),
+						'type_evenement' => $evenement->getTypeEvenement()->value
+					],
 					'debug_statut' => [
 						'ancien_statut' => $ancienStatut,
 						'nouveau_statut' => $nouveauStatut,
@@ -2749,6 +2793,9 @@ class AnnoncesApiController extends AbstractController
 				$prestation->setAnnoncePrestationParent($annoncePrestataire);
 				$prestation->setIdPrestataire($proposition->getIdPrestataire());
 
+				// Créer l'événement automatiquement après la prestation
+				$evenement = $this->createEvenementFromPrestation($prestation);
+
 				// Changer le statut de l'annonce à ACCEPTEE
 				$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
 
@@ -2768,7 +2815,19 @@ class AnnoncesApiController extends AbstractController
 					'prestataire_id' => $proposition->getIdPrestataire()->getId(),
 					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
 					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
-					'statut_annonce' => 'ACCEPTEE'
+					'statut_annonce' => 'ACCEPTEE',
+					'evenement_id' => $evenement->getId()
+				]);
+
+				// Logger la création de l'événement
+				$this->apiLogger->logCreate('EVENEMENT', $evenement->getId(), $user, [
+					'prestation_id' => $prestation->getId(),
+					'annonce_id' => $annonce->getId(),
+					'proposition_id' => $proposition->getId(),
+					'prestataire_compte_id' => $proposition->getIdPrestataire()->getCompte()->getId(),
+					'type_evenement' => 'prestation',
+					'timestamp_debut' => $evenement->getTimestampDebut()->format('Y-m-d H:i:s'),
+					'duree' => $evenement->getDuree()->format('H:i:s')
 				]);
 			}
 
@@ -2795,7 +2854,14 @@ class AnnoncesApiController extends AbstractController
 
 			if ($reponse === 'accepter') {
 				$responseData['data']['prestation_id'] = $prestation->getId();
+				$responseData['data']['evenement_id'] = $evenement->getId();
 				$responseData['data']['annonce_statut'] = 'ACCEPTEE';
+				$responseData['data']['evenement'] = [
+					'timestamp_debut' => $evenement->getTimestampDebut()->format('Y-m-d H:i:s'),
+					'duree' => $evenement->getDuree()->format('H:i:s'),
+					'type_evenement' => $evenement->getTypeEvenement()->value
+				];
+				$responseData['message'] = 'Proposition acceptée avec succès - Prestation et événement créés';
 			}
 
 			return $this->json($responseData, Response::HTTP_CREATED);
