@@ -61,10 +61,6 @@ class ANNONCES
 
     #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
     #[Groups(['annonce:read'])]
-    private ?ANNONCESPRESTATAIRE $AnnoncePrestataire = null;
-
-    #[ORM\OneToOne(mappedBy: 'annonce_parent', cascade: ['persist', 'remove'])]
-    #[Groups(['annonce:read'])]
     private ?ANNONCESTRAJETS $AnnonceTrajet = null;
 
     public function getId(): ?int
@@ -193,23 +189,6 @@ class ANNONCES
         }
 
         $this->AnnonceLivraison = $AnnonceLivraison;
-
-        return $this;
-    }
-
-    public function getAnnoncePrestataire(): ?ANNONCESPRESTATAIRE
-    {
-        return $this->AnnoncePrestataire;
-    }
-
-    public function setAnnoncePrestataire(ANNONCESPRESTATAIRE $AnnoncePrestataire): static
-    {
-        // set the owning side of the relation if necessary
-        if ($AnnoncePrestataire->getAnnonceParent() !== $this) {
-            $AnnoncePrestataire->setAnnonceParent($this);
-        }
-
-        $this->AnnoncePrestataire = $AnnoncePrestataire;
 
         return $this;
     }
