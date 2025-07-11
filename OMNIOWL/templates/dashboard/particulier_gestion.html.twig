@@ -702,69 +702,55 @@
 	</div>
 </div>
 
-<!-- Modal for creating new colis -->
+<!-- Modal Colis -->
 <div id="modal-colis" class="modal" style="display: none;">
 	<div class="modal-content">
 		<div class="modal-header">
-			<h3 id="colis-modal-title">📦 Créer un nouveau colis</h3>
-			<span class="modal-close" onclick="closeModal('modal-colis')">&times;</span>
+			<h2 class="modal-title" id="colis-modal-title">📦 Créer un nouveau colis</h2>
+			<button class="close" onclick="closeModal('modal-colis')">×</button>
 		</div>
 		<form id="form-colis">
 			<div class="form-group">
-				<label for="colis-nom">Nom du colis *</label>
-				<input type="text" id="colis-nom" name="nom" required placeholder="Mon colis">
+				<label class="form-label" for="colis-nom">Nom du colis *</label>
+				<input type="text" id="colis-nom" name="nom" class="form-input" required placeholder="Mon colis">
 			</div>
-
-			<div class="form-row">
-				<div class="form-group">
-					<label for="colis-hauteur">Hauteur (cm) *</label>
-					<input type="number" id="colis-hauteur" name="hauteur" required min="0.1" step="0.1" placeholder="10.5">
-				</div>
-				<div class="form-group">
-					<label for="colis-longueur">Longueur (cm) *</label>
-					<input type="number" id="colis-longueur" name="longueur" required min="0.1" step="0.1" placeholder="20.0">
-				</div>
-			</div>
-
-			<div class="form-row">
-				<div class="form-group">
-					<label for="colis-largeur">Largeur (cm) *</label>
-					<input type="number" id="colis-largeur" name="largeur" required min="0.1" step="0.1" placeholder="15.0">
-				</div>
-				<div class="form-group">
-					<label for="colis-poids">Poids (kg) *</label>
-					<input type="number" id="colis-poids" name="poids" required step="0.1" min="0.1" placeholder="2.5">
-				</div>
-			</div>
-
-			<div class="form-row">
-				<div class="form-group">
-					<label for="colis-couleur">Couleur</label>
-					<input type="text" id="colis-couleur" name="couleur_maj" placeholder="Rouge">
-				</div>
-				<div class="form-group">
-					<label for="colis-materiau">Matériau</label>
-					<input type="text" id="colis-materiau" name="materiau_maj" placeholder="Plastique">
-				</div>
-			</div>
-
-			<div class="form-row">
-				<div class="form-group">
-					<label for="colis-fragile">
-						<input type="checkbox" id="colis-fragile" name="fragile" style="margin-right: 8px;">
-						Fragile
-					</label>
-				</div>
-			</div>
-
 			<div class="form-group">
-				<label for="colis-infos">Informations supplémentaires</label>
-				<textarea id="colis-infos" name="infos" placeholder="Informations additionnelles"></textarea>
+				<label class="form-label" for="colis-hauteur">Hauteur (cm) *</label>
+				<input type="number" id="colis-hauteur" name="hauteur" class="form-input" required min="0.1" step="0.1" placeholder="10.5">
 			</div>
-
+			<div class="form-group">
+				<label class="form-label" for="colis-longueur">Longueur (cm) *</label>
+				<input type="number" id="colis-longueur" name="longueur" class="form-input" required min="0.1" step="0.1" placeholder="20.0">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis-largeur">Largeur (cm) *</label>
+				<input type="number" id="colis-largeur" name="largeur" class="form-input" required min="0.1" step="0.1" placeholder="15.0">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis-poids">Poids (kg) *</label>
+				<input type="number" id="colis-poids" name="poids" class="form-input" required step="0.1" min="0.1" placeholder="2.5">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis-couleur">Couleur</label>
+				<input type="text" id="colis-couleur" name="couleur_maj" class="form-input" placeholder="Rouge">
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis-materiau">Matériau</label>
+				<input type="text" id="colis-materiau" name="materiau_maj" class="form-input" placeholder="Plastique">
+			</div>
+			<div class="form-group">
+				<div class="form-checkbox">
+					<input type="checkbox" id="colis-fragile" name="fragile">
+					<label for="colis-fragile">Fragile</label>
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="form-label" for="colis-infos">Informations supplémentaires</label>
+				<textarea id="colis-infos" name="infos" class="form-textarea" placeholder="Informations additionnelles"></textarea>
+			</div>
 			<div class="modal-actions">
-				<button type="button" onclick="closeModal('modal-colis')" class="btn btn-outline">Annuler</button>
-				<button type="submit" class="btn btn-primary" id="colis-submit-btn">Créer le colis</button>
+				<button type="button" class="btn btn-cancel" onclick="closeModal('modal-colis')">Annuler</button>
+				<button type="submit" class="btn btn-primary" id="colis-submit-btn">Créer</button>
 			</div>
 		</form>
 	</div>
