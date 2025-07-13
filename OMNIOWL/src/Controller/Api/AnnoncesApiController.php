@@ -2385,6 +2385,20 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_CONFLICT);
 		}
 
+		// Vérifier si la dernière proposition de ce prestataire a été refusée
+		$derniereProposition = $this->statutAnnoncePrestationRepository->findOneBy([
+			'id_annonce_prestation' => $annoncePrestataire,
+			'id_prestataire' => $user->getPrestataire()
+		], ['timestamp' => 'DESC']);
+
+		// Si une proposition existe et qu'elle n'est pas refusée, on bloque
+		if ($derniereProposition && $derniereProposition->getStatut() !== 'refusé') {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous avez déjà une proposition pour cette annonce qui n\'a pas été refusée'
+			], Response::HTTP_CONFLICT);
+		}
+
 		// Les données ont déjà été parsées au début de la fonction
 		$dateHeureProposed = $data['date_heure_proposed'] ?? null;
 		$dateHeureFinProposed = $data['date_heure_fin_proposed'] ?? null;
