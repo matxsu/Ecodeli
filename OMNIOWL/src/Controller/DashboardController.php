@@ -122,27 +122,31 @@ class DashboardController extends AbstractController
 			$memberSince = $dateCreation->diff(new \DateTime())->days;
 		}
 
-		// ✅ NOUVEAU : Récupérer les annonces de prestations disponibles pour les particuliers
-		$annoncesData = $this->apiClient->get('/api/annonces/prestataires/debug-all');
-		$annoncesPrestations = [];
-		$statsAnnonces = ['total' => 0, 'disponibles' => 0, 'mes_annonces' => 0];
+		// ✅ NOUVEAU : Récupérer les événements à venir de l'utilisateur
+		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId);
+		$evenements = [];
+		$statsEvenements = ['total' => 0, 'cette_semaine' => 0, 'ce_mois' => 0];
 
-		if ($annoncesData && $annoncesData['status'] === 'success' && isset($annoncesData['data'])) {
-			// Filtrer pour ne garder que les annonces actives et disponibles pour un particulier
-			foreach ($annoncesData['data'] as $annonce) {
-				// Un particulier peut voir : ses propres annonces + annonces des autres sans prestation
-				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
-				$estDisponible = !$annonce['a_prestation'] && $annonce['statut'] === 'active';
+		if ($evenementsData && $evenementsData['status'] === 'success' && isset($evenementsData['data'])) {
+			$evenements = $evenementsData['data'];
+			$statsEvenements['total'] = count($evenements);
 
-				if ($estMonAnnonce || ($estDisponible && !$estMonAnnonce)) {
-					$annoncesPrestations[] = $annonce;
-					$statsAnnonces['total']++;
+			$maintenant = new \DateTime();
+			$finSemaine = clone $maintenant;
+			$finSemaine->modify('sunday this week');
+			$finMois = clone $maintenant;
+			$finMois->modify('last day of this month');
 
-					if ($estMonAnnonce) {
-						$statsAnnonces['mes_annonces']++;
-					} elseif ($estDisponible) {
-						$statsAnnonces['disponibles']++;
-					}
+			// Calculer les statistiques temporelles
+			foreach ($evenements as $evenement) {
+				$dateEvenement = new \DateTime($evenement['timestamp_debut']);
+
+				if ($dateEvenement <= $finSemaine) {
+					$statsEvenements['cette_semaine']++;
+				}
+
+				if ($dateEvenement <= $finMois) {
+					$statsEvenements['ce_mois']++;
 				}
 			}
 		}
@@ -153,9 +157,9 @@ class DashboardController extends AbstractController
 			'member_since' => $memberSince,
 			'api_response_time' => $responseTime,
 			'using_http_requests' => true,
-			// ✅ NOUVEAU : Données des annonces de prestations
-			'annonces_prestations' => $annoncesPrestations,
-			'stats_annonces' => $statsAnnonces
+			// ✅ NOUVEAU : Données des événements à venir
+			'evenements' => $evenements,
+			'stats_evenements' => $statsEvenements
 		]);
 	}
 
@@ -341,6 +345,68 @@ class DashboardController extends AbstractController
 			'annonces' => $annonces,
 			'pagination' => $pagination,
 			'current_page' => $page,
+			'using_http_requests' => true
+		]);
+	}
+
+	#[Route('/particulier/planning', name: 'dashboard_particulier_planning')]
+	public function planningParticulier(Request $request): Response
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur via API
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer tous les événements à venir
+		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId);
+		$evenements = [];
+		$statsEvenements = ['total' => 0, 'cette_semaine' => 0, 'ce_mois' => 0];
+
+		if ($evenementsData && $evenementsData['status'] === 'success' && isset($evenementsData['data'])) {
+			$evenements = $evenementsData['data'];
+			$statsEvenements['total'] = count($evenements);
+
+			$maintenant = new \DateTime();
+			$finSemaine = clone $maintenant;
+			$finSemaine->modify('sunday this week');
+			$finMois = clone $maintenant;
+			$finMois->modify('last day of this month');
+
+			// Calculer les statistiques temporelles
+			foreach ($evenements as $evenement) {
+				$dateEvenement = new \DateTime($evenement['timestamp_debut']);
+
+				if ($dateEvenement <= $finSemaine) {
+					$statsEvenements['cette_semaine']++;
+				}
+
+				if ($dateEvenement <= $finMois) {
+					$statsEvenements['ce_mois']++;
+				}
+			}
+		}
+
+		// Récupérer la vue hebdomadaire
+		$weekData = $this->apiClient->get('/api/evenements/week/' . $userId);
+		$weekEvents = $weekData && $weekData['status'] === 'success' ? $weekData['data'] : [];
+
+		return $this->render('dashboard/particulier/planning.html.twig', [
+			'user' => $user,
+			'evenements' => $evenements,
+			'stats_evenements' => $statsEvenements,
+			'week_events' => $weekEvents,
 			'using_http_requests' => true
 		]);
 	}
