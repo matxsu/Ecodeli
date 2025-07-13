@@ -118,9 +118,23 @@ class AnnoncesApiController extends AbstractController
 				], Response::HTTP_NOT_FOUND);
 			}
 
-			$annonces = $this->annoncesRepository->findBy(['auteur' => $user]);
+			// ✅ FILTRAGE : Exclure les annonces supprimées
+			$annonces = $this->annoncesRepository->createQueryBuilder('a')
+				->where('a.auteur = :user')
+				->andWhere('a.statut != :statutSupprimee')
+				->setParameter('user', $user)
+				->setParameter('statutSupprimee', \App\Enum\StatutAnnonce::SUPPRIMEE)
+				->orderBy('a.timestamp_upload', 'DESC')
+				->getQuery()
+				->getResult();
 		} else {
-			$annonces = $this->annoncesRepository->findAll();
+			// ✅ FILTRAGE : Exclure les annonces supprimées pour toutes les annonces
+			$annonces = $this->annoncesRepository->createQueryBuilder('a')
+				->where('a.statut != :statutSupprimee')
+				->setParameter('statutSupprimee', \App\Enum\StatutAnnonce::SUPPRIMEE)
+				->orderBy('a.timestamp_upload', 'DESC')
+				->getQuery()
+				->getResult();
 		}
 
 		// Transformer les annonces pour inclure les informations détaillées
@@ -253,7 +267,14 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/livraisons', name: 'api_annonces_livraisons_index', methods: ['GET'])]
 	public function indexLivraisons(): JsonResponse
 	{
-		$annoncesLivraisons = $this->annoncesLivraisonsRepository->findAll();
+		// ✅ FILTRAGE : Exclure les annonces supprimées
+		$annoncesLivraisons = $this->annoncesLivraisonsRepository->createQueryBuilder('al')
+			->join('al.annonce_parent', 'a')
+			->where('a.statut != :statutSupprimee')
+			->setParameter('statutSupprimee', \App\Enum\StatutAnnonce::SUPPRIMEE)
+			->orderBy('a.timestamp_upload', 'DESC')
+			->getQuery()
+			->getResult();
 
 		// Configuration du contexte pour éviter les références circulaires
 		$context = [
@@ -273,7 +294,14 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestataires', name: 'api_annonces_prestataires_index', methods: ['GET'])]
 	public function indexPrestataires(): JsonResponse
 	{
-		$annoncesPrestataires = $this->annoncesPrestataireRepository->findAll();
+		// ✅ FILTRAGE : Exclure les annonces supprimées
+		$annoncesPrestataires = $this->annoncesPrestataireRepository->createQueryBuilder('ap')
+			->join('ap.annonce_parent', 'a')
+			->where('a.statut != :statutSupprimee')
+			->setParameter('statutSupprimee', \App\Enum\StatutAnnonce::SUPPRIMEE)
+			->orderBy('a.timestamp_upload', 'DESC')
+			->getQuery()
+			->getResult();
 
 		// Configuration du contexte pour éviter les références circulaires
 		$context = [
@@ -293,7 +321,14 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/trajets', name: 'api_annonces_trajets_index', methods: ['GET'])]
 	public function indexTrajets(): JsonResponse
 	{
-		$annoncesTrajets = $this->annoncesTrajetsRepository->findAll();
+		// ✅ FILTRAGE : Exclure les annonces supprimées
+		$annoncesTrajets = $this->annoncesTrajetsRepository->createQueryBuilder('at')
+			->join('at.annonce_parent', 'a')
+			->where('a.statut != :statutSupprimee')
+			->setParameter('statutSupprimee', \App\Enum\StatutAnnonce::SUPPRIMEE)
+			->orderBy('a.timestamp_upload', 'DESC')
+			->getQuery()
+			->getResult();
 
 		// Configuration du contexte pour éviter les références circulaires
 		$context = [
