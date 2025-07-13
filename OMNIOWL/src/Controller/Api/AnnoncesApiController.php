@@ -2797,6 +2797,11 @@ class AnnoncesApiController extends AbstractController
 		try {
 			$nouveauStatut = $reponse === 'accepter' ? 'accepté' : 'refusé';
 
+			// 🆕 Initialiser les variables pour éviter les erreurs
+			$propositionsRefuseesAuto = [];
+			$prestation = null;
+			$evenement = null;
+
 			// Créer une nouvelle ligne dans STATUTANNONCEPRESTATION avec la réponse
 			$reponseProposition = new STATUTANNONCEPRESTATION();
 			$reponseProposition->setIdAnnoncePrestation($proposition->getIdAnnoncePrestation());
@@ -2845,6 +2850,55 @@ class AnnoncesApiController extends AbstractController
 				// Changer le statut de l'annonce à ACCEPTEE
 				$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
 
+				// 🆕 Refuser automatiquement toutes les autres propositions en cours
+				// Récupérer tous les prestataires qui ont fait des propositions (sauf celui accepté)
+				$prestatairesAutres = $this->statutAnnoncePrestationRepository->createQueryBuilder('sap')
+					->select('DISTINCT p.id')
+					->join('sap.id_prestataire', 'p')
+					->where('sap.id_annonce_prestation = :annoncePrestataire')
+					->andWhere('sap.id_prestataire != :prestataireAccepte')
+					->setParameter('annoncePrestataire', $annoncePrestataire)
+					->setParameter('prestataireAccepte', $proposition->getIdPrestataire())
+					->getQuery()
+					->getScalarResult();
+
+				$autresPropositionsEnCours = [];
+				// Pour chaque prestataire, récupérer sa dernière proposition
+				foreach ($prestatairesAutres as $prestataireData) {
+					$prestataireId = $prestataireData['id'];
+					// Récupérer l'objet prestataire
+					$prestataireEntity = $this->entityManager->getRepository(\App\Entity\PRESTATAIRE::class)->find($prestataireId);
+
+					if ($prestataireEntity) {
+						$derniereProposition = $this->statutAnnoncePrestationRepository->findOneBy([
+							'id_annonce_prestation' => $annoncePrestataire,
+							'id_prestataire' => $prestataireEntity
+						], ['timestamp' => 'DESC']);
+
+						// Ajouter seulement si la dernière proposition est "proposé"
+						if ($derniereProposition && $derniereProposition->getStatut() === 'proposé') {
+							$autresPropositionsEnCours[] = $derniereProposition;
+						}
+					}
+				}
+
+				$propositionsRefuseesAuto = [];
+				foreach ($autresPropositionsEnCours as $propositionEnCours) {
+					// Créer une nouvelle entrée avec statut "refusé" pour chaque proposition en cours
+					$refusAuto = new STATUTANNONCEPRESTATION();
+					$refusAuto->setIdAnnoncePrestation($propositionEnCours->getIdAnnoncePrestation());
+					$refusAuto->setIdPrestataire($propositionEnCours->getIdPrestataire());
+					$refusAuto->setStatut('refusé');
+					$refusAuto->setDescription("REFUS AUTOMATIQUE: Une autre proposition a été acceptée pour cette annonce.");
+					$refusAuto->setTimestamp(new \DateTimeImmutable());
+					$refusAuto->setDateHeureProposed($propositionEnCours->getDateHeureProposed());
+					$refusAuto->setDateHeureFinProposed($propositionEnCours->getDateHeureFinProposed());
+					$refusAuto->setPrix($propositionEnCours->getPrix());
+
+					$this->entityManager->persist($refusAuto);
+					$propositionsRefuseesAuto[] = $refusAuto;
+				}
+
 				$this->entityManager->persist($prestation);
 				$this->entityManager->persist($annonce);
 			}
@@ -2862,7 +2916,8 @@ class AnnoncesApiController extends AbstractController
 					'date_heure_rdv' => $prestation->getDateHeureRdv()->format('Y-m-d H:i:s'),
 					'duree_prevu' => $prestation->getDureePrevu()->format('H:i:s'),
 					'statut_annonce' => 'ACCEPTEE',
-					'evenement_id' => $evenement->getId()
+					'evenement_id' => $evenement->getId(),
+					'propositions_refusees_auto' => count($propositionsRefuseesAuto)
 				]);
 
 				// Logger la création de l'événement
@@ -2875,6 +2930,19 @@ class AnnoncesApiController extends AbstractController
 					'timestamp_debut' => $evenement->getTimestampDebut()->format('Y-m-d H:i:s'),
 					'duree' => $evenement->getDuree()->format('H:i:s')
 				]);
+
+				// 🆕 Logger chaque refus automatique
+				foreach ($propositionsRefuseesAuto as $refusAuto) {
+					$this->apiLogger->logCreate('STATUTANNONCEPRESTATION', $refusAuto->getId(), $user, [
+						'type' => 'refus_automatique',
+						'annonce_id' => $annonce->getId(),
+						'prestataire_refuse_id' => $refusAuto->getIdPrestataire()->getId(),
+						'prestataire_accepte_id' => $proposition->getIdPrestataire()->getId(),
+						'proposition_acceptee_id' => $proposition->getId(),
+						'statut' => 'refusé',
+						'description' => $refusAuto->getDescription()
+					]);
+				}
 			}
 
 			// Logger la réponse à la proposition (APRÈS flush)
@@ -2897,6 +2965,23 @@ class AnnoncesApiController extends AbstractController
 					'prestataire_id' => $proposition->getIdPrestataire()->getId()
 				]
 			];
+
+			// 🆕 Ajouter les informations sur les refus automatiques si acceptation
+			if ($reponse === 'accepter') {
+				$responseData['data']['prestation_id'] = $prestation->getId();
+				$responseData['data']['evenement_id'] = $evenement->getId();
+				$responseData['data']['propositions_refusees_automatiquement'] = count($propositionsRefuseesAuto);
+
+				if (count($propositionsRefuseesAuto) > 0) {
+					$responseData['message'] .= sprintf(
+						' (%d autre%s proposition%s refusée%s automatiquement)',
+						count($propositionsRefuseesAuto),
+						count($propositionsRefuseesAuto) > 1 ? 's' : '',
+						count($propositionsRefuseesAuto) > 1 ? 's' : '',
+						count($propositionsRefuseesAuto) > 1 ? 's' : ''
+					);
+				}
+			}
 
 			if ($reponse === 'accepter') {
 				$responseData['data']['prestation_id'] = $prestation->getId();
