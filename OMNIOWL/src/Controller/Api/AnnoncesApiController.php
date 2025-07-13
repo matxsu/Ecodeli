@@ -2371,32 +2371,29 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_FORBIDDEN);
 		}
 
-		// Vérifier que le prestataire n'a pas déjà une proposition en cours
-		$propositionExistante = $this->statutAnnoncePrestationRepository->findOneBy([
-			'id_annonce_prestation' => $annoncePrestataire,
-			'id_prestataire' => $user->getPrestataire(),
-			'statut' => 'proposé'
-		]);
-
-		if ($propositionExistante) {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Vous avez déjà une proposition en cours pour cette annonce'
-			], Response::HTTP_CONFLICT);
-		}
-
-		// Vérifier si la dernière proposition de ce prestataire a été refusée
+		// Vérifier la logique des propositions de ce prestataire pour cette annonce
 		$derniereProposition = $this->statutAnnoncePrestationRepository->findOneBy([
 			'id_annonce_prestation' => $annoncePrestataire,
 			'id_prestataire' => $user->getPrestataire()
 		], ['timestamp' => 'DESC']);
 
-		// Si une proposition existe et qu'elle n'est pas refusée, on bloque
-		if ($derniereProposition && $derniereProposition->getStatut() !== 'refusé') {
-			return $this->json([
-				'status' => 'error',
-				'message' => 'Vous avez déjà une proposition pour cette annonce qui n\'a pas été refusée'
-			], Response::HTTP_CONFLICT);
+		// Si une proposition existe, vérifier son statut
+		if ($derniereProposition) {
+			$statutDerniereProposition = $derniereProposition->getStatut();
+
+			// Autoriser seulement si la dernière proposition a été refusée
+			if ($statutDerniereProposition !== 'refusé') {
+				$message = match ($statutDerniereProposition) {
+					'proposé' => 'Vous avez déjà une proposition en cours pour cette annonce',
+					'accepté' => 'Votre proposition pour cette annonce a déjà été acceptée',
+					default => 'Vous avez déjà une proposition pour cette annonce'
+				};
+
+				return $this->json([
+					'status' => 'error',
+					'message' => $message
+				], Response::HTTP_CONFLICT);
+			}
 		}
 
 		// Les données ont déjà été parsées au début de la fonction
