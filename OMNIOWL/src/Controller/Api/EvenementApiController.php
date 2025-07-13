@@ -182,6 +182,7 @@ class EvenementApiController extends AbstractController
 						'time_start' => $timestampDebut->format('H:i'),
 						'time_end' => $timestampFin->format('H:i'),
 						'title' => $event->getAnnonce()->getTitre(),
+						'annonce_id' => $event->getAnnonce()->getId(),
 						'color' => match ($event->getTypeEvenement()->value) {
 							'livraison' => '#3498db',
 							'prestation' => '#e74c3c',

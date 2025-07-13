@@ -597,24 +597,6 @@ console.log('🔄 Bouton restauré');
 					<div class="feature-description">Créer une nouvelle demande de service</div>
 				</div>
 
-				<div class="feature-card" onclick="navigateToSection('livraisons')">
-					<div class="feature-icon">🚚</div>
-					<div class="feature-title">Livraisons</div>
-					<div class="feature-description">Suivre vos livraisons en cours</div>
-				</div>
-
-				<div class="feature-card" onclick="navigateToSection('prestations')">
-					<div class="feature-icon">🔧</div>
-					<div class="feature-title">Dashboard Prestations</div>
-					<div class="feature-description">Gérer vos prestations et types de services</div>
-				</div>
-
-				<div class="feature-card" onclick="navigateToSection('trajets')">
-					<div class="feature-icon">🚗</div>
-					<div class="feature-title">Trajets</div>
-					<div class="feature-description">Vos demandes de transport privé</div>
-				</div>
-
 				<div class="feature-card" onclick="window.location.href='{{ path('dashboard_particulier_gestion') }}'">
 					<div class="feature-icon">📊</div>
 					<div class="feature-title">Mes Données</div>
@@ -711,11 +693,8 @@ console.log('🔄 Bouton restauré');
 									{% endif %}
 
 									<div class="event-actions" style="display: flex; gap: 8px; justify-content: flex-end;">
-										<button onclick="viewEventDetails({{ evenement.id }})" style="padding: 6px 12px; background: {{ evenement.color }}; color: white; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease;">
-											👁️ Détails
-										</button>
-										<button onclick="viewAnnonce({{ evenement.annonce.id }})" style="padding: 6px 12px; background: #6c757d; color: white; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease;">
-											📄 Annonce
+										<button onclick="viewAnnonce({{ evenement.annonce.id }})" style="padding: 6px 12px; background: {{ evenement.color }}; color: white; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease;">
+											👁️ Voir les détails
 										</button>
 									</div>
 								</div>
@@ -1037,12 +1016,6 @@ alert.classList.remove('show');
 function refreshPlanning() {
 console.log('🔄 Actualisation du planning...');
 location.reload();
-}
-
-function viewEventDetails(eventId) {
-console.log('👁️ Affichage des détails de l\'événement:', eventId);
-// TODO: Implémenter modal ou page de détails de l'événement
-alert (`Détails de l'événement ${eventId} - À implémenter`);
 }
 
 function viewAnnonce(annonceId) {

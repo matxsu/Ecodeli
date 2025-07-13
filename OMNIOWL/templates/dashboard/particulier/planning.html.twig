@@ -299,7 +299,7 @@
 						<div class="day-number">{{ day.day_number }}</div>
 						<div class="day-events">
 							{% for event in day.events %}
-								<div class="event-item" style="border-left-color: {{ event.color }};" onclick="viewEventDetails({{ event.id }})">
+								<div class="event-item" style="border-left-color: {{ event.color }};" onclick="viewAnnonce({{ event.annonce_id }})">
 									<strong>{{ event.time_start }}</strong><br>
 									{{ event.icon }}
 									{{ event.title|slice(0, 20) }}
@@ -387,11 +387,8 @@
 							{% endif %}
 
 							<div style="display: flex; gap: 10px; justify-content: flex-end;">
-								<button onclick="viewAnnonce({{ evenement.annonce.id }})" style="padding: 10px 16px; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">
-									📄 Voir l'annonce
-								</button>
-								<button onclick="viewEventDetails({{ evenement.id }})" style="padding: 10px 16px; background: {{ evenement.color }}; color: white; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">
-									👁️ Détails
+								<button onclick="viewAnnonce({{ evenement.annonce.id }})" style="padding: 10px 16px; background: {{ evenement.color }}; color: white; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">
+									👁️ Voir les détails
 								</button>
 							</div>
 						</div>
@@ -428,12 +425,7 @@
 </div>
 
 <script>
-	function viewEventDetails(eventId) {
-console.log('👁️ Affichage des détails de l\'événement:', eventId);
-alert (`Détails de l'événement ${eventId} - À implémenter`);
-}
-
-function viewAnnonce(annonceId) {
+	function viewAnnonce(annonceId) {
 console.log('📄 Redirection vers l\'annonce:', annonceId);
 window.location.href = `/dashboard/annonce/${annonceId}`;
 }
