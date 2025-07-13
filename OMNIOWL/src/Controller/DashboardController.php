@@ -752,21 +752,28 @@ class DashboardController extends AbstractController
 		if ($propositionsData && $propositionsData['status'] === 'success') {
 			$propositions = $propositionsData['data']['propositions'] ?? [];
 
-			// Trouver la proposition de ce prestataire s'il y en a une
+			// Trouver la DERNIÈRE proposition de ce prestataire (la plus récente)
+			// Les propositions sont triées par timestamp DESC, donc la première trouvée sera la plus récente
 			foreach ($propositions as $proposition) {
 				if ($proposition['est_ma_proposition']) {
 					$maProposition = $proposition;
-					break;
+					break; // Prendre la première trouvée car c'est la plus récente
 				}
 			}
 		}
+
+		// Déterminer si le prestataire peut faire une proposition
+		$peutProposer = $annonce['statut'] === 'active' && (
+			!$maProposition || // Pas de proposition existante
+			($maProposition && $maProposition['statut'] === 'refusé') // Ou dernière proposition refusée
+		);
 
 		return $this->render('dashboard/prestataire_annonce_details.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
 			'annonce' => $annonce,
 			'ma_proposition' => $maProposition,
-			'peut_proposer' => !$maProposition && $annonce['statut'] === 'active',
+			'peut_proposer' => $peutProposer,
 			'using_http_requests' => true
 		]);
 	}
