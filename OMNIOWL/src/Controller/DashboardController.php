@@ -122,8 +122,8 @@ class DashboardController extends AbstractController
 			$memberSince = $dateCreation->diff(new \DateTime())->days;
 		}
 
-		// ✅ NOUVEAU : Récupérer les événements à venir de l'utilisateur
-		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId);
+		// ✅ NOUVEAU : Récupérer les événements à venir de l'utilisateur (avec type particulier)
+		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId . '?user_type=particulier');
 		$evenements = [];
 		$statsEvenements = ['total' => 0, 'cette_semaine' => 0, 'ce_mois' => 0];
 
@@ -369,8 +369,8 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// Récupérer tous les événements à venir
-		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId);
+		// Récupérer tous les événements à venir (avec type particulier)
+		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId . '?user_type=particulier');
 		$evenements = [];
 		$statsEvenements = ['total' => 0, 'cette_semaine' => 0, 'ce_mois' => 0];
 
@@ -398,8 +398,8 @@ class DashboardController extends AbstractController
 			}
 		}
 
-		// Récupérer la vue hebdomadaire
-		$weekData = $this->apiClient->get('/api/evenements/week/' . $userId);
+		// Récupérer la vue hebdomadaire (avec type particulier)
+		$weekData = $this->apiClient->get('/api/evenements/week/' . $userId . '?user_type=particulier');
 		$weekEvents = $weekData && $weekData['status'] === 'success' ? $weekData['data'] : [];
 
 		return $this->render('dashboard/particulier/planning.html.twig', [
@@ -481,6 +481,35 @@ class DashboardController extends AbstractController
 			error_log("[DASHBOARD LIVREUR] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
 
+		// ✅ NOUVEAU : Récupérer les événements à venir du livreur (livraisons/trajets acceptés)
+		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId . '?user_type=livreur');
+		$evenements = [];
+		$statsEvenements = ['total' => 0, 'cette_semaine' => 0, 'ce_mois' => 0];
+
+		if ($evenementsData && $evenementsData['status'] === 'success' && isset($evenementsData['data'])) {
+			$evenements = $evenementsData['data'];
+			$statsEvenements['total'] = count($evenements);
+
+			$maintenant = new \DateTime();
+			$finSemaine = clone $maintenant;
+			$finSemaine->modify('sunday this week');
+			$finMois = clone $maintenant;
+			$finMois->modify('last day of this month');
+
+			// Calculer les statistiques temporelles
+			foreach ($evenements as $evenement) {
+				$dateEvenement = new \DateTime($evenement['timestamp_debut']);
+
+				if ($dateEvenement <= $finSemaine) {
+					$statsEvenements['cette_semaine']++;
+				}
+
+				if ($dateEvenement <= $finMois) {
+					$statsEvenements['ce_mois']++;
+				}
+			}
+		}
+
 		return $this->render('dashboard/livreur.html.twig', [
 			'user' => $user,
 			'livreur' => $user['livreur'] ?? null,
@@ -492,7 +521,10 @@ class DashboardController extends AbstractController
 			'total_disponibles' => count($annoncesDisponibles),
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
-			'using_http_requests' => true
+			'using_http_requests' => true,
+			// ✅ NOUVEAU : Données des événements à venir
+			'evenements' => $evenements,
+			'stats_evenements' => $statsEvenements
 		]);
 	}
 
@@ -651,6 +683,35 @@ class DashboardController extends AbstractController
 			error_log("[DASHBOARD PRESTATAIRE] Erreur API ou pas de données: " . json_encode($annoncesData));
 		}
 
+		// ✅ NOUVEAU : Récupérer les événements à venir du prestataire (prestations acceptées)
+		$evenementsData = $this->apiClient->get('/api/evenements/upcoming/' . $userId . '?user_type=prestataire');
+		$evenements = [];
+		$statsEvenements = ['total' => 0, 'cette_semaine' => 0, 'ce_mois' => 0];
+
+		if ($evenementsData && $evenementsData['status'] === 'success' && isset($evenementsData['data'])) {
+			$evenements = $evenementsData['data'];
+			$statsEvenements['total'] = count($evenements);
+
+			$maintenant = new \DateTime();
+			$finSemaine = clone $maintenant;
+			$finSemaine->modify('sunday this week');
+			$finMois = clone $maintenant;
+			$finMois->modify('last day of this month');
+
+			// Calculer les statistiques temporelles
+			foreach ($evenements as $evenement) {
+				$dateEvenement = new \DateTime($evenement['timestamp_debut']);
+
+				if ($dateEvenement <= $finSemaine) {
+					$statsEvenements['cette_semaine']++;
+				}
+
+				if ($dateEvenement <= $finMois) {
+					$statsEvenements['ce_mois']++;
+				}
+			}
+		}
+
 		return $this->render('dashboard/prestataire.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
@@ -662,7 +723,10 @@ class DashboardController extends AbstractController
 			'total_disponibles' => count($annoncesDisponibles),
 			'api_response_time' => $responseTime,
 			'annonces_response_time' => $annoncesResponseTime,
-			'using_http_requests' => true
+			'using_http_requests' => true,
+			// ✅ NOUVEAU : Données des événements à venir
+			'evenements' => $evenements,
+			'stats_evenements' => $statsEvenements
 		]);
 	}
 
