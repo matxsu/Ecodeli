@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																											Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																															Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1748,7 +1748,7 @@ if (reponse === 'refuser' && messageRefus) {
 data.message_refus = messageRefus;
 }
 
-const url = `/dashboard/annonce/proposition/${propositionId}/respond`;
+const url = `/api/annonces/propositions/${propositionId}/respond`;
 console.log('🌐 URL proposition response:', url);
 console.log('📤 Data à envoyer:', data);
 
