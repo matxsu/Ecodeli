@@ -5,14 +5,17 @@
 1. [Informations générales](#informations-générales)
 2. [Authentification](#authentification)
 3. [Annonces](#annonces)
-4. [Utilisateurs](#utilisateurs)
-5. [Colis](#colis)
-6. [Lieux](#lieux)
-7. [Types de prestation](#types-de-prestation)
-8. [Livraisons](#livraisons)
-9. [Colis personnels](#colis-personnels)
-10. [Vérification des dépendances](#vérification-des-dépendances)
-11. [Documentation et santé](#documentation-et-santé)
+4. [Propositions](#propositions)
+5. [Événements](#événements)
+6. [Utilisateurs](#utilisateurs)
+7. [Colis](#colis)
+8. [Lieux](#lieux)
+9. [Types de prestation](#types-de-prestation)
+10. [Livraisons](#livraisons)
+11. [Trajets](#trajets)
+12. [Colis personnels](#colis-personnels)
+13. [Vérification des dépendances](#vérification-des-dépendances)
+14. [Documentation et santé](#documentation-et-santé)
 
 ---
 
@@ -177,6 +180,20 @@
      - `user_id` (int, optionnel) : ID utilisateur prestataire
 - **Réponse** : Liste des annonces disponibles
 
+### `GET /api/annonces/livraisons/available`
+
+- **Fonction** : Récupérer les annonces de livraison disponibles
+- **Paramètres** :
+     - `user_id` (int, optionnel) : ID utilisateur livreur
+- **Réponse** : Liste des annonces de livraison disponibles
+
+### `GET /api/annonces/trajets/available`
+
+- **Fonction** : Récupérer les annonces de trajet disponibles
+- **Paramètres** :
+     - `user_id` (int, optionnel) : ID utilisateur conducteur
+- **Réponse** : Liste des annonces de trajet disponibles
+
 ### `POST /api/annonces/prestataires/{id}/accept`
 
 - **Fonction** : Accepter une annonce de prestation
@@ -198,6 +215,13 @@
      - `id` (int, path) : ID de l'annonce
 - **Réponse** : Informations de la prestation acceptée
 
+### `POST /api/annonces/{id}/cancel-prestation`
+
+- **Fonction** : Annuler une prestation
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce
+- **Réponse** : Confirmation d'annulation
+
 ### `GET /api/annonces/debug/prestations-acceptees`
 
 - **Fonction** : Debug - Lister toutes les prestations acceptées
@@ -207,6 +231,149 @@
 
 - **Fonction** : Debug - Informations sur les prestataires
 - **Réponse** : Informations de debug prestataires
+
+### `GET /api/annonces/debug/prestataires-diagnostic`
+
+- **Fonction** : Debug - Diagnostic des prestataires
+- **Réponse** : Diagnostic complet des prestataires
+
+### `GET /api/annonces/prestataires/debug-all`
+
+- **Fonction** : Debug - Toutes les informations prestataires
+- **Réponse** : Informations de debug détaillées
+
+---
+
+## Propositions
+
+### `POST /api/annonces/prestataires/{id}/propose`
+
+- **Fonction** : Faire une proposition sur une annonce de prestation
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de prestation
+     - `user_id` (int, requis) : ID de l'utilisateur prestataire
+     - `message` (string, requis) : Message de la proposition
+     - `prix_propose` (float, optionnel) : Prix proposé
+- **Réponse** : Proposition créée avec détails
+
+### `GET /api/annonces/prestataires/{id}/propositions`
+
+- **Fonction** : Récupérer les propositions pour une annonce de prestation
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de prestation
+     - `user_id` (int, optionnel) : ID utilisateur pour filtrer les permissions
+- **Réponse** : Liste des propositions avec détails
+
+### `POST /api/annonces/livraisons/{id}/propose`
+
+- **Fonction** : Faire une proposition sur une annonce de livraison
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de livraison
+     - `user_id` (int, requis) : ID de l'utilisateur livreur
+     - `message` (string, requis) : Message de la proposition
+     - `prix_propose` (float, optionnel) : Prix proposé
+     - `lieu_arrivee_proposed_id` (int, optionnel) : ID du lieu d'arrivée proposé
+     - `date_time_proposed` (datetime, optionnel) : Date/heure proposée
+     - `date_time_arrivee_proposed` (datetime, optionnel) : Date/heure d'arrivée proposée
+- **Réponse** : Proposition créée avec détails
+
+### `GET /api/annonces/livraisons/{id}/propositions`
+
+- **Fonction** : Récupérer les propositions pour une annonce de livraison
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de livraison
+     - `user_id` (int, optionnel) : ID utilisateur pour filtrer les permissions
+- **Réponse** : Liste des propositions avec détails
+
+### `POST /api/annonces/trajets/{id}/propose`
+
+- **Fonction** : Faire une proposition sur une annonce de trajet
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de trajet
+     - `user_id` (int, requis) : ID de l'utilisateur conducteur
+     - `message` (string, requis) : Message de la proposition
+     - `prix_propose` (float, optionnel) : Prix proposé
+     - `date_heure_proposed` (datetime, optionnel) : Date/heure proposée
+     - `date_heure_fin_proposed` (datetime, optionnel) : Date/heure de fin proposée
+- **Réponse** : Proposition créée avec détails
+
+### `GET /api/annonces/trajets/{id}/propositions`
+
+- **Fonction** : Récupérer les propositions pour une annonce de trajet
+- **Paramètres** :
+     - `id` (int, path) : ID de l'annonce de trajet
+     - `user_id` (int, optionnel) : ID utilisateur pour filtrer les permissions
+- **Réponse** : Liste des propositions avec détails
+
+### `POST /api/annonces/propositions/{propositionId}/respond`
+
+- **Fonction** : Répondre à une proposition générale
+- **Paramètres** :
+     - `propositionId` (int, path) : ID de la proposition
+     - `user_id` (int, requis) : ID de l'utilisateur
+     - `action` (string, requis) : "accept" ou "refuse"
+     - `message` (string, optionnel) : Message de réponse
+- **Réponse** : Confirmation de réponse
+
+### `POST /api/annonces/prestations/propositions/{propositionId}/respond`
+
+- **Fonction** : Répondre à une proposition de prestation
+- **Paramètres** :
+     - `propositionId` (int, path) : ID de la proposition
+     - `user_id` (int, requis) : ID de l'utilisateur
+     - `action` (string, requis) : "accept" ou "refuse"
+     - `message` (string, optionnel) : Message de réponse
+- **Réponse** : Confirmation de réponse avec création d'événement si accepté
+
+### `POST /api/annonces/livraisons/propositions/{propositionId}/respond`
+
+- **Fonction** : Répondre à une proposition de livraison
+- **Paramètres** :
+     - `propositionId` (int, path) : ID de la proposition
+     - `user_id` (int, requis) : ID de l'utilisateur
+     - `action` (string, requis) : "accept" ou "refuse"
+     - `message` (string, optionnel) : Message de réponse
+- **Réponse** : Confirmation de réponse avec création d'événement si accepté
+
+### `POST /api/annonces/trajets/propositions/{propositionId}/respond`
+
+- **Fonction** : Répondre à une proposition de trajet
+- **Paramètres** :
+     - `propositionId` (int, path) : ID de la proposition
+     - `user_id` (int, requis) : ID de l'utilisateur
+     - `action` (string, requis) : "accept" ou "refuse"
+     - `message` (string, optionnel) : Message de réponse
+- **Réponse** : Confirmation de réponse avec création d'événement si accepté
+
+### `POST /api/annonces/propositions/{propositionId}/respond/old`
+
+- **Fonction** : Répondre à une proposition (ancienne version)
+- **Paramètres** :
+     - `propositionId` (int, path) : ID de la proposition
+     - `user_id` (int, requis) : ID de l'utilisateur
+     - `action` (string, requis) : "accept" ou "refuse"
+     - `message` (string, optionnel) : Message de réponse
+- **Réponse** : Confirmation de réponse
+
+---
+
+## Événements
+
+### `GET /api/evenements/upcoming/{userId}`
+
+- **Fonction** : Récupérer les événements à venir d'un utilisateur
+- **Paramètres** :
+     - `userId` (int, path) : ID de l'utilisateur
+     - `user_type` (string, optionnel) : Type d'utilisateur (particulier, prestataire, livreur)
+- **Réponse** : Liste des événements à venir avec détails
+
+### `GET /api/evenements/week/{userId}`
+
+- **Fonction** : Récupérer les événements de la semaine d'un utilisateur
+- **Paramètres** :
+     - `userId` (int, path) : ID de l'utilisateur
+     - `user_type` (string, optionnel) : Type d'utilisateur (particulier, prestataire, livreur)
+- **Réponse** : Liste des événements de la semaine avec détails
 
 ---
 
@@ -560,6 +727,61 @@
 
 ---
 
+## Trajets
+
+### `GET /api/trajets`
+
+- **Fonction** : Récupérer tous les trajets
+- **Réponse** : Liste des trajets
+
+### `GET /api/trajets/{id}`
+
+- **Fonction** : Récupérer un trajet spécifique
+- **Paramètres** :
+     - `id` (int, path) : ID du trajet
+- **Réponse** : Détails du trajet
+
+### `POST /api/trajets`
+
+- **Fonction** : Créer un nouveau trajet
+- **Paramètres** :
+     - `annonce_trajet_id` (int, requis) : ID de l'annonce de trajet
+     - `conducteur_id` (int, requis) : ID du conducteur
+     - `heure_depart` (datetime, optionnel) : Heure de départ
+     - `duree_prevu` (time, optionnel) : Durée prévue
+     - `duree_totale` (time, optionnel) : Durée totale
+     - `note` (string, optionnel) : Note
+     - `commentaire` (string, optionnel) : Commentaire
+- **Réponse** : Trajet créé
+
+### `PATCH /api/trajets/{id}/status`
+
+- **Fonction** : Mettre à jour le statut d'un trajet
+- **Paramètres** :
+     - `id` (int, path) : ID du trajet
+     - `heure_depart_reel` (datetime, optionnel) : Heure de départ réelle
+     - `duree_prevu` (time, optionnel) : Durée prévue
+     - `duree_totale` (time, optionnel) : Durée totale
+     - `note` (string, optionnel) : Note
+     - `commentaire` (string, optionnel) : Commentaire
+- **Réponse** : Trajet mis à jour
+
+### `DELETE /api/trajets/{id}`
+
+- **Fonction** : Supprimer un trajet
+- **Paramètres** :
+     - `id` (int, path) : ID du trajet
+- **Réponse** : Confirmation de suppression
+
+### `GET /api/trajets/by-conducteur/{conducteur_id}`
+
+- **Fonction** : Récupérer les trajets d'un conducteur
+- **Paramètres** :
+     - `conducteur_id` (int, path) : ID du conducteur
+- **Réponse** : Liste des trajets du conducteur
+
+---
+
 ## Colis personnels
 
 ### `GET /api/colis-personal`
@@ -660,6 +882,7 @@
 - **401 Unauthorized** : Non authentifié
 - **403 Forbidden** : Accès interdit
 - **404 Not Found** : Ressource non trouvée
+- **409 Conflict** : Conflit (ex: proposition déjà répondue)
 - **500 Internal Server Error** : Erreur serveur
 
 ---
@@ -675,6 +898,26 @@ Les endpoints de liste supportent la pagination avec les paramètres :
 - `page` : Numéro de page (commence à 1)
 - `limit` : Nombre d'éléments par page (max 100)
 
+## Système de propositions
+
+Le système de propositions permet aux prestataires, livreurs et conducteurs de faire des propositions sur les annonces. Les propositions peuvent inclure :
+
+- **Prestations** : Prix et message
+- **Livraisons** : Prix, message, lieu d'arrivée alternatif, dates proposées
+- **Trajets** : Prix, message, dates proposées
+
+Les auteurs d'annonces peuvent accepter ou refuser les propositions via les endpoints de réponse.
+
 ## Logging
 
 Toutes les opérations importantes sont loggées automatiquement via `ApiLoggerService` pour traçabilité et audit.
+
+## Permissions
+
+- **Auteurs d'annonces** : Peuvent voir et répondre aux propositions
+- **Proposants** : Peuvent voir leurs propres propositions
+- **Utilisateurs généraux** : Accès limité selon leur rôle
+
+---
+
+_Documentation mise à jour - Version 1.0.0_
