@@ -2910,13 +2910,23 @@ class AnnoncesApiController extends AbstractController
 		$annoncePrestataire = $proposition->getIdAnnoncePrestation();
 		$annonce = $annoncePrestataire->getAnnonceParent();
 
-		// Vérifier que c'est bien l'auteur de l'annonce
-		if ($annonce->getAuteur()->getId() !== $userId) {
+		// 🔍 DEBUG: Logger les informations d'autorisation
+		error_log("🔍 [PRESTATION RESPOND] === AUTORISATION DEBUG ===");
+		error_log("🔍 [PRESTATION RESPOND] User ID reçu: " . $userId . " (type: " . gettype($userId) . ")");
+		error_log("🔍 [PRESTATION RESPOND] Auteur ID: " . $annonce->getAuteur()->getId() . " (type: " . gettype($annonce->getAuteur()->getId()) . ")");
+		error_log("🔍 [PRESTATION RESPOND] Comparaison stricte: " . ($annonce->getAuteur()->getId() !== $userId ? 'FAUX' : 'VRAI'));
+		error_log("🔍 [PRESTATION RESPOND] Comparaison non stricte: " . ($annonce->getAuteur()->getId() != $userId ? 'FAUX' : 'VRAI'));
+
+		// Vérifier que c'est bien l'auteur de l'annonce (conversion en entier pour être sûr)
+		if ((int)$annonce->getAuteur()->getId() !== (int)$userId) {
+			error_log("🔍 [PRESTATION RESPOND] ❌ AUTORISATION REFUSÉE");
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Seul l\'auteur de l\'annonce peut répondre aux propositions'
 			], Response::HTTP_FORBIDDEN);
 		}
+
+		error_log("🔍 [PRESTATION RESPOND] ✅ AUTORISATION ACCORDÉE");
 
 		// Vérifier que la proposition est en statut "proposé"
 		if ($proposition->getStatut() !== 'proposé') {
@@ -3797,13 +3807,23 @@ class AnnoncesApiController extends AbstractController
 		$annonceLivraison = $proposition->getIdAnnonceLivraison();
 		$annonce = $annonceLivraison->getAnnonceParent();
 
-		// Vérifier que c'est bien l'auteur de l'annonce
-		if ($annonce->getAuteur()->getId() !== $userId) {
+		// 🔍 DEBUG: Logger les informations d'autorisation
+		error_log("🔍 [LIVRAISON RESPOND] === AUTORISATION DEBUG ===");
+		error_log("🔍 [LIVRAISON RESPOND] User ID reçu: " . $userId . " (type: " . gettype($userId) . ")");
+		error_log("🔍 [LIVRAISON RESPOND] Auteur ID: " . $annonce->getAuteur()->getId() . " (type: " . gettype($annonce->getAuteur()->getId()) . ")");
+		error_log("🔍 [LIVRAISON RESPOND] Comparaison stricte: " . ($annonce->getAuteur()->getId() !== $userId ? 'FAUX' : 'VRAI'));
+		error_log("🔍 [LIVRAISON RESPOND] Comparaison non stricte: " . ($annonce->getAuteur()->getId() != $userId ? 'FAUX' : 'VRAI'));
+
+		// Vérifier que c'est bien l'auteur de l'annonce (conversion en entier pour être sûr)
+		if ((int)$annonce->getAuteur()->getId() !== (int)$userId) {
+			error_log("🔍 [LIVRAISON RESPOND] ❌ AUTORISATION REFUSÉE");
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Seul l\'auteur de l\'annonce peut répondre aux propositions'
 			], Response::HTTP_FORBIDDEN);
 		}
+
+		error_log("🔍 [LIVRAISON RESPOND] ✅ AUTORISATION ACCORDÉE");
 
 		// Vérifier que la proposition est en statut "EN_ATTENTE"
 		if ($proposition->getStatut() !== 'EN_ATTENTE') {
@@ -4097,13 +4117,23 @@ class AnnoncesApiController extends AbstractController
 		$annonceTrajet = $proposition->getIdAnnonceTrajet();
 		$annonce = $annonceTrajet->getAnnonceParent();
 
-		// Vérifier que c'est bien l'auteur de l'annonce
-		if ($annonce->getAuteur()->getId() !== $userId) {
+		// 🔍 DEBUG: Logger les informations d'autorisation
+		error_log("🔍 [TRAJET RESPOND] === AUTORISATION DEBUG ===");
+		error_log("🔍 [TRAJET RESPOND] User ID reçu: " . $userId . " (type: " . gettype($userId) . ")");
+		error_log("🔍 [TRAJET RESPOND] Auteur ID: " . $annonce->getAuteur()->getId() . " (type: " . gettype($annonce->getAuteur()->getId()) . ")");
+		error_log("🔍 [TRAJET RESPOND] Comparaison stricte: " . ($annonce->getAuteur()->getId() !== $userId ? 'FAUX' : 'VRAI'));
+		error_log("🔍 [TRAJET RESPOND] Comparaison non stricte: " . ($annonce->getAuteur()->getId() != $userId ? 'FAUX' : 'VRAI'));
+
+		// Vérifier que c'est bien l'auteur de l'annonce (conversion en entier pour être sûr)
+		if ((int)$annonce->getAuteur()->getId() !== (int)$userId) {
+			error_log("🔍 [TRAJET RESPOND] ❌ AUTORISATION REFUSÉE");
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Seul l\'auteur de l\'annonce peut répondre aux propositions'
 			], Response::HTTP_FORBIDDEN);
 		}
+
+		error_log("🔍 [TRAJET RESPOND] ✅ AUTORISATION ACCORDÉE");
 
 		// Vérifier que la proposition est en statut "EN_ATTENTE"
 		if ($proposition->getStatut() !== 'EN_ATTENTE') {
