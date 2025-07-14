@@ -2739,10 +2739,67 @@ class AnnoncesApiController extends AbstractController
 	}
 
 	/**
-	 * ✅❌ NOUVELLE API : Particulier accepte ou refuse une proposition
+	 * 🔄 API GÉNÉRIQUE : Détecte le type d'annonce et redirige vers la bonne API
 	 */
 	#[Route('/propositions/{propositionId}/respond', name: 'api_annonces_propositions_respond', methods: ['POST'])]
 	public function respondToProposition(int $propositionId, Request $request): JsonResponse
+	{
+		// 🔍 DEBUG: Logger le début de la requête
+		error_log("🔍 [API RESPOND] === DEBUT DEBUG RESPOND ===");
+		error_log("🔍 [API RESPOND] Proposition ID: " . $propositionId);
+		error_log("🔍 [API RESPOND] Request method: " . $request->getMethod());
+		error_log("🔍 [API RESPOND] Request content: " . $request->getContent());
+
+		$data = json_decode($request->getContent(), true);
+
+		// Récupérer l'ID utilisateur
+		$userId = $data['user_id'] ?? null;
+		error_log("🔍 [API RESPOND] User ID: " . ($userId ?? 'NULL'));
+
+		if (!$userId) {
+			error_log("🔍 [API RESPOND] ERROR: User ID manquant");
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		// Essayer de détecter le type de proposition
+		// 1. Vérifier si c'est une proposition de prestation
+		error_log("🔍 [API RESPOND] Checking PRESTATION...");
+		$propositionPrestation = $this->statutAnnoncePrestationRepository->find($propositionId);
+		if ($propositionPrestation) {
+			error_log("🔍 [API RESPOND] ✅ PRESTATION found - redirecting to respondToPrestationProposition");
+			return $this->respondToPrestationProposition($propositionId, $request);
+		}
+
+		// 2. Vérifier si c'est une proposition de livraison
+		error_log("🔍 [API RESPOND] Checking LIVRAISON...");
+		$propositionLivraison = $this->statutAnnonceLivraisonRepository->find($propositionId);
+		if ($propositionLivraison) {
+			error_log("🔍 [API RESPOND] ✅ LIVRAISON found - redirecting to respondToLivraisonProposition");
+			return $this->respondToLivraisonProposition($propositionId, $request);
+		}
+
+		// 3. Vérifier si c'est une proposition de trajet
+		error_log("🔍 [API RESPOND] Checking TRAJET...");
+		$propositionTrajet = $this->statutAnnonceTrajetRepository->find($propositionId);
+		if ($propositionTrajet) {
+			error_log("🔍 [API RESPOND] ✅ TRAJET found - redirecting to respondToTrajetProposition");
+			return $this->respondToTrajetProposition($propositionId, $request);
+		}
+
+		// Aucune proposition trouvée
+		error_log("🔍 [API RESPOND] ❌ No proposition found in any table");
+		error_log("🔍 [API RESPOND] === FIN DEBUG RESPOND ===");
+		return $this->json([
+			'status' => 'error',
+			'message' => 'Proposition non trouvée'
+		], Response::HTTP_NOT_FOUND);
+	}
+
+	/**
+	 * ✅❌ NOUVELLE API : Particulier accepte ou refuse une proposition de prestation
+	 */
+	#[Route('/prestations/propositions/{propositionId}/respond', name: 'api_annonces_prestations_propositions_respond', methods: ['POST'])]
+	public function respondToPrestationProposition(int $propositionId, Request $request): JsonResponse
 	{
 		$data = json_decode($request->getContent(), true);
 
