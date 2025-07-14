@@ -3307,38 +3307,99 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		try {
-			$propositions = $this->entityManager->getRepository(\App\Entity\STATUTANNONCELIVRAISON::class)
-				->findBy(['id_annonce_livraison' => $annonceLivraison], ['timestamp' => 'DESC']);
+		$annonce = $annonceLivraison->getAnnonceParent();
 
-			$propositionsData = array_map(function ($proposition) {
-				return [
+		// Récupérer l'utilisateur pour les vérifications de permissions
+		$userId = $request->query->get('user_id');
+		$user = null;
+		$estAuteur = false;
+		$estLivreur = false;
+
+		if ($userId) {
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+			if ($user) {
+				$estAuteur = $annonce->getAuteur()->getId() === $user->getId();
+				$estLivreur = $user->getLivreur() !== null;
+			}
+		}
+
+		try {
+			$qb = $this->statutAnnonceLivraisonRepository->createQueryBuilder('sal')
+				->join('sal.id_livreur', 'l')
+				->join('l.compte', 'c')
+				->where('sal.id_annonce_livraison = :annonceLivraison')
+				->setParameter('annonceLivraison', $annonceLivraison->getId())
+				->orderBy('sal.timestamp', 'DESC');
+
+			// Si c'est un livreur (pas l'auteur), il ne voit que ses propositions + les acceptées
+			if (!$estAuteur && $estLivreur) {
+				$qb->andWhere('(sal.id_livreur = :livreurId OR sal.statut = :statutAccepte)')
+					->setParameter('livreurId', $user->getLivreur()->getId())
+					->setParameter('statutAccepte', 'ACCEPTE');
+			}
+
+			$propositions = $qb->getQuery()->getResult();
+
+			// Grouper les propositions par livreur pour créer un historique
+			$propositionsGroupees = [];
+			$propositionsData = [];
+
+			foreach ($propositions as $proposition) {
+				$livreur = $proposition->getIdLivreur();
+				$livreurCompte = $livreur->getCompte();
+				$livreurId = $livreur->getId();
+
+				$propositionData = [
 					'id' => $proposition->getId(),
-					'livreur' => [
-						'id' => $proposition->getIdLivreur()->getId(),
-						'nom' => $proposition->getIdLivreur()->getCompte()->getNom(),
-						'prenom' => $proposition->getIdLivreur()->getCompte()->getPrenom(),
-						'email' => $proposition->getIdLivreur()->getCompte()->getEmail()
-					],
-					'message_proposition' => $proposition->getDescription(),
-					'date_proposition' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
 					'statut' => $proposition->getStatut(),
+					'description' => $proposition->getDescription(),
 					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
 					'date_time_arrivee_proposed' => $proposition->getDateTimeArriveeProposed()?->format('Y-m-d H:i:s'),
 					'prix_propose' => $proposition->getPrix(),
+					'timestamp' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'livreur' => [
+						'id' => $livreur->getId(),
+						'compte_id' => $livreurCompte->getId(),
+						'nom' => $livreurCompte->getNom(),
+						'prenom' => $livreurCompte->getPrenom(),
+						'email' => $livreurCompte->getEmail()
+					],
 					'lieu_arrivee_proposed' => $proposition->getIdLieuArriveeProposed() ? [
 						'id' => $proposition->getIdLieuArriveeProposed()->getId(),
 						'ville' => $proposition->getIdLieuArriveeProposed()->getVille(),
 						'nom_rue' => $proposition->getIdLieuArriveeProposed()->getNomRue(),
-						'num_rue' => $proposition->getIdLieuArriveeProposed()->getNumRue()
-					] : null
+						'num_rue' => $proposition->getIdLieuArriveeProposed()->getNumRue(),
+						'code_postal' => $proposition->getIdLieuArriveeProposed()->getCodePostal()
+					] : null,
+					'est_ma_proposition' => $estLivreur && $livreur->getId() === $user->getLivreur()->getId(),
+					'peut_repondre' => $estAuteur && $proposition->getStatut() === 'EN_ATTENTE',
+					'est_refus_avec_message' => $proposition->getStatut() === 'REFUSE' && str_starts_with($proposition->getDescription(), 'REFUS:'),
+					'message_refus' => $proposition->getStatut() === 'REFUSE' && str_starts_with($proposition->getDescription(), 'REFUS:') ?
+						substr($proposition->getDescription(), 7) : null
 				];
-			}, $propositions);
+
+				// Grouper par livreur pour l'historique
+				if (!isset($propositionsGroupees[$livreurId])) {
+					$propositionsGroupees[$livreurId] = [
+						'livreur' => $propositionData['livreur'],
+						'historique' => []
+					];
+				}
+
+				$propositionsGroupees[$livreurId]['historique'][] = $propositionData;
+				$propositionsData[] = $propositionData;
+			}
 
 			return $this->json([
 				'status' => 'success',
 				'data' => $propositionsData,
-				'total' => count($propositionsData)
+				'propositions_groupees' => array_values($propositionsGroupees),
+				'total' => count($propositionsData),
+				'permissions' => [
+					'est_auteur' => $estAuteur,
+					'est_livreur' => $estLivreur,
+					'peut_voir_toutes' => $estAuteur
+				]
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
@@ -3465,31 +3526,92 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_NOT_FOUND);
 		}
 
-		try {
-			$propositions = $this->entityManager->getRepository(\App\Entity\STATUTANNONCETRAJET::class)
-				->findBy(['id_annonce_trajet' => $annonceTrajet], ['timestamp' => 'DESC']);
+		$annonce = $annonceTrajet->getAnnonceParent();
 
-			$propositionsData = array_map(function ($proposition) {
-				return [
+		// Récupérer l'utilisateur pour les vérifications de permissions
+		$userId = $request->query->get('user_id');
+		$user = null;
+		$estAuteur = false;
+		$estConducteur = false;
+
+		if ($userId) {
+			$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+			if ($user) {
+				$estAuteur = $annonce->getAuteur()->getId() === $user->getId();
+				$estConducteur = $user->getLivreur() !== null; // Les livreurs font aussi les trajets
+			}
+		}
+
+		try {
+			$qb = $this->statutAnnonceTrajetRepository->createQueryBuilder('sat')
+				->join('sat.id_livreur', 'l')
+				->join('l.compte', 'c')
+				->where('sat.id_annonce_trajet = :annonceTrajet')
+				->setParameter('annonceTrajet', $annonceTrajet->getId())
+				->orderBy('sat.timestamp', 'DESC');
+
+			// Si c'est un conducteur (pas l'auteur), il ne voit que ses propositions + les acceptées
+			if (!$estAuteur && $estConducteur) {
+				$qb->andWhere('(sat.id_livreur = :conducteurId OR sat.statut = :statutAccepte)')
+					->setParameter('conducteurId', $user->getLivreur()->getId())
+					->setParameter('statutAccepte', 'ACCEPTE');
+			}
+
+			$propositions = $qb->getQuery()->getResult();
+
+			// Grouper les propositions par conducteur pour créer un historique
+			$propositionsGroupees = [];
+			$propositionsData = [];
+
+			foreach ($propositions as $proposition) {
+				$conducteur = $proposition->getIdLivreur();
+				$conducteurCompte = $conducteur->getCompte();
+				$conducteurId = $conducteur->getId();
+
+				$propositionData = [
 					'id' => $proposition->getId(),
-					'conducteur' => [
-						'id' => $proposition->getIdLivreur()->getId(),
-						'nom' => $proposition->getIdLivreur()->getCompte()->getNom(),
-						'prenom' => $proposition->getIdLivreur()->getCompte()->getPrenom(),
-						'email' => $proposition->getIdLivreur()->getCompte()->getEmail()
-					],
-					'message_proposition' => $proposition->getDescription(),
-					'date_proposition' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
 					'statut' => $proposition->getStatut(),
+					'description' => $proposition->getDescription(),
 					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
-					'date_heure_arrivee_proposed' => $proposition->getDateHeureArriveeProposed()?->format('Y-m-d H:i:s')
+					'date_heure_arrivee_proposed' => $proposition->getDateHeureArriveeProposed()?->format('Y-m-d H:i:s'),
+					'prix_propose' => $proposition->getPrix(),
+					'timestamp' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'conducteur' => [
+						'id' => $conducteur->getId(),
+						'compte_id' => $conducteurCompte->getId(),
+						'nom' => $conducteurCompte->getNom(),
+						'prenom' => $conducteurCompte->getPrenom(),
+						'email' => $conducteurCompte->getEmail()
+					],
+					'est_ma_proposition' => $estConducteur && $conducteur->getId() === $user->getLivreur()->getId(),
+					'peut_repondre' => $estAuteur && $proposition->getStatut() === 'EN_ATTENTE',
+					'est_refus_avec_message' => $proposition->getStatut() === 'REFUSE' && str_starts_with($proposition->getDescription(), 'REFUS:'),
+					'message_refus' => $proposition->getStatut() === 'REFUSE' && str_starts_with($proposition->getDescription(), 'REFUS:') ?
+						substr($proposition->getDescription(), 7) : null
 				];
-			}, $propositions);
+
+				// Grouper par conducteur pour l'historique
+				if (!isset($propositionsGroupees[$conducteurId])) {
+					$propositionsGroupees[$conducteurId] = [
+						'conducteur' => $propositionData['conducteur'],
+						'historique' => []
+					];
+				}
+
+				$propositionsGroupees[$conducteurId]['historique'][] = $propositionData;
+				$propositionsData[] = $propositionData;
+			}
 
 			return $this->json([
 				'status' => 'success',
 				'data' => $propositionsData,
-				'total' => count($propositionsData)
+				'propositions_groupees' => array_values($propositionsGroupees),
+				'total' => count($propositionsData),
+				'permissions' => [
+					'est_auteur' => $estAuteur,
+					'est_conducteur' => $estConducteur,
+					'peut_voir_toutes' => $estAuteur
+				]
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([

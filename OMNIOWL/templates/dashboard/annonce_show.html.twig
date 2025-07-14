@@ -623,14 +623,22 @@
 				</div>
 			{% endif %}
 
-			<!-- 🆕 Section Historique des Propositions (seulement pour les prestations et si l'utilisateur est l'auteur) -->
-			{% if annonce.type == 'prestation' and est_auteur %}
+			<!-- 🆕 Section Historique des Propositions (pour tous les types d'annonces si l'utilisateur est l'auteur) -->
+			{% if (annonce.type == 'prestation' or annonce.type == 'livraison' or annonce.type == 'trajet') and est_auteur %}
 
 				<div class="card">
 					<div class="card-header">
 						<h2 class="card-title">📋 Historique des Propositions ({{ propositions|length }}
 							entrées)</h2>
-						<p class="card-subtitle">Suivez toutes les propositions et négociations sur votre annonce</p>
+						<p class="card-subtitle">
+							{% if annonce.type == 'prestation' %}
+								Suivez toutes les propositions et négociations sur votre annonce de prestation
+							{% elseif annonce.type == 'livraison' %}
+								Suivez toutes les propositions de livraison pour votre annonce
+							{% elseif annonce.type == 'trajet' %}
+								Suivez toutes les propositions de trajet pour votre annonce
+							{% endif %}
+						</p>
 					</div>
 
 					<div class="card-content">
@@ -640,11 +648,11 @@
 									<div class="timeline-item" data-id="{{ proposition.id is defined ? proposition.id : '' }}">
 										<div class="timeline-marker status-{{ proposition.statut is defined ? proposition.statut : 'inconnu' }}">
 											{% if proposition.statut is defined %}
-												{% if proposition.statut == 'proposé' %}
+												{% if proposition.statut == 'proposé' or proposition.statut == 'EN_ATTENTE' %}
 													💭
-												{% elseif proposition.statut == 'accepté' %}
+												{% elseif proposition.statut == 'accepté' or proposition.statut == 'ACCEPTE' %}
 													✅
-												{% elseif proposition.statut == 'refusé' %}
+												{% elseif proposition.statut == 'refusé' or proposition.statut == 'REFUSE' %}
 													❌
 												{% else %}
 													❓
@@ -657,22 +665,46 @@
 										<div class="timeline-content">
 											<div class="timeline-header">
 												<div class="timeline-prestataire">
-													<h4>👤
-														{{ proposition.prestataire.nom is defined ? proposition.prestataire.nom : 'N/A' }}
-														{{ proposition.prestataire.prenom is defined ? proposition.prestataire.prenom : '' }}</h4>
-													{% if proposition.prestataire.email is defined and proposition.prestataire.email %}
-														<p class="timeline-email">📧
-															{{ proposition.prestataire.email }}</p>
+													<h4>
+														{% if annonce.type == 'prestation' %}
+															👤
+															{{ proposition.prestataire.nom is defined ? proposition.prestataire.nom : 'N/A' }}
+															{{ proposition.prestataire.prenom is defined ? proposition.prestataire.prenom : '' }}
+														{% elseif annonce.type == 'livraison' %}
+															🚚
+															{{ proposition.livreur.nom is defined ? proposition.livreur.nom : 'N/A' }}
+															{{ proposition.livreur.prenom is defined ? proposition.livreur.prenom : '' }}
+														{% elseif annonce.type == 'trajet' %}
+															🚗
+															{{ proposition.conducteur.nom is defined ? proposition.conducteur.nom : 'N/A' }}
+															{{ proposition.conducteur.prenom is defined ? proposition.conducteur.prenom : '' }}
+														{% endif %}
+													</h4>
+													{% if annonce.type == 'prestation' %}
+														{% if proposition.prestataire.email is defined and proposition.prestataire.email %}
+															<p class="timeline-email">📧
+																{{ proposition.prestataire.email }}</p>
+														{% endif %}
+													{% elseif annonce.type == 'livraison' %}
+														{% if proposition.livreur.email is defined and proposition.livreur.email %}
+															<p class="timeline-email">📧
+																{{ proposition.livreur.email }}</p>
+														{% endif %}
+													{% elseif annonce.type == 'trajet' %}
+														{% if proposition.conducteur.email is defined and proposition.conducteur.email %}
+															<p class="timeline-email">📧
+																{{ proposition.conducteur.email }}</p>
+														{% endif %}
 													{% endif %}
 												</div>
 												<div class="timeline-status">
 													<span class="status-badge-timeline status-{{ proposition.statut is defined ? proposition.statut : 'inconnu' }}">
 														{% if proposition.statut is defined %}
-															{% if proposition.statut == 'proposé' %}
+															{% if proposition.statut == 'proposé' or proposition.statut == 'EN_ATTENTE' %}
 																🔄 En attente de réponse
-															{% elseif proposition.statut == 'accepté' %}
+															{% elseif proposition.statut == 'accepté' or proposition.statut == 'ACCEPTE' %}
 																✅ Proposition acceptée
-															{% elseif proposition.statut == 'refusé' %}
+															{% elseif proposition.statut == 'refusé' or proposition.statut == 'REFUSE' %}
 																❌ Proposition refusée
 															{% else %}
 																❓ Statut inconnu
@@ -706,10 +738,40 @@
 														</div>
 													{% endif %}
 
+													<!-- Support pour les livraisons - date_time_arrivee_proposed -->
+													{% if proposition.date_time_arrivee_proposed is defined and proposition.date_time_arrivee_proposed %}
+														<div class="timeline-detail">
+															<span class="detail-icon">🏁</span>
+															<span class="detail-text">{{ proposition.date_time_arrivee_proposed|date('d/m/Y à H:i') }}</span>
+														</div>
+													{% endif %}
+
+													<!-- Support pour les trajets - date_heure_arrivee_proposed -->
+													{% if proposition.date_heure_arrivee_proposed is defined and proposition.date_heure_arrivee_proposed %}
+														<div class="timeline-detail">
+															<span class="detail-icon">🏁</span>
+															<span class="detail-text">{{ proposition.date_heure_arrivee_proposed|date('d/m/Y à H:i') }}</span>
+														</div>
+													{% endif %}
+
 													{% if proposition.prix_propose is defined and proposition.prix_propose %}
 														<div class="timeline-detail">
 															<span class="detail-icon">💰</span>
 															<span class="detail-text price">{{ proposition.prix_propose }}€</span>
+														</div>
+													{% endif %}
+
+													<!-- Support pour le lieu d'arrivée proposé (livraisons) -->
+													{% if proposition.lieu_arrivee_proposed is defined and proposition.lieu_arrivee_proposed %}
+														<div class="timeline-detail">
+															<span class="detail-icon">📍</span>
+															<span class="detail-text">
+																Destination proposée :
+																{{ proposition.lieu_arrivee_proposed.ville }}
+																{% if proposition.lieu_arrivee_proposed.nom_rue %}
+																	({{ proposition.lieu_arrivee_proposed.nom_rue }})
+																{% endif %}
+															</span>
 														</div>
 													{% endif %}
 												</div>
@@ -730,7 +792,7 @@
 													</div>
 												{% endif %}
 
-												{% if proposition.statut is defined and proposition.statut == 'proposé' and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined and not prestation_acceptee %}
+												{% if proposition.statut is defined and (proposition.statut == 'proposé' or proposition.statut == 'EN_ATTENTE') and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined and (annonce.type != 'prestation' or not prestation_acceptee) %}
 													<div class="timeline-actions">
 														<button class="btn-timeline btn-accept" onclick="repondreProposition({{ proposition.id }}, 'accepter')">
 															✅ Accepter cette proposition
@@ -751,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																				Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																														Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1619,8 +1681,7 @@ console.groupEnd();
 }
 
 // 🔍 DEBUG: Au chargement de la page, tester l'API de récupération des propositions
-document.addEventListener('DOMContentLoaded', function (){
-{% if annonce.type == 'prestation' and annonce.specialized_id %}
+document.addEventListener('DOMContentLoaded', function (){{ % if annonce.type == 'prestation' and annonce.specialized_id %}
 const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
 console.group('🔍 DEBUG: Test récupération propositions au chargement');
 console.log('🌐 URL testée:', testUrl);

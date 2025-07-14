@@ -1,0 +1,661 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails Trajet - OmniOwl
+{% endblock %}
+
+{% block stylesheets %}
+	<style>:root
+	{
+		--primary-color: #4b0082;
+		--secondary-color: #6a0096;
+		--accent-color: #ff6b6b;
+		--success-color: #28a745;
+		--warning-color: #ffc107;
+		--danger-color: #dc3545;
+		--info-color: #17a2b8;
+		--background-light: #f8f9fa;
+		--text-dark: #343a40;
+		--text-muted: #6c757d;
+		--border-color: #e9ecef;
+	}
+
+	* {
+		margin: 0;
+		padding: 0;
+		box-sizing: border-box;
+	}
+
+	body {
+		font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		min-height: 100vh;
+		color: var(--text-dark);
+	}
+
+	.dashboard-container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 20px;
+	}
+
+	.details-container {
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		gap: 30px;
+		margin-top: 20px;
+	}
+
+	.annonce-details {
+		background: white;
+		border-radius: 15px;
+		padding: 30px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+	}
+
+	.annonce-title {
+		font-size: 2rem;
+		font-weight: 700;
+		color: var(--primary-color);
+		margin-bottom: 20px;
+	}
+
+	.type-badge {
+		background: linear-gradient(135deg, #007bff, #0056b3);
+		color: white;
+		padding: 8px 15px;
+		border-radius: 20px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		display: inline-block;
+		margin-bottom: 20px;
+	}
+
+	.prix-highlight {
+		background: linear-gradient(135deg, #28a745, #20c997);
+		color: white;
+		padding: 15px 25px;
+		border-radius: 15px;
+		font-size: 1.5rem;
+		font-weight: 700;
+		text-align: center;
+		margin-bottom: 20px;
+	}
+
+	.status-badge {
+		padding: 10px 20px;
+		border-radius: 25px;
+		font-weight: 600;
+		text-align: center;
+		margin-bottom: 20px;
+	}
+
+	.status-available {
+		background: #d4edda;
+		color: #155724;
+		border: 2px solid #c3e6cb;
+	}
+
+	.status-taken {
+		background: #f8d7da;
+		color: #721c24;
+		border: 2px solid #f5c6cb;
+	}
+
+	.description-box {
+		background: var(--background-light);
+		padding: 20px;
+		border-radius: 10px;
+		margin-bottom: 20px;
+	}
+
+	.description-box h3 {
+		margin-bottom: 15px;
+		color: var(--primary-color);
+	}
+
+	.info-grid {
+		display: grid;
+		gap: 15px;
+		margin-bottom: 20px;
+	}
+
+	.info-item {
+		display: flex;
+		align-items: flex-start;
+		padding: 15px;
+		background: var(--background-light);
+		border-radius: 10px;
+		gap: 15px;
+	}
+
+	.info-icon {
+		font-size: 1.2rem;
+		color: var(--primary-color);
+	}
+
+	.info-content {
+		flex: 1;
+	}
+
+	.info-label {
+		font-weight: 600;
+		color: var(--text-dark);
+		margin-bottom: 5px;
+	}
+
+	.info-value {
+		color: var(--text-muted);
+	}
+
+	.action-panel {
+		background: white;
+		border-radius: 15px;
+		padding: 25px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+		height: fit-content;
+	}
+
+	.section-title {
+		font-size: 1.3rem;
+		font-weight: 700;
+		color: var(--primary-color);
+		margin-bottom: 20px;
+	}
+
+	.ma-proposition-box {
+		background: var(--background-light);
+		border: 2px solid var(--border-color);
+		border-radius: 10px;
+		padding: 20px;
+		margin-bottom: 20px;
+	}
+
+	.ma-proposition-box h3 {
+		color: var(--primary-color);
+		margin-bottom: 15px;
+	}
+
+	.status-badge-small {
+		padding: 6px 12px;
+		border-radius: 15px;
+		font-size: 0.8rem;
+		font-weight: 500;
+		margin-bottom: 15px;
+		display: inline-block;
+	}
+
+	.status-EN_ATTENTE {
+		background: #fff3cd;
+		color: #856404;
+		border: 1px solid #ffeaa7;
+	}
+
+	.status-ACCEPTE {
+		background: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.status-REFUSE {
+		background: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	.proposition-details {
+		line-height: 1.6;
+	}
+
+	.proposition-details p {
+		margin-bottom: 10px;
+	}
+
+	.btn {
+		padding: 12px 25px;
+		border: none;
+		border-radius: 25px;
+		font-weight: 600;
+		cursor: pointer;
+		text-decoration: none;
+		display: inline-block;
+		text-align: center;
+		transition: all 0.3s ease;
+		margin-bottom: 10px;
+	}
+
+	.btn-primary {
+		background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+		color: white;
+	}
+
+	.btn-primary:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(75, 0, 130, 0.3);
+	}
+
+	.btn-secondary {
+		background: var(--text-muted);
+		color: white;
+	}
+
+	.alert {
+		padding: 15px 20px;
+		border-radius: 10px;
+		margin-bottom: 20px;
+		font-weight: 500;
+	}
+
+	.alert-success {
+		background: #d4edda;
+		color: #155724;
+		border: 1px solid #c3e6cb;
+	}
+
+	.alert-error {
+		background: #f8d7da;
+		color: #721c24;
+		border: 1px solid #f5c6cb;
+	}
+
+	/* Modal styles */
+	.modal {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.5);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 1000;
+	}
+
+	.modal-content {
+		background: white;
+		border-radius: 15px;
+		padding: 0;
+		max-width: 600px;
+		width: 90%;
+		max-height: 80vh;
+		overflow-y: auto;
+	}
+
+	.modal-header {
+		padding: 25px 30px 0;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.modal-close {
+		background: none;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: var(--text-muted);
+	}
+
+	.modal-body {
+		padding: 20px 30px;
+	}
+
+	.modal-footer {
+		padding: 0 30px 25px;
+		display: flex;
+		gap: 15px;
+		justify-content: flex-end;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 600;
+		color: var(--text-dark);
+	}
+
+	.form-input {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid var(--border-color);
+		border-radius: 8px;
+		font-size: 1rem;
+		transition: border-color 0.3s ease;
+	}
+
+	.form-input:focus {
+		outline: none;
+		border-color: var(--primary-color);
+	}
+
+	.form-help {
+		font-size: 0.9rem;
+		color: var(--text-muted);
+		margin-top: 5px;
+	}
+
+	@media(max-width: 768px) {
+		.details-container {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+
+		.annonce-title {
+			font-size: 1.5rem;
+		}
+	}
+</style>{% endblock %}{% block body %}
+<div class="dashboard-container">
+	<div
+		class="details-container">
+		<!-- Détails de l'annonce -->
+		<div class="annonce-details">
+			<div class="annonce-title">{{ annonce.titre }}</div>
+			<span class="type-badge">🚗 Trajet</span>
+
+			<div class="prix-highlight">
+				💰
+				{{ annonce.prix }}€
+			</div>
+
+			<div class="status-badge {{ annonce.est_disponible ? 'status-available' : 'status-taken' }}">
+				{{ annonce.est_disponible ? '🟢 Disponible' : '🔴 Déjà pris' }}
+			</div>
+
+			<div class="description-box">
+				<h3>📝 Description</h3>
+				<p>{{ annonce.description }}</p>
+			</div>
+
+			<div class="info-grid">
+				<div class="info-item">
+					<div class="info-icon">📍</div>
+					<div class="info-content">
+						<div class="info-label">Lieu de départ</div>
+						<div class="info-value">
+							{{ annonce.lieu_depart.nom_rue }}<br>
+							{{ annonce.lieu_depart.code_postal }}
+							{{ annonce.lieu_depart.ville }}
+						</div>
+					</div>
+				</div>
+
+				<div class="info-item">
+					<div class="info-icon">🎯</div>
+					<div class="info-content">
+						<div class="info-label">Destination</div>
+						<div class="info-value">
+							{{ annonce.details.lieu_destination.nom_rue }}<br>
+							{{ annonce.details.lieu_destination.code_postal }}
+							{{ annonce.details.lieu_destination.ville }}
+						</div>
+					</div>
+				</div>
+
+				<div class="info-item">
+					<div class="info-icon">👥</div>
+					<div class="info-content">
+						<div class="info-label">Places disponibles</div>
+						<div class="info-value">{{ annonce.details.nb_places }}
+							place(s)</div>
+					</div>
+				</div>
+
+				<div class="info-item">
+					<div class="info-icon">📅</div>
+					<div class="info-content">
+						<div class="info-label">Période souhaitée</div>
+						<div class="info-value">
+							Du :
+							{{ annonce.date_heure_debut_intervalle|date('d/m/Y à H:i') }}<br>
+							{% if annonce.date_heure_fin_intervalle %}
+								Au :
+								{{ annonce.date_heure_fin_intervalle|date('d/m/Y à H:i') }}
+							{% else %}
+								Pas de date de fin spécifiée
+							{% endif %}
+						</div>
+					</div>
+				</div>
+
+				<div class="info-item">
+					<div class="info-icon">👤</div>
+					<div class="info-content">
+						<div class="info-label">Client</div>
+						<div class="info-value">
+							{{ annonce.auteur.nom }}
+							{{ annonce.auteur.prenom|default('') }}<br>
+							{{ annonce.auteur.email }}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Panel d'action -->
+		<div class="action-panel">
+			<h2 class="section-title">⚡ Actions</h2>
+
+			<!-- Afficher la proposition existante si elle existe -->
+			{% if ma_proposition %}
+				<div class="ma-proposition-box">
+					<h3>📝 Ma proposition</h3>
+					<div class="status-badge-small status-{{ ma_proposition.statut }}">
+						{% if ma_proposition.statut == 'EN_ATTENTE' %}
+							🔄 En attente de réponse
+						{% elseif ma_proposition.statut == 'ACCEPTE' %}
+							✅ Acceptée
+						{% elseif ma_proposition.statut == 'REFUSE' %}
+							❌ Refusée
+						{% endif %}
+					</div>
+
+					<div class="proposition-details">
+						{% if ma_proposition.date_heure_proposed %}
+							<p>
+								<strong>📅 Date proposée :</strong>
+								{{ ma_proposition.date_heure_proposed|date('d/m/Y à H:i') }}</p>
+						{% endif %}
+						{% if ma_proposition.date_heure_arrivee_proposed %}
+							<p>
+								<strong>🏁 Arrivée proposée :</strong>
+								{{ ma_proposition.date_heure_arrivee_proposed|date('d/m/Y à H:i') }}</p>
+						{% endif %}
+						{% if ma_proposition.prix_propose %}
+							<p>
+								<strong>💰 Prix proposé :</strong>
+								{{ ma_proposition.prix_propose }}€</p>
+						{% endif %}
+						{% if ma_proposition.description %}
+							<p>
+								<strong>📝 Message :</strong>
+								{{ ma_proposition.description }}</p>
+						{% endif %}
+						<p>
+							<strong>⏰ Envoyée le :</strong>
+							{{ ma_proposition.timestamp|date('d/m/Y à H:i') }}</p>
+					</div>
+				</div>
+			{% endif %}
+
+			<!-- Actions selon l'état -->
+			{% if not annonce.est_disponible %}
+				<div class="alert alert-error">
+					Ce trajet a déjà été accepté par un autre conducteur.
+				</div>
+			{% elseif peut_proposer %}
+				<button class="btn btn-primary" onclick="ouvrirModalProposition()">
+					💼 Faire une proposition
+				</button>
+				<p style="font-size: 0.9rem; color: #6c757d; margin-top: 10px;">
+					Proposez vos conditions et négociez avec le client
+				</p>
+			{% elseif ma_proposition and ma_proposition.statut == 'EN_ATTENTE' %}
+				<div class="alert alert-success">
+					✅ Votre proposition a été envoyée et est en attente de réponse.
+				</div>
+			{% elseif ma_proposition and ma_proposition.statut == 'REFUSE' %}
+				<div class="alert alert-error">
+					❌ Votre proposition a été refusée. Vous pouvez en faire une nouvelle.
+				</div>
+				<button class="btn btn-primary" onclick="ouvrirModalProposition()">
+					💼 Nouvelle proposition
+				</button>
+			{% endif %}
+
+			<a href="{{ path('dashboard_livreur') }}" class="btn btn-secondary">
+				← Retour aux annonces
+			</a>
+		</div>
+	</div>
+</div>
+
+<!-- Modal de proposition -->
+<div id="modalProposition" class="modal" style="display: none;">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2>🚗 Faire une proposition de trajet</h2>
+			<span class="modal-close" onclick="fermerModalProposition()">&times;</span>
+		</div>
+
+		<form id="propositionForm" onsubmit="envoyerProposition(event)">
+			<div class="modal-body">
+				<div class="form-group">
+					<label class="form-label" for="date_heure_proposed">📅 Date et heure de départ proposée *</label>
+					<input type="datetime-local" id="date_heure_proposed" name="date_heure_proposed" class="form-input" required min="{{ "now"|date('Y-m-d\\TH:i') }}">
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="date_heure_fin_proposed">🏁 Date et heure d'arrivée (optionnel)</label>
+					<input type="datetime-local" id="date_heure_fin_proposed" name="date_heure_fin_proposed" class="form-input">
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="prix_propose">💰 Prix proposé (€)</label>
+					<input type="number" id="prix_propose" name="prix_propose" class="form-input" step="0.01" min="0" placeholder="Votre prix...">
+					<small class="form-help">Prix original:
+						{{ annonce.prix }}€</small>
+				</div>
+
+				<div class="form-group">
+					<label class="form-label" for="description">📝 Message / Description (optionnel)</label>
+					<textarea id="description" name="description" class="form-input" rows="4" placeholder="Décrivez votre proposition, vos disponibilités, votre véhicule, etc."></textarea>
+				</div>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" onclick="fermerModalProposition()">
+					❌ Annuler
+				</button>
+				<button type="submit" class="btn btn-primary">
+					✅ Envoyer la proposition
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+	// Fonctions pour le modal de proposition
+function ouvrirModalProposition() {
+const modal = document.getElementById('modalProposition');
+modal.style.display = 'flex';
+
+// Pré-remplir la date avec une heure par défaut
+const now = new Date();
+now.setHours(now.getHours() + 1); // +1 heure
+document.getElementById('date_heure_proposed').value = now.toISOString().slice(0, 16);
+}
+
+function fermerModalProposition() {
+const modal = document.getElementById('modalProposition');
+modal.style.display = 'none';
+document.getElementById('propositionForm').reset();
+}
+
+// Fermer le modal en cliquant en dehors
+document.addEventListener('click', function (event) {
+const modal = document.getElementById('modalProposition');
+if (event.target === modal) {
+fermerModalProposition();
+}
+});
+
+// Fonction pour envoyer une proposition
+async function envoyerProposition(event) {
+event.preventDefault();
+
+const form = document.getElementById('propositionForm');
+const submitBtn = form.querySelector('button[type="submit"]');
+
+// Confirmation
+if (!confirm('Êtes-vous sûr de vouloir envoyer cette proposition ?')) {
+return;
+}
+
+// Désactiver le bouton
+submitBtn.disabled = true;
+submitBtn.innerHTML = '⏳ Envoi en cours...';
+
+// Récupérer les données du formulaire
+const formData = {
+date_heure_proposed: document.getElementById('date_heure_proposed').value,
+date_heure_fin_proposed: document.getElementById('date_heure_fin_proposed').value || null,
+prix_propose: document.getElementById('prix_propose').value || null,
+description: document.getElementById('description').value || ''
+};
+
+// Nettoyer les données nulles
+Object.keys(formData).forEach(key => {
+if (formData[key] === null || formData[key] === '') {
+delete formData[key];
+}
+});
+
+try {
+const response = await fetch('{{ path("dashboard_trajet_propose", {id: annonce.specialized_id}) }}', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'X-Requested-With': 'XMLHttpRequest'
+},
+credentials: 'include',
+body: JSON.stringify(formData)
+});
+
+const result = await response.json();
+
+if (result.status === 'success') {
+alert('✅ ' + (
+result.message || 'Proposition envoyée avec succès !'
+));
+fermerModalProposition();
+
+// Recharger la page pour voir la nouvelle proposition
+setTimeout(() => {
+window.location.reload();
+}, 1000);
+} else {
+alert('❌ ' + (
+result.message || 'Erreur lors de l\'envoi de la proposition'
+));
+submitBtn.disabled = false;
+submitBtn.innerHTML = '✅ Envoyer la proposition';
+}
+} catch (error) {
+console.error('Erreur:', error);
+alert('❌ Erreur de connexion. Veuillez réessayer.');
+submitBtn.disabled = false;
+submitBtn.innerHTML = '✅ Envoyer la proposition';
+}
+}
+
+// Initialiser les valeurs par défaut
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🚀 Page détails trajet chargée');
+});
+</script>{% endblock %}

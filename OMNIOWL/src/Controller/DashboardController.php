@@ -1402,9 +1402,9 @@ class DashboardController extends AbstractController
 			if ($annonce['type'] === 'prestation') {
 				$apiUrl = '/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId;
 			} elseif ($annonce['type'] === 'livraison') {
-				$apiUrl = '/api/annonces/livraisons/' . $annonce['specialized_id'] . '/propositions';
+				$apiUrl = '/api/annonces/livraisons/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId;
 			} elseif ($annonce['type'] === 'trajet') {
-				$apiUrl = '/api/annonces/trajets/' . $annonce['specialized_id'] . '/propositions';
+				$apiUrl = '/api/annonces/trajets/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId;
 			}
 
 			if ($apiUrl) {
@@ -1813,4 +1813,138 @@ class DashboardController extends AbstractController
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	/*Partie Livreur - Détails annonces*/
+
+	/**
+	 * 🆕 NOUVELLE ROUTE : Voir les détails d'une annonce de livraison avec système de proposition
+	 */
+	#[Route('/livreur/annonce/livraison/{id}', name: 'dashboard_livreur_annonce_livraison_details')]
+	public function livreurAnnonceLivraisonDetails(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les détails de l'annonce de livraison
+		$annonceData = $this->apiClient->get('/api/annonces/livraisons/' . $id . '/details');
+		if (!$annonceData || $annonceData['status'] !== 'success') {
+			return $this->redirectToRoute('dashboard_livreur');
+		}
+
+		$annonce = $annonceData['data'];
+
+		// Récupérer les propositions pour cette annonce
+		$propositions = [];
+		$maProposition = null;
+
+		$propositionsData = $this->apiClient->get('/api/annonces/livraisons/' . $id . '/propositions?user_id=' . $userId);
+		if ($propositionsData && $propositionsData['status'] === 'success') {
+			$propositions = $propositionsData['data'] ?? [];
+
+			// Trouver la DERNIÈRE proposition de ce livreur
+			foreach ($propositions as $proposition) {
+				if ($proposition['est_ma_proposition']) {
+					$maProposition = $proposition;
+					break;
+				}
+			}
+		}
+
+		// Déterminer si le livreur peut faire une proposition
+		$peutProposer = $annonce['statut'] === 'active' && (
+			!$maProposition || // Pas de proposition existante
+			($maProposition && ($maProposition['statut'] === 'REFUSE' || $maProposition['statut'] === 'refusé')) // Ou dernière proposition refusée
+		);
+
+		return $this->render('dashboard/livreur_annonce_livraison_details.html.twig', [
+			'user' => $user,
+			'livreur' => $user['livreur'] ?? null,
+			'annonce' => $annonce,
+			'ma_proposition' => $maProposition,
+			'peut_proposer' => $peutProposer,
+			'using_http_requests' => true
+		]);
+	}
+
+	/**
+	 * 🆕 NOUVELLE ROUTE : Voir les détails d'une annonce de trajet avec système de proposition
+	 */
+	#[Route('/livreur/annonce/trajet/{id}', name: 'dashboard_livreur_annonce_trajet_details')]
+	public function livreurAnnonceTrajetDetails(int $id, Request $request): Response
+	{
+		$session = $request->getSession();
+
+		// Vérifier que l'utilisateur est connecté
+		if (!$session->has('user_id')) {
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userId = $session->get('user_id');
+
+		// Récupérer l'utilisateur
+		$userData = $this->apiClient->get('/api/users/' . $userId);
+		if (!$userData || $userData['status'] !== 'success') {
+			$session->clear();
+			return $this->redirectToRoute('login_page');
+		}
+
+		$user = $userData['data'];
+
+		// Récupérer les détails de l'annonce de trajet
+		$annonceData = $this->apiClient->get('/api/annonces/trajets/' . $id . '/details');
+		if (!$annonceData || $annonceData['status'] !== 'success') {
+			return $this->redirectToRoute('dashboard_livreur');
+		}
+
+		$annonce = $annonceData['data'];
+
+		// Récupérer les propositions pour cette annonce
+		$propositions = [];
+		$maProposition = null;
+
+		$propositionsData = $this->apiClient->get('/api/annonces/trajets/' . $id . '/propositions?user_id=' . $userId);
+		if ($propositionsData && $propositionsData['status'] === 'success') {
+			$propositions = $propositionsData['data'] ?? [];
+
+			// Trouver la DERNIÈRE proposition de ce conducteur
+			foreach ($propositions as $proposition) {
+				if ($proposition['est_ma_proposition']) {
+					$maProposition = $proposition;
+					break;
+				}
+			}
+		}
+
+		// Déterminer si le conducteur peut faire une proposition
+		$peutProposer = $annonce['statut'] === 'active' && (
+			!$maProposition || // Pas de proposition existante
+			($maProposition && ($maProposition['statut'] === 'REFUSE' || $maProposition['statut'] === 'refusé')) // Ou dernière proposition refusée
+		);
+
+		return $this->render('dashboard/livreur_annonce_trajet_details.html.twig', [
+			'user' => $user,
+			'livreur' => $user['livreur'] ?? null,
+			'annonce' => $annonce,
+			'ma_proposition' => $maProposition,
+			'peut_proposer' => $peutProposer,
+			'using_http_requests' => true
+		]);
+	}
+
+	/*Partie Commercant*/
 }
