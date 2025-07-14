@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																														Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																							Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1681,8 +1681,7 @@ console.groupEnd();
 }
 
 // 🔍 DEBUG: Au chargement de la page, tester l'API de récupération des propositions
-document.addEventListener('DOMContentLoaded', function (){{ % if annonce.type == 'prestation' and annonce.specialized_id %}
-const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
+document.addEventListener('DOMContentLoaded', function (){{ % if annonce.type == 'prestation' and annonce.specialized_id %}}const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
 console.group('🔍 DEBUG: Test récupération propositions au chargement');
 console.log('🌐 URL testée:', testUrl);
 console.log('📊 Specialized ID:', {{ annonce.specialized_id }});
@@ -1710,35 +1709,15 @@ console.log('⚠️ Structure de données inattendue');
 }).catch(error => {
 console.error('🚨 Erreur test API:', error);
 });
-console.groupEnd();{% endif %}
-});
-
-// 🆕 Fonction pour répondre à une proposition (améliorée)
-async function repondreProposition(propositionId, reponse, messageRefus = null) {
-console.group(`🔍 PROPOSITION RESPONSE: ${reponse} (ID: ${propositionId})`);
-console.log('💬 Message refus:', messageRefus);
-
-const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';
-
-// Pour l'acceptation, demander confirmation
-if (reponse === 'accepter') {
+console.groupEnd();{% endif %}});// 🆕 Fonction pour répondre à une proposition (améliorée)async function repondreProposition (propositionId, reponse, messageRefus = null) {console.group(`🔍 PROPOSITION RESPONSE: ${reponse} (ID: ${propositionId})`);console.log('💬 Message refus:', messageRefus);const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';// Pour l'acceptation, demander confirmationif (reponse === 'accepter') {
 const confirmText = `Êtes-vous sûr de vouloir accepter cette proposition ?`;
 if (!confirm(confirmText)) {
 console.log('❌ Action annulée par l\'utilisateur');
 console.groupEnd();
 return;
-}
-}
-
-// Désactiver les boutons pour éviter les double-clics
-const propositionElement = document.querySelector (`[data-id="${propositionId}"]`);
-const buttons = propositionElement.querySelectorAll('.timeline-actions button');
-buttons.forEach(btn => {
+}}// Désactiver les boutons pour éviter les double-clicsconst propositionElement = document.querySelector (`[data-id="${propositionId}"]`);const buttons = propositionElement.querySelectorAll('.timeline-actions button');buttons.forEach(btn => {
 btn.disabled = true;
-btn.style.opacity = '0.6';
-});
-
-try { // Préparer les données
+btn.style.opacity = '0.6';});try { // Préparer les données
 const data = {
 reponse: reponse
 };
@@ -1785,8 +1764,7 @@ buttons.forEach(btn => {
 btn.disabled = false;
 btn.style.opacity = '1';
 });
-}
-} catch (error) {
+}} catch (error) {
 console.error('🚨 Erreur réseau:', error);
 debugApiCall('POST', url, data, error, 'NETWORK_ERROR');
 showError('Erreur de connexion');
@@ -1794,8 +1772,5 @@ showError('Erreur de connexion');
 buttons.forEach(btn => {
 btn.disabled = false;
 btn.style.opacity = '1';
-});
-}
-console.groupEnd();
-}
+});}console.groupEnd();}
 </script>{% endblock %}
