@@ -1378,560 +1378,560 @@
 
 <script>
 	console.log('🚚 Dashboard Livreur chargé avec', {{ total_annonces }}, 'annonces');
-		
-		// === ANIMATIONS DES STATISTIQUES ===
-		function animateStats() {
-		document.querySelectorAll('.stat-number').forEach(stat => {
-		const target = parseFloat(stat.getAttribute('data-target'));
-		const duration = 2000;
-		const start = performance.now();
-		
-		function updateNumber(currentTime) {
-		const elapsed = currentTime - start;
-		const progress = Math.min(elapsed / duration, 1);
-		const current = target * progress;
-		
-		if (target % 1 === 0) {
-		stat.textContent = Math.floor(current);
-		} else {
-		stat.textContent = current.toFixed(1);
+			
+			// === ANIMATIONS DES STATISTIQUES ===
+			function animateStats() {
+			document.querySelectorAll('.stat-number').forEach(stat => {
+			const target = parseFloat(stat.getAttribute('data-target'));
+			const duration = 2000;
+			const start = performance.now();
+			
+			function updateNumber(currentTime) {
+			const elapsed = currentTime - start;
+			const progress = Math.min(elapsed / duration, 1);
+			const current = target * progress;
+			
+			if (target % 1 === 0) {
+			stat.textContent = Math.floor(current);
+			} else {
+			stat.textContent = current.toFixed(1);
+			}
+			
+			if (progress < 1) {
+			requestAnimationFrame(updateNumber);
+			}
+			}
+			
+			requestAnimationFrame(updateNumber);
+			});
+			}
+			
+			// Démarrer les animations au chargement
+			window.addEventListener('load', animateStats);
+			
+			// === RECHERCHE ET FILTRAGE ===
+			const searchInput = document.getElementById('search-livraisons');
+			const filterLieu = document.getElementById('filter-lieu');
+			const filterType = document.getElementById('filter-type');
+			const livraisonsContainer = document.getElementById('livraisons-container');
+			
+			// Peupler le filtre par ville
+			const villes = new Set();{% for annonce in annonces %}{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}villes.add('{{ annonce.lieu_arrivee.ville }}');{% endif %}{% endfor %}villes.forEach(ville => {
+			const option = document.createElement('option');
+			option.value = ville.toLowerCase();
+			option.textContent = ville;
+			filterLieu.appendChild(option);
+			});
+			
+			// Fonction de filtrage
+			function filterLivraisons() {
+			const searchTerm = searchInput.value.toLowerCase();
+			const selectedVille = filterLieu.value;
+			const selectedType = filterType.value;
+			const cards = document.querySelectorAll('.livraison-card');
+			let visibleCount = 0;
+			
+			cards.forEach(card => {
+			const titre = card.dataset.titre;
+			const ville = card.dataset.ville;
+			const type = card.dataset.type;
+			
+			const matchesSearch = titre.includes(searchTerm);
+			const matchesVille = ! selectedVille || ville === selectedVille || ville === 'non-defini';
+			const matchesType = ! selectedType || type === selectedType;
+			
+			if (matchesSearch && matchesVille && matchesType) {
+			card.style.display = 'block';
+			visibleCount++;
+			} else {
+			card.style.display = 'none';
+			}
+			});
+			
+			console.log('🔍 Filtrage:', visibleCount, 'missions affichées sur', cards.length);
+			}
+			
+			searchInput.addEventListener('input', filterLivraisons);
+			filterLieu.addEventListener('change', filterLivraisons);
+			filterType.addEventListener('change', filterLivraisons);
+			
+			// === ACTIONS SUR LES MISSIONS ===
+			function consulterAnnonce(id, type) {
+			console.log('👁️ Consultation de l\'annonce', id, 'de type', type);
+			// Ouvrir la modal de détails au lieu de rediriger
+			openDetailModal(id, type);
+			}
+			
+			// Fonction héritée pour compatibilité
+			function consulterLivraison(id) {
+			consulterAnnonce(id, 'livraison');
+			}
+			
+			function accepterLivraison(id) {
+			console.log('✅ Acceptation de la livraison', id);
+			
+			// Confirmation
+			if (confirm('Êtes-vous sûr de vouloir accepter cette livraison ?')) {
+			const card = document.querySelector (`[data-id="${id}"]`);
+			if (card) {
+			card.style.opacity = '0.5';
+			card.style.pointerEvents = 'none';
+			
+			setTimeout(() => {
+			alert('✅ Livraison acceptée ! Vous allez être contacté par le client.');
+			card.style.display = 'none';
+			}, 1000);
+			}
+			}
+			}
+			
+			function proposerMission(id, type) {
+			console.log('💡 Proposition pour la mission', id, 'de type', type);
+			
+			// Demander confirmation et message
+			const message = prompt('Voulez-vous ajouter un message à votre proposition ?', '');
+			if (message === null) { // Utilisateur a annulé
+			return;
+			}
+			
+			// Créer les données de proposition
+			const propositionData = {
+			message: message,
+			date_heure_proposed: null // TODO: Ajouter une interface pour choisir une date
+			};
+			
+			// Déterminer l'URL de l'API selon le type
+			let apiUrl;
+			if (type === 'livraison') {
+			apiUrl = `/dashboard/annonce/livraison/${id}/propose`;
+			} else if (type === 'trajet') {
+			apiUrl = `/dashboard/annonce/trajet/${id}/propose`;
+			} else {
+			alert('Type de mission non supporté');
+			return;
+			}
+			
+			// Envoyer la proposition
+			fetch(apiUrl, {
+			method: 'POST',
+			headers: {
+			'Content-Type': 'application/json',
+			'X-Requested-With': 'XMLHttpRequest'
+			},
+			body: JSON.stringify(propositionData)
+			}).then(response => response.json()).then(data => {
+			if (data.status === 'success') {
+			alert('✅ ' + data.message);
+			// Masquer la carte ou la marquer comme proposée
+			const card = document.querySelector (`[data-id="${id}"]`);
+			if (card) {
+			const button = card.querySelector('.btn-primary');
+			if (button) {
+			button.textContent = '✅ Proposé';
+			button.disabled = true;
+			button.classList.remove('btn-primary');
+			button.classList.add('btn-disabled');
+			}
+			}
+			} else {
+			alert('❌ Erreur: ' + (
+			data.message || 'Erreur inconnue'
+			));
+			}
+			}).catch(error => {
+			console.error('Erreur:', error);
+			alert('❌ Erreur de connexion');
+			});
+			}
+			
+			// Fonctions héritées pour compatibilité (maintenant elles redirigent vers les propositions)
+			function accepterLivraison(id) {
+			proposerMission(id, 'livraison');
+			}
+			
+			function accepterTrajet(id) {
+			proposerMission(id, 'trajet');
+			}
+			
+			function accepterMission(id) {
+			proposerMission(id, 'unknown');
+			}
+			
+			// === GESTION DES CLICS SUR LES CARTES ===
+			document.querySelectorAll('.stat-card').forEach(card => {
+			card.addEventListener('click', function () {
+			const statType = this.dataset.stat;
+			console.log('📊 Clic sur statistique:', statType);
+			});
+			});
+			
+			// === GESTION DES ERREURS ===
+			window.addEventListener('error', function (e) {
+			console.error('❌ Erreur Dashboard Livreur:', e.error);
+			});
+			
+			console.log('✅ Dashboard Livreur initialisé avec succès');
+			
+			// ✅ NOUVELLES FONCTIONS : Gestion du planning
+			function refreshPlanning() {
+			console.log('🔄 Actualisation du planning livreur...');
+			location.reload();
+			}
+			
+			function viewAnnonce(annonceId) {
+			console.log('📄 Redirection vers l\'annonce:', annonceId);
+			window.location.href = `/dashboard/annonce/${annonceId}`;
+			}
+			
+			function showAllEvents() {
+			console.log('📅 Affichage de tous les événements livreur');
+			// TODO: Implémenter page avec tous les événements
+			alert('Fonctionnalité en cours de développement');
+			}
+			
+			// === GESTION DE LA CONSULTATION DES ANNONCES ===
+			
+			function setViewMode(mode) {
+			const container = document.getElementById('livraisons-container');
+			const gridBtn = document.getElementById('view-grid');
+			const listBtn = document.getElementById('view-list');
+			
+			if (mode === 'list') {
+			container.classList.add('list-view');
+			gridBtn.classList.remove('active');
+			listBtn.classList.add('active');
+			} else {
+			container.classList.remove('list-view');
+			listBtn.classList.remove('active');
+			gridBtn.classList.add('active');
+			}
+			
+			console.log('🔄 Mode d\'affichage changé vers:', mode);
+			}
+			
+			function sortAnnonces() {
+			const sortBy = document.getElementById('sort-by').value;
+			const container = document.getElementById('livraisons-container');
+			const cards = Array.from(container.querySelectorAll('.livraison-card'));
+			
+			cards.sort((a, b) => {
+			switch (sortBy) {
+			case 'date-desc':
+			// Trier par date récente (inversé car plus récent = plus grand timestamp)
+			return new Date(b.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]) - new Date(a.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]);
+			case 'date-asc':
+			// Trier par date ancienne
+			return new Date(a.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]) - new Date(b.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]);
+			case 'prix-desc':
+			// Trier par prix décroissant
+			return parseFloat(b.querySelector('.livraison-prix').textContent) - parseFloat(a.querySelector('.livraison-prix').textContent);
+			case 'prix-asc':
+			// Trier par prix croissant
+			return parseFloat(a.querySelector('.livraison-prix').textContent) - parseFloat(b.querySelector('.livraison-prix').textContent);
+			case 'distance':
+			// TODO: Implémenter tri par distance
+			return 0;
+			default:
+			return 0;
+			}
+			});
+			
+			// Réorganiser les cartes dans le DOM
+			cards.forEach(card => container.appendChild(card));
+			console.log('📊 Annonces triées par:', sortBy);
+			}
+			
+			function filterByPrice() {
+			const priceFilter = document.getElementById('filter-prix').value;
+			const cards = document.querySelectorAll('.livraison-card');
+			
+			cards.forEach(card => {
+			const price = parseFloat(card.querySelector('.livraison-prix').textContent);
+			let show = true;
+			
+			switch (priceFilter) {
+			case '0-50': show = price >= 0 && price <= 50;
+			break;
+			case '50-100': show = price > 50 && price <= 100;
+			break;
+			case '100-200': show = price > 100 && price <= 200;
+			break;
+			case '200+': show = price > 200;
+			break;
+			default: show = true;
+			}
+			
+			card.style.display = show ? 'block' : 'none';
+			});
+			}
+			
+			function enhancedSearch() {
+			const searchTerm = document.getElementById('search-livraisons').value.toLowerCase();
+			const cards = document.querySelectorAll('.livraison-card');
+			
+			cards.forEach(card => {
+			const title = card.querySelector('.livraison-title').textContent.toLowerCase();
+			const description = card.querySelector('.livraison-description').textContent.toLowerCase();
+			const ville = card.dataset.ville;
+			
+			const matches = title.includes(searchTerm) || description.includes(searchTerm) || ville.includes(searchTerm);
+			
+				card.style.display = matches ? 'block' : 'none';
+				});
+			}
+			
+			// === GESTION DE LA MODAL DE DÉTAILS ===
+			
+			function openDetailModal(annonceId, type) {
+				console.log('🔍 Ouverture modal pour annonce:', annonceId, 'type:', type);
+				
+				// Trouver la carte correspondante pour récupérer les données
+				const card = document.querySelector(`[data-id="${annonceId}"]`);
+				if (!card) {
+					console.error('❌ Carte d\'annonce non trouvée');
+					return;
+				}
+				
+				// Extraire les données de la carte
+				const data = extractAnnonceData(card);
+				
+				// Construire le contenu de la modal
+				buildModalContent(data, type);
+				
+				// Afficher la modal
+				const modal = document.getElementById('detail-modal');
+				modal.classList.add('active');
+				
+				// Empêcher le scroll du body
+				document.body.style.overflow = 'hidden';
+			}
+			
+			function closeDetailModal() {
+				console.log('❌ Fermeture modal détails');
+				const modal = document.getElementById('detail-modal');
+				modal.classList.remove('active');
+				
+				// Réactiver le scroll du body
+				document.body.style.overflow = 'auto';
+			}
+			
+			function extractAnnonceData(card) {
+				return {
+					id: card.dataset.id,
+					titre: card.querySelector('.livraison-title').textContent,
+					type: card.dataset.type,
+					prix: card.querySelector('.livraison-prix').textContent,
+					description: card.querySelector('.livraison-description').textContent,
+					ville_depart: card.querySelector('.route-info .ville-depart')?.textContent || 'Non défini',
+					ville_arrivee: card.querySelector('.route-info .ville-arrivee')?.textContent || 'Non défini',
+					heure: card.querySelector('.time-info')?.textContent || 'Non défini',
+					auteur: card.querySelector('.author-info')?.textContent || 'Non défini',
+					date_creation: card.querySelector('.livraison-meta span:last-child')?.textContent || 'Non défini',
+					details_livraison: card.querySelector('.detail-info')?.textContent || null,
+					details_trajet: card.querySelector('.detail-info')?.textContent || null
+				};
+			}
+			
+			function buildModalContent(data, type) {
+				const modalTitle = document.getElementById('modal-title');
+				const modalBody = document.getElementById('modal-body');
+				const modalActions = document.getElementById('modal-actions');
+				
+				// Titre
+				modalTitle.textContent = data.titre;
+				
+				// Corps de la modal
+				const typeIcon = type === 'livraison' ? '📦' : '🚗';
+				const typeLabel = type === 'livraison' ? 'Livraison' : 'Trajet';
+				
+				modalBody.innerHTML = `
+					<div class="detail-section">
+						<h3><i class="fas fa-info-circle"></i> Informations générales</h3>
+						<div class="detail-grid">
+							<div class="detail-item">
+								<strong>Type de mission</strong>
+								<span>${typeIcon} ${typeLabel}</span>
+							</div>
+							<div class="detail-item">
+								<strong>Prix proposé</strong>
+								<span>${data.prix}</span>
+							</div>
+							<div class="detail-item">
+								<strong>Heure prévue</strong>
+								<span>${data.heure}</span>
+							</div>
+							<div class="detail-item">
+								<strong>Publié le</strong>
+								<span>${data.date_creation}</span>
+							</div>
+						</div>
+					</div>
+					
+					<div class="detail-section">
+						<h3><i class="fas fa-route"></i> Itinéraire</h3>
+						<div class="detail-grid">
+							<div class="detail-item">
+								<strong>Départ</strong>
+								<span>${data.ville_depart}</span>
+							</div>
+							<div class="detail-item">
+								<strong>Arrivée</strong>
+								<span>${data.ville_arrivee}</span>
+							</div>
+						</div>
+					</div>
+					
+					<div class="detail-section">
+						<h3><i class="fas fa-file-text"></i> Description</h3>
+						<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #4ecdc4;">
+							<p style="margin: 0; color: #666; line-height: 1.6;">${data.description}</p>
+						</div>
+					</div>
+					
+					${data.details_livraison || data.details_trajet ? `
+					<div class="detail-section">
+						<h3><i class="fas fa-cog"></i> Détails spécifiques</h3>
+						<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #4ecdc4;">
+							<p style="margin: 0; color: #666;">${data.details_livraison || data.details_trajet}</p>
+						</div>
+					</div>
+					` : ''}
+					
+					<div class="detail-section">
+						<h3><i class="fas fa-user"></i> Auteur</h3>
+						<div class="detail-item">
+							<strong>Publié par</strong>
+							<span>${data.auteur}</span>
+						</div>
+					</div>
+				`;
+				
+				// Actions
+				modalActions.innerHTML = `
+					<button class="btn btn-outline" onclick="closeDetailModal()">
+						<i class="fas fa-times"></i> Fermer
+					</button>
+					<button class="btn btn-primary" onclick="proposerMission(${data.id}, '${type}'); closeDetailModal();">
+						<i class="fas fa-paper-plane"></i> Faire une proposition
+					</button>
+							<button class="btn btn-secondary" onclick="window.open('/dashboard/annonce/${data.id}', '_blank')">
+				<i class="fas fa-external-link-alt"></i> Voir la page complète
+			</button>
+				`;
+			}
+			
+			// === GESTION DES ONGLETS ===
+			function switchTab(tabId) {
+			console.log('🔄 Changement d\'onglet vers:', tabId);
+			
+			// Masquer tous les contenus d'onglets
+			document.querySelectorAll('.tab-content').forEach(content => {
+			content.classList.remove('active');
+			});
+			
+			// Désactiver tous les boutons d'onglets
+			document.querySelectorAll('.tab-button').forEach(button => {
+			button.classList.remove('active');
+			});
+			
+			// Afficher le contenu de l'onglet sélectionné
+			const selectedContent = document.getElementById(tabId);
+			if (selectedContent) {
+			selectedContent.classList.add('active');
+			}
+			
+			// Activer le bouton correspondant
+			const selectedButton = document.querySelector (`[onclick="switchTab('${tabId}')"]`);
+			if (selectedButton) {
+			selectedButton.classList.add('active');
+			}
+			
+			// Actions spécifiques selon l'onglet
+			switch (tabId) {
+			case 'vue-ensemble':
+			// Relancer les animations des statistiques
+			setTimeout(() => animateStats(), 100);
+			break;
+			case 'missions-disponibles':
+			// Recharger les filtres si nécessaire
+			populateFilters();
+			break;
+			case 'planning':
+			console.log('📅 Onglet planning activé');
+			break;
+			case 'historique':
+			console.log('📜 Onglet historique activé');
+			break;
+			}
+			}
+			
+			// Initialiser les onglets au chargement
+			document.addEventListener('DOMContentLoaded', function () {
+			console.log('🎯 Initialisation des onglets dashboard livreur');
+			// L'onglet "vue-ensemble" est déjà actif par défaut
+			animateStats();
+			
+			// Initialiser les événements des contrôles de consultation
+			initConsultationControls();
+			});
+			
+			function initConsultationControls() { // Événement pour la recherche améliorée
+			const searchInput = document.getElementById('search-livraisons');
+			if (searchInput) {
+			searchInput.addEventListener('input', enhancedSearch);
+			}
+			
+			// Événement pour le tri
+			const sortSelect = document.getElementById('sort-by');
+			if (sortSelect) {
+			sortSelect.addEventListener('change', sortAnnonces);
+			}
+			
+			// Événement pour le filtre de prix
+			const priceFilter = document.getElementById('filter-prix');
+			if (priceFilter) {
+			priceFilter.addEventListener('change', filterByPrice);
+			}
+			
+			// Mettre à jour aussi les événements existants
+			const filterType = document.getElementById('filter-type');
+			if (filterType) {
+			filterType.addEventListener('change', function () {
+			filterLivraisons(); // Fonction existante
+			console.log('🔍 Filtre par type appliqué');
+			});
+			}
+			
+			const filterLieu = document.getElementById('filter-lieu');
+			if (filterLieu) {
+			filterLieu.addEventListener('change', function () {
+			filterLivraisons(); // Fonction existante
+			console.log('🏙️ Filtre par lieu appliqué');
+			});
+			}
+			
+				console.log('✅ Contrôles de consultation initialisés');
+			
+			// Gestionnaire pour fermer la modal
+			initModalEventHandlers();
 		}
 		
-		if (progress < 1) {
-		requestAnimationFrame(updateNumber);
-		}
-		}
-		
-		requestAnimationFrame(updateNumber);
-		});
-		}
-		
-		// Démarrer les animations au chargement
-		window.addEventListener('load', animateStats);
-		
-		// === RECHERCHE ET FILTRAGE ===
-		const searchInput = document.getElementById('search-livraisons');
-		const filterLieu = document.getElementById('filter-lieu');
-		const filterType = document.getElementById('filter-type');
-		const livraisonsContainer = document.getElementById('livraisons-container');
-		
-		// Peupler le filtre par ville
-		const villes = new Set();{% for annonce in annonces %}{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}villes.add('{{ annonce.lieu_arrivee.ville }}');{% endif %}{% endfor %}villes.forEach(ville => {
-		const option = document.createElement('option');
-		option.value = ville.toLowerCase();
-		option.textContent = ville;
-		filterLieu.appendChild(option);
-		});
-		
-		// Fonction de filtrage
-		function filterLivraisons() {
-		const searchTerm = searchInput.value.toLowerCase();
-		const selectedVille = filterLieu.value;
-		const selectedType = filterType.value;
-		const cards = document.querySelectorAll('.livraison-card');
-		let visibleCount = 0;
-		
-		cards.forEach(card => {
-		const titre = card.dataset.titre;
-		const ville = card.dataset.ville;
-		const type = card.dataset.type;
-		
-		const matchesSearch = titre.includes(searchTerm);
-		const matchesVille = ! selectedVille || ville === selectedVille || ville === 'non-defini';
-		const matchesType = ! selectedType || type === selectedType;
-		
-		if (matchesSearch && matchesVille && matchesType) {
-		card.style.display = 'block';
-		visibleCount++;
-		} else {
-		card.style.display = 'none';
-		}
-		});
-		
-		console.log('🔍 Filtrage:', visibleCount, 'missions affichées sur', cards.length);
-		}
-		
-		searchInput.addEventListener('input', filterLivraisons);
-		filterLieu.addEventListener('change', filterLivraisons);
-		filterType.addEventListener('change', filterLivraisons);
-		
-		// === ACTIONS SUR LES MISSIONS ===
-		function consulterAnnonce(id, type) {
-		console.log('👁️ Consultation de l\'annonce', id, 'de type', type);
-		// Ouvrir la modal de détails au lieu de rediriger
-		openDetailModal(id, type);
-		}
-		
-		// Fonction héritée pour compatibilité
-		function consulterLivraison(id) {
-		consulterAnnonce(id, 'livraison');
-		}
-		
-		function accepterLivraison(id) {
-		console.log('✅ Acceptation de la livraison', id);
-		
-		// Confirmation
-		if (confirm('Êtes-vous sûr de vouloir accepter cette livraison ?')) {
-		const card = document.querySelector (`[data-id="${id}"]`);
-		if (card) {
-		card.style.opacity = '0.5';
-		card.style.pointerEvents = 'none';
-		
-		setTimeout(() => {
-		alert('✅ Livraison acceptée ! Vous allez être contacté par le client.');
-		card.style.display = 'none';
-		}, 1000);
-		}
-		}
-		}
-		
-		function proposerMission(id, type) {
-		console.log('💡 Proposition pour la mission', id, 'de type', type);
-		
-		// Demander confirmation et message
-		const message = prompt('Voulez-vous ajouter un message à votre proposition ?', '');
-		if (message === null) { // Utilisateur a annulé
-		return;
-		}
-		
-		// Créer les données de proposition
-		const propositionData = {
-		message: message,
-		date_heure_proposed: null // TODO: Ajouter une interface pour choisir une date
-		};
-		
-		// Déterminer l'URL de l'API selon le type
-		let apiUrl;
-		if (type === 'livraison') {
-		apiUrl = `/dashboard/annonce/livraison/${id}/propose`;
-		} else if (type === 'trajet') {
-		apiUrl = `/dashboard/annonce/trajet/${id}/propose`;
-		} else {
-		alert('Type de mission non supporté');
-		return;
-		}
-		
-		// Envoyer la proposition
-		fetch(apiUrl, {
-		method: 'POST',
-		headers: {
-		'Content-Type': 'application/json',
-		'X-Requested-With': 'XMLHttpRequest'
-		},
-		body: JSON.stringify(propositionData)
-		}).then(response => response.json()).then(data => {
-		if (data.status === 'success') {
-		alert('✅ ' + data.message);
-		// Masquer la carte ou la marquer comme proposée
-		const card = document.querySelector (`[data-id="${id}"]`);
-		if (card) {
-		const button = card.querySelector('.btn-primary');
-		if (button) {
-		button.textContent = '✅ Proposé';
-		button.disabled = true;
-		button.classList.remove('btn-primary');
-		button.classList.add('btn-disabled');
-		}
-		}
-		} else {
-		alert('❌ Erreur: ' + (
-		data.message || 'Erreur inconnue'
-		));
-		}
-		}).catch(error => {
-		console.error('Erreur:', error);
-		alert('❌ Erreur de connexion');
-		});
-		}
-		
-		// Fonctions héritées pour compatibilité (maintenant elles redirigent vers les propositions)
-		function accepterLivraison(id) {
-		proposerMission(id, 'livraison');
-		}
-		
-		function accepterTrajet(id) {
-		proposerMission(id, 'trajet');
-		}
-		
-		function accepterMission(id) {
-		proposerMission(id, 'unknown');
-		}
-		
-		// === GESTION DES CLICS SUR LES CARTES ===
-		document.querySelectorAll('.stat-card').forEach(card => {
-		card.addEventListener('click', function () {
-		const statType = this.dataset.stat;
-		console.log('📊 Clic sur statistique:', statType);
-		});
-		});
-		
-		// === GESTION DES ERREURS ===
-		window.addEventListener('error', function (e) {
-		console.error('❌ Erreur Dashboard Livreur:', e.error);
-		});
-		
-		console.log('✅ Dashboard Livreur initialisé avec succès');
-		
-		// ✅ NOUVELLES FONCTIONS : Gestion du planning
-		function refreshPlanning() {
-		console.log('🔄 Actualisation du planning livreur...');
-		location.reload();
-		}
-		
-		function viewAnnonce(annonceId) {
-		console.log('📄 Redirection vers l\'annonce:', annonceId);
-		window.location.href = `/dashboard/annonce/${annonceId}`;
-		}
-		
-		function showAllEvents() {
-		console.log('📅 Affichage de tous les événements livreur');
-		// TODO: Implémenter page avec tous les événements
-		alert('Fonctionnalité en cours de développement');
-		}
-		
-		// === GESTION DE LA CONSULTATION DES ANNONCES ===
-		
-		function setViewMode(mode) {
-		const container = document.getElementById('livraisons-container');
-		const gridBtn = document.getElementById('view-grid');
-		const listBtn = document.getElementById('view-list');
-		
-		if (mode === 'list') {
-		container.classList.add('list-view');
-		gridBtn.classList.remove('active');
-		listBtn.classList.add('active');
-		} else {
-		container.classList.remove('list-view');
-		listBtn.classList.remove('active');
-		gridBtn.classList.add('active');
-		}
-		
-		console.log('🔄 Mode d\'affichage changé vers:', mode);
-		}
-		
-		function sortAnnonces() {
-		const sortBy = document.getElementById('sort-by').value;
-		const container = document.getElementById('livraisons-container');
-		const cards = Array.from(container.querySelectorAll('.livraison-card'));
-		
-		cards.sort((a, b) => {
-		switch (sortBy) {
-		case 'date-desc':
-		// Trier par date récente (inversé car plus récent = plus grand timestamp)
-		return new Date(b.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]) - new Date(a.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]);
-		case 'date-asc':
-		// Trier par date ancienne
-		return new Date(a.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]) - new Date(b.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]);
-		case 'prix-desc':
-		// Trier par prix décroissant
-		return parseFloat(b.querySelector('.livraison-prix').textContent) - parseFloat(a.querySelector('.livraison-prix').textContent);
-		case 'prix-asc':
-		// Trier par prix croissant
-		return parseFloat(a.querySelector('.livraison-prix').textContent) - parseFloat(b.querySelector('.livraison-prix').textContent);
-		case 'distance':
-		// TODO: Implémenter tri par distance
-		return 0;
-		default:
-		return 0;
-		}
-		});
-		
-		// Réorganiser les cartes dans le DOM
-		cards.forEach(card => container.appendChild(card));
-		console.log('📊 Annonces triées par:', sortBy);
-		}
-		
-		function filterByPrice() {
-		const priceFilter = document.getElementById('filter-prix').value;
-		const cards = document.querySelectorAll('.livraison-card');
-		
-		cards.forEach(card => {
-		const price = parseFloat(card.querySelector('.livraison-prix').textContent);
-		let show = true;
-		
-		switch (priceFilter) {
-		case '0-50': show = price >= 0 && price <= 50;
-		break;
-		case '50-100': show = price > 50 && price <= 100;
-		break;
-		case '100-200': show = price > 100 && price <= 200;
-		break;
-		case '200+': show = price > 200;
-		break;
-		default: show = true;
-		}
-		
-		card.style.display = show ? 'block' : 'none';
-		});
-		}
-		
-		function enhancedSearch() {
-		const searchTerm = document.getElementById('search-livraisons').value.toLowerCase();
-		const cards = document.querySelectorAll('.livraison-card');
-		
-		cards.forEach(card => {
-		const title = card.querySelector('.livraison-title').textContent.toLowerCase();
-		const description = card.querySelector('.livraison-description').textContent.toLowerCase();
-		const ville = card.dataset.ville;
-		
-		const matches = title.includes(searchTerm) || description.includes(searchTerm) || ville.includes(searchTerm);
-		
-			card.style.display = matches ? 'block' : 'none';
+		function initModalEventHandlers() {
+			const modal = document.getElementById('detail-modal');
+			
+			// Fermer en cliquant à l'extérieur
+			modal.addEventListener('click', function(e) {
+				if (e.target === modal) {
+					closeDetailModal();
+				}
+			});
+			
+			// Fermer avec la touche Escape
+			document.addEventListener('keydown', function(e) {
+				if (e.key === 'Escape' && modal.classList.contains('active')) {
+					closeDetailModal();
+				}
 			});
 		}
-		
-		// === GESTION DE LA MODAL DE DÉTAILS ===
-		
-		function openDetailModal(annonceId, type) {
-			console.log('🔍 Ouverture modal pour annonce:', annonceId, 'type:', type);
-			
-			// Trouver la carte correspondante pour récupérer les données
-			const card = document.querySelector(`[data-id="${annonceId}"]`);
-			if (!card) {
-				console.error('❌ Carte d\'annonce non trouvée');
-				return;
-			}
-			
-			// Extraire les données de la carte
-			const data = extractAnnonceData(card);
-			
-			// Construire le contenu de la modal
-			buildModalContent(data, type);
-			
-			// Afficher la modal
-			const modal = document.getElementById('detail-modal');
-			modal.classList.add('active');
-			
-			// Empêcher le scroll du body
-			document.body.style.overflow = 'hidden';
-		}
-		
-		function closeDetailModal() {
-			console.log('❌ Fermeture modal détails');
-			const modal = document.getElementById('detail-modal');
-			modal.classList.remove('active');
-			
-			// Réactiver le scroll du body
-			document.body.style.overflow = 'auto';
-		}
-		
-		function extractAnnonceData(card) {
-			return {
-				id: card.dataset.id,
-				titre: card.querySelector('.livraison-title').textContent,
-				type: card.dataset.type,
-				prix: card.querySelector('.livraison-prix').textContent,
-				description: card.querySelector('.livraison-description').textContent,
-				ville_depart: card.querySelector('.route-info .ville-depart')?.textContent || 'Non défini',
-				ville_arrivee: card.querySelector('.route-info .ville-arrivee')?.textContent || 'Non défini',
-				heure: card.querySelector('.time-info')?.textContent || 'Non défini',
-				auteur: card.querySelector('.author-info')?.textContent || 'Non défini',
-				date_creation: card.querySelector('.livraison-meta span:last-child')?.textContent || 'Non défini',
-				details_livraison: card.querySelector('.detail-info')?.textContent || null,
-				details_trajet: card.querySelector('.detail-info')?.textContent || null
-			};
-		}
-		
-		function buildModalContent(data, type) {
-			const modalTitle = document.getElementById('modal-title');
-			const modalBody = document.getElementById('modal-body');
-			const modalActions = document.getElementById('modal-actions');
-			
-			// Titre
-			modalTitle.textContent = data.titre;
-			
-			// Corps de la modal
-			const typeIcon = type === 'livraison' ? '📦' : '🚗';
-			const typeLabel = type === 'livraison' ? 'Livraison' : 'Trajet';
-			
-			modalBody.innerHTML = `
-				<div class="detail-section">
-					<h3><i class="fas fa-info-circle"></i> Informations générales</h3>
-					<div class="detail-grid">
-						<div class="detail-item">
-							<strong>Type de mission</strong>
-							<span>${typeIcon} ${typeLabel}</span>
-						</div>
-						<div class="detail-item">
-							<strong>Prix proposé</strong>
-							<span>${data.prix}</span>
-						</div>
-						<div class="detail-item">
-							<strong>Heure prévue</strong>
-							<span>${data.heure}</span>
-						</div>
-						<div class="detail-item">
-							<strong>Publié le</strong>
-							<span>${data.date_creation}</span>
-						</div>
-					</div>
-				</div>
-				
-				<div class="detail-section">
-					<h3><i class="fas fa-route"></i> Itinéraire</h3>
-					<div class="detail-grid">
-						<div class="detail-item">
-							<strong>Départ</strong>
-							<span>${data.ville_depart}</span>
-						</div>
-						<div class="detail-item">
-							<strong>Arrivée</strong>
-							<span>${data.ville_arrivee}</span>
-						</div>
-					</div>
-				</div>
-				
-				<div class="detail-section">
-					<h3><i class="fas fa-file-text"></i> Description</h3>
-					<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #4ecdc4;">
-						<p style="margin: 0; color: #666; line-height: 1.6;">${data.description}</p>
-					</div>
-				</div>
-				
-				${data.details_livraison || data.details_trajet ? `
-				<div class="detail-section">
-					<h3><i class="fas fa-cog"></i> Détails spécifiques</h3>
-					<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #4ecdc4;">
-						<p style="margin: 0; color: #666;">${data.details_livraison || data.details_trajet}</p>
-					</div>
-				</div>
-				` : ''}
-				
-				<div class="detail-section">
-					<h3><i class="fas fa-user"></i> Auteur</h3>
-					<div class="detail-item">
-						<strong>Publié par</strong>
-						<span>${data.auteur}</span>
-					</div>
-				</div>
-			`;
-			
-			// Actions
-			modalActions.innerHTML = `
-				<button class="btn btn-outline" onclick="closeDetailModal()">
-					<i class="fas fa-times"></i> Fermer
-				</button>
-				<button class="btn btn-primary" onclick="proposerMission(${data.id}, '${type}'); closeDetailModal();">
-					<i class="fas fa-paper-plane"></i> Faire une proposition
-				</button>
-				<button class="btn btn-secondary" onclick="window.open('/annonces/${data.id}', '_blank')">
-					<i class="fas fa-external-link-alt"></i> Voir la page complète
-				</button>
-			`;
-		}
-		
-		// === GESTION DES ONGLETS ===
-		function switchTab(tabId) {
-		console.log('🔄 Changement d\'onglet vers:', tabId);
-		
-		// Masquer tous les contenus d'onglets
-		document.querySelectorAll('.tab-content').forEach(content => {
-		content.classList.remove('active');
-		});
-		
-		// Désactiver tous les boutons d'onglets
-		document.querySelectorAll('.tab-button').forEach(button => {
-		button.classList.remove('active');
-		});
-		
-		// Afficher le contenu de l'onglet sélectionné
-		const selectedContent = document.getElementById(tabId);
-		if (selectedContent) {
-		selectedContent.classList.add('active');
-		}
-		
-		// Activer le bouton correspondant
-		const selectedButton = document.querySelector (`[onclick="switchTab('${tabId}')"]`);
-		if (selectedButton) {
-		selectedButton.classList.add('active');
-		}
-		
-		// Actions spécifiques selon l'onglet
-		switch (tabId) {
-		case 'vue-ensemble':
-		// Relancer les animations des statistiques
-		setTimeout(() => animateStats(), 100);
-		break;
-		case 'missions-disponibles':
-		// Recharger les filtres si nécessaire
-		populateFilters();
-		break;
-		case 'planning':
-		console.log('📅 Onglet planning activé');
-		break;
-		case 'historique':
-		console.log('📜 Onglet historique activé');
-		break;
-		}
-		}
-		
-		// Initialiser les onglets au chargement
-		document.addEventListener('DOMContentLoaded', function () {
-		console.log('🎯 Initialisation des onglets dashboard livreur');
-		// L'onglet "vue-ensemble" est déjà actif par défaut
-		animateStats();
-		
-		// Initialiser les événements des contrôles de consultation
-		initConsultationControls();
-		});
-		
-		function initConsultationControls() { // Événement pour la recherche améliorée
-		const searchInput = document.getElementById('search-livraisons');
-		if (searchInput) {
-		searchInput.addEventListener('input', enhancedSearch);
-		}
-		
-		// Événement pour le tri
-		const sortSelect = document.getElementById('sort-by');
-		if (sortSelect) {
-		sortSelect.addEventListener('change', sortAnnonces);
-		}
-		
-		// Événement pour le filtre de prix
-		const priceFilter = document.getElementById('filter-prix');
-		if (priceFilter) {
-		priceFilter.addEventListener('change', filterByPrice);
-		}
-		
-		// Mettre à jour aussi les événements existants
-		const filterType = document.getElementById('filter-type');
-		if (filterType) {
-		filterType.addEventListener('change', function () {
-		filterLivraisons(); // Fonction existante
-		console.log('🔍 Filtre par type appliqué');
-		});
-		}
-		
-		const filterLieu = document.getElementById('filter-lieu');
-		if (filterLieu) {
-		filterLieu.addEventListener('change', function () {
-		filterLivraisons(); // Fonction existante
-		console.log('🏙️ Filtre par lieu appliqué');
-		});
-		}
-		
-			console.log('✅ Contrôles de consultation initialisés');
-		
-		// Gestionnaire pour fermer la modal
-		initModalEventHandlers();
-	}
-	
-	function initModalEventHandlers() {
-		const modal = document.getElementById('detail-modal');
-		
-		// Fermer en cliquant à l'extérieur
-		modal.addEventListener('click', function(e) {
-			if (e.target === modal) {
-				closeDetailModal();
-			}
-		});
-		
-		// Fermer avec la touche Escape
-		document.addEventListener('keydown', function(e) {
-			if (e.key === 'Escape' && modal.classList.contains('active')) {
-				closeDetailModal();
-			}
-		});
-	}
-			</script>
-		{% endblock %}
+				</script>
+			{% endblock %}
