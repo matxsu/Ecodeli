@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																							Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1709,68 +1709,5 @@ console.log('⚠️ Structure de données inattendue');
 }).catch(error => {
 console.error('🚨 Erreur test API:', error);
 });
-console.groupEnd();{% endif %}});// 🆕 Fonction pour répondre à une proposition (améliorée)async function repondreProposition (propositionId, reponse, messageRefus = null) {console.group(`🔍 PROPOSITION RESPONSE: ${reponse} (ID: ${propositionId})`);console.log('💬 Message refus:', messageRefus);const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';// Pour l'acceptation, demander confirmationif (reponse === 'accepter') {
-const confirmText = `Êtes-vous sûr de vouloir accepter cette proposition ?`;
-if (!confirm(confirmText)) {
-console.log('❌ Action annulée par l\'utilisateur');
-console.groupEnd();
-return;
-}}// Désactiver les boutons pour éviter les double-clicsconst propositionElement = document.querySelector (`[data-id="${propositionId}"]`);const buttons = propositionElement.querySelectorAll('.timeline-actions button');buttons.forEach(btn => {
-btn.disabled = true;
-btn.style.opacity = '0.6';});try { // Préparer les données
-const data = {
-reponse: reponse
-};
-if (reponse === 'refuser' && messageRefus) {
-data.message_refus = messageRefus;
-}
-
-const url = `/dashboard/annonce/proposition/${propositionId}/respond`;
-console.log('🌐 URL proposition response:', url);
-console.log('📤 Data à envoyer:', data);
-
-const response = await fetch(url, {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json',
-'X-Requested-With': 'XMLHttpRequest'
-},
-credentials: 'include',
-body: JSON.stringify(data)
-});
-
-console.log('📡 Response status:', response.status);
-console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
-
-const result = await response.json();
-console.log('📥 Response data:', result);
-
-debugApiCall('POST', url, data, result, response.status);
-
-if (result.status === 'success') {
-const message = reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée avec succès';
-showSuccess(result.message || message);
-console.log('✅ Succès - rechargement dans 2s');
-
-// Recharger la page après 2 secondes pour voir les changements
-setTimeout(() => {
-window.location.reload();
-}, 2000);
-} else {
-console.error('🚨 Erreur API:', result.message);
-showError(result.message || `Erreur lors du traitement de la proposition`);
-// Réactiver les boutons en cas d'erreur
-buttons.forEach(btn => {
-btn.disabled = false;
-btn.style.opacity = '1';
-});
-}} catch (error) {
-console.error('🚨 Erreur réseau:', error);
-debugApiCall('POST', url, data, error, 'NETWORK_ERROR');
-showError('Erreur de connexion');
-// Réactiver les boutons en cas d'erreur
-buttons.forEach(btn => {
-btn.disabled = false;
-btn.style.opacity = '1';
-});}console.groupEnd();}
+console.groupEnd();{% endif %}}); // 🆕 Fonction pour répondre à une proposition (améliorée)async function repondreProposition (propositionId, reponse, messageRefus = null) {console.group(`🔍 PROPOSITION RESPONSE: ${reponse} (ID: ${propositionId})`);console.log('💬 Message refus:', messageRefus);const actionText = reponse === 'accepter' ? 'accepter' : 'refuser';// Pour l'acceptation, demander confirmationif (reponse === 'accepter') {const confirmText = `Êtes-vous sûr de vouloir accepter cette proposition ?`;if (!confirm(confirmText)) {console.log('❌ Action annulée par l\'utilisateur');console.groupEnd();return;}} // Désactiver les boutons pour éviter les double-clicsconst propositionElement = document.querySelector (`[data-id="${propositionId}"]`);const buttons = propositionElement.querySelectorAll('.timeline-actions button');buttons.forEach(btn => {btn.disabled = true;btn.style.opacity = '0.6';});try { // Préparer les donnéesconst data = {reponse: reponse};if (reponse === 'refuser' && messageRefus) {data.message_refus = messageRefus;}const url = `/dashboard/annonce/proposition/${propositionId}/respond`;console.log('🌐 URL proposition response:', url);console.log('📤 Data à envoyer:', data);const response = await fetch(url, {method: 'POST',headers: {'Content-Type': 'application/json','X-Requested-With': 'XMLHttpRequest'},credentials: 'include',body: JSON.stringify(data)});console.log('📡 Response status:', response.status);console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));const result = await response.json();console.log('📥 Response data:', result);debugApiCall('POST', url, data, result, response.status);if (result.status === 'success') {const message = reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée avec succès';showSuccess(result.message || message);console.log('✅ Succès - rechargement dans 2s');// Recharger la page après 2 secondes pour voir les changementssetTimeout(() => {window.location.reload();}, 2000);} else {console.error('🚨 Erreur API:', result.message);showError(result.message || `Erreur lors du traitement de la proposition`);// Réactiver les boutons en cas d'erreurbuttons.forEach(btn => {btn.disabled = false;btn.style.opacity = '1';});}} catch (error) {console.error('🚨 Erreur réseau:', error);debugApiCall('POST', url, data, error, 'NETWORK_ERROR');showError('Erreur de connexion');// Réactiver les boutons en cas d'erreurbuttons.forEach(btn => {btn.disabled = false;btn.style.opacity = '1';});}console.groupEnd();}
 </script>{% endblock %}
