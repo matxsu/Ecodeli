@@ -3197,9 +3197,21 @@ class AnnoncesApiController extends AbstractController
 			$statutProposition->setTimestamp(new \DateTimeImmutable());
 			$statutProposition->setStatut('EN_ATTENTE');
 
-			// Utiliser les champs proposés existants pour stocker les informations
+			// 🆕 Traiter les nouveaux champs selon l'entité STATUTANNONCELIVRAISON
 			if (isset($data['date_heure_proposed'])) {
 				$statutProposition->setDateHeureProposed(new \DateTime($data['date_heure_proposed']));
+			}
+
+			if (isset($data['date_heure_fin_proposed'])) {
+				$statutProposition->setDateTimeArriveeProposed(new \DateTime($data['date_heure_fin_proposed']));
+			}
+
+			// 🆕 Traiter le lieu de destination proposé pour les livraisons
+			if (isset($data['lieu_arrivee_proposed_id']) && $data['lieu_arrivee_proposed_id']) {
+				$lieuArrivee = $this->entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_arrivee_proposed_id']);
+				if ($lieuArrivee) {
+					$statutProposition->setIdLieuArriveeProposed($lieuArrivee);
+				}
 			}
 
 			$this->entityManager->persist($statutProposition);
@@ -3212,7 +3224,16 @@ class AnnoncesApiController extends AbstractController
 					'proposition_id' => $statutProposition->getId(),
 					'message' => $statutProposition->getDescription(),
 					'date_proposition' => $statutProposition->getTimestamp()->format('Y-m-d H:i:s'),
-					'statut' => $statutProposition->getStatut()
+					'statut' => $statutProposition->getStatut(),
+					'date_heure_proposed' => $statutProposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
+					'date_heure_fin_proposed' => $statutProposition->getDateTimeArriveeProposed()?->format('Y-m-d H:i:s'),
+					'lieu_arrivee_proposed' => $statutProposition->getIdLieuArriveeProposed() ? [
+						'id' => $statutProposition->getIdLieuArriveeProposed()->getId(),
+						'ville' => $statutProposition->getIdLieuArriveeProposed()->getVille(),
+						'code_postal' => $statutProposition->getIdLieuArriveeProposed()->getCodePostal(),
+						'nom_rue' => $statutProposition->getIdLieuArriveeProposed()->getNomRue(),
+						'num_rue' => $statutProposition->getIdLieuArriveeProposed()->getNumRue()
+					] : null
 				]
 			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {
@@ -3336,9 +3357,13 @@ class AnnoncesApiController extends AbstractController
 			$statutProposition->setTimestamp(new \DateTimeImmutable());
 			$statutProposition->setStatut('EN_ATTENTE');
 
-			// Utiliser les champs proposés existants pour stocker les informations
+			// 🆕 Traiter les nouveaux champs selon l'entité STATUTANNONCETRAJET
 			if (isset($data['date_heure_proposed'])) {
 				$statutProposition->setDateHeureProposed(new \DateTime($data['date_heure_proposed']));
+			}
+
+			if (isset($data['date_heure_fin_proposed'])) {
+				$statutProposition->setDateHeureArriveeProposed(new \DateTime($data['date_heure_fin_proposed']));
 			}
 
 			$this->entityManager->persist($statutProposition);
@@ -3351,7 +3376,9 @@ class AnnoncesApiController extends AbstractController
 					'proposition_id' => $statutProposition->getId(),
 					'message' => $statutProposition->getDescription(),
 					'date_proposition' => $statutProposition->getTimestamp()->format('Y-m-d H:i:s'),
-					'statut' => $statutProposition->getStatut()
+					'statut' => $statutProposition->getStatut(),
+					'date_heure_proposed' => $statutProposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
+					'date_heure_fin_proposed' => $statutProposition->getDateHeureArriveeProposed()?->format('Y-m-d H:i:s')
 				]
 			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {

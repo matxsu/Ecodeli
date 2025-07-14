@@ -1637,11 +1637,13 @@ class DashboardController extends AbstractController
 		$userId = $session->get('user_id');
 		$data = json_decode($request->getContent(), true);
 
-		// Préparer les données pour l'API
+		// Préparer les données pour l'API avec les nouveaux champs
 		$propositionData = [
 			'user_id' => $userId,
 			'message' => $data['message'] ?? '',
-			'date_heure_proposed' => $data['date_heure_proposed'] ?? null
+			'date_heure_proposed' => $data['date_heure_proposed'] ?? null,
+			'date_heure_fin_proposed' => $data['date_heure_fin_proposed'] ?? null,
+			'lieu_arrivee_proposed_id' => $data['lieu_arrivee_proposed_id'] ?? null
 		];
 
 		// Appeler l'API pour créer la proposition
@@ -1676,11 +1678,12 @@ class DashboardController extends AbstractController
 		$userId = $session->get('user_id');
 		$data = json_decode($request->getContent(), true);
 
-		// Préparer les données pour l'API
+		// Préparer les données pour l'API avec les nouveaux champs
 		$propositionData = [
 			'user_id' => $userId,
 			'message' => $data['message'] ?? '',
-			'date_heure_proposed' => $data['date_heure_proposed'] ?? null
+			'date_heure_proposed' => $data['date_heure_proposed'] ?? null,
+			'date_heure_fin_proposed' => $data['date_heure_fin_proposed'] ?? null
 		];
 
 		// Appeler l'API pour créer la proposition
