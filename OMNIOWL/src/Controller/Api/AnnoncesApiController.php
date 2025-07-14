@@ -3421,6 +3421,11 @@ class AnnoncesApiController extends AbstractController
 				$statutProposition->setDateHeureArriveeProposed(new \DateTime($data['date_heure_fin_proposed']));
 			}
 
+			// 🆕 Traiter le prix proposé pour les trajets
+			if (isset($data['prix_propose']) && is_numeric($data['prix_propose'])) {
+				$statutProposition->setPrix((float) $data['prix_propose']);
+			}
+
 			$this->entityManager->persist($statutProposition);
 			$this->entityManager->flush();
 
@@ -3433,7 +3438,8 @@ class AnnoncesApiController extends AbstractController
 					'date_proposition' => $statutProposition->getTimestamp()->format('Y-m-d H:i:s'),
 					'statut' => $statutProposition->getStatut(),
 					'date_heure_proposed' => $statutProposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
-					'date_heure_fin_proposed' => $statutProposition->getDateHeureArriveeProposed()?->format('Y-m-d H:i:s')
+					'date_heure_fin_proposed' => $statutProposition->getDateHeureArriveeProposed()?->format('Y-m-d H:i:s'),
+					'prix_propose' => $statutProposition->getPrix()
 				]
 			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {

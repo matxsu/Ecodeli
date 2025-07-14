@@ -37,6 +37,9 @@ class STATUTANNONCETRAJET
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $date_heure_arrivee_proposed = null;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $prix = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -122,6 +125,18 @@ class STATUTANNONCETRAJET
     public function setDateHeureArriveeProposed(?\DateTimeInterface $date_heure_arrivee_proposed): static
     {
         $this->date_heure_arrivee_proposed = $date_heure_arrivee_proposed;
+
+        return $this;
+    }
+
+    public function getPrix(): ?string
+    {
+        return $this->prix;
+    }
+
+    public function setPrix(?string $prix): static
+    {
+        $this->prix = $prix;
 
         return $this;
     }
