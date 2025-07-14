@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																															Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																			Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1741,14 +1741,13 @@ btn.style.opacity = '0.6';
 
 try { // Préparer les données
 const data = {
-reponse: reponse,
-user_id: {{ app.session.get('user_id') }}
+reponse: reponse
 };
 if (reponse === 'refuser' && messageRefus) {
 data.message_refus = messageRefus;
 }
 
-const url = `/api/annonces/propositions/${propositionId}/respond`;
+const url = `/api/annonces/propositions/${propositionId}/respond?user_id={{ app.session.get('user_id') }}`;
 console.log('🌐 URL proposition response:', url);
 console.log('📤 Data à envoyer:', data);
 
