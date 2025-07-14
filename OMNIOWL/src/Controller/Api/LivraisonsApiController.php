@@ -6,6 +6,7 @@ use App\Entity\LIVRAISONS;
 use App\Entity\LIVREUR;
 use App\Entity\ANNONCESLIVRAISONS;
 use App\Entity\STATUTLIVRAISON;
+use App\Entity\EVENEMENT; // ✅ Ajout pour les événements
 use App\Repository\LIVRAISONSRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,6 +31,25 @@ class LivraisonsApiController extends AbstractController
 		$this->serializer = $serializer;
 		$this->entityManager = $entityManager;
 		$this->livraisonsRepository = $livraisonsRepository;
+	}
+
+	/**
+	 * 🆕 Helper : Créer un événement automatiquement après création d'une livraison
+	 */
+	private function createEvenementFromLivraison(LIVRAISONS $livraison): EVENEMENT
+	{
+		$evenement = new EVENEMENT();
+
+		// Mapper les données de la livraison vers l'événement
+		$evenement->setTimestampDebut($livraison->getHeureDepartReel());
+		$evenement->setDuree($livraison->getDureeTotale());
+		$evenement->setCompte($livraison->getLivreur()->getCompte());
+		$evenement->setAnnonce($livraison->getAnnonceLivraison()->getAnnonceParent());
+		$evenement->setTypeEvenement(\App\Enum\TypeEvenement::LIVRAISON);
+
+		$this->entityManager->persist($evenement);
+
+		return $evenement;
 	}
 
 	#[Route('', name: 'api_livraisons_index', methods: ['GET'])]
@@ -143,13 +163,37 @@ class LivraisonsApiController extends AbstractController
 
 			// Persist the entity
 			$entityManager->persist($livraison);
+
+			// ✅ Changer le statut de l'annonce à ACCEPTEE
+			$annonce = $annonceLivraison->getAnnonceParent();
+			$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
+			$entityManager->persist($annonce);
+
 			$entityManager->flush();
+
+			// ✅ Créer l'événement automatiquement après la livraison
+			$evenement = $this->createEvenementFromLivraison($livraison);
+			$entityManager->flush(); // Flush pour persister l'événement
 
 			return $this->json([
 				'status' => 'success',
-				'message' => 'Livraison created successfully',
-				'data' => $livraison,
-			], Response::HTTP_CREATED, [], ['groups' => 'livraison:read']);
+				'message' => 'Livraison created successfully with event',
+				'data' => [
+					'livraison_id' => $livraison->getId(),
+					'evenement_id' => $evenement->getId(),
+					'annonce_id' => $annonce->getId(),
+					'livreur_id' => $livreur->getId(),
+					'livreur_compte_id' => $livreur->getCompte()->getId(),
+					'heure_depart_reel' => $livraison->getHeureDepartReel()->format('Y-m-d H:i:s'),
+					'duree_totale' => $livraison->getDureeTotale()->format('H:i:s'),
+					'evenement' => [
+						'timestamp_debut' => $evenement->getTimestampDebut()->format('Y-m-d H:i:s'),
+						'duree' => $evenement->getDuree()->format('H:i:s'),
+						'type_evenement' => $evenement->getTypeEvenement()->value
+					],
+					'annonce_statut' => 'ACCEPTEE'
+				]
+			], Response::HTTP_CREATED);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',

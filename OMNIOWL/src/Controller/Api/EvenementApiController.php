@@ -41,19 +41,88 @@ class EvenementApiController extends AbstractController
 				], Response::HTTP_NOT_FOUND);
 			}
 
-			// Récupérer les événements à venir (depuis maintenant)
+			// 🆕 NOUVELLE LOGIQUE : Déterminer le type d'utilisateur et adapter la requête
+			$userType = $request->query->get('user_type'); // Optionnel pour forcer un type
+
+			// Si pas de type spécifié, détecter automatiquement selon les rôles
+			if (!$userType) {
+				if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
+					$userType = 'prestataire';
+				} elseif ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
+					$userType = 'livreur';
+				} else {
+					$userType = 'particulier'; // Par défaut
+				}
+			}
+
 			$now = new \DateTime();
-			$events = $this->evenementRepository->createQueryBuilder('e')
-				->join('e.annonce', 'a')
-				->join('a.auteur', 'auteur')
-				->leftJoin('a.lieu_depart_connu', 'lieu')
-				->where('e.compte = :user')
-				->andWhere('e.timestamp_debut >= :now')
-				->setParameter('user', $user)
-				->setParameter('now', $now)
-				->orderBy('e.timestamp_debut', 'ASC')
-				->getQuery()
-				->getResult();
+			$events = [];
+
+			switch ($userType) {
+				case 'particulier':
+					// Particulier : toutes les prestations, livraisons ou trajets où il est le créateur de l'annonce
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->join('a.auteur', 'auteur')
+						->leftJoin('a.lieu_depart_connu', 'lieu')
+						->where('a.auteur = :user') // ✅ L'utilisateur est le créateur de l'annonce
+						->andWhere('e.timestamp_debut >= :now')
+						->setParameter('user', $user)
+						->setParameter('now', $now)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+
+				case 'prestataire':
+					// Prestataire : seulement les prestations qu'il a acceptées
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->join('a.auteur', 'auteur')
+						->leftJoin('a.lieu_depart_connu', 'lieu')
+						->where('e.compte = :user') // ✅ L'événement est assigné au prestataire
+						->andWhere('e.type_evenement = :typePrestation')
+						->andWhere('e.timestamp_debut >= :now')
+						->setParameter('user', $user)
+						->setParameter('typePrestation', \App\Enum\TypeEvenement::PRESTATION)
+						->setParameter('now', $now)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+
+				case 'livreur':
+					// Livreur : seulement les livraisons ou trajets qu'il a acceptés
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->join('a.auteur', 'auteur')
+						->leftJoin('a.lieu_depart_connu', 'lieu')
+						->where('e.compte = :user') // ✅ L'événement est assigné au livreur
+						->andWhere('e.type_evenement IN (:typesLivraison)')
+						->andWhere('e.timestamp_debut >= :now')
+						->setParameter('user', $user)
+						->setParameter('typesLivraison', [\App\Enum\TypeEvenement::LIVRAISON, \App\Enum\TypeEvenement::TRAJET])
+						->setParameter('now', $now)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+
+				default:
+					// Fallback : ancienne logique
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->join('a.auteur', 'auteur')
+						->leftJoin('a.lieu_depart_connu', 'lieu')
+						->where('e.compte = :user')
+						->andWhere('e.timestamp_debut >= :now')
+						->setParameter('user', $user)
+						->setParameter('now', $now)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+			}
 
 			$eventsData = [];
 			foreach ($events as $event) {
@@ -107,7 +176,14 @@ class EvenementApiController extends AbstractController
 				'status' => 'success',
 				'data' => $eventsData,
 				'total' => count($eventsData),
-				'user_id' => $userId
+				'user_id' => $userId,
+				'user_type' => $userType, // ✅ Indiquer le type détecté pour debug
+				'query_logic' => match ($userType) {
+					'particulier' => 'Événements où l\'utilisateur est créateur de l\'annonce',
+					'prestataire' => 'Prestations acceptées par l\'utilisateur',
+					'livreur' => 'Livraisons/trajets acceptés par l\'utilisateur',
+					default => 'Logique par défaut'
+				}
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
@@ -132,6 +208,20 @@ class EvenementApiController extends AbstractController
 				], Response::HTTP_NOT_FOUND);
 			}
 
+			// 🆕 NOUVELLE LOGIQUE : Déterminer le type d'utilisateur et adapter la requête
+			$userType = $request->query->get('user_type'); // Optionnel pour forcer un type
+
+			// Si pas de type spécifié, détecter automatiquement selon les rôles
+			if (!$userType) {
+				if ($user->getPrestataire() && ($user->getPrestataire()->getStatus() === 'active' || $user->getPrestataire()->getStatus() === null)) {
+					$userType = 'prestataire';
+				} elseif ($user->getLivreur() && ($user->getLivreur()->getStatus() === 'active' || $user->getLivreur()->getStatus() === null)) {
+					$userType = 'livreur';
+				} else {
+					$userType = 'particulier'; // Par défaut
+				}
+			}
+
 			// Récupérer la date de début de semaine (par défaut cette semaine)
 			$dateParam = $request->query->get('date');
 			$date = $dateParam ? new \DateTime($dateParam) : new \DateTime();
@@ -143,16 +233,69 @@ class EvenementApiController extends AbstractController
 			$endOfWeek = clone $startOfWeek;
 			$endOfWeek->modify('+6 days')->setTime(23, 59, 59);
 
-			$events = $this->evenementRepository->createQueryBuilder('e')
-				->join('e.annonce', 'a')
-				->where('e.compte = :user')
-				->andWhere('e.timestamp_debut BETWEEN :start AND :end')
-				->setParameter('user', $user)
-				->setParameter('start', $startOfWeek)
-				->setParameter('end', $endOfWeek)
-				->orderBy('e.timestamp_debut', 'ASC')
-				->getQuery()
-				->getResult();
+			$events = [];
+
+			switch ($userType) {
+				case 'particulier':
+					// Particulier : toutes les prestations, livraisons ou trajets où il est le créateur de l'annonce
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->where('a.auteur = :user') // ✅ L'utilisateur est le créateur de l'annonce
+						->andWhere('e.timestamp_debut BETWEEN :start AND :end')
+						->setParameter('user', $user)
+						->setParameter('start', $startOfWeek)
+						->setParameter('end', $endOfWeek)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+
+				case 'prestataire':
+					// Prestataire : seulement les prestations qu'il a acceptées
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->where('e.compte = :user') // ✅ L'événement est assigné au prestataire
+						->andWhere('e.type_evenement = :typePrestation')
+						->andWhere('e.timestamp_debut BETWEEN :start AND :end')
+						->setParameter('user', $user)
+						->setParameter('typePrestation', \App\Enum\TypeEvenement::PRESTATION)
+						->setParameter('start', $startOfWeek)
+						->setParameter('end', $endOfWeek)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+
+				case 'livreur':
+					// Livreur : seulement les livraisons ou trajets qu'il a acceptés
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->where('e.compte = :user') // ✅ L'événement est assigné au livreur
+						->andWhere('e.type_evenement IN (:typesLivraison)')
+						->andWhere('e.timestamp_debut BETWEEN :start AND :end')
+						->setParameter('user', $user)
+						->setParameter('typesLivraison', [\App\Enum\TypeEvenement::LIVRAISON, \App\Enum\TypeEvenement::TRAJET])
+						->setParameter('start', $startOfWeek)
+						->setParameter('end', $endOfWeek)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+
+				default:
+					// Fallback : ancienne logique
+					$events = $this->evenementRepository->createQueryBuilder('e')
+						->join('e.annonce', 'a')
+						->where('e.compte = :user')
+						->andWhere('e.timestamp_debut BETWEEN :start AND :end')
+						->setParameter('user', $user)
+						->setParameter('start', $startOfWeek)
+						->setParameter('end', $endOfWeek)
+						->orderBy('e.timestamp_debut', 'ASC')
+						->getQuery()
+						->getResult();
+					break;
+			}
 
 			// Organiser les événements par jour
 			$weekEvents = [];
@@ -204,12 +347,19 @@ class EvenementApiController extends AbstractController
 				'data' => array_values($weekEvents),
 				'week_start' => $startOfWeek->format('Y-m-d'),
 				'week_end' => $endOfWeek->format('Y-m-d'),
-				'total_events' => count($events)
+				'total_events' => count($events),
+				'user_type' => $userType, // ✅ Indiquer le type détecté pour debug
+				'query_logic' => match ($userType) {
+					'particulier' => 'Événements où l\'utilisateur est créateur de l\'annonce',
+					'prestataire' => 'Prestations acceptées par l\'utilisateur',
+					'livreur' => 'Livraisons/trajets acceptés par l\'utilisateur',
+					default => 'Logique par défaut'
+				}
 			], Response::HTTP_OK);
 		} catch (\Exception $e) {
 			return $this->json([
 				'status' => 'error',
-				'message' => 'Erreur lors de la récupération des événements de la semaine : ' . $e->getMessage()
+				'message' => 'Erreur lors de la récupération des événements : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
