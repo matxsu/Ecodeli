@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																			Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																					Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1747,9 +1747,23 @@ if (reponse === 'refuser' && messageRefus) {
 data.message_refus = messageRefus;
 }
 
-const url = `/api/annonces/propositions/${propositionId}/respond?user_id={{ app.session.get('user_id') }}`;
+// 🆕 Construire l'URL selon le type d'annonce
+let url;
+const annonceType = '{{ annonce.type }}';
+
+if (annonceType === 'prestation') {
+url = `/api/annonces/prestations/propositions/${propositionId}/respond?user_id={{ app.session.get('user_id') }}`;
+} else if (annonceType === 'livraison') {
+url = `/api/annonces/livraisons/propositions/${propositionId}/respond?user_id={{ app.session.get('user_id') }}`;
+} else if (annonceType === 'trajet') {
+url = `/api/annonces/trajets/propositions/${propositionId}/respond?user_id={{ app.session.get('user_id') }}`;
+} else { // Fallback sur l'API générique
+url = `/api/annonces/propositions/${propositionId}/respond?user_id={{ app.session.get('user_id') }}`;
+}
+
 console.log('🌐 URL proposition response:', url);
 console.log('📤 Data à envoyer:', data);
+console.log('🔍 Type d\'annonce:', annonceType);
 
 const response = await fetch(url, {
 method: 'POST',

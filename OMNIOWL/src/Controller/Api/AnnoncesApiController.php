@@ -2744,6 +2744,9 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/propositions/{propositionId}/respond', name: 'api_annonces_propositions_respond', methods: ['POST'])]
 	public function respondToProposition(int $propositionId, Request $request): JsonResponse
 	{
+		// 🚨 DEBUG CRITIQUE : Vérifier si cette méthode est appelée
+		file_put_contents('debug_api.log', "🚨 [API RESPOND] MÉTHODE GÉNÉRIQUE APPELÉE - ID: " . $propositionId . " - " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
+
 		// Récupérer l'ID utilisateur depuis les paramètres de requête
 		$userId = $request->query->get('user_id');
 
