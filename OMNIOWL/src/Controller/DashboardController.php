@@ -440,11 +440,14 @@ class DashboardController extends AbstractController
 
 		$user = $userData['data'];
 
-		// 🔄 NOUVEAU : Récupérer les annonces de livraison disponibles via requête HTTP
+		// 🔄 NOUVEAU : Récupérer les annonces de livraison ET de trajets disponibles via requête HTTP
 		$annoncesStartTime = microtime(true);
-		$annoncesData = $this->apiClient->get('/api/annonces/livraisons/available');
-		$annoncesEndTime = microtime(true);
 
+		// Appel parallèle pour récupérer les livraisons et les trajets
+		$annoncesLivraisonsData = $this->apiClient->get('/api/annonces/livraisons/available');
+		$annoncesTrajetsData = $this->apiClient->get('/api/annonces/trajets/available');
+
+		$annoncesEndTime = microtime(true);
 		$annoncesResponseTime = round(($annoncesEndTime - $annoncesStartTime) * 1000, 2);
 
 		// Traitement des annonces avec filtrage côté contrôleur
@@ -452,10 +455,11 @@ class DashboardController extends AbstractController
 		$mesAnnonces = [];
 		$annoncesDisponibles = [];
 
-		if ($annoncesData && $annoncesData['status'] === 'success') {
-			$toutesLesAnnonces = $annoncesData['data'];
+		// Traiter les annonces de livraison
+		if ($annoncesLivraisonsData && $annoncesLivraisonsData['status'] === 'success') {
+			$annoncesLivraisons = $annoncesLivraisonsData['data'];
 
-			foreach ($toutesLesAnnonces as $annonce) {
+			foreach ($annoncesLivraisons as $annonce) {
 				// Vérifier si c'est l'annonce de l'utilisateur connecté
 				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
 				$aLivraison = $annonce['a_livraison'];
@@ -473,12 +477,52 @@ class DashboardController extends AbstractController
 
 				$annonces[] = $annonce;
 			}
+		}
 
-			error_log("[DASHBOARD LIVREUR] Total annonces: " . count($annonces));
-			error_log("[DASHBOARD LIVREUR] Mes annonces: " . count($mesAnnonces));
-			error_log("[DASHBOARD LIVREUR] Annonces disponibles: " . count($annoncesDisponibles));
-		} else {
-			error_log("[DASHBOARD LIVREUR] Erreur API ou pas de données: " . json_encode($annoncesData));
+		// Traiter les annonces de trajets
+		if ($annoncesTrajetsData && $annoncesTrajetsData['status'] === 'success') {
+			$annoncesTrajets = $annoncesTrajetsData['data'];
+
+			foreach ($annoncesTrajets as $annonce) {
+				// Vérifier si c'est l'annonce de l'utilisateur connecté
+				$estMonAnnonce = $annonce['auteur']['id'] == $userId;
+				$aTrajet = $annonce['a_trajet'];
+
+				// Marquer le statut pour le template
+				$annonce['est_mon_annonce'] = $estMonAnnonce;
+				$annonce['est_disponible'] = !$estMonAnnonce && !$aTrajet;
+				$annonce['peut_accepter'] = !$estMonAnnonce && !$aTrajet;
+
+				if ($estMonAnnonce) {
+					$mesAnnonces[] = $annonce;
+				} elseif (!$aTrajet) {
+					$annoncesDisponibles[] = $annonce;
+				}
+
+				$annonces[] = $annonce;
+			}
+		}
+
+		// Trier toutes les annonces par date de upload (plus récentes en premier)
+		usort($annonces, function ($a, $b) {
+			return strtotime($b['timestamp_upload']) - strtotime($a['timestamp_upload']);
+		});
+		usort($mesAnnonces, function ($a, $b) {
+			return strtotime($b['timestamp_upload']) - strtotime($a['timestamp_upload']);
+		});
+		usort($annoncesDisponibles, function ($a, $b) {
+			return strtotime($b['timestamp_upload']) - strtotime($a['timestamp_upload']);
+		});
+
+		error_log("[DASHBOARD LIVREUR] Total annonces (livraisons + trajets): " . count($annonces));
+		error_log("[DASHBOARD LIVREUR] Mes annonces: " . count($mesAnnonces));
+		error_log("[DASHBOARD LIVREUR] Annonces disponibles: " . count($annoncesDisponibles));
+
+		if (!$annoncesLivraisonsData || $annoncesLivraisonsData['status'] !== 'success') {
+			error_log("[DASHBOARD LIVREUR] Erreur API livraisons: " . json_encode($annoncesLivraisonsData));
+		}
+		if (!$annoncesTrajetsData || $annoncesTrajetsData['status'] !== 'success') {
+			error_log("[DASHBOARD LIVREUR] Erreur API trajets: " . json_encode($annoncesTrajetsData));
 		}
 
 		// ✅ NOUVEAU : Récupérer les événements à venir du livreur (livraisons/trajets acceptés)

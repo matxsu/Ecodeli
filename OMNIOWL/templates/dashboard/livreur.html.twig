@@ -525,12 +525,17 @@
 				<div class="section-header">
 					<h2 class="section-title">
 						<i class="fas fa-truck"></i>
-						Livraisons disponibles ({{ total_annonces }})
+						Missions disponibles ({{ total_annonces }})
 					</h2>
 					<div class="filters">
-						<input type="text" id="search-livraisons" class="filter-input" placeholder="🔍 Rechercher une livraison...">
+						<input type="text" id="search-livraisons" class="filter-input" placeholder="🔍 Rechercher une mission...">
 						<select id="filter-lieu" class="filter-input" style="min-width: 180px;">
 							<option value="">Toutes les villes</option>
+						</select>
+						<select id="filter-type" class="filter-input" style="min-width: 150px;">
+							<option value="">Tous types</option>
+							<option value="livraison">Livraisons</option>
+							<option value="trajet">Trajets</option>
 						</select>
 					</div>
 				</div>
@@ -538,9 +543,19 @@
 				{% if annonces|length > 0 %}
 					<div class="livraisons-grid" id="livraisons-container">
 						{% for annonce in annonces %}
-							<div class="livraison-card" data-id="{{ annonce.id }}" data-titre="{{ annonce.titre|lower }}" data-ville="{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}{{ annonce.lieu_arrivee.ville|lower }}{% else %}non-defini{% endif %}">
+							<div class="livraison-card" data-id="{{ annonce.id }}" data-titre="{{ annonce.titre|lower }}" data-ville="{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}{{ annonce.lieu_arrivee.ville|lower }}{% else %}non-defini{% endif %}" data-type="{{ annonce.type|default('unknown') }}">
 								<div class="livraison-header">
-									<h3 class="livraison-title">{{ annonce.titre }}</h3>
+									<h3 class="livraison-title">
+										{% if annonce.type == 'livraison' %}
+											📦
+											{{ annonce.titre }}
+										{% elseif annonce.type == 'trajet' %}
+											🚗
+											{{ annonce.titre }}
+										{% else %}
+											{{ annonce.titre }}
+										{% endif %}
+									</h3>
 									<div class="livraison-prix">{{ annonce.prix }}€</div>
 								</div>
 
@@ -565,16 +580,30 @@
 											{% endif %}
 										</span>
 									</div>
-									<div class="detail-row">
-										<span class="detail-label">📦 Colis:</span>
-										<span class="detail-value">
-											{% if annonce.details_livraison and annonce.details_livraison.colis and annonce.details_livraison.colis.nom %}
-												{{ annonce.details_livraison.colis.nom }}
-											{% else %}
-												Standard
-											{% endif %}
-										</span>
-									</div>
+									{% if annonce.type == 'livraison' %}
+										<div class="detail-row">
+											<span class="detail-label">📦 Colis:</span>
+											<span class="detail-value">
+												{% if annonce.details_livraison and annonce.details_livraison.colis and annonce.details_livraison.colis.nom %}
+													{{ annonce.details_livraison.colis.nom }}
+												{% else %}
+													Standard
+												{% endif %}
+											</span>
+										</div>
+									{% elseif annonce.type == 'trajet' %}
+										<div class="detail-row">
+											<span class="detail-label">👥 Places:</span>
+											<span class="detail-value">
+												{% if annonce.details_trajet and annonce.details_trajet.nb_places %}
+													{{ annonce.details_trajet.nb_places }}
+													place(s)
+												{% else %}
+													Non spécifié
+												{% endif %}
+											</span>
+										</div>
+									{% endif %}
 									<div class="detail-row">
 										<span class="detail-label">⏰ Délai:</span>
 										<span class="detail-value">
@@ -609,11 +638,21 @@
 											🚫 Votre annonce
 										</button>
 									{% else %}
-										<button class="btn btn-primary" onclick="accepterLivraison({{ annonce.id }})">
-											✅ Accepter
-										</button>
+										{% if annonce.type == 'livraison' %}
+											<button class="btn btn-primary" onclick="accepterLivraison({{ annonce.id }})">
+												✅ Accepter Livraison
+											</button>
+										{% elseif annonce.type == 'trajet' %}
+											<button class="btn btn-primary" onclick="accepterTrajet({{ annonce.id }})">
+												✅ Accepter Trajet
+											</button>
+										{% else %}
+											<button class="btn btn-primary" onclick="accepterMission({{ annonce.id }})">
+												✅ Accepter
+											</button>
+										{% endif %}
 									{% endif %}
-									<button class="btn btn-outline" onclick="consulterLivraison({{ annonce.id }})">
+									<button class="btn btn-outline" onclick="consulterAnnonce({{ annonce.id }}, '{{ annonce.type|default('unknown') }}')">
 										👁️ Consulter
 									</button>
 								</div>
@@ -623,8 +662,8 @@
 				{% else %}
 					<div class="empty-state">
 						<i class="fas fa-truck"></i>
-						<h3>Aucune livraison disponible</h3>
-						<p>Il n'y a actuellement aucune livraison disponible dans votre zone.</p>
+						<h3>Aucune mission disponible</h3>
+						<p>Il n'y a actuellement aucune livraison ou trajet disponible dans votre zone.</p>
 						<a href="{{ path('dashboard_selection') }}" class="dashboard-button">
 							<i class="fas fa-home"></i>
 							Retour à l'accueil
@@ -817,6 +856,7 @@ window.addEventListener('load', animateStats);
 // === RECHERCHE ET FILTRAGE ===
 const searchInput = document.getElementById('search-livraisons');
 const filterLieu = document.getElementById('filter-lieu');
+const filterType = document.getElementById('filter-type');
 const livraisonsContainer = document.getElementById('livraisons-container');
 
 // Peupler le filtre par ville
@@ -831,17 +871,20 @@ filterLieu.appendChild(option);
 function filterLivraisons() {
 const searchTerm = searchInput.value.toLowerCase();
 const selectedVille = filterLieu.value;
+const selectedType = filterType.value;
 const cards = document.querySelectorAll('.livraison-card');
 let visibleCount = 0;
 
 cards.forEach(card => {
 const titre = card.dataset.titre;
 const ville = card.dataset.ville;
+const type = card.dataset.type;
 
 const matchesSearch = titre.includes(searchTerm);
 const matchesVille = ! selectedVille || ville === selectedVille || ville === 'non-defini';
+const matchesType = ! selectedType || type === selectedType;
 
-if (matchesSearch && matchesVille) {
+if (matchesSearch && matchesVille && matchesType) {
 card.style.display = 'block';
 visibleCount++;
 } else {
@@ -849,17 +892,23 @@ card.style.display = 'none';
 }
 });
 
-console.log('🔍 Filtrage:', visibleCount, 'livraisons affichées sur', cards.length);
+console.log('🔍 Filtrage:', visibleCount, 'missions affichées sur', cards.length);
 }
 
 searchInput.addEventListener('input', filterLivraisons);
 filterLieu.addEventListener('change', filterLivraisons);
+filterType.addEventListener('change', filterLivraisons);
 
-// === ACTIONS SUR LES LIVRAISONS ===
-function consulterLivraison(id) {
-console.log('👁️ Consultation de la livraison', id);
+// === ACTIONS SUR LES MISSIONS ===
+function consulterAnnonce(id, type) {
+console.log('👁️ Consultation de l\'annonce', id, 'de type', type);
 // Navigation vers la page de détails
 window.location.href = `/annonces/${id}`;
+}
+
+// Fonction héritée pour compatibilité
+function consulterLivraison(id) {
+consulterAnnonce(id, 'livraison');
 }
 
 function accepterLivraison(id) {
@@ -874,6 +923,42 @@ card.style.pointerEvents = 'none';
 
 setTimeout(() => {
 alert('✅ Livraison acceptée ! Vous allez être contacté par le client.');
+card.style.display = 'none';
+}, 1000);
+}
+}
+}
+
+function accepterTrajet(id) {
+console.log('✅ Acceptation du trajet', id);
+
+// Confirmation
+if (confirm('Êtes-vous sûr de vouloir accepter ce trajet ?')) {
+const card = document.querySelector (`[data-id="${id}"]`);
+if (card) {
+card.style.opacity = '0.5';
+card.style.pointerEvents = 'none';
+
+setTimeout(() => {
+alert('✅ Trajet accepté ! Vous allez être contacté par le client.');
+card.style.display = 'none';
+}, 1000);
+}
+}
+}
+
+function accepterMission(id) {
+console.log('✅ Acceptation de la mission', id);
+
+// Confirmation
+if (confirm('Êtes-vous sûr de vouloir accepter cette mission ?')) {
+const card = document.querySelector (`[data-id="${id}"]`);
+if (card) {
+card.style.opacity = '0.5';
+card.style.pointerEvents = 'none';
+
+setTimeout(() => {
+alert('✅ Mission acceptée ! Vous allez être contacté par le client.');
 card.style.display = 'none';
 }, 1000);
 }
