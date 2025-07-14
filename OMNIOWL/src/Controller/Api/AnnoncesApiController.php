@@ -2883,10 +2883,15 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/prestations/propositions/{propositionId}/respond', name: 'api_annonces_prestations_propositions_respond', methods: ['POST'])]
 	public function respondToPrestationProposition(int $propositionId, Request $request): JsonResponse
 	{
+		// 🆕 Récupérer l'ID utilisateur depuis les paramètres de requête ou depuis les données
+		$userId = $request->query->get('user_id');
+
 		$data = json_decode($request->getContent(), true);
 
-		// 🆕 Récupérer l'ID utilisateur depuis les données de la requête
-		$userId = $data['user_id'] ?? null;
+		// Fallback sur les données du body si pas dans l'URL
+		if (!$userId) {
+			$userId = $data['user_id'] ?? null;
+		}
 
 		if (!$userId) {
 			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
@@ -3780,10 +3785,15 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/livraisons/propositions/{propositionId}/respond', name: 'api_annonces_livraisons_propositions_respond', methods: ['POST'])]
 	public function respondToLivraisonProposition(int $propositionId, Request $request): JsonResponse
 	{
+		// 🆕 Récupérer l'ID utilisateur depuis les paramètres de requête ou depuis les données
+		$userId = $request->query->get('user_id');
+
 		$data = json_decode($request->getContent(), true);
 
-		// Récupérer l'ID utilisateur depuis les données de la requête
-		$userId = $data['user_id'] ?? null;
+		// Fallback sur les données du body si pas dans l'URL
+		if (!$userId) {
+			$userId = $data['user_id'] ?? null;
+		}
 
 		if (!$userId) {
 			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
@@ -4090,10 +4100,15 @@ class AnnoncesApiController extends AbstractController
 	#[Route('/trajets/propositions/{propositionId}/respond', name: 'api_annonces_trajets_propositions_respond', methods: ['POST'])]
 	public function respondToTrajetProposition(int $propositionId, Request $request): JsonResponse
 	{
+		// 🆕 Récupérer l'ID utilisateur depuis les paramètres de requête ou depuis les données
+		$userId = $request->query->get('user_id');
+
 		$data = json_decode($request->getContent(), true);
 
-		// Récupérer l'ID utilisateur depuis les données de la requête
-		$userId = $data['user_id'] ?? null;
+		// Fallback sur les données du body si pas dans l'URL
+		if (!$userId) {
+			$userId = $data['user_id'] ?? null;
+		}
 
 		if (!$userId) {
 			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
