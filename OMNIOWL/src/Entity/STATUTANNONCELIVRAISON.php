@@ -40,6 +40,9 @@ class STATUTANNONCELIVRAISON
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $date_time_arrivee_proposed = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?float $prix = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -137,6 +140,18 @@ class STATUTANNONCELIVRAISON
     public function setDateTimeArriveeProposed(?\DateTimeInterface $date_time_arrivee_proposed): static
     {
         $this->date_time_arrivee_proposed = $date_time_arrivee_proposed;
+
+        return $this;
+    }
+
+    public function getPrix(): ?float
+    {
+        return $this->prix;
+    }
+
+    public function setPrix(?float $prix): static
+    {
+        $this->prix = $prix;
 
         return $this;
     }

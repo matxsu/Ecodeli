@@ -3204,6 +3204,37 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
+			// 🎯 VALIDATION DES PRIX POUR LES DÉTOURS
+			$lieuOriginal = $annonceLivraison->getLieuArrivee();
+			$lieuPropose = null;
+			$proposeLieuDifferent = false;
+
+			if (isset($data['lieu_arrivee_proposed_id']) && $data['lieu_arrivee_proposed_id']) {
+				$lieuPropose = $this->entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_arrivee_proposed_id']);
+				if ($lieuPropose && $lieuPropose->getId() !== $lieuOriginal->getId()) {
+					$proposeLieuDifferent = true;
+				}
+			}
+
+			// Si le lieu est différent, obliger un prix proposé inférieur
+			if ($proposeLieuDifferent) {
+				$prixPropose = $data['prix_propose'] ?? null;
+				if (!$prixPropose || !is_numeric($prixPropose)) {
+					return $this->json([
+						'status' => 'error',
+						'message' => 'Un prix proposé est obligatoire quand vous modifiez le lieu de destination'
+					], Response::HTTP_BAD_REQUEST);
+				}
+
+				$prixOriginal = $annonce->getPrix();
+				if ((float) $prixPropose >= $prixOriginal) {
+					return $this->json([
+						'status' => 'error',
+						'message' => "Le prix proposé ({$prixPropose}€) doit être inférieur au prix original ({$prixOriginal}€) lors d'un détour"
+					], Response::HTTP_BAD_REQUEST);
+				}
+			}
+
 			// Créer le statut de proposition
 			$statutProposition = new \App\Entity\STATUTANNONCELIVRAISON();
 			$statutProposition->setIdAnnonceLivraison($annonceLivraison);
@@ -3222,11 +3253,13 @@ class AnnoncesApiController extends AbstractController
 			}
 
 			// 🆕 Traiter le lieu de destination proposé pour les livraisons
-			if (isset($data['lieu_arrivee_proposed_id']) && $data['lieu_arrivee_proposed_id']) {
-				$lieuArrivee = $this->entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_arrivee_proposed_id']);
-				if ($lieuArrivee) {
-					$statutProposition->setIdLieuArriveeProposed($lieuArrivee);
-				}
+			if ($lieuPropose) {
+				$statutProposition->setIdLieuArriveeProposed($lieuPropose);
+			}
+
+			// 🆕 Traiter le prix proposé
+			if (isset($data['prix_propose']) && is_numeric($data['prix_propose'])) {
+				$statutProposition->setPrix((float) $data['prix_propose']);
 			}
 
 			$this->entityManager->persist($statutProposition);
@@ -3291,7 +3324,14 @@ class AnnoncesApiController extends AbstractController
 					'date_proposition' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
 					'statut' => $proposition->getStatut(),
 					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
-					'date_time_arrivee_proposed' => $proposition->getDateTimeArriveeProposed()?->format('Y-m-d H:i:s')
+					'date_time_arrivee_proposed' => $proposition->getDateTimeArriveeProposed()?->format('Y-m-d H:i:s'),
+					'prix_propose' => $proposition->getPrix(),
+					'lieu_arrivee_proposed' => $proposition->getIdLieuArriveeProposed() ? [
+						'id' => $proposition->getIdLieuArriveeProposed()->getId(),
+						'ville' => $proposition->getIdLieuArriveeProposed()->getVille(),
+						'nom_rue' => $proposition->getIdLieuArriveeProposed()->getNomRue(),
+						'num_rue' => $proposition->getIdLieuArriveeProposed()->getNumRue()
+					] : null
 				];
 			}, $propositions);
 
@@ -3552,6 +3592,7 @@ class AnnoncesApiController extends AbstractController
 			$reponseProposition->setDateHeureProposed($proposition->getDateHeureProposed());
 			$reponseProposition->setDateTimeArriveeProposed($proposition->getDateTimeArriveeProposed());
 			$reponseProposition->setIdLieuArriveeProposed($proposition->getIdLieuArriveeProposed());
+			$reponseProposition->setPrix($proposition->getPrix());
 
 			$this->entityManager->persist($reponseProposition);
 
@@ -3583,11 +3624,29 @@ class AnnoncesApiController extends AbstractController
 				$lieuPropose = $proposition->getIdLieuArriveeProposed();
 
 				if ($lieuPropose && $lieuPropose->getId() !== $lieuOriginal->getId()) {
+					// 🎯 CALCUL DU PRIX POUR LA NOUVELLE ANNONCE
+					$prixOriginal = $annonce->getPrix();
+					$prixPropose = $proposition->getPrix();
+					$prixNouvelleAnnonce = $prixOriginal;
+
+					// Si un prix a été proposé, calculer la différence pour la nouvelle annonce
+					if ($prixPropose !== null && $prixPropose > 0) {
+						$prixNouvelleAnnonce = $prixOriginal - $prixPropose;
+
+						// S'assurer que le prix de la nouvelle annonce est positif
+						if ($prixNouvelleAnnonce <= 0) {
+							return $this->json([
+								'status' => 'error',
+								'message' => 'Erreur de calcul : le prix proposé est trop élevé par rapport au prix original. Une nouvelle annonce ne peut être créée avec un prix de ' . $prixNouvelleAnnonce . '€.'
+							], Response::HTTP_BAD_REQUEST);
+						}
+					}
+
 					// 🆕 CRÉER UNE NOUVELLE ANNONCE : Point C → Point B
 					$nouvelleAnnonce = new \App\Entity\ANNONCES();
 					$nouvelleAnnonce->setTitre("Livraison complémentaire - " . $annonce->getTitre());
 					$nouvelleAnnonce->setDescription($annonce->getDescription() . " [Livraison complémentaire automatique]");
-					$nouvelleAnnonce->setPrix($annonce->getPrix());
+					$nouvelleAnnonce->setPrix($prixNouvelleAnnonce); // 🎯 Prix calculé = Prix original - Prix proposé
 					$nouvelleAnnonce->setTimestampUpload(new \DateTimeImmutable());
 					$nouvelleAnnonce->setDateHeureDebutIntervalle($annonce->getDateHeureDebutIntervalle());
 					$nouvelleAnnonce->setDateHeureFinIntervalle($annonce->getDateHeureFinIntervalle());
@@ -3628,6 +3687,7 @@ class AnnoncesApiController extends AbstractController
 						$refusAuto->setDateHeureProposed($autreProposition->getDateHeureProposed());
 						$refusAuto->setDateTimeArriveeProposed($autreProposition->getDateTimeArriveeProposed());
 						$refusAuto->setIdLieuArriveeProposed($autreProposition->getIdLieuArriveeProposed());
+						$refusAuto->setPrix($autreProposition->getPrix());
 
 						$this->entityManager->persist($refusAuto);
 						$propositionsRefuseesAuto[] = $refusAuto;
@@ -3661,6 +3721,9 @@ class AnnoncesApiController extends AbstractController
 					$this->apiLogger->logCreate('ANNONCES', $nouvelleAnnonce->getId(), $user, [
 						'type' => 'livraison_complementaire',
 						'annonce_originale_id' => $annonce->getId(),
+						'prix_original' => $annonce->getPrix(),
+						'prix_propose' => $proposition->getPrix(),
+						'prix_nouvelle_annonce' => $nouvelleAnnonce->getPrix(),
 						'lieu_depart_id' => $nouvelleAnnonce->getLieuDepartConnu()->getId(),
 						'lieu_arrivee_id' => $nouvelleAnnonceLivraison->getLieuArrivee()->getId(),
 						'creation_automatique' => true
@@ -3689,10 +3752,15 @@ class AnnoncesApiController extends AbstractController
 					$responseData['data']['nouvelle_annonce_creee'] = [
 						'id' => $nouvelleAnnonce->getId(),
 						'titre' => $nouvelleAnnonce->getTitre(),
+						'prix_original' => $annonce->getPrix(),
+						'prix_propose' => $proposition->getPrix(),
+						'prix_nouvelle_annonce' => $nouvelleAnnonce->getPrix(),
 						'lieu_depart' => $nouvelleAnnonce->getLieuDepartConnu()->getVille(),
 						'lieu_arrivee' => $nouvelleAnnonceLivraison->getLieuArrivee()->getVille()
 					];
-					$responseData['message'] .= ' - Une nouvelle annonce a été créée automatiquement pour compléter la livraison.';
+					$prixPropose = $proposition->getPrix();
+					$prixNouvelleAnnonce = $nouvelleAnnonce->getPrix();
+					$responseData['message'] .= " - Une nouvelle annonce a été créée automatiquement pour {$prixNouvelleAnnonce}€ (complément de la livraison détournée).";
 				}
 			}
 
