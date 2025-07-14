@@ -7,12 +7,21 @@ use App\Entity\ANNONCESLIVRAISONS;
 use App\Entity\ANNONCESPRESTATAIRE;
 use App\Entity\ANNONCESTRAJETS;
 use App\Entity\STATUTANNONCEPRESTATION;
+use App\Entity\STATUTANNONCELIVRAISON;
+use App\Entity\STATUTANNONCETRAJET;
 use App\Entity\EVENEMENT;
+use App\Entity\PRESTATIONS;
+use App\Entity\LIVRAISONS;
+use App\Entity\TRAJETS;
+use App\Enum\TypeEvenement;
+use App\Enum\StatutAnnonce;
 use App\Repository\ANNONCESRepository;
 use App\Repository\ANNONCESLIVRAISONSRepository;
 use App\Repository\ANNONCESPRESTATAIRERepository;
 use App\Repository\ANNONCESTRAJETSRepository;
 use App\Repository\STATUTANNONCEPRESTATIONRepository;
+use App\Repository\STATUTANNONCELIVRAISONRepository;
+use App\Repository\STATUTANNONCETRAJETRepository;
 use App\Repository\EVENEMENTRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,6 +47,8 @@ class AnnoncesApiController extends AbstractController
 	private $annoncesPrestataireRepository;
 	private $annoncesTrajetsRepository;
 	private $statutAnnoncePrestationRepository;
+	private $statutAnnonceLivraisonRepository;
+	private $statutAnnonceTrajetRepository;
 	private $evenementRepository;
 	private ApiLoggerService $apiLogger;
 	private AnnonceValidationService $validationService;
@@ -50,6 +61,8 @@ class AnnoncesApiController extends AbstractController
 		ANNONCESPRESTATAIRERepository $annoncesPrestataireRepository,
 		ANNONCESTRAJETSRepository $annoncesTrajetsRepository,
 		STATUTANNONCEPRESTATIONRepository $statutAnnoncePrestationRepository,
+		STATUTANNONCELIVRAISONRepository $statutAnnonceLivraisonRepository,
+		STATUTANNONCETRAJETRepository $statutAnnonceTrajetRepository,
 		EVENEMENTRepository $evenementRepository,
 		ApiLoggerService $apiLogger,
 		AnnonceValidationService $validationService
@@ -61,6 +74,8 @@ class AnnoncesApiController extends AbstractController
 		$this->annoncesPrestataireRepository = $annoncesPrestataireRepository;
 		$this->annoncesTrajetsRepository = $annoncesTrajetsRepository;
 		$this->statutAnnoncePrestationRepository = $statutAnnoncePrestationRepository;
+		$this->statutAnnonceLivraisonRepository = $statutAnnonceLivraisonRepository;
+		$this->statutAnnonceTrajetRepository = $statutAnnonceTrajetRepository;
 		$this->evenementRepository = $evenementRepository;
 		$this->apiLogger = $apiLogger;
 		$this->validationService = $validationService;
@@ -96,7 +111,7 @@ class AnnoncesApiController extends AbstractController
 		$evenement->setDuree($prestation->getDureePrevu());
 		$evenement->setCompte($prestation->getIdPrestataire()->getCompte());
 		$evenement->setAnnonce($prestation->getAnnoncePrestationParent()->getAnnonceParent());
-		$evenement->setTypeEvenement(\App\Enum\TypeEvenement::PRESTATION);
+		$evenement->setTypeEvenement(TypeEvenement::PRESTATION);
 
 		$this->entityManager->persist($evenement);
 
@@ -3436,5 +3451,493 @@ class AnnoncesApiController extends AbstractController
 				'message' => 'Erreur lors de la récupération des propositions : ' . $e->getMessage()
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
+	}
+
+	// ================================
+	// 🆕 SYSTÈME D'ACCEPTATION DES PROPOSITIONS LIVRAISONS
+	// ================================
+
+	/**
+	 * 🚀 NOUVELLE API : Particulier accepte ou refuse une proposition de livraison
+	 */
+	#[Route('/livraisons/propositions/{propositionId}/respond', name: 'api_annonces_livraisons_propositions_respond', methods: ['POST'])]
+	public function respondToLivraisonProposition(int $propositionId, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Récupérer l'ID utilisateur depuis les données de la requête
+		$userId = $data['user_id'] ?? null;
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$proposition = $this->statutAnnonceLivraisonRepository->find($propositionId);
+
+		if (!$proposition) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Proposition non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonceLivraison = $proposition->getIdAnnonceLivraison();
+		$annonce = $annonceLivraison->getAnnonceParent();
+
+		// Vérifier que c'est bien l'auteur de l'annonce
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Seul l\'auteur de l\'annonce peut répondre aux propositions'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier que la proposition est en statut "EN_ATTENTE"
+		if ($proposition->getStatut() !== 'EN_ATTENTE') {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette proposition a déjà reçu une réponse'
+			], Response::HTTP_CONFLICT);
+		}
+
+		// Vérifier que l'annonce n'a pas déjà une livraison acceptée
+		if ($annonceLivraison->getLivraison()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà une livraison acceptée'
+			], Response::HTTP_CONFLICT);
+		}
+
+		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+		$messageRefus = $data['message_refus'] ?? null;
+
+		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La réponse doit être "accepter" ou "refuser"'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$nouveauStatut = $reponse === 'accepter' ? 'ACCEPTE' : 'REFUSE';
+
+			// Initialiser les variables
+			$propositionsRefuseesAuto = [];
+			$livraison = null;
+			$evenement = null;
+			$nouvelleAnnonce = null;
+
+			// Créer une nouvelle ligne dans STATUTANNONCELIVRAISON avec la réponse
+			$reponseProposition = new \App\Entity\STATUTANNONCELIVRAISON();
+			$reponseProposition->setIdAnnonceLivraison($proposition->getIdAnnonceLivraison());
+			$reponseProposition->setIdLivreur($proposition->getIdLivreur());
+			$reponseProposition->setStatut($nouveauStatut);
+
+			if ($reponse === 'refuser' && $messageRefus) {
+				$reponseProposition->setDescription("REFUS: " . $messageRefus);
+			} else {
+				$reponseProposition->setDescription($proposition->getDescription());
+			}
+
+			$reponseProposition->setTimestamp(new \DateTimeImmutable());
+			$reponseProposition->setDateHeureProposed($proposition->getDateHeureProposed());
+			$reponseProposition->setDateTimeArriveeProposed($proposition->getDateTimeArriveeProposed());
+			$reponseProposition->setIdLieuArriveeProposed($proposition->getIdLieuArriveeProposed());
+
+			$this->entityManager->persist($reponseProposition);
+
+			// Si accepté, créer la LIVRAISONS et gérer la logique des nouvelles annonces
+			if ($reponse === 'accepter') {
+				// Créer la livraison
+				$livraison = new \App\Entity\LIVRAISONS();
+				$livraison->setAnnonceLivraison($annonceLivraison);
+				$livraison->setLivreur($proposition->getIdLivreur());
+				$livraison->setHeureDepartReel($proposition->getDateHeureProposed() ?: new \DateTime());
+
+				// Calculer la durée si on a une fin
+				if ($proposition->getDateTimeArriveeProposed()) {
+					$debut = $proposition->getDateHeureProposed() ?: new \DateTime();
+					$fin = $proposition->getDateTimeArriveeProposed();
+					$duree = $debut->diff($fin);
+					$dureeDateTime = new \DateTime('00:00:00');
+					$dureeDateTime->add($duree);
+					$livraison->setDureePrevu($dureeDateTime);
+					$livraison->setDureeTotale($dureeDateTime);
+				} else {
+					// Durée par défaut de 1 heure
+					$livraison->setDureePrevu(new \DateTime('01:00:00'));
+					$livraison->setDureeTotale(new \DateTime('01:00:00'));
+				}
+
+				// 🎯 LOGIQUE PRINCIPALE : Vérifier si le lieu de destination proposé diffère de l'original
+				$lieuOriginal = $annonceLivraison->getLieuArrivee();
+				$lieuPropose = $proposition->getIdLieuArriveeProposed();
+
+				if ($lieuPropose && $lieuPropose->getId() !== $lieuOriginal->getId()) {
+					// 🆕 CRÉER UNE NOUVELLE ANNONCE : Point C → Point B
+					$nouvelleAnnonce = new \App\Entity\ANNONCES();
+					$nouvelleAnnonce->setTitre("Livraison complémentaire - " . $annonce->getTitre());
+					$nouvelleAnnonce->setDescription($annonce->getDescription() . " [Livraison complémentaire automatique]");
+					$nouvelleAnnonce->setPrix($annonce->getPrix());
+					$nouvelleAnnonce->setTimestampUpload(new \DateTimeImmutable());
+					$nouvelleAnnonce->setDateHeureDebutIntervalle($annonce->getDateHeureDebutIntervalle());
+					$nouvelleAnnonce->setDateHeureFinIntervalle($annonce->getDateHeureFinIntervalle());
+					$nouvelleAnnonce->setStatut(StatutAnnonce::ACTIVE);
+					$nouvelleAnnonce->setAuteur($annonce->getAuteur());
+
+					// 🔄 Point de départ = lieu proposé (Point C), Point d'arrivée = lieu original (Point B)
+					$nouvelleAnnonce->setLieuDepartConnu($lieuPropose);
+
+					$this->entityManager->persist($nouvelleAnnonce);
+
+					// Créer l'annonce livraison associée
+					$nouvelleAnnonceLivraison = new \App\Entity\ANNONCESLIVRAISONS();
+					$nouvelleAnnonceLivraison->setAnnonceParent($nouvelleAnnonce);
+					$nouvelleAnnonceLivraison->setLieuArrivee($lieuOriginal); // Destination originale
+					$nouvelleAnnonceLivraison->setColis($annonceLivraison->getColis());
+
+					$this->entityManager->persist($nouvelleAnnonceLivraison);
+				}
+
+				// Changer le statut de l'annonce originale à ACCEPTEE
+				$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
+
+				// Refuser automatiquement toutes les autres propositions en cours
+				$autresPropositions = $this->statutAnnonceLivraisonRepository->findBy([
+					'id_annonce_livraison' => $annonceLivraison,
+					'statut' => 'EN_ATTENTE'
+				]);
+
+				foreach ($autresPropositions as $autreProposition) {
+					if ($autreProposition->getId() !== $proposition->getId()) {
+						$refusAuto = new \App\Entity\STATUTANNONCELIVRAISON();
+						$refusAuto->setIdAnnonceLivraison($autreProposition->getIdAnnonceLivraison());
+						$refusAuto->setIdLivreur($autreProposition->getIdLivreur());
+						$refusAuto->setStatut('REFUSE');
+						$refusAuto->setDescription("REFUS AUTOMATIQUE: Une autre proposition a été acceptée pour cette annonce.");
+						$refusAuto->setTimestamp(new \DateTimeImmutable());
+						$refusAuto->setDateHeureProposed($autreProposition->getDateHeureProposed());
+						$refusAuto->setDateTimeArriveeProposed($autreProposition->getDateTimeArriveeProposed());
+						$refusAuto->setIdLieuArriveeProposed($autreProposition->getIdLieuArriveeProposed());
+
+						$this->entityManager->persist($refusAuto);
+						$propositionsRefuseesAuto[] = $refusAuto;
+					}
+				}
+
+				// Créer l'événement automatiquement
+				$evenement = $this->createEvenementFromLivraison($livraison);
+
+				$this->entityManager->persist($livraison);
+				$this->entityManager->persist($annonce);
+			}
+
+			$this->entityManager->persist($reponseProposition);
+			$this->entityManager->flush();
+
+			// Logger les actions
+			if ($reponse === 'accepter') {
+				$this->apiLogger->logCreate('LIVRAISONS', $livraison->getId(), $user, [
+					'annonce_id' => $annonce->getId(),
+					'annonce_livraison_id' => $annonceLivraison->getId(),
+					'proposition_id' => $proposition->getId(),
+					'livreur_id' => $proposition->getIdLivreur()->getId(),
+					'statut_annonce' => 'ACCEPTEE',
+					'evenement_id' => $evenement->getId(),
+					'propositions_refusees_auto' => count($propositionsRefuseesAuto),
+					'nouvelle_annonce_creee' => $nouvelleAnnonce ? $nouvelleAnnonce->getId() : null
+				]);
+
+				if ($nouvelleAnnonce) {
+					$this->apiLogger->logCreate('ANNONCES', $nouvelleAnnonce->getId(), $user, [
+						'type' => 'livraison_complementaire',
+						'annonce_originale_id' => $annonce->getId(),
+						'lieu_depart_id' => $nouvelleAnnonce->getLieuDepartConnu()->getId(),
+						'lieu_arrivee_id' => $nouvelleAnnonceLivraison->getLieuArrivee()->getId(),
+						'creation_automatique' => true
+					]);
+				}
+			}
+
+			$responseData = [
+				'status' => 'success',
+				'message' => $reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée',
+				'data' => [
+					'reponse_id' => $reponseProposition->getId(),
+					'proposition_originale_id' => $proposition->getId(),
+					'statut' => $nouveauStatut,
+					'annonce_id' => $annonce->getId(),
+					'livreur_id' => $proposition->getIdLivreur()->getId()
+				]
+			];
+
+			if ($reponse === 'accepter') {
+				$responseData['data']['livraison_id'] = $livraison->getId();
+				$responseData['data']['evenement_id'] = $evenement->getId();
+				$responseData['data']['propositions_refusees_automatiquement'] = count($propositionsRefuseesAuto);
+
+				if ($nouvelleAnnonce) {
+					$responseData['data']['nouvelle_annonce_creee'] = [
+						'id' => $nouvelleAnnonce->getId(),
+						'titre' => $nouvelleAnnonce->getTitre(),
+						'lieu_depart' => $nouvelleAnnonce->getLieuDepartConnu()->getVille(),
+						'lieu_arrivee' => $nouvelleAnnonceLivraison->getLieuArrivee()->getVille()
+					];
+					$responseData['message'] .= ' - Une nouvelle annonce a été créée automatiquement pour compléter la livraison.';
+				}
+			}
+
+			return $this->json($responseData, Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la réponse à la proposition : ' . $e->getMessage(),
+				'debug' => [
+					'trace' => $e->getTraceAsString()
+				]
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * Helper method to create event from delivery
+	 */
+	private function createEvenementFromLivraison(\App\Entity\LIVRAISONS $livraison): \App\Entity\EVENEMENT
+	{
+		$evenement = new \App\Entity\EVENEMENT();
+		$evenement->setTimestampDebut($livraison->getHeureDepartReel());
+		$evenement->setDuree($livraison->getDureePrevu() ?: new \DateTime('01:00:00'));
+		$evenement->setCompte($livraison->getLivreur()->getCompte());
+		$evenement->setAnnonce($livraison->getAnnonceLivraison()->getAnnonceParent());
+		$evenement->setTypeEvenement(TypeEvenement::LIVRAISON);
+
+		$this->entityManager->persist($evenement);
+
+		return $evenement;
+	}
+
+	// ================================
+	// 🆕 SYSTÈME D'ACCEPTATION DES PROPOSITIONS TRAJETS
+	// ================================
+
+	/**
+	 * 🚀 NOUVELLE API : Particulier accepte ou refuse une proposition de trajet
+	 */
+	#[Route('/trajets/propositions/{propositionId}/respond', name: 'api_annonces_trajets_propositions_respond', methods: ['POST'])]
+	public function respondToTrajetProposition(int $propositionId, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Récupérer l'ID utilisateur depuis les données de la requête
+		$userId = $data['user_id'] ?? null;
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Utilisateur non trouvé'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$proposition = $this->statutAnnonceTrajetRepository->find($propositionId);
+
+		if (!$proposition) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Proposition non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonceTrajet = $proposition->getIdAnnonceTrajet();
+		$annonce = $annonceTrajet->getAnnonceParent();
+
+		// Vérifier que c'est bien l'auteur de l'annonce
+		if ($annonce->getAuteur()->getId() !== $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Seul l\'auteur de l\'annonce peut répondre aux propositions'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier que la proposition est en statut "EN_ATTENTE"
+		if ($proposition->getStatut() !== 'EN_ATTENTE') {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette proposition a déjà reçu une réponse'
+			], Response::HTTP_CONFLICT);
+		}
+
+		// Vérifier que l'annonce n'a pas déjà un trajet accepté
+		if ($annonceTrajet->getTrajet()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà un trajet accepté'
+			], Response::HTTP_CONFLICT);
+		}
+
+		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+		$messageRefus = $data['message_refus'] ?? null;
+
+		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'La réponse doit être "accepter" ou "refuser"'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$nouveauStatut = $reponse === 'accepter' ? 'ACCEPTE' : 'REFUSE';
+
+			// Initialiser les variables
+			$propositionsRefuseesAuto = [];
+			$trajet = null;
+			$evenement = null;
+
+			// Créer une nouvelle ligne dans STATUTANNONCETRAJET avec la réponse
+			$reponseProposition = new \App\Entity\STATUTANNONCETRAJET();
+			$reponseProposition->setIdAnnonceTrajet($proposition->getIdAnnonceTrajet());
+			$reponseProposition->setIdLivreur($proposition->getIdLivreur());
+			$reponseProposition->setStatut($nouveauStatut);
+
+			if ($reponse === 'refuser' && $messageRefus) {
+				$reponseProposition->setDescription("REFUS: " . $messageRefus);
+			} else {
+				$reponseProposition->setDescription($proposition->getDescription());
+			}
+
+			$reponseProposition->setTimestamp(new \DateTimeImmutable());
+			$reponseProposition->setDateHeureProposed($proposition->getDateHeureProposed());
+			$reponseProposition->setDateHeureArriveeProposed($proposition->getDateHeureArriveeProposed());
+
+			$this->entityManager->persist($reponseProposition);
+
+			// Si accepté, créer le TRAJETS
+			if ($reponse === 'accepter') {
+				// Créer le trajet
+				$trajet = new \App\Entity\TRAJETS();
+				$trajet->setAnnonceTrajet($annonceTrajet);
+				$trajet->setTransporteur($proposition->getIdLivreur());
+				$trajet->setDateHeureDebut($proposition->getDateHeureProposed() ?: new \DateTime());
+
+				// Calculer la durée si on a une fin
+				if ($proposition->getDateHeureArriveeProposed()) {
+					$debut = $proposition->getDateHeureProposed() ?: new \DateTime();
+					$fin = $proposition->getDateHeureArriveeProposed();
+					$duree = $debut->diff($fin);
+					$dureeDateTime = new \DateTime('00:00:00');
+					$dureeDateTime->add($duree);
+					$trajet->setDureePrevu($dureeDateTime);
+				} else {
+					// Durée par défaut de 1 heure
+					$trajet->setDureePrevu(new \DateTime('01:00:00'));
+				}
+
+				// Changer le statut de l'annonce à ACCEPTEE
+				$annonce->setStatut(\App\Enum\StatutAnnonce::ACCEPTEE);
+
+				// Refuser automatiquement toutes les autres propositions en cours
+				$autresPropositions = $this->statutAnnonceTrajetRepository->findBy([
+					'id_annonce_trajet' => $annonceTrajet,
+					'statut' => 'EN_ATTENTE'
+				]);
+
+				foreach ($autresPropositions as $autreProposition) {
+					if ($autreProposition->getId() !== $proposition->getId()) {
+						$refusAuto = new \App\Entity\STATUTANNONCETRAJET();
+						$refusAuto->setIdAnnonceTrajet($autreProposition->getIdAnnonceTrajet());
+						$refusAuto->setIdLivreur($autreProposition->getIdLivreur());
+						$refusAuto->setStatut('REFUSE');
+						$refusAuto->setDescription("REFUS AUTOMATIQUE: Une autre proposition a été acceptée pour cette annonce.");
+						$refusAuto->setTimestamp(new \DateTimeImmutable());
+						$refusAuto->setDateHeureProposed($autreProposition->getDateHeureProposed());
+						$refusAuto->setDateHeureArriveeProposed($autreProposition->getDateHeureArriveeProposed());
+
+						$this->entityManager->persist($refusAuto);
+						$propositionsRefuseesAuto[] = $refusAuto;
+					}
+				}
+
+				// Créer l'événement automatiquement
+				$evenement = $this->createEvenementFromTrajet($trajet);
+
+				$this->entityManager->persist($trajet);
+				$this->entityManager->persist($annonce);
+			}
+
+			$this->entityManager->persist($reponseProposition);
+			$this->entityManager->flush();
+
+			// Logger les actions
+			if ($reponse === 'accepter') {
+				$this->apiLogger->logCreate('TRAJETS', $trajet->getId(), $user, [
+					'annonce_id' => $annonce->getId(),
+					'annonce_trajet_id' => $annonceTrajet->getId(),
+					'proposition_id' => $proposition->getId(),
+					'transporteur_id' => $proposition->getIdLivreur()->getId(),
+					'statut_annonce' => 'ACCEPTEE',
+					'evenement_id' => $evenement->getId(),
+					'propositions_refusees_auto' => count($propositionsRefuseesAuto)
+				]);
+			}
+
+			$responseData = [
+				'status' => 'success',
+				'message' => $reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée',
+				'data' => [
+					'reponse_id' => $reponseProposition->getId(),
+					'proposition_originale_id' => $proposition->getId(),
+					'statut' => $nouveauStatut,
+					'annonce_id' => $annonce->getId(),
+					'transporteur_id' => $proposition->getIdLivreur()->getId()
+				]
+			];
+
+			if ($reponse === 'accepter') {
+				$responseData['data']['trajet_id'] = $trajet->getId();
+				$responseData['data']['evenement_id'] = $evenement->getId();
+				$responseData['data']['propositions_refusees_automatiquement'] = count($propositionsRefuseesAuto);
+			}
+
+			return $this->json($responseData, Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la réponse à la proposition : ' . $e->getMessage(),
+				'debug' => [
+					'trace' => $e->getTraceAsString()
+				]
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * Helper method to create event from trip
+	 */
+	private function createEvenementFromTrajet(\App\Entity\TRAJETS $trajet): \App\Entity\EVENEMENT
+	{
+		$evenement = new \App\Entity\EVENEMENT();
+		$evenement->setTimestampDebut($trajet->getDateHeureDebut());
+		$evenement->setDuree($trajet->getDureePrevu() ?: new \DateTime('01:00:00'));
+		$evenement->setCompte($trajet->getTransporteur()->getCompte());
+		$evenement->setAnnonce($trajet->getAnnonceTrajet()->getAnnonceParent());
+		$evenement->setTypeEvenement(TypeEvenement::TRAJET);
+
+		$this->entityManager->persist($evenement);
+
+		return $evenement;
 	}
 }

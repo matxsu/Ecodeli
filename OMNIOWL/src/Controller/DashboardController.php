@@ -1702,4 +1702,115 @@ class DashboardController extends AbstractController
 			'data' => $response['data']
 		]);
 	}
+
+	/**
+	 * 🚀 NOUVELLE ROUTE : Répondre à une proposition de livraison depuis le dashboard
+	 */
+	#[Route('/annonce/livraison/proposition/{propositionId}/respond', name: 'dashboard_livraison_proposition_respond', methods: ['POST'])]
+	public function livraisonPropositionRespond(int $propositionId, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$data = json_decode($request->getContent(), true);
+		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+		$messageRefus = $data['message_refus'] ?? null; // Message personnalisé de refus
+
+		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Réponse invalide'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Inclure l'ID utilisateur et le message de refus dans les données envoyées à l'API
+		$apiData = [
+			'reponse' => $reponse,
+			'user_id' => $userId
+		];
+
+		// Ajouter le message de refus si fourni
+		if ($reponse === 'refuser' && $messageRefus) {
+			$apiData['message_refus'] = $messageRefus;
+		}
+
+		// Faire appel à l'API pour répondre à la proposition de livraison
+		$responseData = $this->apiClient->post('/api/annonces/livraisons/propositions/' . $propositionId . '/respond', $apiData);
+
+		if ($responseData && $responseData['status'] === 'success') {
+			$message = $reponse === 'accepter' ? 'Proposition de livraison acceptée avec succès' : 'Proposition de livraison refusée';
+
+			// Ajouter l'info sur la nouvelle annonce créée si elle existe
+			if ($reponse === 'accepter' && isset($responseData['data']['nouvelle_annonce_creee'])) {
+				$message = $responseData['message']; // Utiliser le message complet de l'API qui inclut l'info sur la nouvelle annonce
+			}
+
+			return $this->json([
+				'status' => 'success',
+				'message' => $message,
+				'data' => $responseData['data'] ?? []
+			]);
+		} else {
+			return $this->json([
+				'status' => 'error',
+				'message' => $responseData['message'] ?? 'Erreur lors du traitement de la proposition de livraison'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🚀 NOUVELLE ROUTE : Répondre à une proposition de trajet depuis le dashboard
+	 */
+	#[Route('/annonce/trajet/proposition/{propositionId}/respond', name: 'dashboard_trajet_proposition_respond', methods: ['POST'])]
+	public function trajetPropositionRespond(int $propositionId, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$data = json_decode($request->getContent(), true);
+		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
+		$messageRefus = $data['message_refus'] ?? null; // Message personnalisé de refus
+
+		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Réponse invalide'
+			], Response::HTTP_BAD_REQUEST);
+		}
+
+		// Inclure l'ID utilisateur et le message de refus dans les données envoyées à l'API
+		$apiData = [
+			'reponse' => $reponse,
+			'user_id' => $userId
+		];
+
+		// Ajouter le message de refus si fourni
+		if ($reponse === 'refuser' && $messageRefus) {
+			$apiData['message_refus'] = $messageRefus;
+		}
+
+		// Faire appel à l'API pour répondre à la proposition de trajet
+		$responseData = $this->apiClient->post('/api/annonces/trajets/propositions/' . $propositionId . '/respond', $apiData);
+
+		if ($responseData && $responseData['status'] === 'success') {
+			return $this->json([
+				'status' => 'success',
+				'message' => $reponse === 'accepter' ? 'Proposition de trajet acceptée avec succès' : 'Proposition de trajet refusée',
+				'data' => $responseData['data'] ?? []
+			]);
+		} else {
+			return $this->json([
+				'status' => 'error',
+				'message' => $responseData['message'] ?? 'Erreur lors du traitement de la proposition de trajet'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }
