@@ -792,7 +792,7 @@
 													</div>
 												{% endif %}
 
-												{% if proposition.statut is defined and (proposition.statut == 'proposé' or proposition.statut == 'EN_ATTENTE') and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined and (annonce.type != 'prestation' or not prestation_acceptee) %}
+												{% if proposition.statut is defined and (proposition.statut == 'proposé' or proposition.statut == 'EN_ATTENTE') and proposition.peut_repondre is defined and proposition.peut_repondre and proposition.id is defined and annonce.statut == 'active' %}
 													<div class="timeline-actions">
 														<button class="btn-timeline btn-accept" onclick="repondreProposition({{ proposition.id }}, 'accepter')">
 															✅ Accepter cette proposition
@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																					Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																											Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -824,6 +824,22 @@
 										<li>📍 Vérifiez que votre localisation est correcte</li>
 									</ul>
 								</div>
+							</div>
+						{% endif %}
+
+						<!-- Message informatif si l'annonce est acceptée -->
+						{% if annonce.statut == 'acceptee' %}
+							<div class="annonce-acceptee-info">
+								<h3>✅ Annonce acceptée</h3>
+								<p>Cette annonce a été acceptée. Vous ne pouvez plus accepter ou refuser d'autres propositions.</p>
+
+								{% if annonce.type == 'prestation' and prestation_acceptee %}
+									<div class="prestation-acceptee-details">
+										<strong>📋 Prestation acceptée avec :</strong><br>
+										{{ prestation_acceptee.prestataire.nom is defined ? prestation_acceptee.prestataire.nom : 'Prestataire' }}
+										{{ prestation_acceptee.prestataire.prenom is defined ? prestation_acceptee.prestataire.prenom : '' }}
+									</div>
+								{% endif %}
 							</div>
 						{% endif %}
 					</div>
@@ -1501,6 +1517,37 @@
 		background-color: #c82333;
 		transform: translateY(-1px);
 		box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+	}
+
+	/* Styles pour le message d'annonce acceptée */
+	.annonce-acceptee-info {
+		margin-top: 20px;
+		padding: 20px;
+		background: linear-gradient(135deg, #d4edda, #e8f5e8);
+		border-radius: 12px;
+		border-left: 4px solid #28a745;
+		box-shadow: 0 2px 10px rgba(40, 167, 69, 0.1);
+	}
+
+	.annonce-acceptee-info h3 {
+		color: #155724;
+		margin-bottom: 10px;
+		font-size: 1.2rem;
+	}
+
+	.annonce-acceptee-info p {
+		color: #155724;
+		margin-bottom: 15px;
+		font-size: 1rem;
+	}
+
+	.prestation-acceptee-details {
+		background: rgba(255, 255, 255, 0.7);
+		padding: 15px;
+		border-radius: 8px;
+		border: 1px solid #c3e6cb;
+		color: #155724;
+		font-size: 0.95rem;
 	}
 </style>
 
