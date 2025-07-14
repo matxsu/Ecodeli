@@ -1389,37 +1389,47 @@ class DashboardController extends AbstractController
 			}
 		}
 
-		// 🆕 Récupérer les propositions si c'est une annonce de prestation et que l'utilisateur est l'auteur
+		// 🆕 Récupérer les propositions selon le type d'annonce et si l'utilisateur est l'auteur
 		$propositions = [];
 		$estAuteurDashboard = (int)$annonce['auteur']['id'] === (int)$userId; // Fix: conversion en entier
 		error_log("🔍 [DASHBOARD] Vérification auteur - Annonce auteur ID: " . $annonce['auteur']['id'] . " (type: " . gettype($annonce['auteur']['id']) . ")");
 		error_log("🔍 [DASHBOARD] Vérification auteur - User ID: " . $userId . " (type: " . gettype($userId) . ")");
 		error_log("🔍 [DASHBOARD] Est auteur: " . ($estAuteurDashboard ? 'OUI' : 'NON'));
 
-		if ($annonce['type'] === 'prestation' && $estAuteurDashboard) {
-			// Utiliser l'ID de l'annonce spécialisée (specialized_id)
-			if (isset($annonce['specialized_id'])) {
+		if ($estAuteurDashboard && isset($annonce['specialized_id'])) {
+			$apiUrl = null;
+
+			if ($annonce['type'] === 'prestation') {
 				$apiUrl = '/api/annonces/prestataires/' . $annonce['specialized_id'] . '/propositions?user_id=' . $userId;
+			} elseif ($annonce['type'] === 'livraison') {
+				$apiUrl = '/api/annonces/livraisons/' . $annonce['specialized_id'] . '/propositions';
+			} elseif ($annonce['type'] === 'trajet') {
+				$apiUrl = '/api/annonces/trajets/' . $annonce['specialized_id'] . '/propositions';
+			}
+
+			if ($apiUrl) {
 				error_log("🔍 [DEBUG PROPOSITIONS] URL API: " . $apiUrl);
 				error_log("🔍 [DEBUG PROPOSITIONS] Annonce ID: " . $id);
 				error_log("🔍 [DEBUG PROPOSITIONS] Specialized ID: " . $annonce['specialized_id']);
-				error_log("🔍 [DEBUG PROPOSITIONS] User ID: " . $userId);
-				error_log("🔍 [DEBUG PROPOSITIONS] Annonce data: " . json_encode($annonce, JSON_PRETTY_PRINT));
+				error_log("🔍 [DEBUG PROPOSITIONS] Type: " . $annonce['type']);
 
 				$propositionsData = $this->apiClient->get($apiUrl);
 				error_log("🔍 [DEBUG PROPOSITIONS] API Response: " . json_encode($propositionsData, JSON_PRETTY_PRINT));
 
 				if ($propositionsData && $propositionsData['status'] === 'success') {
-					$propositions = $propositionsData['data']['propositions'] ?? [];
+					// Les prestations ont une structure différente
+					if ($annonce['type'] === 'prestation') {
+						$propositions = $propositionsData['data']['propositions'] ?? [];
+					} else {
+						$propositions = $propositionsData['data'] ?? [];
+					}
 					error_log("🔍 [DEBUG PROPOSITIONS] Propositions found: " . count($propositions));
 				} else {
 					error_log("🚨 [DEBUG PROPOSITIONS] API Error: " . json_encode($propositionsData));
 				}
-			} else {
-				error_log("🚨 [DEBUG PROPOSITIONS] specialized_id manquant dans l'annonce");
 			}
 		} else {
-			error_log("🔍 [DEBUG PROPOSITIONS] Conditions non remplies - Type: " . $annonce['type'] . ", Auteur ID: " . $annonce['auteur']['id'] . ", User ID: " . $userId);
+			error_log("🔍 [DEBUG PROPOSITIONS] Conditions non remplies - Type: " . $annonce['type'] . ", Auteur ID: " . $annonce['auteur']['id'] . ", User ID: " . $userId . ", specialized_id: " . ($annonce['specialized_id'] ?? 'manquant'));
 		}
 
 		return $this->render('dashboard/annonce_show.html.twig', [
@@ -1606,5 +1616,87 @@ class DashboardController extends AbstractController
 				'message' => $responseData['message'] ?? 'Erreur lors de l\'annulation de la prestation'
 			], Response::HTTP_BAD_REQUEST);
 		}
+	}
+
+	// ================================
+	// 🆕 NOUVELLES ROUTES : Propositions pour livraisons et trajets
+	// ================================
+
+	/**
+	 * 🚀 NOUVELLE ROUTE : Créer une proposition de livraison
+	 */
+	#[Route('/annonce/livraison/{id}/propose', name: 'dashboard_livraison_propose', methods: ['POST'])]
+	public function livraisonPropose(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$data = json_decode($request->getContent(), true);
+
+		// Préparer les données pour l'API
+		$propositionData = [
+			'user_id' => $userId,
+			'message' => $data['message'] ?? '',
+			'date_heure_proposed' => $data['date_heure_proposed'] ?? null
+		];
+
+		// Appeler l'API pour créer la proposition
+		$response = $this->apiClient->post('/api/annonces/livraisons/' . $id . '/propose', $propositionData);
+
+		if (!$response || $response['status'] !== 'success') {
+			return $this->json([
+				'status' => 'error',
+				'message' => $response['message'] ?? 'Erreur lors de la création de la proposition'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+
+		return $this->json([
+			'status' => 'success',
+			'message' => 'Proposition envoyée avec succès',
+			'data' => $response['data']
+		]);
+	}
+
+	/**
+	 * 🚀 NOUVELLE ROUTE : Créer une proposition de trajet
+	 */
+	#[Route('/annonce/trajet/{id}/propose', name: 'dashboard_trajet_propose', methods: ['POST'])]
+	public function trajetPropose(int $id, Request $request): JsonResponse
+	{
+		$session = $request->getSession();
+
+		if (!$session->has('user_id')) {
+			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$userId = $session->get('user_id');
+		$data = json_decode($request->getContent(), true);
+
+		// Préparer les données pour l'API
+		$propositionData = [
+			'user_id' => $userId,
+			'message' => $data['message'] ?? '',
+			'date_heure_proposed' => $data['date_heure_proposed'] ?? null
+		];
+
+		// Appeler l'API pour créer la proposition
+		$response = $this->apiClient->post('/api/annonces/trajets/' . $id . '/propose', $propositionData);
+
+		if (!$response || $response['status'] !== 'success') {
+			return $this->json([
+				'status' => 'error',
+				'message' => $response['message'] ?? 'Erreur lors de la création de la proposition'
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+
+		return $this->json([
+			'status' => 'success',
+			'message' => 'Proposition envoyée avec succès',
+			'data' => $response['data']
+		]);
 	}
 }

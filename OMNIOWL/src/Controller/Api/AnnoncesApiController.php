@@ -3132,4 +3132,282 @@ class AnnoncesApiController extends AbstractController
 			], Response::HTTP_INTERNAL_SERVER_ERROR);
 		}
 	}
+
+	// ================================
+	// 🆕 SYSTÈME DE PROPOSITIONS LIVRAISONS
+	// ================================
+
+	/**
+	 * 🚀 NOUVELLE API : Livreur fait une proposition sur une annonce de livraison
+	 */
+	#[Route('/livraisons/{id}/propose', name: 'api_annonces_livraisons_propose', methods: ['POST'])]
+	public function proposeLivraison(int $id, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Récupérer l'ID utilisateur depuis les données de la requête
+		$userId = $data['user_id'] ?? null;
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user || !$user->getLivreur()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux livreurs uniquement'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		$annonceLivraison = $this->annoncesLivraisonsRepository->find($id);
+
+		if (!$annonceLivraison) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de livraison non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annonceLivraison->getAnnonceParent();
+
+		// Vérifier que l'utilisateur ne propose pas sur sa propre annonce
+		if ($annonce->getAuteur()->getId() === $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous ne pouvez pas proposer sur votre propre annonce'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier qu'une livraison n'a pas déjà été acceptée
+		if ($annonceLivraison->getLivraison()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà une livraison acceptée'
+			], Response::HTTP_CONFLICT);
+		}
+
+		try {
+			// Créer le statut de proposition
+			$statutProposition = new \App\Entity\STATUTANNONCELIVRAISON();
+			$statutProposition->setIdAnnonceLivraison($annonceLivraison);
+			$statutProposition->setIdLivreur($user->getLivreur());
+			$statutProposition->setDescription($data['message'] ?? 'Proposition de livraison');
+			$statutProposition->setTimestamp(new \DateTimeImmutable());
+			$statutProposition->setStatut('EN_ATTENTE');
+
+			// Utiliser les champs proposés existants pour stocker les informations
+			if (isset($data['date_heure_proposed'])) {
+				$statutProposition->setDateHeureProposed(new \DateTime($data['date_heure_proposed']));
+			}
+
+			$this->entityManager->persist($statutProposition);
+			$this->entityManager->flush();
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Proposition envoyée avec succès',
+				'data' => [
+					'proposition_id' => $statutProposition->getId(),
+					'message' => $statutProposition->getDescription(),
+					'date_proposition' => $statutProposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'statut' => $statutProposition->getStatut()
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création de la proposition : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🚀 NOUVELLE API : Récupérer les propositions pour une annonce de livraison
+	 */
+	#[Route('/livraisons/{id}/propositions', name: 'api_annonces_livraisons_propositions', methods: ['GET'])]
+	public function getPropositionsLivraison(int $id, Request $request): JsonResponse
+	{
+		$annonceLivraison = $this->annoncesLivraisonsRepository->find($id);
+
+		if (!$annonceLivraison) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de livraison non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$propositions = $this->entityManager->getRepository(\App\Entity\STATUTANNONCELIVRAISON::class)
+				->findBy(['id_annonce_livraison' => $annonceLivraison], ['timestamp' => 'DESC']);
+
+			$propositionsData = array_map(function ($proposition) {
+				return [
+					'id' => $proposition->getId(),
+					'livreur' => [
+						'id' => $proposition->getIdLivreur()->getId(),
+						'nom' => $proposition->getIdLivreur()->getCompte()->getNom(),
+						'prenom' => $proposition->getIdLivreur()->getCompte()->getPrenom(),
+						'email' => $proposition->getIdLivreur()->getCompte()->getEmail()
+					],
+					'message_proposition' => $proposition->getDescription(),
+					'date_proposition' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'statut' => $proposition->getStatut(),
+					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
+					'date_time_arrivee_proposed' => $proposition->getDateTimeArriveeProposed()?->format('Y-m-d H:i:s')
+				];
+			}, $propositions);
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $propositionsData,
+				'total' => count($propositionsData)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des propositions : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	// ================================
+	// 🆕 SYSTÈME DE PROPOSITIONS TRAJETS
+	// ================================
+
+	/**
+	 * 🚀 NOUVELLE API : Conducteur fait une proposition sur une annonce de trajet
+	 */
+	#[Route('/trajets/{id}/propose', name: 'api_annonces_trajets_propose', methods: ['POST'])]
+	public function proposeTrajet(int $id, Request $request): JsonResponse
+	{
+		$data = json_decode($request->getContent(), true);
+
+		// Récupérer l'ID utilisateur depuis les données de la requête
+		$userId = $data['user_id'] ?? null;
+
+		if (!$userId) {
+			return $this->json(['status' => 'error', 'message' => 'ID utilisateur manquant'], Response::HTTP_UNAUTHORIZED);
+		}
+
+		$user = $this->entityManager->getRepository(COMPTE::class)->find($userId);
+
+		if (!$user || !$user->getLivreur()) { // Les livreurs font aussi les trajets
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Accès autorisé aux conducteurs/livreurs uniquement'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		$annonceTrajet = $this->annoncesTrajetsRepository->find($id);
+
+		if (!$annonceTrajet) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de trajet non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		$annonce = $annonceTrajet->getAnnonceParent();
+
+		// Vérifier que l'utilisateur ne propose pas sur sa propre annonce
+		if ($annonce->getAuteur()->getId() === $userId) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Vous ne pouvez pas proposer sur votre propre annonce'
+			], Response::HTTP_FORBIDDEN);
+		}
+
+		// Vérifier qu'un trajet n'a pas déjà été accepté
+		if ($annonceTrajet->getTrajet()) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Cette annonce a déjà un trajet accepté'
+			], Response::HTTP_CONFLICT);
+		}
+
+		try {
+			// Créer le statut de proposition
+			$statutProposition = new \App\Entity\STATUTANNONCETRAJET();
+			$statutProposition->setIdAnnonceTrajet($annonceTrajet);
+			$statutProposition->setIdLivreur($user->getLivreur()); // Le livreur fait aussi les trajets
+			$statutProposition->setDescription($data['message'] ?? 'Proposition de trajet');
+			$statutProposition->setTimestamp(new \DateTimeImmutable());
+			$statutProposition->setStatut('EN_ATTENTE');
+
+			// Utiliser les champs proposés existants pour stocker les informations
+			if (isset($data['date_heure_proposed'])) {
+				$statutProposition->setDateHeureProposed(new \DateTime($data['date_heure_proposed']));
+			}
+
+			$this->entityManager->persist($statutProposition);
+			$this->entityManager->flush();
+
+			return $this->json([
+				'status' => 'success',
+				'message' => 'Proposition envoyée avec succès',
+				'data' => [
+					'proposition_id' => $statutProposition->getId(),
+					'message' => $statutProposition->getDescription(),
+					'date_proposition' => $statutProposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'statut' => $statutProposition->getStatut()
+				]
+			], Response::HTTP_CREATED);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la création de la proposition : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
+
+	/**
+	 * 🚀 NOUVELLE API : Récupérer les propositions pour une annonce de trajet
+	 */
+	#[Route('/trajets/{id}/propositions', name: 'api_annonces_trajets_propositions', methods: ['GET'])]
+	public function getPropositionsTrajet(int $id, Request $request): JsonResponse
+	{
+		$annonceTrajet = $this->annoncesTrajetsRepository->find($id);
+
+		if (!$annonceTrajet) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Annonce de trajet non trouvée'
+			], Response::HTTP_NOT_FOUND);
+		}
+
+		try {
+			$propositions = $this->entityManager->getRepository(\App\Entity\STATUTANNONCETRAJET::class)
+				->findBy(['id_annonce_trajet' => $annonceTrajet], ['timestamp' => 'DESC']);
+
+			$propositionsData = array_map(function ($proposition) {
+				return [
+					'id' => $proposition->getId(),
+					'conducteur' => [
+						'id' => $proposition->getIdLivreur()->getId(),
+						'nom' => $proposition->getIdLivreur()->getCompte()->getNom(),
+						'prenom' => $proposition->getIdLivreur()->getCompte()->getPrenom(),
+						'email' => $proposition->getIdLivreur()->getCompte()->getEmail()
+					],
+					'message_proposition' => $proposition->getDescription(),
+					'date_proposition' => $proposition->getTimestamp()->format('Y-m-d H:i:s'),
+					'statut' => $proposition->getStatut(),
+					'date_heure_proposed' => $proposition->getDateHeureProposed()?->format('Y-m-d H:i:s'),
+					'date_heure_arrivee_proposed' => $proposition->getDateHeureArriveeProposed()?->format('Y-m-d H:i:s')
+				];
+			}, $propositions);
+
+			return $this->json([
+				'status' => 'success',
+				'data' => $propositionsData,
+				'total' => count($propositionsData)
+			], Response::HTTP_OK);
+		} catch (\Exception $e) {
+			return $this->json([
+				'status' => 'error',
+				'message' => 'Erreur lors de la récupération des propositions : ' . $e->getMessage()
+			], Response::HTTP_INTERNAL_SERVER_ERROR);
+		}
+	}
 }
