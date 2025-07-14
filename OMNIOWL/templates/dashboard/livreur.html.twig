@@ -28,6 +28,308 @@
 			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
 		}
 
+		/* === SYSTÈME D'ONGLETS === */
+		.tabs-navigation {
+			background: rgba(255, 255, 255, 0.95);
+			backdrop-filter: blur(20px);
+			border-radius: 20px;
+			padding: 20px;
+			margin-bottom: 30px;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+		}
+
+		.tabs-list {
+			display: flex;
+			gap: 5px;
+			background: rgba(78, 205, 196, 0.1);
+			border-radius: 15px;
+			padding: 5px;
+			margin: 0;
+			list-style: none;
+		}
+
+		.tab-button {
+			flex: 1;
+			background: transparent;
+			border: none;
+			padding: 15px 20px;
+			border-radius: 12px;
+			font-size: 1rem;
+			font-weight: 600;
+			color: #666;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			position: relative;
+		}
+
+		.tab-button:hover {
+			background: rgba(78, 205, 196, 0.2);
+			color: #4ecdc4;
+			transform: translateY(-2px);
+		}
+
+		.tab-button.active {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			color: white;
+			box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+		}
+
+		.tab-button.active:hover {
+			transform: translateY(-1px);
+		}
+
+		.tab-content {
+			display: none;
+			animation: fadeInUp 0.5s ease-out;
+		}
+
+		.tab-content.active {
+			display: block;
+		}
+
+		/* === CONTRÔLES DE CONSULTATION === */
+		.consultation-controls {
+			display: flex;
+			flex-direction: column;
+			gap: 15px;
+		}
+
+		.filters-row {
+			display: flex;
+			gap: 15px;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+
+		.view-controls {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 15px;
+		}
+
+		.sort-controls {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.sort-controls label {
+			font-weight: 600;
+			color: #333;
+			font-size: 0.9rem;
+		}
+
+		.display-controls {
+			display: flex;
+			gap: 5px;
+		}
+
+		.view-btn {
+			padding: 10px 15px;
+			border: 2px solid #e0e0e0;
+			background: white;
+			border-radius: 10px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			color: #666;
+			font-size: 1rem;
+		}
+
+		.view-btn:hover {
+			border-color: #4ecdc4;
+			color: #4ecdc4;
+			transform: translateY(-2px);
+		}
+
+		.view-btn.active {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			border-color: #4ecdc4;
+			color: white;
+			box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+		}
+
+		/* === MODES D'AFFICHAGE === */
+		.livraisons-grid.list-view {
+			display: flex;
+			flex-direction: column;
+			gap: 15px;
+		}
+
+		.livraisons-grid.list-view .livraison-card {
+			min-width: 100%;
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			padding: 20px;
+		}
+
+		.livraisons-grid.list-view .livraison-header {
+			flex: 2;
+		}
+
+		.livraisons-grid.list-view .livraison-meta {
+			flex: 1;
+			display: flex;
+			justify-content: space-around;
+			align-items: center;
+		}
+
+		.livraisons-grid.list-view .livraison-actions {
+			flex: 1;
+			display: flex;
+			justify-content: flex-end;
+			gap: 10px;
+		}
+
+		/* === MODAL DE DÉTAILS === */
+		.detail-modal {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.5);
+			backdrop-filter: blur(5px);
+			z-index: 1000;
+			display: none;
+			justify-content: center;
+			align-items: center;
+			padding: 20px;
+		}
+
+		.detail-modal.active {
+			display: flex;
+			animation: fadeIn 0.3s ease-out;
+		}
+
+		.detail-content {
+			background: white;
+			border-radius: 20px;
+			max-width: 800px;
+			width: 100%;
+			max-height: 90vh;
+			overflow-y: auto;
+			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+			animation: slideUp 0.3s ease-out;
+		}
+
+		.detail-header {
+			background: linear-gradient(135deg, #4ecdc4, #44a08d);
+			color: white;
+			padding: 25px;
+			border-radius: 20px 20px 0 0;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.detail-header h2 {
+			margin: 0;
+			font-size: 1.5rem;
+			font-weight: 700;
+		}
+
+		.close-modal {
+			background: rgba(255, 255, 255, 0.2);
+			border: none;
+			color: white;
+			font-size: 1.5rem;
+			padding: 10px;
+			border-radius: 50%;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+
+		.close-modal:hover {
+			background: rgba(255, 255, 255, 0.3);
+			transform: rotate(90deg);
+		}
+
+		.detail-body {
+			padding: 30px;
+		}
+
+		.detail-section {
+			margin-bottom: 25px;
+			padding-bottom: 20px;
+			border-bottom: 1px solid #f0f0f0;
+		}
+
+		.detail-section:last-child {
+			border-bottom: none;
+			margin-bottom: 0;
+		}
+
+		.detail-section h3 {
+			color: #333;
+			font-size: 1.2rem;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.detail-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 15px;
+		}
+
+		.detail-item {
+			background: #f8f9fa;
+			padding: 15px;
+			border-radius: 10px;
+			border-left: 4px solid #4ecdc4;
+		}
+
+		.detail-item strong {
+			display: block;
+			color: #333;
+			font-weight: 600;
+			margin-bottom: 5px;
+			font-size: 0.9rem;
+		}
+
+		.detail-item span {
+			color: #666;
+			font-size: 1rem;
+		}
+
+		.detail-actions {
+			display: flex;
+			gap: 15px;
+			justify-content: center;
+			padding: 20px;
+			background: #f8f9fa;
+			border-radius: 0 0 20px 20px;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes slideUp {
+			from {
+				opacity: 0;
+				transform: translateY(50px) scale(0.9);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
 		.header-top {
 			display: flex;
 			justify-content: space-between;
@@ -604,50 +906,84 @@
 {% endblock %}
 
 {% block body %}
-	<div class="dashboard-livreur">
-		<div
-			class="dashboard-container">
-			<!-- En-tête du dashboard -->
-			<div class="dashboard-header">
-				<div class="header-top">
-					<div class="header-title">
-						<span class="icon">🚚</span>
-						<h1>Espace Livreur</h1>
-					</div>
-					<div class="header-actions">
-						<a href="{{ path('dashboard_selection') }}" class="dashboard-button secondary">
-							<i class="fas fa-home"></i>
-							Accueil
-						</a>
-					</div>
+<div class="dashboard-livreur">
+	<div
+		class="dashboard-container">
+		<!-- En-tête du dashboard -->
+		<div class="dashboard-header">
+			<div class="header-top">
+				<div class="header-title">
+					<span class="icon">🚚</span>
+					<h1>Espace Livreur</h1>
 				</div>
-
-				<div class="welcome-info">
-					<div class="welcome-text">
-						👋 Bonjour
-						{{ user.prenom }}
-						{{ user.nom }}, bienvenue dans votre espace livreur !
-					</div>
-					<div class="stats-preview">
-						<div class="stat-mini">
-							<i class="fas fa-truck"></i>
-							<span id="preview-livraisons">{{ annonces|length }}</span>
-							livraisons disponibles
-						</div>
-						<div class="stat-mini">
-							<i class="fas fa-star"></i>
-							Note moyenne:
-							<span id="preview-note">{{ livreur.note_moyenne ?? '5.0' }}</span>/5
-						</div>
-						<div class="stat-mini">
-							<i class="fas fa-calendar"></i>
-							Membre depuis
-							{{ user.date_creation_compte|date('M Y') }}
-						</div>
-					</div>
+				<div class="header-actions">
+					<a href="{{ path('dashboard_selection') }}" class="dashboard-button secondary">
+						<i class="fas fa-home"></i>
+						Accueil
+					</a>
 				</div>
 			</div>
 
+			<div class="welcome-info">
+				<div class="welcome-text">
+					👋 Bonjour
+					{{ user.prenom }}
+					{{ user.nom }}, bienvenue dans votre espace livreur !
+				</div>
+				<div class="stats-preview">
+					<div class="stat-mini">
+						<i class="fas fa-truck"></i>
+						<span id="preview-livraisons">{{ annonces|length }}</span>
+						livraisons disponibles
+					</div>
+					<div class="stat-mini">
+						<i class="fas fa-star"></i>
+						Note moyenne:
+						<span id="preview-note">{{ livreur.note_moyenne ?? '5.0' }}</span>/5
+					</div>
+					<div class="stat-mini">
+						<i class="fas fa-calendar"></i>
+						Membre depuis
+						{{ user.date_creation_compte|date('M Y') }}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Navigation par onglets -->
+		<div class="tabs-navigation">
+			<ul class="tabs-list">
+				<li>
+					<button class="tab-button active" onclick="switchTab('vue-ensemble')">
+						<i class="fas fa-chart-line"></i>
+						Vue d'ensemble
+					</button>
+				</li>
+				<li>
+					<button class="tab-button" onclick="switchTab('missions-disponibles')">
+						<i class="fas fa-search"></i>
+						Consulter les annonces
+					</button>
+				</li>
+				<li>
+					<button class="tab-button" onclick="switchTab('planning')">
+						<i class="fas fa-calendar-alt"></i>
+						Mon planning
+					</button>
+				</li>
+				<li>
+					<button class="tab-button" onclick="switchTab('historique')">
+						<i class="fas fa-history"></i>
+						Historique
+					</button>
+				</li>
+			</ul>
+		</div>
+
+		<!-- Contenu des onglets -->
+		<!-- Onglet 1: Vue d'ensemble -->
+		<div
+			id="vue-ensemble" class="tab-content active">
 			<!-- Section Statistiques -->
 			<div class="stats-grid">
 				<div class="stat-card" data-stat="livraisons">
@@ -671,24 +1007,57 @@
 					<span class="stat-label">Note Moyenne</span>
 				</div>
 			</div>
+		</div>
 
+		<!-- Onglet 2: Missions disponibles / Consultation des annonces -->
+		<div
+			id="missions-disponibles" class="tab-content">
 			<!-- Section Livraisons disponibles -->
 			<div class="livraisons-section">
 				<div class="section-header">
 					<h2 class="section-title">
-						<i class="fas fa-truck"></i>
-						Missions disponibles ({{ total_annonces }})
+						<i class="fas fa-search"></i>
+						Consulter les annonces ({{ total_annonces }})
 					</h2>
-					<div class="filters">
-						<input type="text" id="search-livraisons" class="filter-input" placeholder="🔍 Rechercher une mission...">
-						<select id="filter-lieu" class="filter-input" style="min-width: 180px;">
-							<option value="">Toutes les villes</option>
-						</select>
-						<select id="filter-type" class="filter-input" style="min-width: 150px;">
-							<option value="">Tous types</option>
-							<option value="livraison">Livraisons</option>
-							<option value="trajet">Trajets</option>
-						</select>
+					<div class="consultation-controls">
+						<div class="filters-row">
+							<input type="text" id="search-livraisons" class="filter-input" placeholder="🔍 Rechercher par titre, ville, description...">
+							<select id="filter-lieu" class="filter-input" style="min-width: 180px;">
+								<option value="">Toutes les villes</option>
+							</select>
+							<select id="filter-type" class="filter-input" style="min-width: 150px;">
+								<option value="">Tous types</option>
+								<option value="livraison">📦 Livraisons</option>
+								<option value="trajet">🚗 Trajets</option>
+							</select>
+							<select id="filter-prix" class="filter-input" style="min-width: 150px;">
+								<option value="">Tous prix</option>
+								<option value="0-50">0€ - 50€</option>
+								<option value="50-100">50€ - 100€</option>
+								<option value="100-200">100€ - 200€</option>
+								<option value="200+">200€+</option>
+							</select>
+						</div>
+						<div class="view-controls">
+							<div class="sort-controls">
+								<label for="sort-by">Trier par:</label>
+								<select id="sort-by" class="filter-input">
+									<option value="date-desc">Plus récent</option>
+									<option value="date-asc">Plus ancien</option>
+									<option value="prix-desc">Prix décroissant</option>
+									<option value="prix-asc">Prix croissant</option>
+									<option value="distance">Distance</option>
+								</select>
+							</div>
+							<div class="display-controls">
+								<button class="view-btn active" id="view-grid" onclick="setViewMode('grid')" title="Vue en grille">
+									<i class="fas fa-th"></i>
+								</button>
+								<button class="view-btn" id="view-list" onclick="setViewMode('list')" title="Vue en liste">
+									<i class="fas fa-list"></i>
+								</button>
+							</div>
+						</div>
 					</div>
 				</div>
 
@@ -817,365 +1186,752 @@
 				{% endif %}
 			</div>
 		</div>
-	</div>
 
-	<!-- ✅ NOUVELLE SECTION : Planning des Livraisons/Trajets Acceptés -->
-	{% if evenements is defined and stats_evenements is defined %}
-		<div class="livraisons-section" style="margin-top: 30px;">
-			<div class="section-header">
-				<h2 class="section-title">
-					<i class="fas fa-calendar"></i>
-					Mon Planning - Missions Acceptées ({{ stats_evenements.total }})
-				</h2>
-				<div class="filters">
-					<button onclick="refreshPlanning()" class="dashboard-button" style="padding: 8px 15px; font-size: 0.9rem;">
-						🔄 Actualiser
-					</button>
-				</div>
-			</div>
+		<!-- Onglet 3: Planning -->
+		<div
+			id="planning" class="tab-content">
+			<!-- ✅ NOUVELLE SECTION : Planning des Livraisons/Trajets Acceptés -->
+			{% if evenements is defined and stats_evenements is defined %}
+				<div class="livraisons-section" style="margin-top: 30px;">
+					<div class="section-header">
+						<h2 class="section-title">
+							<i class="fas fa-calendar"></i>
+							Mon Planning - Missions Acceptées ({{ stats_evenements.total }})
+						</h2>
+						<div class="filters">
+							<button onclick="refreshPlanning()" class="dashboard-button" style="padding: 8px 15px; font-size: 0.9rem;">
+								🔄 Actualiser
+							</button>
+						</div>
+					</div>
 
-			<div class="planning-stats" style="display: flex; gap: 20px; margin-bottom: 25px; flex-wrap: wrap;">
-				<div class="stat-badge total" style="background: linear-gradient(135deg, #4ecdc4, #44a08d); color: white; padding: 12px 20px; border-radius: 10px; text-align: center; flex: 1; min-width: 120px;">
-					<span class="stat-number" style="display: block; font-size: 1.5rem; font-weight: 700;">{{ stats_evenements.total }}</span>
-					<span class="stat-label" style="font-size: 0.85rem; opacity: 0.9;">Total</span>
-				</div>
-				<div class="stat-badge week" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 12px 20px; border-radius: 10px; text-align: center; flex: 1; min-width: 120px;">
-					<span class="stat-number" style="display: block; font-size: 1.5rem; font-weight: 700;">{{ stats_evenements.cette_semaine }}</span>
-					<span class="stat-label" style="font-size: 0.85rem; opacity: 0.9;">Cette Semaine</span>
-				</div>
-				<div class="stat-badge month" style="background: linear-gradient(135deg, #ffc107, #ff8c00); color: white; padding: 12px 20px; border-radius: 10px; text-align: center; flex: 1; min-width: 120px;">
-					<span class="stat-number" style="display: block; font-size: 1.5rem; font-weight: 700;">{{ stats_evenements.ce_mois }}</span>
-					<span class="stat-label" style="font-size: 0.85rem; opacity: 0.9;">Ce Mois</span>
-				</div>
-			</div>
+					<div class="planning-stats" style="display: flex; gap: 20px; margin-bottom: 25px; flex-wrap: wrap;">
+						<div class="stat-badge total" style="background: linear-gradient(135deg, #4ecdc4, #44a08d); color: white; padding: 12px 20px; border-radius: 10px; text-align: center; flex: 1; min-width: 120px;">
+							<span class="stat-number" style="display: block; font-size: 1.5rem; font-weight: 700;">{{ stats_evenements.total }}</span>
+							<span class="stat-label" style="font-size: 0.85rem; opacity: 0.9;">Total</span>
+						</div>
+						<div class="stat-badge week" style="background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 12px 20px; border-radius: 10px; text-align: center; flex: 1; min-width: 120px;">
+							<span class="stat-number" style="display: block; font-size: 1.5rem; font-weight: 700;">{{ stats_evenements.cette_semaine }}</span>
+							<span class="stat-label" style="font-size: 0.85rem; opacity: 0.9;">Cette Semaine</span>
+						</div>
+						<div class="stat-badge month" style="background: linear-gradient(135deg, #ffc107, #ff8c00); color: white; padding: 12px 20px; border-radius: 10px; text-align: center; flex: 1; min-width: 120px;">
+							<span class="stat-number" style="display: block; font-size: 1.5rem; font-weight: 700;">{{ stats_evenements.ce_mois }}</span>
+							<span class="stat-label" style="font-size: 0.85rem; opacity: 0.9;">Ce Mois</span>
+						</div>
+					</div>
 
-			{% if evenements|length > 0 %}
-				<div class="planning-timeline" style="background: #f8f9fa; border-radius: 12px; padding: 25px;">
-					<h3 style="margin: 0 0 20px 0; color: #333; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-						⏰ Mes prochaines missions
-					</h3>
+					{% if evenements|length > 0 %}
+						<div class="planning-timeline" style="background: #f8f9fa; border-radius: 12px; padding: 25px;">
+							<h3 style="margin: 0 0 20px 0; color: #333; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+								⏰ Mes prochaines missions
+							</h3>
 
-					<div
-						class="timeline-container" style="position: relative;">
-						<!-- Ligne de timeline -->
-						<div class="timeline-line" style="position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #4ecdc4, #44a08d);"></div>
-
-						{% for evenement in evenements|slice(0, 8) %}
 							<div
-								class="timeline-event" style="position: relative; margin-bottom: 20px; padding-left: 50px; opacity: 0; animation: slideInUp 0.6s ease forwards; animation-delay: {{ loop.index0 * 0.1 }}s;">
-								<!-- Point sur la timeline -->
-								<div class="timeline-point" style="position: absolute; left: 11px; top: 8px; width: 18px; height: 18px; background: #4ecdc4; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.2);"></div>
+								class="timeline-container" style="position: relative;">
+								<!-- Ligne de timeline -->
+								<div class="timeline-line" style="position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #4ecdc4, #44a08d);"></div>
 
-								<!-- Contenu de l'événement -->
-								<div class="event-card" style="background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-left: 4px solid #4ecdc4; transition: transform 0.3s ease, box-shadow 0.3s ease;">
-									<div class="event-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-										<div class="event-type" style="display: inline-flex; align-items: center; gap: 6px; background: #4ecdc415; color: #4ecdc4; padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px;">
-											{% if evenement.type == 'livraison' %}
-												<span>🚚</span>
-												<span>Livraison</span>
-											{% else %}
-												<span>🚗</span>
-												<span>Trajet</span>
-											{% endif %}
-										</div>
-										<div class="event-price" style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.85rem; margin-left: auto;">
-											{{ evenement.annonce.prix }}€
-										</div>
-									</div>
+								{% for evenement in evenements|slice(0, 8) %}
+									<div
+										class="timeline-event" style="position: relative; margin-bottom: 20px; padding-left: 50px; opacity: 0; animation: slideInUp 0.6s ease forwards; animation-delay: {{ loop.index0 * 0.1 }}s;">
+										<!-- Point sur la timeline -->
+										<div class="timeline-point" style="position: absolute; left: 11px; top: 8px; width: 18px; height: 18px; background: #4ecdc4; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.2);"></div>
 
-									<h4 style="margin: 0 0 8px 0; color: #333; font-size: 1.1rem; line-height: 1.3;">{{ evenement.annonce.titre }}</h4>
-
-									<div class="event-meta" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; font-size: 0.85rem; color: #666;">
-										<div style="display: flex; align-items: center; gap: 6px;">
-											<span>📅</span>
-											<span>{{ evenement.timestamp_debut|date('d/m/Y') }}</span>
-										</div>
-										<div style="display: flex; align-items: center; gap: 6px;">
-											<span>⏰</span>
-											<span>{{ evenement.timestamp_debut|date('H:i') }}
-												-
-												{{ evenement.timestamp_fin|date('H:i') }}</span>
-										</div>
-										<div style="display: flex; align-items: center; gap: 6px;">
-											<span>⏱️</span>
-											<span>{{ evenement.duree }}</span>
-										</div>
-										{% if evenement.annonce.lieu_depart %}
-											<div style="display: flex; align-items: center; gap: 6px;">
-												<span>📍</span>
-												<span>{{ evenement.annonce.lieu_depart.ville }}</span>
+										<!-- Contenu de l'événement -->
+										<div class="event-card" style="background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-left: 4px solid #4ecdc4; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+											<div class="event-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+												<div class="event-type" style="display: inline-flex; align-items: center; gap: 6px; background: #4ecdc415; color: #4ecdc4; padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px;">
+													{% if evenement.type == 'livraison' %}
+														<span>🚚</span>
+														<span>Livraison</span>
+													{% else %}
+														<span>🚗</span>
+														<span>Trajet</span>
+													{% endif %}
+												</div>
+												<div class="event-price" style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.85rem; margin-left: auto;">
+													{{ evenement.annonce.prix }}€
+												</div>
 											</div>
-										{% endif %}
+
+											<h4 style="margin: 0 0 8px 0; color: #333; font-size: 1.1rem; line-height: 1.3;">{{ evenement.annonce.titre }}</h4>
+
+											<div class="event-meta" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; font-size: 0.85rem; color: #666;">
+												<div style="display: flex; align-items: center; gap: 6px;">
+													<span>📅</span>
+													<span>{{ evenement.timestamp_debut|date('d/m/Y') }}</span>
+												</div>
+												<div style="display: flex; align-items: center; gap: 6px;">
+													<span>⏰</span>
+													<span>{{ evenement.timestamp_debut|date('H:i') }}
+														-
+														{{ evenement.timestamp_fin|date('H:i') }}</span>
+												</div>
+												<div style="display: flex; align-items: center; gap: 6px;">
+													<span>⏱️</span>
+													<span>{{ evenement.duree }}</span>
+												</div>
+												{% if evenement.annonce.lieu_depart %}
+													<div style="display: flex; align-items: center; gap: 6px;">
+														<span>📍</span>
+														<span>{{ evenement.annonce.lieu_depart.ville }}</span>
+													</div>
+												{% endif %}
+											</div>
+
+											{% if evenement.annonce.description %}
+												<p style="margin: 0 0 12px 0; color: #666; font-size: 0.9rem; line-height: 1.4;">
+													{{ evenement.annonce.description|length > 100 ? evenement.annonce.description|slice(0, 100) ~ '...' : evenement.annonce.description }}
+												</p>
+											{% endif %}
+
+											<div class="event-actions" style="display: flex; gap: 8px; justify-content: flex-end;">
+												<button onclick="viewAnnonce({{ evenement.annonce.id }})" style="padding: 6px 12px; background: #4ecdc4; color: white; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease;">
+													👁️ Voir les détails
+												</button>
+											</div>
+										</div>
 									</div>
+								{% endfor %}
 
-									{% if evenement.annonce.description %}
-										<p style="margin: 0 0 12px 0; color: #666; font-size: 0.9rem; line-height: 1.4;">
-											{{ evenement.annonce.description|length > 100 ? evenement.annonce.description|slice(0, 100) ~ '...' : evenement.annonce.description }}
-										</p>
-									{% endif %}
-
-									<div class="event-actions" style="display: flex; gap: 8px; justify-content: flex-end;">
-										<button onclick="viewAnnonce({{ evenement.annonce.id }})" style="padding: 6px 12px; background: #4ecdc4; color: white; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease;">
-											👁️ Voir les détails
+								{% if evenements|length > 8 %}
+									<div class="timeline-more" style="text-align: center; margin-top: 20px;">
+										<button onclick="showAllEvents()" style="padding: 10px 20px; background: linear-gradient(135deg, #4ecdc4, #44a08d); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+											Voir toutes les missions ({{ evenements|length }})
 										</button>
 									</div>
-								</div>
+								{% endif %}
 							</div>
-						{% endfor %}
+						</div>
+					{% else %}
+						<div class="empty-planning" style="text-align: center; padding: 40px 20px; background: #f8f9fa; border-radius: 12px; color: #666;">
+							<div style="font-size: 3rem; margin-bottom: 15px;">📅</div>
+							<h3 style="margin: 0 0 10px 0; color: #666;">Aucune mission acceptée</h3>
+							<p style="margin: 0 0 20px 0;">Vous n'avez pas encore accepté de missions. Consultez les livraisons disponibles ci-dessus !</p>
+						</div>
+					{% endif %}
+				</div>
 
-						{% if evenements|length > 8 %}
-							<div class="timeline-more" style="text-align: center; margin-top: 20px;">
-								<button onclick="showAllEvents()" style="padding: 10px 20px; background: linear-gradient(135deg, #4ecdc4, #44a08d); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
-									Voir toutes les missions ({{ evenements|length }})
-								</button>
-							</div>
-						{% endif %}
-					</div>
-				</div>
-			{% else %}
-				<div class="empty-planning" style="text-align: center; padding: 40px 20px; background: #f8f9fa; border-radius: 12px; color: #666;">
-					<div style="font-size: 3rem; margin-bottom: 15px;">📅</div>
-					<h3 style="margin: 0 0 10px 0; color: #666;">Aucune mission acceptée</h3>
-					<p style="margin: 0 0 20px 0;">Vous n'avez pas encore accepté de missions. Consultez les livraisons disponibles ci-dessus !</p>
-				</div>
+				<style>
+					@keyframes slideInUp {
+						from {
+							opacity: 0;
+							transform: translateY(20px);
+						}
+						to {
+							opacity: 1;
+							transform: translateY(0);
+						}
+					}
+
+					.event-card:hover {
+						transform: translateY(-2px);
+						box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+					}
+
+					.timeline-event:hover .timeline-point {
+						transform: scale(1.2);
+						transition: transform 0.3s ease;
+					}
+				</style>
 			{% endif %}
 		</div>
 
-		<style>
-			@keyframes slideInUp {
-				from {
-					opacity: 0;
-					transform: translateY(20px);
-				}
-				to {
-					opacity: 1;
-					transform: translateY(0);
-				}
+		<!-- Onglet 4: Historique -->
+		<div id="historique" class="tab-content">
+			<div class="livraisons-section">
+				<div class="section-header">
+					<h2 class="section-title">
+						<i class="fas fa-history"></i>
+						Historique des missions
+					</h2>
+				</div>
+				<div class="historique-content">
+					<div class="empty-state">
+						<i class="fas fa-history"></i>
+						<h3>Historique en cours de développement</h3>
+						<p>Cette section affichera bientôt l'historique de toutes vos missions terminées.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal de détails des annonces -->
+	<div id="detail-modal" class="detail-modal">
+		<div class="detail-content">
+			<div class="detail-header">
+				<h2 id="modal-title">Détails de l'annonce</h2>
+				<button class="close-modal" onclick="closeDetailModal()">
+					<i class="fas fa-times"></i>
+				</button>
+			</div>
+			<div
+				class="detail-body" id="modal-body"><!-- Le contenu sera injecté par JavaScript -->
+			</div>
+			<div
+				class="detail-actions" id="modal-actions"><!-- Les actions seront injectées par JavaScript -->
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	console.log('🚚 Dashboard Livreur chargé avec', {{ total_annonces }}, 'annonces');
+		
+		// === ANIMATIONS DES STATISTIQUES ===
+		function animateStats() {
+		document.querySelectorAll('.stat-number').forEach(stat => {
+		const target = parseFloat(stat.getAttribute('data-target'));
+		const duration = 2000;
+		const start = performance.now();
+		
+		function updateNumber(currentTime) {
+		const elapsed = currentTime - start;
+		const progress = Math.min(elapsed / duration, 1);
+		const current = target * progress;
+		
+		if (target % 1 === 0) {
+		stat.textContent = Math.floor(current);
+		} else {
+		stat.textContent = current.toFixed(1);
+		}
+		
+		if (progress < 1) {
+		requestAnimationFrame(updateNumber);
+		}
+		}
+		
+		requestAnimationFrame(updateNumber);
+		});
+		}
+		
+		// Démarrer les animations au chargement
+		window.addEventListener('load', animateStats);
+		
+		// === RECHERCHE ET FILTRAGE ===
+		const searchInput = document.getElementById('search-livraisons');
+		const filterLieu = document.getElementById('filter-lieu');
+		const filterType = document.getElementById('filter-type');
+		const livraisonsContainer = document.getElementById('livraisons-container');
+		
+		// Peupler le filtre par ville
+		const villes = new Set();{% for annonce in annonces %}{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}villes.add('{{ annonce.lieu_arrivee.ville }}');{% endif %}{% endfor %}villes.forEach(ville => {
+		const option = document.createElement('option');
+		option.value = ville.toLowerCase();
+		option.textContent = ville;
+		filterLieu.appendChild(option);
+		});
+		
+		// Fonction de filtrage
+		function filterLivraisons() {
+		const searchTerm = searchInput.value.toLowerCase();
+		const selectedVille = filterLieu.value;
+		const selectedType = filterType.value;
+		const cards = document.querySelectorAll('.livraison-card');
+		let visibleCount = 0;
+		
+		cards.forEach(card => {
+		const titre = card.dataset.titre;
+		const ville = card.dataset.ville;
+		const type = card.dataset.type;
+		
+		const matchesSearch = titre.includes(searchTerm);
+		const matchesVille = ! selectedVille || ville === selectedVille || ville === 'non-defini';
+		const matchesType = ! selectedType || type === selectedType;
+		
+		if (matchesSearch && matchesVille && matchesType) {
+		card.style.display = 'block';
+		visibleCount++;
+		} else {
+		card.style.display = 'none';
+		}
+		});
+		
+		console.log('🔍 Filtrage:', visibleCount, 'missions affichées sur', cards.length);
+		}
+		
+		searchInput.addEventListener('input', filterLivraisons);
+		filterLieu.addEventListener('change', filterLivraisons);
+		filterType.addEventListener('change', filterLivraisons);
+		
+		// === ACTIONS SUR LES MISSIONS ===
+		function consulterAnnonce(id, type) {
+		console.log('👁️ Consultation de l\'annonce', id, 'de type', type);
+		// Ouvrir la modal de détails au lieu de rediriger
+		openDetailModal(id, type);
+		}
+		
+		// Fonction héritée pour compatibilité
+		function consulterLivraison(id) {
+		consulterAnnonce(id, 'livraison');
+		}
+		
+		function accepterLivraison(id) {
+		console.log('✅ Acceptation de la livraison', id);
+		
+		// Confirmation
+		if (confirm('Êtes-vous sûr de vouloir accepter cette livraison ?')) {
+		const card = document.querySelector (`[data-id="${id}"]`);
+		if (card) {
+		card.style.opacity = '0.5';
+		card.style.pointerEvents = 'none';
+		
+		setTimeout(() => {
+		alert('✅ Livraison acceptée ! Vous allez être contacté par le client.');
+		card.style.display = 'none';
+		}, 1000);
+		}
+		}
+		}
+		
+		function proposerMission(id, type) {
+		console.log('💡 Proposition pour la mission', id, 'de type', type);
+		
+		// Demander confirmation et message
+		const message = prompt('Voulez-vous ajouter un message à votre proposition ?', '');
+		if (message === null) { // Utilisateur a annulé
+		return;
+		}
+		
+		// Créer les données de proposition
+		const propositionData = {
+		message: message,
+		date_heure_proposed: null // TODO: Ajouter une interface pour choisir une date
+		};
+		
+		// Déterminer l'URL de l'API selon le type
+		let apiUrl;
+		if (type === 'livraison') {
+		apiUrl = `/dashboard/annonce/livraison/${id}/propose`;
+		} else if (type === 'trajet') {
+		apiUrl = `/dashboard/annonce/trajet/${id}/propose`;
+		} else {
+		alert('Type de mission non supporté');
+		return;
+		}
+		
+		// Envoyer la proposition
+		fetch(apiUrl, {
+		method: 'POST',
+		headers: {
+		'Content-Type': 'application/json',
+		'X-Requested-With': 'XMLHttpRequest'
+		},
+		body: JSON.stringify(propositionData)
+		}).then(response => response.json()).then(data => {
+		if (data.status === 'success') {
+		alert('✅ ' + data.message);
+		// Masquer la carte ou la marquer comme proposée
+		const card = document.querySelector (`[data-id="${id}"]`);
+		if (card) {
+		const button = card.querySelector('.btn-primary');
+		if (button) {
+		button.textContent = '✅ Proposé';
+		button.disabled = true;
+		button.classList.remove('btn-primary');
+		button.classList.add('btn-disabled');
+		}
+		}
+		} else {
+		alert('❌ Erreur: ' + (
+		data.message || 'Erreur inconnue'
+		));
+		}
+		}).catch(error => {
+		console.error('Erreur:', error);
+		alert('❌ Erreur de connexion');
+		});
+		}
+		
+		// Fonctions héritées pour compatibilité (maintenant elles redirigent vers les propositions)
+		function accepterLivraison(id) {
+		proposerMission(id, 'livraison');
+		}
+		
+		function accepterTrajet(id) {
+		proposerMission(id, 'trajet');
+		}
+		
+		function accepterMission(id) {
+		proposerMission(id, 'unknown');
+		}
+		
+		// === GESTION DES CLICS SUR LES CARTES ===
+		document.querySelectorAll('.stat-card').forEach(card => {
+		card.addEventListener('click', function () {
+		const statType = this.dataset.stat;
+		console.log('📊 Clic sur statistique:', statType);
+		});
+		});
+		
+		// === GESTION DES ERREURS ===
+		window.addEventListener('error', function (e) {
+		console.error('❌ Erreur Dashboard Livreur:', e.error);
+		});
+		
+		console.log('✅ Dashboard Livreur initialisé avec succès');
+		
+		// ✅ NOUVELLES FONCTIONS : Gestion du planning
+		function refreshPlanning() {
+		console.log('🔄 Actualisation du planning livreur...');
+		location.reload();
+		}
+		
+		function viewAnnonce(annonceId) {
+		console.log('📄 Redirection vers l\'annonce:', annonceId);
+		window.location.href = `/dashboard/annonce/${annonceId}`;
+		}
+		
+		function showAllEvents() {
+		console.log('📅 Affichage de tous les événements livreur');
+		// TODO: Implémenter page avec tous les événements
+		alert('Fonctionnalité en cours de développement');
+		}
+		
+		// === GESTION DE LA CONSULTATION DES ANNONCES ===
+		
+		function setViewMode(mode) {
+		const container = document.getElementById('livraisons-container');
+		const gridBtn = document.getElementById('view-grid');
+		const listBtn = document.getElementById('view-list');
+		
+		if (mode === 'list') {
+		container.classList.add('list-view');
+		gridBtn.classList.remove('active');
+		listBtn.classList.add('active');
+		} else {
+		container.classList.remove('list-view');
+		listBtn.classList.remove('active');
+		gridBtn.classList.add('active');
+		}
+		
+		console.log('🔄 Mode d\'affichage changé vers:', mode);
+		}
+		
+		function sortAnnonces() {
+		const sortBy = document.getElementById('sort-by').value;
+		const container = document.getElementById('livraisons-container');
+		const cards = Array.from(container.querySelectorAll('.livraison-card'));
+		
+		cards.sort((a, b) => {
+		switch (sortBy) {
+		case 'date-desc':
+		// Trier par date récente (inversé car plus récent = plus grand timestamp)
+		return new Date(b.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]) - new Date(a.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]);
+		case 'date-asc':
+		// Trier par date ancienne
+		return new Date(a.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]) - new Date(b.querySelector('.livraison-meta span:last-child').textContent.split(' ')[1]);
+		case 'prix-desc':
+		// Trier par prix décroissant
+		return parseFloat(b.querySelector('.livraison-prix').textContent) - parseFloat(a.querySelector('.livraison-prix').textContent);
+		case 'prix-asc':
+		// Trier par prix croissant
+		return parseFloat(a.querySelector('.livraison-prix').textContent) - parseFloat(b.querySelector('.livraison-prix').textContent);
+		case 'distance':
+		// TODO: Implémenter tri par distance
+		return 0;
+		default:
+		return 0;
+		}
+		});
+		
+		// Réorganiser les cartes dans le DOM
+		cards.forEach(card => container.appendChild(card));
+		console.log('📊 Annonces triées par:', sortBy);
+		}
+		
+		function filterByPrice() {
+		const priceFilter = document.getElementById('filter-prix').value;
+		const cards = document.querySelectorAll('.livraison-card');
+		
+		cards.forEach(card => {
+		const price = parseFloat(card.querySelector('.livraison-prix').textContent);
+		let show = true;
+		
+		switch (priceFilter) {
+		case '0-50': show = price >= 0 && price <= 50;
+		break;
+		case '50-100': show = price > 50 && price <= 100;
+		break;
+		case '100-200': show = price > 100 && price <= 200;
+		break;
+		case '200+': show = price > 200;
+		break;
+		default: show = true;
+		}
+		
+		card.style.display = show ? 'block' : 'none';
+		});
+		}
+		
+		function enhancedSearch() {
+		const searchTerm = document.getElementById('search-livraisons').value.toLowerCase();
+		const cards = document.querySelectorAll('.livraison-card');
+		
+		cards.forEach(card => {
+		const title = card.querySelector('.livraison-title').textContent.toLowerCase();
+		const description = card.querySelector('.livraison-description').textContent.toLowerCase();
+		const ville = card.dataset.ville;
+		
+		const matches = title.includes(searchTerm) || description.includes(searchTerm) || ville.includes(searchTerm);
+		
+			card.style.display = matches ? 'block' : 'none';
+			});
+		}
+		
+		// === GESTION DE LA MODAL DE DÉTAILS ===
+		
+		function openDetailModal(annonceId, type) {
+			console.log('🔍 Ouverture modal pour annonce:', annonceId, 'type:', type);
+			
+			// Trouver la carte correspondante pour récupérer les données
+			const card = document.querySelector(`[data-id="${annonceId}"]`);
+			if (!card) {
+				console.error('❌ Carte d\'annonce non trouvée');
+				return;
 			}
-
-			.event-card:hover {
-				transform: translateY(-2px);
-				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+			
+			// Extraire les données de la carte
+			const data = extractAnnonceData(card);
+			
+			// Construire le contenu de la modal
+			buildModalContent(data, type);
+			
+			// Afficher la modal
+			const modal = document.getElementById('detail-modal');
+			modal.classList.add('active');
+			
+			// Empêcher le scroll du body
+			document.body.style.overflow = 'hidden';
+		}
+		
+		function closeDetailModal() {
+			console.log('❌ Fermeture modal détails');
+			const modal = document.getElementById('detail-modal');
+			modal.classList.remove('active');
+			
+			// Réactiver le scroll du body
+			document.body.style.overflow = 'auto';
+		}
+		
+		function extractAnnonceData(card) {
+			return {
+				id: card.dataset.id,
+				titre: card.querySelector('.livraison-title').textContent,
+				type: card.dataset.type,
+				prix: card.querySelector('.livraison-prix').textContent,
+				description: card.querySelector('.livraison-description').textContent,
+				ville_depart: card.querySelector('.route-info .ville-depart')?.textContent || 'Non défini',
+				ville_arrivee: card.querySelector('.route-info .ville-arrivee')?.textContent || 'Non défini',
+				heure: card.querySelector('.time-info')?.textContent || 'Non défini',
+				auteur: card.querySelector('.author-info')?.textContent || 'Non défini',
+				date_creation: card.querySelector('.livraison-meta span:last-child')?.textContent || 'Non défini',
+				details_livraison: card.querySelector('.detail-info')?.textContent || null,
+				details_trajet: card.querySelector('.detail-info')?.textContent || null
+			};
+		}
+		
+		function buildModalContent(data, type) {
+			const modalTitle = document.getElementById('modal-title');
+			const modalBody = document.getElementById('modal-body');
+			const modalActions = document.getElementById('modal-actions');
+			
+			// Titre
+			modalTitle.textContent = data.titre;
+			
+			// Corps de la modal
+			const typeIcon = type === 'livraison' ? '📦' : '🚗';
+			const typeLabel = type === 'livraison' ? 'Livraison' : 'Trajet';
+			
+			modalBody.innerHTML = `
+				<div class="detail-section">
+					<h3><i class="fas fa-info-circle"></i> Informations générales</h3>
+					<div class="detail-grid">
+						<div class="detail-item">
+							<strong>Type de mission</strong>
+							<span>${typeIcon} ${typeLabel}</span>
+						</div>
+						<div class="detail-item">
+							<strong>Prix proposé</strong>
+							<span>${data.prix}</span>
+						</div>
+						<div class="detail-item">
+							<strong>Heure prévue</strong>
+							<span>${data.heure}</span>
+						</div>
+						<div class="detail-item">
+							<strong>Publié le</strong>
+							<span>${data.date_creation}</span>
+						</div>
+					</div>
+				</div>
+				
+				<div class="detail-section">
+					<h3><i class="fas fa-route"></i> Itinéraire</h3>
+					<div class="detail-grid">
+						<div class="detail-item">
+							<strong>Départ</strong>
+							<span>${data.ville_depart}</span>
+						</div>
+						<div class="detail-item">
+							<strong>Arrivée</strong>
+							<span>${data.ville_arrivee}</span>
+						</div>
+					</div>
+				</div>
+				
+				<div class="detail-section">
+					<h3><i class="fas fa-file-text"></i> Description</h3>
+					<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #4ecdc4;">
+						<p style="margin: 0; color: #666; line-height: 1.6;">${data.description}</p>
+					</div>
+				</div>
+				
+				${data.details_livraison || data.details_trajet ? `
+				<div class="detail-section">
+					<h3><i class="fas fa-cog"></i> Détails spécifiques</h3>
+					<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; border-left: 4px solid #4ecdc4;">
+						<p style="margin: 0; color: #666;">${data.details_livraison || data.details_trajet}</p>
+					</div>
+				</div>
+				` : ''}
+				
+				<div class="detail-section">
+					<h3><i class="fas fa-user"></i> Auteur</h3>
+					<div class="detail-item">
+						<strong>Publié par</strong>
+						<span>${data.auteur}</span>
+					</div>
+				</div>
+			`;
+			
+			// Actions
+			modalActions.innerHTML = `
+				<button class="btn btn-outline" onclick="closeDetailModal()">
+					<i class="fas fa-times"></i> Fermer
+				</button>
+				<button class="btn btn-primary" onclick="proposerMission(${data.id}, '${type}'); closeDetailModal();">
+					<i class="fas fa-paper-plane"></i> Faire une proposition
+				</button>
+				<button class="btn btn-secondary" onclick="window.open('/annonces/${data.id}', '_blank')">
+					<i class="fas fa-external-link-alt"></i> Voir la page complète
+				</button>
+			`;
+		}
+		
+		// === GESTION DES ONGLETS ===
+		function switchTab(tabId) {
+		console.log('🔄 Changement d\'onglet vers:', tabId);
+		
+		// Masquer tous les contenus d'onglets
+		document.querySelectorAll('.tab-content').forEach(content => {
+		content.classList.remove('active');
+		});
+		
+		// Désactiver tous les boutons d'onglets
+		document.querySelectorAll('.tab-button').forEach(button => {
+		button.classList.remove('active');
+		});
+		
+		// Afficher le contenu de l'onglet sélectionné
+		const selectedContent = document.getElementById(tabId);
+		if (selectedContent) {
+		selectedContent.classList.add('active');
+		}
+		
+		// Activer le bouton correspondant
+		const selectedButton = document.querySelector (`[onclick="switchTab('${tabId}')"]`);
+		if (selectedButton) {
+		selectedButton.classList.add('active');
+		}
+		
+		// Actions spécifiques selon l'onglet
+		switch (tabId) {
+		case 'vue-ensemble':
+		// Relancer les animations des statistiques
+		setTimeout(() => animateStats(), 100);
+		break;
+		case 'missions-disponibles':
+		// Recharger les filtres si nécessaire
+		populateFilters();
+		break;
+		case 'planning':
+		console.log('📅 Onglet planning activé');
+		break;
+		case 'historique':
+		console.log('📜 Onglet historique activé');
+		break;
+		}
+		}
+		
+		// Initialiser les onglets au chargement
+		document.addEventListener('DOMContentLoaded', function () {
+		console.log('🎯 Initialisation des onglets dashboard livreur');
+		// L'onglet "vue-ensemble" est déjà actif par défaut
+		animateStats();
+		
+		// Initialiser les événements des contrôles de consultation
+		initConsultationControls();
+		});
+		
+		function initConsultationControls() { // Événement pour la recherche améliorée
+		const searchInput = document.getElementById('search-livraisons');
+		if (searchInput) {
+		searchInput.addEventListener('input', enhancedSearch);
+		}
+		
+		// Événement pour le tri
+		const sortSelect = document.getElementById('sort-by');
+		if (sortSelect) {
+		sortSelect.addEventListener('change', sortAnnonces);
+		}
+		
+		// Événement pour le filtre de prix
+		const priceFilter = document.getElementById('filter-prix');
+		if (priceFilter) {
+		priceFilter.addEventListener('change', filterByPrice);
+		}
+		
+		// Mettre à jour aussi les événements existants
+		const filterType = document.getElementById('filter-type');
+		if (filterType) {
+		filterType.addEventListener('change', function () {
+		filterLivraisons(); // Fonction existante
+		console.log('🔍 Filtre par type appliqué');
+		});
+		}
+		
+		const filterLieu = document.getElementById('filter-lieu');
+		if (filterLieu) {
+		filterLieu.addEventListener('change', function () {
+		filterLivraisons(); // Fonction existante
+		console.log('🏙️ Filtre par lieu appliqué');
+		});
+		}
+		
+			console.log('✅ Contrôles de consultation initialisés');
+		
+		// Gestionnaire pour fermer la modal
+		initModalEventHandlers();
+	}
+	
+	function initModalEventHandlers() {
+		const modal = document.getElementById('detail-modal');
+		
+		// Fermer en cliquant à l'extérieur
+		modal.addEventListener('click', function(e) {
+			if (e.target === modal) {
+				closeDetailModal();
 			}
-
-			.timeline-event:hover .timeline-point {
-				transform: scale(1.2);
-				transition: transform 0.3s ease;
+		});
+		
+		// Fermer avec la touche Escape
+		document.addEventListener('keydown', function(e) {
+			if (e.key === 'Escape' && modal.classList.contains('active')) {
+				closeDetailModal();
 			}
-		</style>
-	{% endif %}
-
-	<script>
-		console.log('🚚 Dashboard Livreur chargé avec', {{ total_annonces }}, 'annonces');
-
-// === ANIMATIONS DES STATISTIQUES ===
-function animateStats() {
-document.querySelectorAll('.stat-number').forEach(stat => {
-const target = parseFloat(stat.getAttribute('data-target'));
-const duration = 2000;
-const start = performance.now();
-
-function updateNumber(currentTime) {
-const elapsed = currentTime - start;
-const progress = Math.min(elapsed / duration, 1);
-const current = target * progress;
-
-if (target % 1 === 0) {
-stat.textContent = Math.floor(current);
-} else {
-stat.textContent = current.toFixed(1);
-}
-
-if (progress < 1) {
-requestAnimationFrame(updateNumber);
-}
-}
-
-requestAnimationFrame(updateNumber);
-});
-}
-
-// Démarrer les animations au chargement
-window.addEventListener('load', animateStats);
-
-// === RECHERCHE ET FILTRAGE ===
-const searchInput = document.getElementById('search-livraisons');
-const filterLieu = document.getElementById('filter-lieu');
-const filterType = document.getElementById('filter-type');
-const livraisonsContainer = document.getElementById('livraisons-container');
-
-// Peupler le filtre par ville
-const villes = new Set();{% for annonce in annonces %}{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}villes.add('{{ annonce.lieu_arrivee.ville }}');{% endif %}{% endfor %}villes.forEach(ville => {
-const option = document.createElement('option');
-option.value = ville.toLowerCase();
-option.textContent = ville;
-filterLieu.appendChild(option);
-});
-
-// Fonction de filtrage
-function filterLivraisons() {
-const searchTerm = searchInput.value.toLowerCase();
-const selectedVille = filterLieu.value;
-const selectedType = filterType.value;
-const cards = document.querySelectorAll('.livraison-card');
-let visibleCount = 0;
-
-cards.forEach(card => {
-const titre = card.dataset.titre;
-const ville = card.dataset.ville;
-const type = card.dataset.type;
-
-const matchesSearch = titre.includes(searchTerm);
-const matchesVille = ! selectedVille || ville === selectedVille || ville === 'non-defini';
-const matchesType = ! selectedType || type === selectedType;
-
-if (matchesSearch && matchesVille && matchesType) {
-card.style.display = 'block';
-visibleCount++;
-} else {
-card.style.display = 'none';
-}
-});
-
-console.log('🔍 Filtrage:', visibleCount, 'missions affichées sur', cards.length);
-}
-
-searchInput.addEventListener('input', filterLivraisons);
-filterLieu.addEventListener('change', filterLivraisons);
-filterType.addEventListener('change', filterLivraisons);
-
-// === ACTIONS SUR LES MISSIONS ===
-function consulterAnnonce(id, type) {
-console.log('👁️ Consultation de l\'annonce', id, 'de type', type);
-// Navigation vers la page de détails
-window.location.href = `/annonces/${id}`;
-}
-
-// Fonction héritée pour compatibilité
-function consulterLivraison(id) {
-consulterAnnonce(id, 'livraison');
-}
-
-function accepterLivraison(id) {
-console.log('✅ Acceptation de la livraison', id);
-
-// Confirmation
-if (confirm('Êtes-vous sûr de vouloir accepter cette livraison ?')) {
-const card = document.querySelector (`[data-id="${id}"]`);
-if (card) {
-card.style.opacity = '0.5';
-card.style.pointerEvents = 'none';
-
-setTimeout(() => {
-alert('✅ Livraison acceptée ! Vous allez être contacté par le client.');
-card.style.display = 'none';
-}, 1000);
-}
-}
-}
-
-function proposerMission(id, type) {
-console.log('💡 Proposition pour la mission', id, 'de type', type);
-
-// Demander confirmation et message
-const message = prompt('Voulez-vous ajouter un message à votre proposition ?', '');
-if (message === null) { // Utilisateur a annulé
-return;
-}
-
-// Créer les données de proposition
-const propositionData = {
-message: message,
-date_heure_proposed: null // TODO: Ajouter une interface pour choisir une date
-};
-
-// Déterminer l'URL de l'API selon le type
-let apiUrl;
-if (type === 'livraison') {
-apiUrl = `/dashboard/annonce/livraison/${id}/propose`;
-} else if (type === 'trajet') {
-apiUrl = `/dashboard/annonce/trajet/${id}/propose`;
-} else {
-alert('Type de mission non supporté');
-return;
-}
-
-// Envoyer la proposition
-fetch(apiUrl, {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json',
-'X-Requested-With': 'XMLHttpRequest'
-},
-body: JSON.stringify(propositionData)
-}).then(response => response.json()).then(data => {
-if (data.status === 'success') {
-alert('✅ ' + data.message);
-// Masquer la carte ou la marquer comme proposée
-const card = document.querySelector (`[data-id="${id}"]`);
-if (card) {
-const button = card.querySelector('.btn-primary');
-if (button) {
-button.textContent = '✅ Proposé';
-button.disabled = true;
-button.classList.remove('btn-primary');
-button.classList.add('btn-disabled');
-}
-}
-} else {
-alert('❌ Erreur: ' + (
-data.message || 'Erreur inconnue'
-));
-}
-}).catch(error => {
-console.error('Erreur:', error);
-alert('❌ Erreur de connexion');
-});
-}
-
-// Fonctions héritées pour compatibilité (maintenant elles redirigent vers les propositions)
-function accepterLivraison(id) {
-proposerMission(id, 'livraison');
-}
-
-function accepterTrajet(id) {
-proposerMission(id, 'trajet');
-}
-
-function accepterMission(id) {
-proposerMission(id, 'unknown');
-}
-
-// === GESTION DES CLICS SUR LES CARTES ===
-document.querySelectorAll('.stat-card').forEach(card => {
-card.addEventListener('click', function () {
-const statType = this.dataset.stat;
-console.log('📊 Clic sur statistique:', statType);
-});
-});
-
-// === GESTION DES ERREURS ===
-window.addEventListener('error', function (e) {
-console.error('❌ Erreur Dashboard Livreur:', e.error);
-});
-
-console.log('✅ Dashboard Livreur initialisé avec succès');
-
-// ✅ NOUVELLES FONCTIONS : Gestion du planning
-function refreshPlanning() {
-console.log('🔄 Actualisation du planning livreur...');
-location.reload();
-}
-
-function viewAnnonce(annonceId) {
-console.log('📄 Redirection vers l\'annonce:', annonceId);
-window.location.href = `/dashboard/annonce/${annonceId}`;
-}
-
-function showAllEvents() {
-console.log('📅 Affichage de tous les événements livreur');
-// TODO: Implémenter page avec tous les événements
-alert('Fonctionnalité en cours de développement');
-}
-	</script>
-{% endblock %}
+		});
+	}
+			</script>
+		{% endblock %}
