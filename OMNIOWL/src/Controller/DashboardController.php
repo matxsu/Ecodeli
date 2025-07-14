@@ -1447,18 +1447,30 @@ class DashboardController extends AbstractController
 	#[Route('/annonce/proposition/{propositionId}/respond', name: 'dashboard_proposition_respond', methods: ['POST'])]
 	public function propositionRespond(int $propositionId, Request $request): JsonResponse
 	{
+		// 🔍 DEBUG: Logger le début de la requête Dashboard
+		error_log("🔍 [DASHBOARD RESPOND] === DEBUT DEBUG DASHBOARD RESPOND ===");
+		error_log("🔍 [DASHBOARD RESPOND] Proposition ID: " . $propositionId);
+		error_log("🔍 [DASHBOARD RESPOND] Request method: " . $request->getMethod());
+		error_log("🔍 [DASHBOARD RESPOND] Request content: " . $request->getContent());
+
 		$session = $request->getSession();
 
 		if (!$session->has('user_id')) {
+			error_log("🔍 [DASHBOARD RESPOND] ERROR: Session user_id manquant");
 			return $this->json(['status' => 'error', 'message' => 'Non authentifié'], Response::HTTP_UNAUTHORIZED);
 		}
 
 		$userId = $session->get('user_id');
+		error_log("🔍 [DASHBOARD RESPOND] User ID from session: " . $userId);
+
 		$data = json_decode($request->getContent(), true);
+		error_log("🔍 [DASHBOARD RESPOND] Parsed data: " . json_encode($data));
+
 		$reponse = $data['reponse'] ?? null; // 'accepter' ou 'refuser'
 		$messageRefus = $data['message_refus'] ?? null; // Message personnalisé de refus
 
 		if (!in_array($reponse, ['accepter', 'refuser'])) {
+			error_log("🔍 [DASHBOARD RESPOND] ERROR: Invalid response: " . $reponse);
 			return $this->json([
 				'status' => 'error',
 				'message' => 'Réponse invalide'
@@ -1476,16 +1488,23 @@ class DashboardController extends AbstractController
 			$apiData['message_refus'] = $messageRefus;
 		}
 
+		error_log("🔍 [DASHBOARD RESPOND] API Data to send: " . json_encode($apiData));
+		error_log("🔍 [DASHBOARD RESPOND] API URL: /api/annonces/propositions/" . $propositionId . "/respond");
+
 		// Faire appel à l'API pour répondre à la proposition
 		$responseData = $this->apiClient->post('/api/annonces/propositions/' . $propositionId . '/respond', $apiData);
 
+		error_log("🔍 [DASHBOARD RESPOND] API Response: " . json_encode($responseData));
+
 		if ($responseData && $responseData['status'] === 'success') {
+			error_log("🔍 [DASHBOARD RESPOND] ✅ SUCCESS");
 			return $this->json([
 				'status' => 'success',
 				'message' => $reponse === 'accepter' ? 'Proposition acceptée avec succès' : 'Proposition refusée',
 				'data' => $responseData['data'] ?? []
 			]);
 		} else {
+			error_log("🔍 [DASHBOARD RESPOND] ❌ ERROR: " . json_encode($responseData));
 			return $this->json([
 				'status' => 'error',
 				'message' => $responseData['message'] ?? 'Erreur lors du traitement de la proposition'
