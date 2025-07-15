@@ -816,7 +816,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																						Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																			Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1731,7 +1731,7 @@ console.groupEnd();
 }
 
 // 🔍 DEBUG: Au chargement de la page, tester l'API de récupération des propositions
-document.addEventListener('DOMContentLoaded', function (){{ % if annonce.type == 'prestation' and annonce.specialized_id %}
+document.addEventListener('DOMContentLoaded', function (){{% if annonce.type == 'prestation' and annonce.specialized_id %}
 const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
 console.group('🔍 DEBUG: Test récupération propositions au chargement');
 console.log('🌐 URL testée:', testUrl);
@@ -1861,6 +1861,5 @@ btn.style.opacity = '1';
 });
 }
 console.groupEnd();
-}</script>
-{% endblock %}
-{% endblock %}{% endblock %}
+}
+</script>{% endblock %}
