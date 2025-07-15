@@ -623,9 +623,6 @@
 				</div>
 			{% endif %}
 
-			<!-- 🗺️ Carte de localisation -->
-			{% include 'components/map.html.twig' %}
-
 			<!-- 🆕 Section Historique des Propositions (pour tous les types d'annonces si l'utilisateur est l'auteur) -->
 			{% if (annonce.type == 'prestation' or annonce.type == 'livraison' or annonce.type == 'trajet') and est_auteur %}
 

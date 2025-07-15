@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Service\ApiClientService;
-use App\Service\MapService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,12 +13,10 @@ use Symfony\Component\Routing\Attribute\Route;
 class DashboardController extends AbstractController
 {
 	private ApiClientService $apiClient;
-	private MapService $mapService;
 
-	public function __construct(ApiClientService $apiClient, MapService $mapService)
+	public function __construct(ApiClientService $apiClient)
 	{
 		$this->apiClient = $apiClient;
-		$this->mapService = $mapService;
 	}
 
 	#[Route('/selection', name: 'dashboard_selection')]
@@ -879,21 +876,12 @@ class DashboardController extends AbstractController
 			($maProposition && $maProposition['statut'] === 'refusé') // Ou dernière proposition refusée
 		);
 
-		// 🗺️ Générer les données de carte
-		$mapData = null;
-		try {
-			$mapData = $this->mapService->generateMapDataForAnnonce($annonce);
-		} catch (\Exception $e) {
-			error_log("🗺️ Erreur génération carte prestataire: " . $e->getMessage());
-		}
-
 		return $this->render('dashboard/prestataire_annonce_details.html.twig', [
 			'user' => $user,
 			'prestataire' => $user['prestataire'] ?? null,
 			'annonce' => $annonce,
 			'ma_proposition' => $maProposition,
 			'peut_proposer' => $peutProposer,
-			'mapData' => $mapData, // 🗺️ Ajouter les données de carte
 			'using_http_requests' => true
 		]);
 	}
@@ -1444,21 +1432,11 @@ class DashboardController extends AbstractController
 			error_log("🔍 [DEBUG PROPOSITIONS] Conditions non remplies - Type: " . $annonce['type'] . ", Auteur ID: " . $annonce['auteur']['id'] . ", User ID: " . $userId . ", specialized_id: " . ($annonce['specialized_id'] ?? 'manquant'));
 		}
 
-		// 🗺️ Générer les données de carte
-		$mapData = null;
-		try {
-			$mapData = $this->mapService->generateMapDataForAnnonce($annonce);
-		} catch (\Exception $e) {
-			// Si la génération de carte échoue, on continue sans carte
-			error_log("🗺️ Erreur génération carte: " . $e->getMessage());
-		}
-
 		return $this->render('dashboard/annonce_show.html.twig', [
 			'annonce' => $annonce,
 			'prestation_acceptee' => $prestationAcceptee,
 			'propositions' => $propositions,
 			'est_auteur' => $estAuteurDashboard, // Utiliser la variable corrigée
-			'mapData' => $mapData, // 🗺️ Ajouter les données de carte
 			'using_http_requests' => true
 		]);
 	}
@@ -1912,21 +1890,12 @@ class DashboardController extends AbstractController
 			($maProposition && ($maProposition['statut'] === 'REFUSE' || $maProposition['statut'] === 'refusé')) // Ou dernière proposition refusée
 		);
 
-		// 🗺️ Générer les données de carte
-		$mapData = null;
-		try {
-			$mapData = $this->mapService->generateMapDataForAnnonce($annonce);
-		} catch (\Exception $e) {
-			error_log("🗺️ Erreur génération carte livraison: " . $e->getMessage());
-		}
-
 		return $this->render('dashboard/livreur_annonce_livraison_details.html.twig', [
 			'user' => $user,
 			'livreur' => $user['livreur'] ?? null,
 			'annonce' => $annonce,
 			'ma_proposition' => $maProposition,
 			'peut_proposer' => $peutProposer,
-			'mapData' => $mapData, // 🗺️ Ajouter les données de carte
 			'using_http_requests' => true
 		]);
 	}
@@ -1986,21 +1955,12 @@ class DashboardController extends AbstractController
 			($maProposition && ($maProposition['statut'] === 'REFUSE' || $maProposition['statut'] === 'refusé')) // Ou dernière proposition refusée
 		);
 
-		// 🗺️ Générer les données de carte
-		$mapData = null;
-		try {
-			$mapData = $this->mapService->generateMapDataForAnnonce($annonce);
-		} catch (\Exception $e) {
-			error_log("🗺️ Erreur génération carte trajet: " . $e->getMessage());
-		}
-
 		return $this->render('dashboard/livreur_annonce_trajet_details.html.twig', [
 			'user' => $user,
 			'livreur' => $user['livreur'] ?? null,
 			'annonce' => $annonce,
 			'ma_proposition' => $maProposition,
 			'peut_proposer' => $peutProposer,
-			'mapData' => $mapData, // 🗺️ Ajouter les données de carte
 			'using_http_requests' => true
 		]);
 	}
