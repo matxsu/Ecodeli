@@ -1,0 +1,224 @@
+{# Composant de carte OpenStreetMap pour les annonces #}
+{% if mapData is defined and mapData %}
+	<div class="map-section">
+		<h3 class="map-title">
+			{% if mapData.type == 'prestation' %}
+				🗺️ Localisation de la prestation
+			{% elseif mapData.type == 'livraison' %}
+				🗺️ Trajet de livraison
+			{% elseif mapData.type == 'trajet' %}
+				🗺️ Itinéraire de trajet
+			{% else %}
+				🗺️ Localisation
+			{% endif %}
+		</h3>
+
+		<div id="annonce-map" class="map-container"></div>
+
+		{% if mapData.type in ['livraison', 'trajet'] and mapData.route %}
+			<div class="map-info">
+				<p class="map-note">
+					<i>💡 Le trajet affiché est indicatif. L'itinéraire réel peut varier selon les conditions de circulation.</i>
+				</p>
+			</div>
+		{% endif %}
+	</div>
+
+	<style>
+		.map-section {
+			margin: 25px 0;
+			background: white;
+			border-radius: 12px;
+			padding: 20px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+		}
+
+		.map-title {
+			margin: 0 0 15px;
+			color: #333;
+			font-size: 1.1rem;
+			font-weight: 600;
+		}
+
+		.map-container {
+			height: 400px;
+			width: 100%;
+			border-radius: 8px;
+			border: 2px solid #e0e6ed;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.map-info {
+			margin-top: 12px;
+		}
+
+		.map-note {
+			font-size: 0.85rem;
+			color: #666;
+			margin: 0;
+			font-style: italic;
+		}
+
+		/* Loading state */
+		.map-container::before {
+			content: "Chargement de la carte...";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			color: #666;
+			font-size: 0.9rem;
+			z-index: 1;
+		}
+
+		/* Responsive */
+		@media(max-width: 768px) {
+			.map-container {
+				height: 300px;
+			}
+
+			.map-section {
+				padding: 15px;
+			}
+		}
+	</style>
+
+	<script>
+		// Variables globales pour la carte
+let annonceMap = null;
+let mapData = {{ mapData|json_encode|raw }};
+
+// Initialisation de la carte après chargement du DOM
+document.addEventListener('DOMContentLoaded', function () {
+if (typeof L !== 'undefined' && mapData) {
+initAnnonceMap();
+} else {
+console.error('Leaflet non chargé ou données de carte manquantes');
+}
+});
+
+function initAnnonceMap() {
+try { // Initialiser la carte
+annonceMap = L.map('annonce-map').setView(mapData.center, mapData.zoom);
+
+// Ajouter les tuiles OpenStreetMap
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+maxZoom: 18
+}).addTo(annonceMap);
+
+// Créer des icônes personnalisées
+const icons = {
+prestation: L.divIcon(
+{
+html: '<div style="background: #667eea; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">🔧</div>',
+iconSize: [
+30, 30
+],
+iconAnchor: [
+15, 15
+],
+className: 'custom-icon'
+}
+),
+start: L.divIcon(
+{
+html: '<div style="background: #28a745; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">A</div>',
+iconSize: [
+30, 30
+],
+iconAnchor: [
+15, 15
+],
+className: 'custom-icon'
+}
+),
+end: L.divIcon(
+{
+html: '<div style="background: #dc3545; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">B</div>',
+iconSize: [
+30, 30
+],
+iconAnchor: [
+15, 15
+],
+className: 'custom-icon'
+}
+)
+};
+
+// Ajouter les marqueurs
+if (mapData.markers) {
+mapData.markers.forEach(function (marker) {
+const icon = icons[marker.icon] || icons.prestation;
+L.marker([
+marker.lat, marker.lon
+], {icon: icon}).addTo(annonceMap).bindPopup(marker.popup);
+});
+}
+
+// Ajouter la route pour livraisons et trajets
+if (mapData.route && mapData.route.start && mapData.route.end) { // Ligne droite simple (pour une vraie route, il faudrait utiliser un service de routage)
+const routeLine = L.polyline([
+mapData.route.start, mapData.route.end
+], {
+color: mapData.type === 'livraison' ? '#fd7e14' : '#6f42c1',
+weight: 4,
+opacity: 0.8,
+dashArray: '10, 5'
+}).addTo(annonceMap);
+
+// Ajuster la vue pour inclure tous les points
+const group = new L.featureGroup([
+L.marker(mapData.route.start),
+L.marker(mapData.route.end),
+routeLine
+]);
+annonceMap.fitBounds(group.getBounds().pad(0.1));
+}
+
+// Ajouter les contours de ville pour les prestations
+if (mapData.boundaries && mapData.boundaries.length > 0) {
+mapData.boundaries.forEach(function (boundary) {
+if (boundary.length > 0) {
+L.polygon(boundary, {
+color: '#667eea',
+weight: 2,
+opacity: 0.8,
+fillColor: '#667eea',
+fillOpacity: 0.1
+}).addTo(annonceMap);
+}
+});
+}
+
+// Contrôles de la carte
+annonceMap.addControl(new L.Control.Fullscreen({
+title: {
+'false': 'Voir en plein écran',
+'true': 'Quitter le plein écran'
+}
+}));
+
+console.log('Carte initialisée avec succès:', mapData.type);
+
+} catch (error) {
+console.error('Erreur lors de l\'initialisation de la carte:', error);
+document.getElementById('annonce-map').innerHTML = '<div style="height: 100%; display: flex; align-items: center; justify-content: center; color: #666; font-size: 0.9rem;">' + '⚠️ Erreur lors du chargement de la carte' + '</div>';
+}
+}
+
+// Fonction pour redimensionner la carte si nécessaire
+function resizeMap() {
+if (annonceMap) {
+setTimeout(function () {
+annonceMap.invalidateSize();
+}, 100);
+}
+}
+
+// Écouter les changements de taille de fenêtre
+window.addEventListener('resize', resizeMap);
+	</script>
+{% endif %}

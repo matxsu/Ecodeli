@@ -623,6 +623,9 @@
 				</div>
 			{% endif %}
 
+			<!-- 🗺️ Carte de localisation -->
+			{% include 'components/map.html.twig' %}
+
 			<!-- 🆕 Section Historique des Propositions (pour tous les types d'annonces si l'utilisateur est l'auteur) -->
 			{% if (annonce.type == 'prestation' or annonce.type == 'livraison' or annonce.type == 'trajet') and est_auteur %}
 
@@ -813,7 +816,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																													Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																						Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1860,4 +1863,4 @@ btn.style.opacity = '1';
 console.groupEnd();
 }</script>
 {% endblock %}
-{% endblock %}
+{% endblock %}{% endblock %}
