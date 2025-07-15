@@ -434,6 +434,9 @@
 					</div>
 				</div>
 			</div>
+
+			<!-- 🗺️ Carte de localisation -->
+			{% include 'components/map.html.twig' %}
 		</div>
 
 		<!-- Panel d'action -->
@@ -558,45 +561,6 @@
 		</form>
 	</div>
 </div>
-
-<div id="map" style="height: 400px; width: 100%; border-radius: 15px; margin-top: 25px;"></div>
-<script>
-	document.addEventListener('DOMContentLoaded', function () {
-var map = L.map('map').setView([
-48.8566, 2.3522
-], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-
-async function geocode(address) {
-const response = await fetch (`https://nominatim.openstreetmap.org/search?format=json&q=${
-encodeURIComponent(address)
-}`);
-const data = await response.json();
-return data[0] ? {
-lat: data[0].lat,
-lon: data[0].lon
-} : null;
-}(async () => {
-const departAddress = '{{ annonce.lieu_depart.numero_rue }}{{ annonce.lieu_depart.nom_rue }}
-,  {{ annonce.lieu_depart.code_postal }}{{ annonce.lieu_depart.ville }}
-,  {{ annonce.lieu_depart.pays }}';
-const arriveeAddress = '{{ annonce.details.lieu_destination.numero_rue }}{{ annonce.details.lieu_destination.nom_rue }}
-,  {{ annonce.details.lieu_destination.code_postal }}{{ annonce.details.lieu_destination.ville }}
-,  {{ annonce.details.lieu_destination.pays }}';
-const depart = await geocode(departAddress);
-const arrivee = await geocode(arriveeAddress);
-if (depart && arrivee) {
-L.Routing.control({
-waypoints: [
-L.latLng(depart.lat, depart.lon),
-L.latLng(arrivee.lat, arrivee.lon)
-],
-routeWhileDragging: true
-}).addTo(map);
-}
-})();
-});
-</script>
 
 <script>
 	// Fonctions pour le modal de proposition
