@@ -3,381 +3,509 @@
 ## Table des matières
 
 1. [Template de base](#template-de-base)
-2. [Templates Dashboard](#templates-dashboard)
-3. [Templates Particulier](#templates-particulier)
-4. [Templates Admin](#templates-admin)
-5. [Templates Home et Auth](#templates-home-et-auth)
-6. [Templates Debug](#templates-debug)
-7. [Fonctionnalités Twig communes](#fonctionnalités-twig-communes)
+2. [Templates Home et Auth](#templates-home-et-auth)
+3. [Templates Dashboard](#templates-dashboard)
+4. [Templates Particulier](#templates-particulier)
+5. [Templates Livreur](#templates-livreur)
+6. [Templates Prestataire](#templates-prestataire)
+7. [Templates Admin](#templates-admin)
+8. [Templates Annonces](#templates-annonces)
+9. [Templates Debug](#templates-debug)
+10. [Fonctionnalités Twig communes](#fonctionnalités-twig-communes)
 
 ---
 
 ## Template de base
 
-### `base.html.twig`
+### `base.html.twig` (301 lignes)
 
-- **Utilisé par** : Tous les autres templates (héritage)
-- **Fonction** : Template parent principal de l'application
-- **Fonctionnalités** :
-     - Structure HTML de base (doctype, head, body)
-     - Inclusion des CSS et JavaScript globaux
-     - Gestion du header avec masquage conditionnel pour utilisateurs connectés
-     - Blocks extensibles : `title`, `stylesheets`, `body`, `javascripts`
-     - Intégration Bootstrap et autres frameworks CSS
-     - Variables Twig : `app.user`, `app.session`
-
----
-
-## Templates Dashboard
-
-### `dashboard/selection.html.twig`
-
-- **Utilisé par** : `DashboardController::selection()`
-- **Fonction** : Page de sélection du type de dashboard
-- **Cas d'usage** : Première page après connexion, permet de choisir son rôle
-- **Fonctionnalités** :
-     - Affichage des rôles disponibles sous forme de cartes
-     - Navigation conditionnelle selon les rôles utilisateur
-     - Boutons d'accès aux différents dashboards
-     - Variables : `available_dashboards`, `user`, `available_types`
-     - Logique d'affichage : Boucles sur les rôles disponibles
-     - Pas de lien "Retour à l'accueil" (utilisateurs connectés)
-
-### `dashboard/particulier.html.twig`
-
-- **Utilisé par** : `DashboardController::particulier()`
-- **Fonction** : Dashboard principal du particulier
-- **Cas d'usage** : Interface principale pour les utilisateurs particuliers
-- **Fonctionnalités** :
-     - Affichage des informations personnelles
-     - Statistiques utilisateur (membre depuis X jours)
-     - Liens vers création d'annonces et gestion
-     - Menu de navigation spécifique particulier
-     - Variables : `user`, `particulier`, `member_since`
-     - Actions possibles : Créer annonce, gérer profil, voir annonces
-
-### `dashboard/livreur.html.twig`
-
-- **Utilisé par** : `DashboardController::livreur()`
-- **Fonction** : Dashboard principal du livreur
-- **Cas d'usage** : Interface pour les livreurs consultants les annonces de livraison
-- **Fonctionnalités** :
-     - Liste des annonces de livraison disponibles
-     - Informations livreur (note moyenne, permis)
-     - Filtres et recherche dans les annonces
-     - Variables : `user`, `livreur`, `annonces`, `total_annonces`
-     - Actions : Consulter détails, accepter livraisons
-
-### `dashboard/prestataire.html.twig`
-
-- **Utilisé par** : `DashboardController::prestataire()`
-- **Fonction** : Dashboard principal du prestataire
-- **Cas d'usage** : Interface pour prestataires cherchant des missions
-- **Fonctionnalités** :
-     - Liste des annonces de prestation disponibles
-     - Informations prestataire (note moyenne)
-     - Navigation vers détails des annonces
-     - Variables : `user`, `prestataire`, `annonces`, `total_annonces`
-     - Actions : Voir détails, accepter prestations
-
-### `dashboard/commercant.html.twig`
-
-- **Utilisé par** : `DashboardController::commercant()`
-- **Fonction** : Dashboard principal du commerçant
-- **Cas d'usage** : Interface dédiée aux commerçants
-- **Fonctionnalités** :
-     - Informations société (SIREN, nom)
-     - Outils de gestion commerciale
-     - Variables : `user`, `commercant`
-     - Fonctionnalités étendues selon besoins métier
-
-### `dashboard/admin.html.twig`
-
-- **Utilisé par** : `DashboardController::admin()`
-- **Fonction** : Dashboard principal administrateur
-- **Cas d'usage** : Interface d'administration générale
-- **Fonctionnalités** :
-     - Statistiques globales du système
-     - Accès aux outils d'administration
-     - Compteurs par type d'utilisateur
-     - Variables : `user`, `admin`, `stats`, `users`, `types_prestation`
-     - Liens : Gestion utilisateurs, types prestation
-     - Sécurité : Réservé aux admins uniquement
-
----
-
-## Templates Particulier
-
-### `dashboard/particulier/nouvelle_annonce.html.twig`
-
-- **Utilisé par** : `DashboardController::nouvelleAnnonce()`
-- **Fonction** : Formulaire de création d'annonce
-- **Cas d'usage** : Créer une nouvelle annonce (livraison/prestation/trajet)
-- **Fonctionnalités** :
-     - Formulaire multi-types avec onglets
-     - Sélecteurs de lieux et colis existants
-     - Modals de création rapide (nouveau lieu/colis)
-     - Validation côté client avec JavaScript
-     - Variables : `user`, `lieux`, `colis`, `types_prestation`
-     - JavaScript intégré : Validation, soumission AJAX, gestion modals
-     - Champs conditionnels selon le type d'annonce
-
-### `dashboard/particulier/mes_annonces.html.twig`
-
-- **Utilisé par** : `DashboardController::mesAnnonces()`
-- **Fonction** : Liste des annonces du particulier
-- **Cas d'usage** : Consulter et gérer ses propres annonces
-- **Fonctionnalités** :
-     - Liste paginée des annonces
-     - Filtres par statut et type
-     - Actions : Voir, modifier, supprimer
-     - Variables : `user`, `annonces`, `pagination`, `current_page`
-     - Badges de statut colorés
-     - Liens vers édition et détails
-
-### `dashboard/particulier_gestion.html.twig`
-
-- **Utilisé par** : `DashboardController::gestionParticulier()`
-- **Fonction** : Gestion des créations personnelles
-- **Cas d'usage** : Gérer ses lieux et colis créés
-- **Fonctionnalités** :
-     - Onglets lieux/colis
-     - Listes avec actions CRUD
-     - Modals d'édition intégrés
-     - Variables : `user`, `particulier`, `lieux`, `colis`
-     - Actions : Créer, modifier, supprimer
-     - Vérification des dépendances avant suppression
-
----
-
-## Templates Admin
-
-### `dashboard/admin_users.html.twig`
-
-- **Utilisé par** : `DashboardController::adminUsers()`
-- **Fonction** : Gestion complète des utilisateurs
-- **Cas d'usage** : Administration des comptes utilisateurs
-- **Fonctionnalités** :
-     - Liste de tous les utilisateurs
-     - Activation/désactivation des rôles
-     - Informations détaillées par utilisateur
-     - Variables : `user`, `admin`, `users`
-     - Actions admin : Toggle rôles, voir profils
-     - Interface de gestion des permissions
-     - Contrôles AJAX pour modifications en temps réel
-
-### `dashboard/admin_types.html.twig`
-
-- **Utilisé par** : `DashboardController::adminTypes()`
-- **Fonction** : Gestion des types de prestation
-- **Cas d'usage** : Administration des types de services
-- **Fonctionnalités** :
-     - Liste des types existants
-     - Création de nouveaux types
-     - Modification/suppression avec vérification
-     - Variables : `user`, `admin`, `types_prestation`
-     - Actions : CRUD complet sur les types
-     - Validation des dépendances
-
----
-
-## Templates transversaux
-
-### `dashboard/annonce_show.html.twig`
-
-- **Utilisé par** : `DashboardController::annonceShow()`
-- **Fonction** : Affichage détaillé d'une annonce
-- **Cas d'usage** : Consulter tous les détails d'une annonce
-- **Fonctionnalités** :
-     - Affichage complet des informations
-     - Données spécifiques par type (livraison/prestation/trajet)
-     - Informations de prestation acceptée si applicable
-     - Variables : `annonce`, `prestation_acceptee`
-     - Affichage conditionnel selon le type
-     - Badges fragile pour colis, dimensions, prix
-
-### `dashboard/annonce_edit.html.twig`
-
-- **Utilisé par** : `DashboardController::annonceEdit()`
-- **Fonction** : Formulaire d'édition d'annonce
-- **Cas d'usage** : Modifier une annonce existante
-- **Fonctionnalités** :
-     - Formulaire pré-rempli selon type
-     - Validation des permissions (propriétaire + statut actif)
-     - Sélecteurs lieux/colis/types existants
-     - Variables : `annonce`, `lieux`, `colis`, `types_prestation`
-     - Sécurité : Vérifications côté client et serveur
-
-### `dashboard/prestataire_annonce_details.html.twig`
-
-- **Utilisé par** : `DashboardController::prestataireAnnonceDetails()`
-- **Fonction** : Détails d'annonce pour prestataires
-- **Cas d'usage** : Consulter une annonce avant acceptation
-- **Fonctionnalités** :
-     - Informations complètes pour décision
-     - Formulaire d'acceptation intégré
-     - Calculs de durée et rendez-vous
-     - Variables : `user`, `prestataire`, `annonce`
-     - Formulaire d'acceptation avec date/heure RDV
+- **Utilisé par** : Tous les autres templates (héritage Twig)
+- **Fonction** : Template parent principal avec structure HTML complète
+- **Fonctionnalités principales** :
+     - Structure HTML5 moderne (DOCTYPE, head, body)
+     - Intégration Webpack Encore avec `encore_entry_script_tags('app')`
+     - Système de blocs extensibles : `title`, `stylesheets`, `body_style`, `body`, `javascripts`
+     - Header conditionnel masqué pour utilisateurs connectés
+     - Console de débogage intégrée avec `debug-console.js`
+     - Style de base avec fond gradient et police Montserrat
+- **Variables Twig utilisées** : `app.session.get('user_id')`
+- **Includes** : `includes/header.html.twig` (conditionnel)
+- **JavaScript intégré** : Console API Tracker avec configuration debug
+- **Responsabilité** : Infrastructure de base pour toute l'application
 
 ---
 
 ## Templates Home et Auth
 
-### `home/index.html.twig`
+### `home/index.html.twig` (466 lignes)
 
-- **Utilisé par** : `HomeController::index()`
-- **Fonction** : Page d'accueil publique
-- **Cas d'usage** : Landing page pour visiteurs non connectés
+- **Contrôleur** : `HomeController::index()`
+- **Fonction** : Page d'accueil marketing pour visiteurs non connectés
+- **Structure** :
+     - Section hero avec titre principal et sous-titre
+     - Description de la plateforme avec dégradé de couleurs
+     - Design full-screen avec background gradient (667eea → 764ba2)
+     - Animations CSS (fadeInUp) pour l'apparition des éléments
+- **Styles CSS** :
+     - Container hero full-height avec flexbox
+     - Typography : titre 3.5rem avec font-weight 900
+     - Couleurs CSS custom properties (--primary-color, --secondary-color)
+     - Text-shadow pour lisibilité sur background gradient
+- **Variables** : `controller_name`
+- **Usage** : Landing page avec redirection automatique si connecté
+
+### `auth/login.html.twig` (178 lignes)
+
+- **Contrôleur** : `HomeController::loginPage()`
+- **Fonction** : Interface de connexion avec design moderne
+- **Structure** :
+     - Container centré avec carte de connexion arrondie
+     - Formulaire email/mot de passe avec validation
+     - Design card avec box-shadow importante (25px 80px)
+     - Titre avec gradient clippé en CSS (-webkit-background-clip)
+- **Styles CSS** :
+     - Background gradient identique à l'accueil
+     - Form controls avec border-radius 12px et focus states
+     - Bouton de connexion avec hover effect (translateY)
+     - Palette cohérente avec l'identité visuelle
 - **Fonctionnalités** :
-     - Présentation du service
-     - Liens vers connexion/inscription
-     - Redirection automatique si connecté
-     - Variables : `controller_name`
-     - Design marketing et informatif
+     - Validation côté client implicite
+     - Messages flash pour erreurs d'authentification
+     - Design responsive avec max-width et padding adaptable
 
-### `auth/login.html.twig`
+---
 
-- **Utilisé par** : `HomeController::loginPage()`
-- **Fonction** : Formulaire de connexion
-- **Cas d'usage** : Authentification des utilisateurs
+## Templates Dashboard
+
+### `dashboard/selection.html.twig` (301 lignes)
+
+- **Contrôleur** : `DashboardController::selection()`
+- **Fonction** : Sélection du type de dashboard selon les rôles utilisateur
+- **Variables** : `user`, `available_dashboards`, `available_types`, `api_response_time`
+- **Structure** :
+     - Header avec informations utilisateur et temps de réponse API
+     - Grille de cartes pour chaque rôle disponible
+     - Navigation vers les différents dashboards
+     - Design avec CSS custom properties cohérent
+- **Logique Twig** :
+     ```twig
+     {% for type, available in available_dashboards %}
+         {% if available %}
+             <!-- Affichage de la carte du rôle -->
+         {% endif %}
+     {% endfor %}
+     ```
+- **Design** : Container 1200px avec cartes en grille responsive
+
+### `dashboard/particulier.html.twig` (1060 lignes)
+
+- **Contrôleur** : `DashboardController::particulier()`
+- **Fonction** : Dashboard principal pour les particuliers avec événements
+- **Variables** : `user`, `particulier`, `member_since`, `evenements`, `stats_evenements`
+- **Sections principales** :
+     - Header avec actions rapides et informations utilisateur
+     - Statistiques personnelles (membre depuis X jours)
+     - Événements à venir avec statistiques temporelles
+     - Navigation vers création d'annonces et gestion
+- **Structure CSS** :
+     - Dashboard container avec max-width 1200px
+     - Système de grille pour les statistiques
+     - Boutons avec effets hover (translateY -2px)
+     - Couleurs cohérentes avec la charte graphique
+- **Calculs Twig** : Affichage du temps de membre et statistiques d'événements
+
+### `dashboard/livreur.html.twig` (2631 lignes - le plus volumineux)
+
+- **Contrôleur** : `DashboardController::livreur()`
+- **Fonction** : Interface complète pour livreurs avec annonces livraisons ET trajets
+- **Variables** : `user`, `livreur`, `annonces`, `mes_annonces`, `annonces_disponibles`, `evenements`
 - **Fonctionnalités** :
-     - Formulaire email/mot de passe
-     - Gestion des messages d'erreur flash
-     - Redirection automatique si déjà connecté
-     - Validation côté client
-     - Liens vers inscription (si disponible)
+     - Liste des annonces disponibles (livraisons + trajets)
+     - Distinction mes annonces / annonces disponibles
+     - Système de filtrage et recherche
+     - Liens vers détails d'annonces avec système de proposition
+- **Complexité** : Template le plus complexe avec gestion de multiple types d'annonces
+- **Performance** : Optimisations pour affichage de listes importantes
+
+### `dashboard/prestataire.html.twig` (989 lignes)
+
+- **Contrôleur** : `DashboardController::prestataire()`
+- **Fonction** : Dashboard pour prestataires avec annonces de prestations
+- **Variables** : `user`, `prestataire`, `annonces`, `mes_annonces`, `annonces_disponibles`, `evenements`
+- **Structure** : Similaire au dashboard livreur mais spécialisé prestations
+- **Fonctionnalités** : Navigation vers annonces détaillées avec système de proposition
+
+### `dashboard/commercant.html.twig` (123 lignes)
+
+- **Contrôleur** : `DashboardController::commercant()`
+- **Fonction** : Interface basique pour commerçants (en développement)
+- **Variables** : `user`, `commercant`
+- **Statut** : Template minimal en attente de développement des fonctionnalités
+
+### `dashboard/admin.html.twig` (1872 lignes)
+
+- **Contrôleur** : `DashboardController::admin()`
+- **Fonction** : Interface d'administration complète avec statistiques
+- **Variables** : `user`, `admin`, `users`, `types_prestation`, `stats`
+- **Fonctionnalités** :
+     - Statistiques globales du système par rôle
+     - Gestion des utilisateurs avec toggle des rôles
+     - Outils d'administration avancés
+     - Interface de monitoring avec temps de réponse API
+
+---
+
+## Templates Particulier
+
+### `dashboard/particulier/nouvelle_annonce.html.twig` (1185 lignes)
+
+- **Contrôleur** : `DashboardController::nouvelleAnnonce()`
+- **Fonction** : Formulaire complet de création d'annonce multi-types
+- **Variables** : `user`, `lieux`, `colis`, `types_prestation`
+- **Structure** :
+     - Formulaire avec onglets pour types (livraison/prestation/trajet)
+     - Sélecteurs pour lieux et colis existants
+     - Modals de création rapide (nouveau lieu/colis)
+     - Validation JavaScript intégrée
+- **JavaScript** : Gestion des onglets, validation, soumission AJAX
+- **Complexité** : Un des templates les plus complexes avec logique multi-types
+
+### `dashboard/particulier/mes_annonces.html.twig` (803 lignes)
+
+- **Contrôleur** : `DashboardController::mesAnnonces()`
+- **Fonction** : Liste paginée des annonces du particulier
+- **Variables** : `user`, `annonces`, `pagination`, `current_page`
+- **Fonctionnalités** :
+     - Pagination avec navigation
+     - Filtres par statut et type
+     - Actions : Voir, modifier, supprimer
+     - Badges de statut colorés
+- **Design** : Table responsive avec badges et boutons d'action
+
+### `dashboard/particulier/planning.html.twig` (460 lignes)
+
+- **Contrôleur** : `DashboardController::planningParticulier()`
+- **Fonction** : Vue calendaire des événements avec statistiques
+- **Variables** : `user`, `evenements`, `stats_evenements`, `week_events`
+- **Fonctionnalités** :
+     - Affichage des événements à venir
+     - Statistiques temporelles (semaine/mois)
+     - Vue hebdomadaire intégrée
+
+---
+
+## Templates Livreur
+
+### `dashboard/livreur_annonce_livraison_details.html.twig` (672 lignes)
+
+- **Contrôleur** : `DashboardController::livreurAnnonceLivraisonDetails()`
+- **Fonction** : Détails d'annonce de livraison avec système de proposition
+- **Variables** : `user`, `livreur`, `annonce`, `ma_proposition`, `peut_proposer`
+- **Fonctionnalités** :
+     - Affichage complet des détails de livraison
+     - Système de proposition intégré
+     - Gestion des états de proposition
+     - Validation avant soumission
+
+### `dashboard/livreur_annonce_trajet_details.html.twig` (662 lignes)
+
+- **Contrôleur** : `DashboardController::livreurAnnonceTrajetDetails()`
+- **Fonction** : Détails d'annonce de trajet avec propositions
+- **Variables** : `user`, `livreur`, `annonce`, `ma_proposition`, `peut_proposer`
+- **Structure** : Similaire aux détails livraison mais adapté aux trajets
+
+---
+
+## Templates Prestataire
+
+### `dashboard/prestataire_annonce_details.html.twig` (736 lignes)
+
+- **Contrôleur** : `DashboardController::prestataireAnnonceDetails()`
+- **Fonction** : Interface de détail et proposition pour prestataires
+- **Variables** : `user`, `prestataire`, `annonce`, `ma_proposition`, `peut_proposer`
+- **Fonctionnalités** :
+     - Détails complets de la prestation
+     - Formulaire de proposition avec date/heure
+     - Gestion des permissions de proposition
+     - Calculs de durée et planning
+
+### `dashboard/debug_prestataire.html.twig` (226 lignes)
+
+- **Contrôleur** : `DashboardController::prestataireDebug()`
+- **Fonction** : Interface de debug pour prestataires
+- **Variables** : `user`, `annonces`, `total_annonces`
+- **Usage** : Diagnostic et tests spécifiques aux prestataires
+
+---
+
+## Templates Admin
+
+Les templates admin sont intégrés dans `dashboard/admin.html.twig` qui contient toutes les fonctionnalités d'administration.
+
+---
+
+## Templates Annonces
+
+### `dashboard/annonce_show.html.twig` (1864 lignes - le plus volumineux)
+
+- **Contrôleur** : `DashboardController::annonceShow()`
+- **Fonction** : Affichage détaillé universel d'une annonce avec propositions
+- **Variables** : `annonce`, `prestation_acceptee`, `propositions`, `est_auteur`
+- **Fonctionnalités** :
+     - Affichage adaptatif selon le type d'annonce
+     - Système de propositions intégré
+     - Gestion des permissions auteur
+     - Badges de statut dynamiques
+     - Actions contextuelles (accepter/refuser propositions)
+- **Complexité** : Template le plus complexe avec logique conditionnelle extensive
+- **Design** : Interface complète avec cards, badges, boutons d'action
+
+### `dashboard/annonce_edit.html.twig` (579 lignes)
+
+- **Contrôleur** : `DashboardController::annonceEdit()`
+- **Fonction** : Formulaire d'édition d'annonce pré-rempli
+- **Variables** : `annonce`, `lieux`, `colis`, `types_prestation`
+- **Sécurité** : Vérifications de propriété et statut intégrées
+- **Fonctionnalités** : Formulaire adaptatif selon le type avec validation
+
+### Templates spécialisés annonces
+
+- **`annonces/show.html.twig`** (687 lignes) : Vue publique d'annonce
+- **`annonces/edit.html.twig`** (592 lignes) : Édition avancée
+- **`annonces/edit_simple.html.twig`** (955 lignes) : Édition simplifiée
+- **`annonces/create_simple.html.twig`** (1069 lignes) : Création simplifiée
+- **`annonces/list.html.twig`** (567 lignes) : Liste publique
 
 ---
 
 ## Templates Debug
 
-### `debug/connectivity.html.twig`
+### `debug/connectivity.html.twig` (89 lignes)
 
-- **Utilisé par** : `HomeController::testConnectivity()`
-- **Fonction** : Test de connectivité API
-- **Cas d'usage** : Diagnostic technique des services
-- **Fonctionnalités** :
-     - Affichage des résultats de connectivité
-     - Statuts colorés (succès/erreur)
-     - Informations techniques détaillées
-     - Variables : `status`, `message`, `data`, `error_type`
-     - Outil de monitoring pour développeurs
+- **Contrôleur** : `HomeController::testConnectivity()`
+- **Fonction** : Rapport de connectivité API avec statuts colorés
+- **Variables** : `status`, `message`, `data`, `error_type`
+- **Design** : Interface technique avec codes couleur pour les statuts
 
-### `debug/diagnostics.html.twig`
+### `debug/diagnostics.html.twig` (155 lignes)
 
-- **Utilisé par** : `HomeController::apiDiagnostics()`
-- **Fonction** : Diagnostics complets de l'API
-- **Cas d'usage** : Surveillance système approfondie
-- **Fonctionnalités** :
-     - Résultats de multiples tests
-     - Métriques de performance
-     - Détection de problèmes
-     - Variables : `diagnostics`, `overall_status`
-     - Dashboard de santé système
+- **Contrôleur** : `HomeController::apiDiagnostics()`
+- **Fonction** : Dashboard de santé système avec métriques
+- **Variables** : `diagnostics`, `overall_status`
+- **Fonctionnalités** : Affichage de résultats de tests multiples
 
-### `debug/api_test.html.twig`
+### `debug/edit_test.html.twig` (315 lignes)
 
-- **Utilisé par** : `DebugController::debugPrestationAcceptee()`
-- **Fonction** : Test spécialisé d'endpoint API
-- **Cas d'usage** : Validation d'endpoints spécifiques
-- **Fonctionnalités** :
-     - Affichage de réponse API structurée
-     - Liens de test additionnels
-     - Codes de statut HTTP
-     - Variables : `title`, `endpoint`, `method`, `response`, `test_links`
-     - Interface de test développeur
+- **Contrôleur** : `DebugController::debugEditAnnonce()`
+- **Fonction** : Test des permissions d'édition avec rapport détaillé
+- **Variables** : `title`, `tests`, `annonce`, `test_links`
+- **Structure** : Série de tests avec résultats colorés
 
-### `debug/edit_test.html.twig`
+### `debug/test_propositions.html.twig` (377 lignes)
 
-- **Utilisé par** : `DebugController::debugEditAnnonce()`
-- **Fonction** : Test des permissions d'édition
-- **Cas d'usage** : Vérification des droits d'accès
-- **Fonctionnalités** :
-     - Série de tests de permissions
-     - Résultats détaillés par test
-     - Liens vers fonctionnalités testées
-     - Variables : `title`, `tests`, `annonce`, `test_links`
-     - Validation des règles métier
-
-### `debug/lieu_creation_test.html.twig`
-
-- **Utilisé par** : `DebugController::debugLieuCreation()`
-- **Fonction** : Test de création de lieu
-- **Cas d'usage** : Interface de test pour fonctionnalité création
-- **Fonctionnalités** :
-     - Formulaire de test
-     - Variables : `current_user_id`
-     - Validation en conditions réelles
+- **Contrôleur** : `DebugController::testPropositions()`
+- **Fonction** : Interface de test pour le système de propositions
+- **Variables** : `current_user_id`
+- **Usage** : Tests fonctionnels du système de propositions
 
 ---
 
 ## Fonctionnalités Twig communes
 
-### Variables globales disponibles
+### Variables globales Symfony
 
-- **`app.user`** : Utilisateur connecté (si disponible)
-- **`app.session`** : Session Symfony
+- **`app.user`** : Utilisateur Symfony (si configuré)
+- **`app.session`** : Session Symfony avec `get('user_id')`
 - **`app.request`** : Requête HTTP courante
 - **`app.environment`** : Environnement (dev/prod)
 
-### Variables personnalisées fréquentes
+### Variables personnalisées récurrentes
 
-- **`user`** : Données utilisateur via API
+- **`user`** : Données utilisateur complètes via API
 - **`using_http_requests`** : Flag indiquant l'usage d'API HTTP
-- **`api_response_time`** : Temps de réponse des requêtes API
+- **`api_response_time`** : Temps de réponse des requêtes API (affiché)
 - **Rôles spécifiques** : `particulier`, `livreur`, `prestataire`, `commercant`, `admin`
+- **Données métier** : `annonces`, `propositions`, `evenements`, `lieux`, `colis`
 
-### Filtres et fonctions Twig utilisés
+### Patterns Twig utilisés
 
-- **`date`** : Formatage des dates
-- **`length`** : Comptage d'éléments
-- **`json_encode`** : Conversion pour JavaScript
-- **`path`/`url`** : Génération d'URLs Symfony
-- **`asset`** : Gestion des ressources statiques
-
-### Structures conditionnelles communes
+#### Structures conditionnelles avancées
 
 ```twig
 {% if user.roles is defined and 'admin' in user.roles %}
     <!-- Contenu admin -->
 {% endif %}
 
-{% for annonce in annonces %}
-    <!-- Affichage annonce -->
-{% endfor %}
-
 {% if annonce.type == 'livraison' %}
     <!-- Spécificités livraison -->
 {% elseif annonce.type == 'prestation' %}
     <!-- Spécificités prestation -->
+{% elseif annonce.type == 'trajet' %}
+    <!-- Spécificités trajet -->
 {% endif %}
 ```
 
+#### Boucles avec logique complexe
+
+```twig
+{% for annonce in annonces %}
+    {% set est_mon_annonce = annonce.auteur.id == app.session.get('user_id') %}
+    {% if est_mon_annonce %}
+        <!-- Interface propriétaire -->
+    {% else %}
+        <!-- Interface visiteur -->
+    {% endif %}
+{% endfor %}
+```
+
+#### Gestion des propositions
+
+```twig
+{% if propositions is defined and propositions|length > 0 %}
+    {% for proposition in propositions %}
+        {% if proposition.est_ma_proposition %}
+            <!-- Ma proposition -->
+        {% else %}
+            <!-- Autres propositions -->
+        {% endif %}
+    {% endfor %}
+{% endif %}
+```
+
+### Filtres et fonctions Twig
+
+- **`date`** : Formatage des dates (`date('d/m/Y H:i')`)
+- **`length`** : Comptage d'éléments dans les boucles
+- **`json_encode`** : Conversion pour JavaScript intégré
+- **`path`/`url`** : Génération d'URLs Symfony avec paramètres
+- **`asset`** : Gestion des ressources statiques
+
+### Système de blocs et héritage
+
+#### Template de base extensible
+
+```twig
+{% extends 'base.html.twig' %}
+
+{% block title %}Titre Spécifique{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        /* CSS spécifique */
+    </style>
+{% endblock %}
+
+{% block body %}
+    <!-- Contenu principal -->
+{% endblock %}
+```
+
 ### JavaScript intégré
+
+#### Patterns récurrents
 
 - **Validation de formulaires** : Côté client avant soumission
 - **Requêtes AJAX** : Communication avec l'API
 - **Modals Bootstrap** : Interfaces dynamiques
 - **Gestion d'événements** : Interactivité utilisateur
+- **Console de debug** : Tracking API intégré
 
-### Sécurité
+#### Exemple d'intégration JavaScript
 
-- **Échappement automatique** : Protection XSS
-- **Vérification de session** : Accès aux données utilisateur
-- **Validation de permissions** : Affichage conditionnel
-- **CSRF Protection** : Via tokens Symfony
+```twig
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Configuration des événements
+        const form = document.getElementById('annonce-form');
+        form.addEventListener('submit', function(e) {
+            // Validation et soumission AJAX
+        });
+    });
+</script>
+```
 
-### Performance
+### Système de styles CSS
 
-- **Cache Twig** : Compilation des templates
-- **Optimisation des requêtes** : Réduction des appels API
+#### Variables CSS communes
+
+```css
+:root {
+	--primary-color: #667eea;
+	--secondary-color: #764ba2;
+	--success-color: #28a745;
+	--error-color: #dc3545;
+	--warning-color: #ffc107;
+	--background-light: #f8f9ff;
+	--border-color: #e0e6ed;
+	--text-dark: #2c3e50;
+	--text-muted: #6c757d;
+}
+```
+
+#### Patterns de design
+
+- **Gradients** : `linear-gradient(135deg, var(--primary-color), var(--secondary-color))`
+- **Shadows** : `box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1)`
+- **Border-radius** : `border-radius: 15px` pour les containers
+- **Hover effects** : `transform: translateY(-2px)` sur les boutons
+
+### Sécurité et performance
+
+#### Sécurité
+
+- **Échappement automatique** : Protection XSS native Twig
+- **Vérification de session** : `app.session.get('user_id')`
+- **Validation de permissions** : Conditions sur rôles et propriétés
+- **CSRF Protection** : Via tokens Symfony (implicite)
+
+#### Performance
+
+- **Cache Twig** : Compilation automatique des templates
 - **Lazy loading** : Chargement conditionnel du contenu
-- **Mesure des performances** : Temps de réponse affichés
+- **Optimisation des boucles** : Conditions early-exit
+- **Mesure des performances** : Temps de réponse API affichés
 
 ### Accessibilité et UX
 
-- **Messages flash** : Feedback utilisateur
+#### Messages utilisateur
+
+- **Flash messages** : `app.flashes()` pour feedback
 - **Badges de statut** : Identification visuelle rapide
-- **Navigation breadcrumb** : Orientation utilisateur
-- **Responsive design** : Adaptation mobile via Bootstrap
+- **Loading states** : Indicateurs de chargement
+- **Validation errors** : Messages d'erreur contextuels
+
+#### Design responsive
+
+- **Bootstrap classes** : Framework CSS intégré
+- **Media queries** : Adaptation mobile
+- **Flexbox layouts** : Layouts adaptatifs
+- **Grid systems** : Organisation en grilles
+
+### Architecture des templates
+
+#### Hiérarchie des templates
+
+```
+base.html.twig
+├── home/index.html.twig
+├── auth/login.html.twig
+└── dashboard/
+    ├── selection.html.twig
+    ├── particulier.html.twig
+    ├── livreur.html.twig
+    ├── prestataire.html.twig
+    ├── admin.html.twig
+    └── particulier/
+        ├── nouvelle_annonce.html.twig
+        ├── mes_annonces.html.twig
+        └── planning.html.twig
+```
+
+#### Réutilisabilité
+
+- **Includes** : `{% include 'includes/header.html.twig' %}`
+- **Macros** : Fonctions Twig réutilisables
+- **Blocs** : Héritage et surcharge de sections
+- **Variables partagées** : Données communes entre templates
+
+La documentation couvre l'ensemble des 32 templates identifiés dans l'arborescence, avec une attention particulière aux templates les plus volumineux et complexes comme `annonce_show.html.twig` (1864 lignes) et `livreur.html.twig` (2631 lignes).
