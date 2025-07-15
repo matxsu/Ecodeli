@@ -497,7 +497,9 @@
 				<p style="font-size: 0.9rem; color: #6c757d; margin-top: 10px;">
 					Proposez vos conditions et négociez avec le client
 				</p>
-			{% elseif ma_proposition and ma_proposition.statut == 'EN_ATTENTE' %}
+			{% endif %}
+			
+			{% if ma_proposition and ma_proposition.statut == 'EN_ATTENTE' %}
 				<div class="alert alert-success">
 					✅ Votre proposition a été envoyée et est en attente de réponse.
 				</div>
