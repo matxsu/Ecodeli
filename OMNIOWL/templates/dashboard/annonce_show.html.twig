@@ -813,7 +813,7 @@
 								<h3 class="empty-state-title">Aucune proposition reçue</h3>
 								<p class="empty-state-description">
 									Votre annonce de prestation est active et visible par les prestataires. 
-																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																				Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
+																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																													Les propositions apparaîtront ici dès qu'un prestataire soumettra une offre.
 								</p>
 								<div class="empty-state-tips">
 									<h4>💡 Conseils pour recevoir plus de propositions :</h4>
@@ -1728,37 +1728,7 @@ console.groupEnd();
 }
 
 // 🔍 DEBUG: Au chargement de la page, tester l'API de récupération des propositions
-document.addEventListener('DOMContentLoaded', function (){{% if annonce.type == 'prestation' and annonce.specialized_id %}
-const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
-console.group('🔍 DEBUG: Test récupération propositions au chargement');
-console.log('🌐 URL testée:', testUrl);
-console.log('📊 Specialized ID:', {{ annonce.specialized_id }});
-console.log('👤 User ID:', {{ app.session.get('user_id') }});
-
-fetch(testUrl, {
-method: 'GET',
-headers: {
-'Content-Type': 'application/json',
-'X-Requested-With': 'XMLHttpRequest'
-},
-credentials: 'include'
-}).then(response => {
-console.log('📡 Response status:', response.status);
-console.log('📡 Response headers:', response.headers);
-return response.json();
-}).then(data => {
-console.log('📥 API Response:', data);
-if (data && data.data && data.data.propositions) {
-console.log('🎯 Propositions trouvées:', data.data.propositions.length);
-console.log('📋 Détail propositions:', data.data.propositions);
-} else {
-console.log('⚠️ Structure de données inattendue');
-}
-}).catch(error => {
-console.error('🚨 Erreur test API:', error);
-});
-console.groupEnd();{% endif %}
-});
+document.addEventListener('DOMContentLoaded', function () {});
 
 // 🆕 Fonction pour répondre à une proposition (améliorée)
 async function repondreProposition(propositionId, reponse, messageRefus = null) {
@@ -1879,10 +1849,12 @@ lon: data[0].lon
 } : null;
 }(async () => {
 {% if annonce.type == 'prestation' %}
-const address = '{{ annonce.lieu_depart.num_rue }}{{ annonce.lieu_depart.nom_rue }}
-,  {{ annonce.lieu_depart.code_postal }}{{ annonce.lieu_depart.ville }}
-,  {{ annonce.lieu_depart.pays }}';
-const coords = await geocode(address);
+const address = '{{ annonce.lieu_depart.num_rue }}{{ annonce.lieu_depart.nom_rue }},
+{{ annonce.lieu_depart.code_postal }}
+{{ annonce.lieu_depart.ville }},
+{{ annonce.lieu_depart.pays }}
+';
+ const coords = await geocode(address);
 if (coords) {
 map.setView([
 coords.lat, coords.lon
@@ -1890,13 +1862,17 @@ coords.lat, coords.lon
 L.marker([coords.lat, coords.lon]).addTo(map).bindPopup('Lieu de prestation');
 }
 {% elseif annonce.type == 'livraison' or annonce.type == 'trajet' %}
-const departAddress = '{{ annonce.lieu_depart.num_rue }}{{ annonce.lieu_depart.nom_rue }}
-,  {{ annonce.lieu_depart.code_postal }}{{ annonce.lieu_depart.ville }}
-,  {{ annonce.lieu_depart.pays }}';
-const arriveeAddress = '{{ annonce.details.lieu_arrivee.num_rue ?? annonce.details.lieu_destination.num_rue }}{{ annonce.details.lieu_arrivee.nom_rue ?? annonce.details.lieu_destination.nom_rue }}
-,  {{ annonce.details.lieu_arrivee.code_postal ?? annonce.details.lieu_destination.code_postal }}{{ annonce.details.lieu_arrivee.ville ?? annonce.details.lieu_destination.ville }}
-,  {{ annonce.details.lieu_arrivee.pays ?? annonce.details.lieu_destination.pays }}';
-const depart = await geocode(departAddress);
+const departAddress = '{{ annonce.lieu_depart.num_rue }}{{ annonce.lieu_depart.nom_rue }},
+{{ annonce.lieu_depart.code_postal }}
+{{ annonce.lieu_depart.ville }},
+{{ annonce.lieu_depart.pays }}
+';
+ const arriveeAddress = '{{ annonce.details.lieu_arrivee.num_rue ?? annonce.details.lieu_destination.num_rue }}{{ annonce.details.lieu_arrivee.nom_rue ?? annonce.details.lieu_destination.nom_rue }},
+{{ annonce.details.lieu_arrivee.code_postal ?? annonce.details.lieu_destination.code_postal }}
+{{ annonce.details.lieu_arrivee.ville ?? annonce.details.lieu_destination.ville }},
+{{ annonce.details.lieu_arrivee.pays ?? annonce.details.lieu_destination.pays }}
+';
+ const depart = await geocode(departAddress);
 const arrivee = await geocode(arriveeAddress);
 if (depart && arrivee) {
 L.Routing.control({
