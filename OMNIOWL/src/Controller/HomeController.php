@@ -140,73 +140,172 @@ class HomeController extends AbstractController
 	#[Route('/inscription', name: 'inscription_process', methods: ['POST'])]
 	function inscription(Request $request): Response
 	{
-		// Récupérer les données du formulaire
-		$email = $request->request->get('email');
-		$password = $request->request->get('password');
-		$confirmPassword = $request->request->get('confirm_password');
-		$nom = $request->request->get('nom');
-		$prenom = $request->request->get('prenom');
-		$dateNaissance = $request->request->get('date_naissance');
-		$villeHabituelle = $request->request->get('ville_habituelle');
-		$codePostal = $request->request->get('code_postal');
+		// 📝 DEBUG : Log de début d'inscription
+		error_log("🆕 [INSCRIPTION] Début du processus d'inscription");
 
-		// Validation côté serveur
-		if (!$email || !$password || !$nom || !$prenom || !$dateNaissance) {
-			$this->addFlash('error', 'Tous les champs obligatoires doivent être remplis');
+		// Récupérer les données du formulaire
+		$email = trim($request->request->get('email', ''));
+		$password = $request->request->get('password', '');
+		$confirmPassword = $request->request->get('confirm_password', '');
+		$nom = trim($request->request->get('nom', ''));
+		$prenom = trim($request->request->get('prenom', ''));
+		$dateNaissance = $request->request->get('date_naissance', '');
+		$villeHabituelle = trim($request->request->get('ville_habituelle', ''));
+		$codePostal = trim($request->request->get('code_postal', ''));
+
+		// 📝 DEBUG : Log des données reçues (sans mot de passe)
+		error_log("🆕 [INSCRIPTION] Données reçues - Email: $email, Nom: $nom, Prénom: $prenom, Date: $dateNaissance");
+
+		// Validation côté serveur avec messages détaillés
+		if (empty($email)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Email vide");
+			$this->addFlash('error', 'L\'adresse email est obligatoire');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		if (empty($password)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Mot de passe vide");
+			$this->addFlash('error', 'Le mot de passe est obligatoire');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		if (empty($nom)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Nom vide");
+			$this->addFlash('error', 'Le nom est obligatoire');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		if (empty($prenom)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Prénom vide");
+			$this->addFlash('error', 'Le prénom est obligatoire');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		if (empty($dateNaissance)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Date de naissance vide");
+			$this->addFlash('error', 'La date de naissance est obligatoire');
 			return $this->redirectToRoute('inscription_page');
 		}
 
 		if ($password !== $confirmPassword) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Mots de passe différents");
 			$this->addFlash('error', 'Les mots de passe ne correspondent pas');
 			return $this->redirectToRoute('inscription_page');
 		}
 
 		if (strlen($password) < 6) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Mot de passe trop court");
 			$this->addFlash('error', 'Le mot de passe doit contenir au moins 6 caractères');
 			return $this->redirectToRoute('inscription_page');
 		}
 
+		// Validation de l'email
+		if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Email invalide");
+			$this->addFlash('error', 'L\'adresse email n\'est pas valide');
+			return $this->redirectToRoute('inscription_page');
+		}
+
 		// Validation du code postal si fourni
-		if ($codePostal && !preg_match('/^\d{5}$/', $codePostal)) {
+		if (!empty($codePostal) && !preg_match('/^\d{5}$/', $codePostal)) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Code postal invalide");
 			$this->addFlash('error', 'Le code postal doit contenir exactement 5 chiffres');
 			return $this->redirectToRoute('inscription_page');
 		}
 
+		// Validation de la date de naissance
+		try {
+			$dateObj = new \DateTime($dateNaissance);
+			$now = new \DateTime();
+			$age = $now->diff($dateObj)->y;
+
+			if ($age < 13) {
+				error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Age trop jeune");
+				$this->addFlash('error', 'Vous devez avoir au moins 13 ans pour vous inscrire');
+				return $this->redirectToRoute('inscription_page');
+			}
+		} catch (\Exception $e) {
+			error_log("🆕 [INSCRIPTION] ❌ Validation échouée : Date invalide - " . $e->getMessage());
+			$this->addFlash('error', 'La date de naissance n\'est pas valide');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		error_log("🆕 [INSCRIPTION] ✅ Toutes les validations sont passées");
+
 		try {
 			// 1. Créer l'utilisateur via l'API
-			$userResponse = $this->apiClient->post('/api/users', [
+			error_log("🆕 [INSCRIPTION] 1️⃣ Création de l'utilisateur via API");
+
+			$userPayload = [
 				'email' => $email,
 				'passwd' => $password,
 				'nom' => $nom,
 				'prenom' => $prenom,
 				'date_naissance' => $dateNaissance
-			]);
+			];
+
+			error_log("🆕 [INSCRIPTION] Payload utilisateur: " . json_encode($userPayload, JSON_UNESCAPED_UNICODE));
+
+			$userResponse = $this->apiClient->post('/api/users', $userPayload);
+
+			error_log("🆕 [INSCRIPTION] Réponse API création utilisateur: " . json_encode($userResponse, JSON_UNESCAPED_UNICODE));
+
+			if (!$userResponse) {
+				error_log("🆕 [INSCRIPTION] ❌ Réponse API nulle");
+				$this->addFlash('error', 'Erreur de communication avec le serveur');
+				return $this->redirectToRoute('inscription_page');
+			}
 
 			if ($userResponse['status'] !== 'success') {
-				$this->addFlash('error', $userResponse['message'] ?? 'Erreur lors de la création du compte');
+				$errorMessage = $userResponse['message'] ?? 'Erreur lors de la création du compte';
+				error_log("🆕 [INSCRIPTION] ❌ Échec création utilisateur: $errorMessage");
+				$this->addFlash('error', $errorMessage);
+				return $this->redirectToRoute('inscription_page');
+			}
+
+			if (!isset($userResponse['data']) || !isset($userResponse['data']['id'])) {
+				error_log("🆕 [INSCRIPTION] ❌ ID utilisateur manquant dans la réponse");
+				$this->addFlash('error', 'Erreur : données utilisateur manquantes');
 				return $this->redirectToRoute('inscription_page');
 			}
 
 			$userId = $userResponse['data']['id'];
+			error_log("🆕 [INSCRIPTION] ✅ Utilisateur créé avec ID: $userId");
 
 			// 2. Ajouter automatiquement le rôle PARTICULIER
-			$particulierResponse = $this->apiClient->post('/api/users/' . $userId . '/add-particulier', [
+			error_log("🆕 [INSCRIPTION] 2️⃣ Ajout du rôle PARTICULIER");
+
+			$particulierPayload = [
 				'ville_habituelle' => $villeHabituelle ?: '',
 				'code_postal' => $codePostal ?: ''
-			]);
+			];
 
-			if ($particulierResponse['status'] !== 'success') {
-				// Si l'ajout du rôle échoue, on continue quand même (l'utilisateur est créé)
-				error_log("Erreur lors de l'ajout du rôle particulier : " . ($particulierResponse['message'] ?? 'Erreur inconnue'));
+			error_log("🆕 [INSCRIPTION] Payload particulier: " . json_encode($particulierPayload, JSON_UNESCAPED_UNICODE));
+
+			$particulierResponse = $this->apiClient->post('/api/users/' . $userId . '/add-particulier', $particulierPayload);
+
+			error_log("🆕 [INSCRIPTION] Réponse API ajout particulier: " . json_encode($particulierResponse, JSON_UNESCAPED_UNICODE));
+
+			if ($particulierResponse && $particulierResponse['status'] !== 'success') {
+				error_log("🆕 [INSCRIPTION] ⚠️ Échec ajout rôle particulier: " . ($particulierResponse['message'] ?? 'Erreur inconnue'));
+				// On continue quand même, l'utilisateur est créé
+			} else {
+				error_log("🆕 [INSCRIPTION] ✅ Rôle particulier ajouté avec succès");
 			}
 
 			// 3. Connexion automatique après inscription
-			$loginResponse = $this->apiClient->post('/api/auth/login', [
+			error_log("🆕 [INSCRIPTION] 3️⃣ Connexion automatique");
+
+			$loginPayload = [
 				'email' => $email,
 				'password' => $password,
-			]);
+			];
 
-			if ($loginResponse['status'] === 'success') {
+			$loginResponse = $this->apiClient->post('/api/auth/login', $loginPayload);
+
+			error_log("🆕 [INSCRIPTION] Réponse API login: " . json_encode($loginResponse, JSON_UNESCAPED_UNICODE));
+
+			if ($loginResponse && $loginResponse['status'] === 'success') {
 				// Store user information in session
 				$session = $request->getSession();
 				$userData = $loginResponse['data']['user'];
@@ -219,13 +318,17 @@ class HomeController extends AbstractController
 				$userDataJson = json_encode($userData);
 				$session->set('user_data_json', $userDataJson);
 
+				error_log("🆕 [INSCRIPTION] ✅ Connexion automatique réussie");
 				$this->addFlash('success', 'Inscription réussie ! Bienvenue ' . $prenom . ' !');
 				return $this->redirectToRoute('dashboard_selection');
 			} else {
+				error_log("🆕 [INSCRIPTION] ⚠️ Échec connexion automatique, redirection vers login");
 				$this->addFlash('success', 'Inscription réussie ! Vous pouvez maintenant vous connecter.');
 				return $this->redirectToRoute('login_page');
 			}
 		} catch (\Exception $e) {
+			error_log("🆕 [INSCRIPTION] ❌ Exception attrapée: " . $e->getMessage());
+			error_log("🆕 [INSCRIPTION] ❌ Stack trace: " . $e->getTraceAsString());
 			$this->addFlash('error', 'Erreur lors de l\'inscription: ' . $e->getMessage());
 			return $this->redirectToRoute('inscription_page');
 		}

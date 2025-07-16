@@ -20,7 +20,7 @@
 				<span class="button-icon">🔐</span>
 				<span class="button-text">Connexion</span>
 			</a>
-			<a href="#" class="header-button secondary" data-header-action="register">
+			<a href="{{ path('inscription_page') }}" class="header-button secondary" data-header-action="register">
 				<span class="button-icon">✨</span>
 				<span class="button-text">Inscription</span>
 			</a>
@@ -48,7 +48,7 @@
 			<span class="mobile-icon">🔐</span>
 			Connexion
 		</a>
-		<a href="#" class="mobile-menu-item" data-mobile-action="register">
+		<a href="{{ path('inscription_page') }}" class="mobile-menu-item" data-mobile-action="register">
 			<span class="mobile-icon">✨</span>
 			Inscription
 		</a>
@@ -393,6 +393,7 @@ window.addEventListener('scroll', handleScroll, {passive: true});
 function toggleMobileMenu() {
 if (! mobileMenu || ! mobileMenuButton) 
 return;
+
 
 
 const isOpen = mobileMenu.classList.contains('mobile-menu-open');
