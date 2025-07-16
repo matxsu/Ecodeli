@@ -576,7 +576,10 @@
 				<div class="form-group">
 					<label class="form-label" for="prix_propose">💰 Prix proposé (€)</label>
 					<input type="number" id="prix_propose" name="prix_propose" class="form-input" step="0.01" min="0" placeholder="Votre prix...">
-					<small class="form-help" id="prix_help">Prix original: {{ annonce.prix }}€</small>
+					<small class="form-help" id="prix_help">💡 Prix original: <strong>{{ annonce.prix }}€</strong></small>
+					<div id="prix_warning" style="display: none; background: #fff3cd; border: 1px solid #ffeaa7; padding: 8px; border-radius: 4px; margin-top: 5px; color: #856404;">
+						⚠️ <strong>Détour requis :</strong> Le prix doit être <strong>strictement inférieur à {{ annonce.prix }}€</strong>
+					</div>
 				</div>
 
 				<div class="form-group">
@@ -626,22 +629,44 @@ const lieuSelect = document.getElementById('lieu_arrivee_propose');
 const prixInput = document.getElementById('prix_propose');
 const prixLabel = prixInput.parentElement.querySelector('label');
 const prixHelp = document.getElementById('prix_help');
+const prixWarning = document.getElementById('prix_warning');
 const prixOriginal = {{ annonce.prix }};
 
+console.log('🔄 [LIEU CHANGE] Lieu sélectionné:', lieuSelect.value, 'Prix original:', prixOriginal);
+
 if (lieuSelect.value) {
-	// Lieu différent sélectionné
+	// 🚨 Lieu différent sélectionné - DÉTOUR REQUIS
+	console.log('🚨 [DÉTOUR] Détour détecté, prix obligatoire et < ' + prixOriginal + '€');
+	
 	prixLabel.innerHTML = '💰 Prix proposé (€) <span style="color: red;">*</span>';
 	prixInput.required = true;
 	prixInput.max = prixOriginal - 0.01;
-	prixHelp.innerHTML = `<span style="color: #d63384;">⚠️ OBLIGATOIRE et inférieur à ${prixOriginal}€ pour un détour</span>`;
-	prixHelp.style.color = '#d63384';
+	prixWarning.style.display = 'block';
+	prixHelp.innerHTML = `💡 Prix original: <strong>${prixOriginal}€</strong>`;
+	
+	// Valider le prix en temps réel
+	prixInput.addEventListener('input', function() {
+		const prixSaisi = parseFloat(this.value);
+		if (prixSaisi && prixSaisi >= prixOriginal) {
+			this.style.border = '2px solid #dc3545';
+			prixWarning.style.background = '#f8d7da';
+			prixWarning.style.color = '#721c24';
+		} else {
+			this.style.border = '';
+			prixWarning.style.background = '#fff3cd';
+			prixWarning.style.color = '#856404';
+		}
+	});
 } else {
-	// Même destination
+	// ✅ Même destination - Prix optionnel
+	console.log('✅ [NORMAL] Même destination, prix optionnel');
+	
 	prixLabel.innerHTML = '💰 Prix proposé (€)';
 	prixInput.required = false;
 	prixInput.removeAttribute('max');
-	prixHelp.innerHTML = `Prix original: ${prixOriginal}€`;
-	prixHelp.style.color = '';
+	prixInput.style.border = '';
+	prixWarning.style.display = 'none';
+	prixHelp.innerHTML = `💡 Prix original: <strong>${prixOriginal}€</strong>`;
 }
 }
 
@@ -682,20 +707,31 @@ description: document.getElementById('description').value || ''
 const lieuDifferent = formData.lieu_arrivee_proposed_id;
 const prixOriginal = {{ annonce.prix }};
 
+console.log('🔍 [VALIDATION] Lieu différent?', !!lieuDifferent, 'Prix original:', prixOriginal, 'Prix proposé:', formData.prix_propose);
+
 if (lieuDifferent) {
+	console.log('🚨 [DÉTOUR VALIDATION] Détour détecté, validation prix obligatoire');
+	
 	if (!formData.prix_propose || parseFloat(formData.prix_propose) <= 0) {
+		console.error('❌ [ERREUR] Prix manquant pour détour');
 		alert('❌ Un prix proposé est obligatoire quand vous modifiez le lieu de destination');
 		submitBtn.disabled = false;
 		submitBtn.innerHTML = '✅ Envoyer la proposition';
 		return;
 	}
 	
-	if (parseFloat(formData.prix_propose) >= prixOriginal) {
-		alert(`❌ Le prix proposé (${formData.prix_propose}€) doit être inférieur au prix original (${prixOriginal}€) lors d'un détour`);
+	const prixPropose = parseFloat(formData.prix_propose);
+	if (prixPropose >= prixOriginal) {
+		console.error('❌ [ERREUR] Prix trop élevé pour détour:', prixPropose, '>=', prixOriginal);
+		alert(`❌ ERREUR DE VALIDATION\n\nPour un détour, le prix proposé doit être STRICTEMENT INFÉRIEUR au prix original.\n\n• Prix proposé: ${prixPropose}€\n• Prix original: ${prixOriginal}€\n• Prix maximum autorisé: ${(prixOriginal - 0.01).toFixed(2)}€`);
 		submitBtn.disabled = false;
 		submitBtn.innerHTML = '✅ Envoyer la proposition';
 		return;
 	}
+	
+	console.log('✅ [VALIDATION OK] Prix valide pour détour:', prixPropose, '<', prixOriginal);
+} else {
+	console.log('✅ [VALIDATION] Pas de détour, prix optionnel');
 }
 
 // Nettoyer les données nulles
@@ -704,6 +740,9 @@ if (formData[key] === null || formData[key] === '') {
 delete formData[key];
 }
 });
+
+console.log('📤 [ENVOI] Données finales à envoyer:', JSON.stringify(formData, null, 2));
+console.log('📤 [ENVOI] URL cible:', '{{ path("dashboard_livraison_propose", {id: annonce.specialized_id}) }}');
 
 try {
 const response = await fetch('{{ path("dashboard_livraison_propose", {id: annonce.specialized_id}) }}', {
@@ -716,7 +755,11 @@ credentials: 'include',
 body: JSON.stringify(formData)
 });
 
+console.log('📨 [RESPONSE] Status:', response.status, response.statusText);
+console.log('📨 [RESPONSE] Headers:', Object.fromEntries(response.headers.entries()));
+
 const result = await response.json();
+console.log('📨 [RESPONSE] Body:', JSON.stringify(result, null, 2));
 
 if (result.status === 'success') {
 alert('✅ ' + (

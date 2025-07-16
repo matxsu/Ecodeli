@@ -3358,22 +3358,36 @@ class AnnoncesApiController extends AbstractController
 		}
 
 		try {
+			// 🔍 DEBUG : Logger les données reçues
+			error_log("🔍 [API LIVRAISON PROPOSE] Données reçues: " . json_encode($data, JSON_PRETTY_PRINT));
+			error_log("🔍 [API LIVRAISON PROPOSE] User ID: " . $userId);
+			error_log("🔍 [API LIVRAISON PROPOSE] Annonce ID: " . $id);
+
 			// 🎯 VALIDATION DES PRIX POUR LES DÉTOURS
 			$lieuOriginal = $annonceLivraison->getLieuArrivee();
 			$lieuPropose = null;
 			$proposeLieuDifferent = false;
 
+			error_log("🔍 [VALIDATION DÉTOUR] Lieu original ID: " . $lieuOriginal->getId());
+			error_log("🔍 [VALIDATION DÉTOUR] Lieu proposé ID: " . ($data['lieu_arrivee_proposed_id'] ?? 'null'));
+
 			if (isset($data['lieu_arrivee_proposed_id']) && $data['lieu_arrivee_proposed_id']) {
 				$lieuPropose = $this->entityManager->getRepository(LIEUXCONNU::class)->find($data['lieu_arrivee_proposed_id']);
 				if ($lieuPropose && $lieuPropose->getId() !== $lieuOriginal->getId()) {
 					$proposeLieuDifferent = true;
+					error_log("🚨 [DÉTOUR DÉTECTÉ] Lieu différent proposé: " . $lieuPropose->getId() . " vs " . $lieuOriginal->getId());
 				}
 			}
 
 			// Si le lieu est différent, obliger un prix proposé inférieur
 			if ($proposeLieuDifferent) {
+				error_log("🚨 [VALIDATION DÉTOUR] Validation prix pour détour...");
+				
 				$prixPropose = $data['prix_propose'] ?? null;
+				error_log("🔍 [PRIX VALIDATION] Prix proposé reçu: " . ($prixPropose ?? 'null') . " (type: " . gettype($prixPropose) . ")");
+				
 				if (!$prixPropose || !is_numeric($prixPropose)) {
+					error_log("❌ [ERREUR VALIDATION] Prix manquant ou non numérique pour détour");
 					return $this->json([
 						'status' => 'error',
 						'message' => 'Un prix proposé est obligatoire quand vous modifiez le lieu de destination'
@@ -3381,12 +3395,23 @@ class AnnoncesApiController extends AbstractController
 				}
 
 				$prixOriginal = $annonce->getPrix();
-				if ((float) $prixPropose >= $prixOriginal) {
+				$prixProposeParsed = (float) $prixPropose;
+				
+				error_log("🔍 [PRIX VALIDATION] Prix original: " . $prixOriginal . "€");
+				error_log("🔍 [PRIX VALIDATION] Prix proposé (float): " . $prixProposeParsed . "€");
+				error_log("🔍 [PRIX VALIDATION] Condition: " . $prixProposeParsed . " >= " . $prixOriginal . " ? " . ($prixProposeParsed >= $prixOriginal ? 'OUI' : 'NON'));
+				
+				if ($prixProposeParsed >= $prixOriginal) {
+					error_log("❌ [ERREUR VALIDATION] Prix trop élevé pour détour: " . $prixProposeParsed . " >= " . $prixOriginal);
 					return $this->json([
 						'status' => 'error',
 						'message' => "Le prix proposé ({$prixPropose}€) doit être inférieur au prix original ({$prixOriginal}€) lors d'un détour"
 					], Response::HTTP_BAD_REQUEST);
 				}
+				
+				error_log("✅ [VALIDATION OK] Prix valide pour détour: " . $prixProposeParsed . " < " . $prixOriginal);
+			} else {
+				error_log("✅ [VALIDATION] Pas de détour, prix optionnel");
 			}
 
 			// Créer le statut de proposition

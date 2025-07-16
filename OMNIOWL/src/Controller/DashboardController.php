@@ -1684,11 +1684,19 @@ class DashboardController extends AbstractController
 			'message' => $data['message'] ?? '',
 			'date_heure_proposed' => $data['date_heure_proposed'] ?? null,
 			'date_heure_fin_proposed' => $data['date_heure_fin_proposed'] ?? null,
-			'lieu_arrivee_proposed_id' => $data['lieu_arrivee_proposed_id'] ?? null
+			'lieu_arrivee_proposed_id' => $data['lieu_arrivee_proposed_id'] ?? null,
+			'prix_propose' => $data['prix_propose'] ?? null
 		];
+
+		// 🔍 DEBUG : Logger les données avant envoi à l'API
+		error_log("🔍 [DASHBOARD PROPOSITION] Données reçues du frontend: " . json_encode($data, JSON_PRETTY_PRINT));
+		error_log("🔍 [DASHBOARD PROPOSITION] Données envoyées à l'API: " . json_encode($propositionData, JSON_PRETTY_PRINT));
 
 		// Appeler l'API pour créer la proposition
 		$response = $this->apiClient->post('/api/annonces/livraisons/' . $id . '/propose', $propositionData);
+
+		// 🔍 DEBUG : Logger la réponse de l'API
+		error_log("🔍 [DASHBOARD PROPOSITION] Réponse API: " . json_encode($response, JSON_PRETTY_PRINT));
 
 		if (!$response || $response['status'] !== 'success') {
 			return $this->json([
