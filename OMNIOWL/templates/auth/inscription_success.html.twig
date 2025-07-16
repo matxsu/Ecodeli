@@ -1,0 +1,409 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription réussie - OMNIOWL
+{% endblock %}
+
+{% block body %}
+	<div
+		style="
+					min-height: 100vh;
+					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					padding: 20px;
+					position: relative;
+					overflow: hidden;
+				">
+		<!-- Particles d'arrière-plan -->
+		<div class="particles">
+			<div class="particle"></div>
+			<div class="particle"></div>
+			<div class="particle"></div>
+			<div class="particle"></div>
+			<div class="particle"></div>
+		</div>
+
+		<div
+			style="
+							background: white;
+							padding: 50px 40px;
+							border-radius: 25px;
+							box-shadow: 0 30px 100px rgba(0, 0, 0, 0.2);
+							width: 100%;
+							max-width: 600px;
+							text-align: center;
+							position: relative;
+							z-index: 10;
+						" class="success-container">
+
+			<!-- Icône de succès animée -->
+			<div class="success-icon">
+				<svg width="120" height="120" viewbox="0 0 120 120" fill="none">
+					<circle cx="60" cy="60" r="50" stroke="#28a745" stroke-width="6" fill="none" class="circle"/>
+					<path d="M35 60L50 75L85 40" stroke="#28a745" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="checkmark"/>
+				</svg>
+			</div>
+
+			<h1 style="
+								font-size: 3rem;
+								font-weight: 900;
+								background: linear-gradient(135deg, #28a745, #20c997);
+								-webkit-background-clip: text;
+								-webkit-text-fill-color: transparent;
+								background-clip: text;
+								margin: 30px 0 20px 0;
+							" class="fade-in-up">Bienvenue sur OMNIOWL !</h1>
+
+			<p style="
+								font-size: 1.3rem;
+								color: #666;
+								margin-bottom: 30px;
+								line-height: 1.5;
+							" class="fade-in-up delay-1">
+				🎉 Félicitations
+				<strong>{{ user_name }}</strong>
+				!<br>
+				Votre compte a été créé avec succès.
+			</p>
+
+			<!-- Messages flash -->
+			{% for message in app.flashes('success') %}
+				<div style="
+										background: linear-gradient(135deg, #d4edda, #c3e6cb);
+										color: #155724;
+										padding: 20px;
+										border-radius: 15px;
+										margin-bottom: 25px;
+										border-left: 5px solid #28a745;
+										font-size: 1.1rem;
+									" class="fade-in-up delay-2">
+					{{ message }}
+				</div>
+			{% endfor %}
+
+			{% for message in app.flashes('info') %}
+				<div style="
+										background: linear-gradient(135deg, #cce7ff, #b3d9ff);
+										color: #004085;
+										padding: 20px;
+										border-radius: 15px;
+										margin-bottom: 25px;
+										border-left: 5px solid #007bff;
+										font-size: 1.1rem;
+									" class="fade-in-up delay-3">
+					{{ message }}
+				</div>
+			{% endfor %}
+
+			<!-- Étapes suivantes -->
+			<div style="
+								background: linear-gradient(135deg, #f8f9ff, #e6f0ff);
+								padding: 25px;
+								border-radius: 20px;
+								margin: 30px 0;
+								border-left: 5px solid #667eea;
+							" class="fade-in-up delay-4">
+				<h3 style="
+										color: #333;
+										font-size: 1.4rem;
+										margin-bottom: 15px;
+										font-weight: 600;
+									">🚀 Prochaines étapes</h3>
+
+				<div style="text-align: left; color: #555; line-height: 1.6;">
+					<div style="margin-bottom: 12px;">
+						✅
+						<strong>Compte créé</strong>
+						- Vous êtes maintenant membre de la communauté OMNIOWL
+					</div>
+					<div style="margin-bottom: 12px;">
+						🎯
+						<strong>Découvrez les services</strong>
+						- Explorez nos différentes catégories
+					</div>
+					<div style="margin-bottom: 12px;">
+						💼
+						<strong>Choisissez votre rôle</strong>
+						- Client, prestataire, livreur ou les trois !
+					</div>
+					<div>
+						🌟
+						<strong>Commencez dès maintenant</strong>
+						- Publiez votre première annonce
+					</div>
+				</div>
+			</div>
+
+			<!-- Boutons d'action -->
+			<div style="
+									display: flex;
+									gap: 20px;
+									justify-content: center;
+									flex-wrap: wrap;
+									margin-top: 40px;
+								">
+				<a href="{{ path('dashboard_selection') }}" style="
+										background: linear-gradient(135deg, #667eea, #764ba2);
+										color: white;
+										padding: 18px 35px;
+										border-radius: 15px;
+										text-decoration: none;
+										font-size: 1.1rem;
+										font-weight: 600;
+										transition: all 0.3s ease;
+										box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+									" class="btn-primary fade-in-up delay-5" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 12px 35px rgba(102, 126, 234, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.3)'">
+					🎯 Accéder au tableau de bord
+				</a>
+
+				<a href="{{ path('home') }}" style="
+										background: white;
+										color: #667eea;
+										padding: 18px 35px;
+										border-radius: 15px;
+										text-decoration: none;
+										font-size: 1.1rem;
+										font-weight: 600;
+										border: 2px solid #667eea;
+										transition: all 0.3s ease;
+									" class="btn-secondary fade-in-up delay-6" onmouseover="this.style.background='#667eea'; this.style.color='white'" onmouseout="this.style.background='white'; this.style.color='#667eea'">
+					🏠 Retour à l'accueil
+				</a>
+			</div>
+
+			<!-- Informations du compte -->
+			<div style="
+								margin-top: 40px;
+								padding-top: 25px;
+								border-top: 2px solid #f0f0f0;
+								color: #666;
+								font-size: 0.95rem;
+							" class="fade-in-up delay-7">
+				<p style="margin: 0;">
+					📧 Email de connexion :
+					<strong>{{ user_email }}</strong>
+				</p>
+				<p style="margin: 10px 0 0 0; font-size: 0.85rem; color: #999;">
+					Vous recevrez bientôt un email de confirmation avec toutes les informations importantes.
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		/* Animations */
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes drawCircle {
+			0% {
+				stroke-dashoffset: 314;
+			}
+			100% {
+				stroke-dashoffset: 0;
+			}
+		}
+
+		@keyframes drawCheck {
+			0% {
+				stroke-dashoffset: 70;
+			}
+			100% {
+				stroke-dashoffset: 0;
+			}
+		}
+
+		@keyframes float {
+			0,
+			100% {
+				transform: translateY(0px);
+			}
+			50% {
+				transform: translateY(-20px);
+			}
+		}
+
+		@keyframes particleFloat {
+			0,
+			100% {
+				transform: translateY(0px) translateX(0px);
+			}
+			33% {
+				transform: translateY(-30px) translateX(30px);
+			}
+			66% {
+				transform: translateY(20px) translateX(-20px);
+			}
+		}
+
+		/* Classes d'animation */
+		.fade-in-up {
+			animation: fadeInUp 0.8s ease-out both;
+		}
+
+		.delay-1 {
+			animation-delay: 0.3s;
+		}
+		.delay-2 {
+			animation-delay: 0.6s;
+		}
+		.delay-3 {
+			animation-delay: 0.9s;
+		}
+		.delay-4 {
+			animation-delay: 1.2s;
+		}
+		.delay-5 {
+			animation-delay: 1.5s;
+		}
+		.delay-6 {
+			animation-delay: 1.8s;
+		}
+		.delay-7 {
+			animation-delay: 2.1s;
+		}
+
+		/* Animation de l'icône de succès */
+		.success-icon {
+			animation: float 3s ease-in-out infinite;
+			margin-bottom: 20px;
+		}
+
+		.circle {
+			stroke-dasharray: 314;
+			stroke-dashoffset: 314;
+			animation: drawCircle 1s ease-out 0.5s both;
+		}
+
+		.checkmark {
+			stroke-dasharray: 70;
+			stroke-dashoffset: 70;
+			animation: drawCheck 0.8s ease-out 1.2s both;
+		}
+
+		/* Particules flottantes */
+		.particles {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+		}
+
+		.particle {
+			position: absolute;
+			width: 10px;
+			height: 10px;
+			background: rgba(255, 255, 255, 0.3);
+			border-radius: 50%;
+			animation: particleFloat 6s infinite ease-in-out;
+		}
+
+		.particle:nth-child(1) {
+			top: 20%;
+			left: 20%;
+			animation-delay: 0s;
+			animation-duration: 8s;
+		}
+
+		.particle:nth-child(2) {
+			top: 80%;
+			left: 80%;
+			animation-delay: 2s;
+			animation-duration: 6s;
+		}
+
+		.particle:nth-child(3) {
+			top: 40%;
+			left: 70%;
+			animation-delay: 4s;
+			animation-duration: 10s;
+		}
+
+		.particle:nth-child(4) {
+			top: 70%;
+			left: 10%;
+			animation-delay: 1s;
+			animation-duration: 7s;
+		}
+
+		.particle:nth-child(5) {
+			top: 10%;
+			left: 60%;
+			animation-delay: 3s;
+			animation-duration: 9s;
+		}
+
+		/* Container principal */
+		.success-container {
+			animation: fadeInUp 1s ease-out;
+		}
+
+		/* Responsive */
+		@media(max-width: 768px) {
+			div[style*="max-width: 600px"] {
+				margin: 10px !important;
+				padding: 30px 20px !important;
+			}
+
+			h1 {
+				font-size: 2.2rem !important;
+			}
+
+			div[style*="display: flex"] {
+				flex-direction: column !important;
+			}
+
+			/* Accélération des animations sur mobile */
+			* {
+				animation-duration: 0.6s !important;
+			}
+
+			.delay-1 {
+				animation-delay: 0.1s !important;
+			}
+			.delay-2 {
+				animation-delay: 0.2s !important;
+			}
+			.delay-3 {
+				animation-delay: 0.3s !important;
+			}
+			.delay-4 {
+				animation-delay: 0.4s !important;
+			}
+			.delay-5 {
+				animation-delay: 0.5s !important;
+			}
+			.delay-6 {
+				animation-delay: 0.6s !important;
+			}
+			.delay-7 {
+				animation-delay: 0.7s !important;
+			}
+		}
+	</style>
+
+	<script>
+		// 🎉 Effet confetti (optionnel)
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🎉 Page de succès chargée pour:', '{{ user_name }}');
+
+// Auto-redirection après 30 secondes si pas d'interaction
+setTimeout(function () {
+if (confirm('Voulez-vous être redirigé vers votre tableau de bord ?')) {
+window.location.href = '{{ path("dashboard_selection") }}';
+}
+}, 30000);
+});
+	</script>
+{% endblock %}

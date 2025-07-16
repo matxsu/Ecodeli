@@ -639,10 +639,17 @@ function ouvrirModalProposition() {
 const modal = document.getElementById('modalProposition');
 modal.style.display = 'flex';
 
-// Pré-remplir la date avec une heure par défaut
+// 🎯 Pré-remplir avec les dates de l'annonce si disponibles
+{% if annonce.date_debut %}
+document.getElementById('date_heure_proposed').value = '{{ annonce.date_debut|date('Y-m-d\\TH:i') }}';
+{% else %}
+// Fallback : maintenant + 1 heure
 const now = new Date();
-now.setHours(now.getHours() + 1); // +1 heure
-document.getElementById('date_heure_proposed').value = now.toISOString().slice(0, 16);
+now.setHours(now.getHours() + 1);
+document.getElementById('date_heure_proposed').value = now.toISOString().slice(0, 16);{% endif %}
+
+{% if annonce.date_fin %}
+document.getElementById('date_heure_fin_proposed').value = '{{ annonce.date_fin|date('Y-m-d\\TH:i') }}';{% endif %}
 }
 
 function fermerModalProposition() {

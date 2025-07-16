@@ -5,62 +5,62 @@
 
 {% block body %}
 	<div style="
-						    min-height: 100vh;
-						    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-						    display: flex;
-						    align-items: center;
-						    justify-content: center;
-						    padding: 20px;
-						">
+												    min-height: 100vh;
+												    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+												    display: flex;
+												    align-items: center;
+												    justify-content: center;
+												    padding: 20px;
+												">
 		<div style="
-								        background: white;
-								        padding: 40px;
-								        border-radius: 20px;
-								        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
-								        width: 100%;
-								        max-width: 500px;
-								    ">
+																        background: white;
+																        padding: 40px;
+																        border-radius: 20px;
+																        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+																        width: 100%;
+																        max-width: 500px;
+																    ">
 			<h1 style="
-								            text-align: center;
-								            margin-bottom: 30px;
-								            font-size: 2.5rem;
-								            font-weight: 900;
-								            background: linear-gradient(135deg, #667eea, #764ba2);
-								            -webkit-background-clip: text;
-								            -webkit-text-fill-color: transparent;
-								            background-clip: text;
-								        ">Inscription</h1>
+																            text-align: center;
+																            margin-bottom: 30px;
+																            font-size: 2.5rem;
+																            font-weight: 900;
+																            background: linear-gradient(135deg, #667eea, #764ba2);
+																            -webkit-background-clip: text;
+																            -webkit-text-fill-color: transparent;
+																            background-clip: text;
+																        ">Inscription</h1>
 
 			<p style="
-								            text-align: center;
-								            color: #666;
-								            margin-bottom: 30px;
-								            font-size: 1.1rem;
-								        ">Créez votre compte OMNIOWL</p>
+																            text-align: center;
+																            color: #666;
+																            margin-bottom: 30px;
+																            font-size: 1.1rem;
+																        ">Créez votre compte OMNIOWL</p>
 
 			<!-- Messages Flash -->
 			{% for message in app.flashes('error') %}
 				<div style="
-												                background: #f8d7da;
-												                color: #721c24;
-												                padding: 12px 16px;
-												                border-radius: 8px;
-												                margin-bottom: 20px;
-												                border-left: 4px solid #dc3545;
-												            ">
+																								                background: #f8d7da;
+																								                color: #721c24;
+																								                padding: 12px 16px;
+																								                border-radius: 8px;
+																								                margin-bottom: 20px;
+																								                border-left: 4px solid #dc3545;
+																								            ">
 					{{ message }}
 				</div>
 			{% endfor %}
 
 			{% for message in app.flashes('success') %}
 				<div style="
-												                background: #d4edda;
-												                color: #155724;
-												                padding: 12px 16px;
-												                border-radius: 8px;
-												                margin-bottom: 20px;
-												                border-left: 4px solid #28a745;
-												            ">
+																								                background: #d4edda;
+																								                color: #155724;
+																								                padding: 12px 16px;
+																								                border-radius: 8px;
+																								                margin-bottom: 20px;
+																								                border-left: 4px solid #28a745;
+																								            ">
 					{{ message }}
 				</div>
 			{% endfor %}
@@ -74,246 +74,246 @@
 
 				<!-- Informations personnelles -->
 				<div style="
-												                background: #f8f9ff;
-												                padding: 20px;
-												                border-radius: 12px;
-												                border-left: 4px solid #667eea;
-												            ">
+																								                background: #f8f9ff;
+																								                padding: 20px;
+																								                border-radius: 12px;
+																								                border-left: 4px solid #667eea;
+																								            ">
 					<h3 style="
-												                    margin: 0 0 15px 0;
-												                    color: #333;
-												                    font-size: 1.2rem;
-												                    font-weight: 600;
-												                ">Informations personnelles</h3>
+																								                    margin: 0 0 15px 0;
+																								                    color: #333;
+																								                    font-size: 1.2rem;
+																								                    font-weight: 600;
+																								                ">Informations personnelles</h3>
 
 					<div style="display: flex; gap: 15px; margin-bottom: 15px;">
 						<div style="flex: 1;">
 							<label for="prenom" style="
-																                            display: block;
-																                            margin-bottom: 5px;
-																                            font-weight: 600;
-																                            color: #333;
-																                        ">Prénom
+																																                            display: block;
+																																                            margin-bottom: 5px;
+																																                            font-weight: 600;
+																																                            color: #333;
+																																                        ">Prénom
 								<span style="color: #dc3545;">*</span>
 							</label>
 							<input type="text" id="prenom" name="prenom" required style="
-																                            width: 100%;
-																                            padding: 12px 16px;
-																                            border: 2px solid #e0e6ed;
-																                            border-radius: 12px;
-																                            font-size: 16px;
-																                            transition: border-color 0.3s ease;
-																                            box-sizing: border-box;
-																                        " placeholder="Votre prénom">
+																																                            width: 100%;
+																																                            padding: 12px 16px;
+																																                            border: 2px solid #e0e6ed;
+																																                            border-radius: 12px;
+																																                            font-size: 16px;
+																																                            transition: border-color 0.3s ease;
+																																                            box-sizing: border-box;
+																																                        " placeholder="Votre prénom">
 						</div>
 
 						<div style="flex: 1;">
 							<label for="nom" style="
-																                            display: block;
-																                            margin-bottom: 5px;
-																                            font-weight: 600;
-																                            color: #333;
-																                        ">Nom
+																																                            display: block;
+																																                            margin-bottom: 5px;
+																																                            font-weight: 600;
+																																                            color: #333;
+																																                        ">Nom
 								<span style="color: #dc3545;">*</span>
 							</label>
 							<input type="text" id="nom" name="nom" required style="
-																                            width: 100%;
-																                            padding: 12px 16px;
-																                            border: 2px solid #e0e6ed;
-																                            border-radius: 12px;
-																                            font-size: 16px;
-																                            transition: border-color 0.3s ease;
-																                            box-sizing: border-box;
-																                        " placeholder="Votre nom">
+																																                            width: 100%;
+																																                            padding: 12px 16px;
+																																                            border: 2px solid #e0e6ed;
+																																                            border-radius: 12px;
+																																                            font-size: 16px;
+																																                            transition: border-color 0.3s ease;
+																																                            box-sizing: border-box;
+																																                        " placeholder="Votre nom">
 						</div>
 					</div>
 
 					<div style="margin-bottom: 15px;">
 						<label for="date_naissance" style="
-														                        display: block;
-														                        margin-bottom: 5px;
-														                        font-weight: 600;
-														                        color: #333;
-														                    ">Date de naissance
+																												                        display: block;
+																												                        margin-bottom: 5px;
+																												                        font-weight: 600;
+																												                        color: #333;
+																												                    ">Date de naissance
 							<span style="color: #dc3545;">*</span>
 						</label>
 						<input type="date" id="date_naissance" name="date_naissance" required style="
-												                        width: 100%;
-												                        padding: 12px 16px;
-												                        border: 2px solid #e0e6ed;
-												                        border-radius: 12px;
-												                        font-size: 16px;
-												                        transition: border-color 0.3s ease;
-												                        box-sizing: border-box;
-												                    ">
+																								                        width: 100%;
+																								                        padding: 12px 16px;
+																								                        border: 2px solid #e0e6ed;
+																								                        border-radius: 12px;
+																								                        font-size: 16px;
+																								                        transition: border-color 0.3s ease;
+																								                        box-sizing: border-box;
+																								                    ">
 					</div>
 
 					<div>
 						<label for="email" style="
-														                        display: block;
-														                        margin-bottom: 5px;
-														                        font-weight: 600;
-														                        color: #333;
-														                    ">Adresse e-mail
+																												                        display: block;
+																												                        margin-bottom: 5px;
+																												                        font-weight: 600;
+																												                        color: #333;
+																												                    ">Adresse e-mail
 							<span style="color: #dc3545;">*</span>
 						</label>
 						<input type="email" id="email" name="email" required style="
-														                        width: 100%;
-														                        padding: 12px 16px;
-														                        border: 2px solid #e0e6ed;
-														                        border-radius: 12px;
-														                        font-size: 16px;
-														                        transition: border-color 0.3s ease;
-														                        box-sizing: border-box;
-														                    " placeholder="votre@email.com">
+																												                        width: 100%;
+																												                        padding: 12px 16px;
+																												                        border: 2px solid #e0e6ed;
+																												                        border-radius: 12px;
+																												                        font-size: 16px;
+																												                        transition: border-color 0.3s ease;
+																												                        box-sizing: border-box;
+																												                    " placeholder="votre@email.com">
 					</div>
 				</div>
 
 				<!-- Mot de passe -->
 				<div style="
-												                background: #f8f9ff;
-												                padding: 20px;
-												                border-radius: 12px;
-												                border-left: 4px solid #764ba2;
-												            ">
+																								                background: #f8f9ff;
+																								                padding: 20px;
+																								                border-radius: 12px;
+																								                border-left: 4px solid #764ba2;
+																								            ">
 					<h3 style="
-												                    margin: 0 0 15px 0;
-												                    color: #333;
-												                    font-size: 1.2rem;
-												                    font-weight: 600;
-												                ">Sécurité</h3>
+																								                    margin: 0 0 15px 0;
+																								                    color: #333;
+																								                    font-size: 1.2rem;
+																								                    font-weight: 600;
+																								                ">Sécurité</h3>
 
 					<div style="margin-bottom: 15px;">
 						<label for="password" style="
-														                        display: block;
-														                        margin-bottom: 5px;
-														                        font-weight: 600;
-														                        color: #333;
-														                    ">Mot de passe
+																												                        display: block;
+																												                        margin-bottom: 5px;
+																												                        font-weight: 600;
+																												                        color: #333;
+																												                    ">Mot de passe
 							<span style="color: #dc3545;">*</span>
 						</label>
 						<input type="password" id="password" name="password" required style="
-														                        width: 100%;
-														                        padding: 12px 16px;
-														                        border: 2px solid #e0e6ed;
-														                        border-radius: 12px;
-														                        font-size: 16px;
-														                        transition: border-color 0.3s ease;
-														                        box-sizing: border-box;
-														                    " placeholder="Au moins 6 caractères">
+																												                        width: 100%;
+																												                        padding: 12px 16px;
+																												                        border: 2px solid #e0e6ed;
+																												                        border-radius: 12px;
+																												                        font-size: 16px;
+																												                        transition: border-color 0.3s ease;
+																												                        box-sizing: border-box;
+																												                    " placeholder="Au moins 6 caractères">
 					</div>
 
 					<div>
 						<label for="confirm_password" style="
-														                        display: block;
-														                        margin-bottom: 5px;
-														                        font-weight: 600;
-														                        color: #333;
-														                    ">Confirmer le mot de passe
+																												                        display: block;
+																												                        margin-bottom: 5px;
+																												                        font-weight: 600;
+																												                        color: #333;
+																												                    ">Confirmer le mot de passe
 							<span style="color: #dc3545;">*</span>
 						</label>
 						<input type="password" id="confirm_password" name="confirm_password" required style="
-														                        width: 100%;
-														                        padding: 12px 16px;
-														                        border: 2px solid #e0e6ed;
-														                        border-radius: 12px;
-														                        font-size: 16px;
-														                        transition: border-color 0.3s ease;
-														                        box-sizing: border-box;
-														                    " placeholder="Répétez votre mot de passe">
+																												                        width: 100%;
+																												                        padding: 12px 16px;
+																												                        border: 2px solid #e0e6ed;
+																												                        border-radius: 12px;
+																												                        font-size: 16px;
+																												                        transition: border-color 0.3s ease;
+																												                        box-sizing: border-box;
+																												                    " placeholder="Répétez votre mot de passe">
 					</div>
 				</div>
 
 				<!-- Informations complémentaires (optionnelles) -->
 				<div style="
-												                background: #f0f9ff;
-												                padding: 20px;
-												                border-radius: 12px;
-												                border-left: 4px solid #0ea5e9;
-												            ">
+																								                background: #f0f9ff;
+																								                padding: 20px;
+																								                border-radius: 12px;
+																								                border-left: 4px solid #0ea5e9;
+																								            ">
 					<h3 style="
-												                    margin: 0 0 15px 0;
-												                    color: #333;
-												                    font-size: 1.2rem;
-												                    font-weight: 600;
-												                ">Informations complémentaires
+																								                    margin: 0 0 15px 0;
+																								                    color: #333;
+																								                    font-size: 1.2rem;
+																								                    font-weight: 600;
+																								                ">Informations complémentaires
 						<span style="
-														                    font-size: 0.9rem;
-														                    font-weight: 400;
-														                    color: #666;
-														                ">(optionnel)</span>
+																												                    font-size: 0.9rem;
+																												                    font-weight: 400;
+																												                    color: #666;
+																												                ">(optionnel)</span>
 					</h3>
 
 					<div style="display: flex; gap: 15px;">
 						<div style="flex: 2;">
 							<label for="ville_habituelle" style="
-																                            display: block;
-																                            margin-bottom: 5px;
-																                            font-weight: 600;
-																                            color: #333;
-																                        ">Ville habituelle</label>
+																																                            display: block;
+																																                            margin-bottom: 5px;
+																																                            font-weight: 600;
+																																                            color: #333;
+																																                        ">Ville habituelle</label>
 							<input type="text" id="ville_habituelle" name="ville_habituelle" style="
-																                            width: 100%;
-																                            padding: 12px 16px;
-																                            border: 2px solid #e0e6ed;
-																                            border-radius: 12px;
-																                            font-size: 16px;
-																                            transition: border-color 0.3s ease;
-																                            box-sizing: border-box;
-																                        " placeholder="Paris, Lyon, Marseille...">
+																																                            width: 100%;
+																																                            padding: 12px 16px;
+																																                            border: 2px solid #e0e6ed;
+																																                            border-radius: 12px;
+																																                            font-size: 16px;
+																																                            transition: border-color 0.3s ease;
+																																                            box-sizing: border-box;
+																																                        " placeholder="Paris, Lyon, Marseille...">
 						</div>
 
 						<div style="flex: 1;">
 							<label for="code_postal" style="
-																                            display: block;
-																                            margin-bottom: 5px;
-																                            font-weight: 600;
-																                            color: #333;
-																                        ">Code postal</label>
+																																                            display: block;
+																																                            margin-bottom: 5px;
+																																                            font-weight: 600;
+																																                            color: #333;
+																																                        ">Code postal</label>
 							<input type="text" id="code_postal" name="code_postal" pattern="[0-9]{5}" style="
-																                            width: 100%;
-																                            padding: 12px 16px;
-																                            border: 2px solid #e0e6ed;
-																                            border-radius: 12px;
-																                            font-size: 16px;
-																                            transition: border-color 0.3s ease;
-																                            box-sizing: border-box;
-																                        " placeholder="75001" maxlength="5">
+																																                            width: 100%;
+																																                            padding: 12px 16px;
+																																                            border: 2px solid #e0e6ed;
+																																                            border-radius: 12px;
+																																                            font-size: 16px;
+																																                            transition: border-color 0.3s ease;
+																																                            box-sizing: border-box;
+																																                        " placeholder="75001" maxlength="5">
 						</div>
 					</div>
 				</div>
 
 				<button type="submit" style="
-										                background: linear-gradient(135deg, #667eea, #764ba2);
-										                color: white;
-										                padding: 16px 24px;
-										                border: none;
-										                border-radius: 12px;
-										                font-size: 18px;
-										                font-weight: 600;
-										                cursor: pointer;
-										                transition: transform 0.2s ease;
-										                margin-top: 10px;
-										                text-transform: uppercase;
-										                letter-spacing: 1px;
-										            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+																				                background: linear-gradient(135deg, #667eea, #764ba2);
+																				                color: white;
+																				                padding: 16px 24px;
+																				                border: none;
+																				                border-radius: 12px;
+																				                font-size: 18px;
+																				                font-weight: 600;
+																				                cursor: pointer;
+																				                transition: transform 0.2s ease;
+																				                margin-top: 10px;
+																				                text-transform: uppercase;
+																				                letter-spacing: 1px;
+																				            " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
 					S'inscrire
 				</button>
 			</form>
 
 			<div style="
-										            text-align: center;
-										            margin-top: 30px;
-										            padding-top: 20px;
-										            border-top: 1px solid #e0e6ed;
-										        ">
+																				            text-align: center;
+																				            margin-top: 30px;
+																				            padding-top: 20px;
+																				            border-top: 1px solid #e0e6ed;
+																				        ">
 				<p style="color: #666; margin: 0;">
 					Vous avez déjà un compte ?
 					<a href="{{ path('login_page') }}" style="
-												                    color: #667eea;
-												                    text-decoration: none;
-												                    font-weight: 600;
-												                ">Se connecter</a>
+																								                    color: #667eea;
+																								                    text-decoration: none;
+																								                    font-weight: 600;
+																								                ">Se connecter</a>
 				</p>
 			</div>
 		</div>
@@ -325,6 +325,120 @@
 			outline: none;
 			border-color: #667eea !important;
 			box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+			transform: translateY(-1px);
+		}
+
+		/* Animations d'entrée */
+		@keyframes slideInUp {
+			from {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes pulse {
+			0% {
+				box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+			}
+			70% {
+				box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
+			}
+			100% {
+				box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+			}
+		}
+
+		/* Container principal avec animation */
+		div[style*="max-width: 500px"] {
+			animation: slideInUp 0.6s ease-out;
+		}
+
+		/* Titre avec animation */
+		h1 {
+			animation: fadeIn 0.8s ease-out 0.2s both;
+		}
+
+		/* Sections avec animations décalées */
+		div[style*="background: #f8f9ff"]:nth-of-type(1) {
+			animation: slideInUp 0.6s ease-out 0.3s both;
+		}
+
+		div[style*="background: #f8f9ff"]:nth-of-type(2) {
+			animation: slideInUp 0.6s ease-out 0.4s both;
+		}
+
+		div[style*="background: #f0f9ff"] {
+			animation: slideInUp 0.6s ease-out 0.5s both;
+		}
+
+		/* Button avec animation */
+		button[type="submit"] {
+			animation: slideInUp 0.6s ease-out 0.6s both;
+			position: relative;
+			overflow: hidden;
+		}
+
+		button[type="submit"]:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+		}
+
+		button[type="submit"]:active {
+			animation: pulse 0.6s;
+		}
+
+		/* Effet de vague sur le bouton */
+		button[type="submit"]::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 0;
+			height: 0;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.2);
+			transform: translate(-50%, -50%);
+			transition: width 0.6s, height 0.6s;
+		}
+
+		button[type="submit"]:active::before {
+			width: 300px;
+			height: 300px;
+		}
+
+		/* Inputs avec transitions fluides */
+		input,
+		textarea {
+			transition: all 0.3s ease;
+		}
+
+		input:hover,
+		textarea:hover {
+			border-color: #a0aec0 !important;
+		}
+
+		/* Messages flash avec animations */
+		div[style*="background: #f8d7da"] {
+			animation: slideInUp 0.4s ease-out;
+			border-left: 4px solid #dc3545;
+		}
+
+		div[style*="background: #d4edda"] {
+			animation: slideInUp 0.4s ease-out;
+			border-left: 4px solid #28a745;
 		}
 
 		/* Responsive design */
@@ -338,6 +452,74 @@
 				margin: 10px !important;
 				padding: 20px !important;
 			}
+
+			/* Animations plus rapides sur mobile */
+			* {
+				animation-duration: 0.3s !important;
+			}
+		}
+
+		/* Loading state pour le bouton */
+		.btn-loading {
+			position: relative;
+			color: transparent !important;
+		}
+
+		.btn-loading::after {
+			content: '';
+			position: absolute;
+			width: 20px;
+			height: 20px;
+			top: 50%;
+			left: 50%;
+			margin-left: -10px;
+			margin-top: -10px;
+			border: 2px solid #ffffff;
+			border-radius: 50%;
+			border-top-color: transparent;
+			animation: spin 1s linear infinite;
+		}
+
+		@keyframes spin {
+			to {
+				transform: rotate(360deg);
+			}
+		}
+
+		/* Validation visuelle des champs */
+		.field-valid {
+			border-color: #28a745 !important;
+			box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1) !important;
+		}
+
+		.field-invalid {
+			border-color: #dc3545 !important;
+			box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1) !important;
+		}
+
+		/* Icônes de validation */
+		.form-group {
+			position: relative;
+		}
+
+		.validation-icon {
+			position: absolute;
+			right: 12px;
+			top: 50%;
+			transform: translateY(-50%);
+			font-size: 16px;
+			opacity: 0;
+			transition: opacity 0.3s ease;
+		}
+
+		.field-valid + .validation-icon.valid {
+			opacity: 1;
+			color: #28a745;
+		}
+
+		.field-invalid + .validation-icon.invalid {
+			opacity: 1;
+			color: #dc3545;
 		}
 	</style>
 
@@ -345,8 +527,57 @@
 		document.addEventListener('DOMContentLoaded', function () { // Validation du mot de passe en temps réel
 const password = document.getElementById('password');
 const confirmPassword = document.getElementById('confirm_password');
+const submitBtn = document.querySelector('button[type="submit"]');
 
+// 🎯 Fonction de validation visuelle
+function validateField(field, isValid) {
+field.classList.remove('field-valid', 'field-invalid');
+if (isValid) {
+field.classList.add('field-valid');
+} else {
+field.classList.add('field-invalid');
+} updateSubmitButton();
+}
+
+// 🎯 Validation email
+function validateEmail(email) {
+const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+return re.test(email);
+}
+
+// 🎯 Validation âge (minimum 13 ans)
+function validateAge(dateNaissance) {
+if (! dateNaissance) 
+return false;
+
+const today = new Date();
+const birthDate = new Date(dateNaissance);
+const age = today.getFullYear() - birthDate.getFullYear();
+const monthDiff = today.getMonth() - birthDate.getMonth();
+
+if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+age--;
+}
+
+return age >= 13;
+}
+
+// 🎯 Validation code postal
+function validateCodePostal(code) {
+if (! code) 
+return true;
+ // Optionnel
+return /^[0-9]{5}$/.test(code);
+}
+
+// 🎯 Validation mots de passe
 function validatePasswords() {
+const passwordValid = password.value.length >= 6;
+const confirmValid = confirmPassword.value && password.value === confirmPassword.value;
+
+validateField(password, passwordValid);
+validateField(confirmPassword, confirmValid);
+
 if (confirmPassword.value && password.value !== confirmPassword.value) {
 confirmPassword.setCustomValidity('Les mots de passe ne correspondent pas');
 } else {
@@ -354,28 +585,181 @@ confirmPassword.setCustomValidity('');
 }
 }
 
+// 🎯 Mise à jour du bouton de soumission
+function updateSubmitButton() {
+const allFields = document.querySelectorAll('input[required]');
+let allValid = true;
+
+allFields.forEach(field => {
+if (!field.value || field.classList.contains('field-invalid')) {
+allValid = false;
+}
+});
+
+submitBtn.disabled = ! allValid;
+submitBtn.style.opacity = allValid ? '1' : '0.6';
+}
+
+// 🎯 Événements de validation en temps réel
 password.addEventListener('input', validatePasswords);
 confirmPassword.addEventListener('input', validatePasswords);
 
-// Validation du code postal
-const codePostal = document.getElementById('code_postal');
-codePostal.addEventListener('input', function () {
-this.value = this.value.replace(/[^0-9]/g, '').slice(0, 5);
+// Email validation
+const emailField = document.getElementById('email');
+emailField.addEventListener('input', function () {
+validateField(this, validateEmail(this.value));
 });
 
-// Animation des inputs
+// Date de naissance validation
+const dateField = document.getElementById('date_naissance');
+dateField.addEventListener('change', function () {
+validateField(this, validateAge(this.value));
+});
+
+// Code postal validation
+const codePostalField = document.getElementById('code_postal');
+codePostalField.addEventListener('input', function () {
+this.value = this.value.replace(/[^0-9]/g, '').slice(0, 5);
+validateField(this, validateCodePostal(this.value));
+});
+
+// Validation nom et prénom
+const nomField = document.getElementById('nom');
+const prenomField = document.getElementById('prenom');
+
+[nomField, prenomField].forEach(field => {
+field.addEventListener('input', function () {
+validateField(this, this.value.trim().length >= 2);
+});
+});
+
+// 🎯 Animation des inputs
 const inputs = document.querySelectorAll('input');
 inputs.forEach(input => {
 input.addEventListener('focus', function () {
 this.style.borderColor = '#667eea';
 this.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+this.style.transform = 'translateY(-1px)';
 });
 
 input.addEventListener('blur', function () {
 this.style.borderColor = '#e0e6ed';
 this.style.boxShadow = 'none';
+this.style.transform = 'translateY(0)';
 });
 });
+
+// 🎯 Gestion de la soumission avec animation
+const form = document.querySelector('form');
+form.addEventListener('submit', function (e) { // Animation de chargement
+submitBtn.classList.add('btn-loading');
+submitBtn.disabled = true;
+
+// Ajouter un léger délai pour montrer l'animation
+setTimeout(() => { // Le formulaire sera soumis normalement
+}, 100);
+});
+
+// 🎯 Animation d'entrée progressive
+function animateEntry() {
+const elements = document.querySelectorAll('input, textarea');
+elements.forEach((element, index) => {
+element.style.opacity = '0';
+element.style.transform = 'translateY(20px)';
+
+setTimeout(() => {
+element.style.transition = 'all 0.4s ease';
+element.style.opacity = '1';
+element.style.transform = 'translateY(0)';
+}, index * 100);
+});
+}
+
+// Lancer l'animation après un court délai
+setTimeout(animateEntry, 300);
+
+// 🎯 Feedback visuel pour les champs requis
+const requiredFields = document.querySelectorAll('input[required]');
+requiredFields.forEach(field => {
+const label = document.querySelector (`label[for="${
+field.id
+}"]`);
+if (label) { // Ajouter une étoile rouge stylée
+const star = label.querySelector('span[style*="color: #dc3545"]');
+if (star) {
+star.style.animation = 'pulse 2s infinite';
+}
+}
+});
+
+// 🎯 Messages d'aide contextuels
+const helpMessages = {
+'password': 'Utilisez au moins 6 caractères',
+'confirm_password': 'Répétez exactement le même mot de passe',
+'email': 'Format: votre@email.com',
+'date_naissance': 'Vous devez avoir au moins 13 ans',
+'code_postal': '5 chiffres uniquement (optionnel)'
+};
+
+Object.keys(helpMessages).forEach(fieldId => {
+const field = document.getElementById(fieldId);
+if (field) {
+field.addEventListener('focus', function () {
+showHelpMessage(this, helpMessages[fieldId]);
+});
+
+field.addEventListener('blur', function () {
+hideHelpMessage(this);
+});
+}
+});
+
+function showHelpMessage(field, message) {
+let helpDiv = field.parentNode.querySelector('.help-message');
+if (! helpDiv) {
+helpDiv = document.createElement('div');
+helpDiv.className = 'help-message';
+helpDiv.style.cssText = `
+						position: absolute;
+						top: 100%;
+						left: 0;
+						right: 0;
+						background: #667eea;
+						color: white;
+						padding: 8px 12px;
+						border-radius: 0 0 8px 8px;
+						font-size: 0.8rem;
+						z-index: 10;
+						opacity: 0;
+						transform: translateY(-10px);
+						transition: all 0.3s ease;
+					`;
+field.parentNode.style.position = 'relative';
+field.parentNode.appendChild(helpDiv);
+}
+
+helpDiv.textContent = message;
+setTimeout(() => {
+helpDiv.style.opacity = '1';
+helpDiv.style.transform = 'translateY(0)';
+}, 10);
+}
+
+function hideHelpMessage(field) {
+const helpDiv = field.parentNode.querySelector('.help-message');
+if (helpDiv) {
+helpDiv.style.opacity = '0';
+helpDiv.style.transform = 'translateY(-10px)';
+setTimeout(() => {
+if (helpDiv.parentNode) {
+helpDiv.parentNode.removeChild(helpDiv);
+}
+}, 300);
+}
+}
+
+// 🎯 Initialisation
+updateSubmitButton();
 });
 	</script>
 {% endblock %}

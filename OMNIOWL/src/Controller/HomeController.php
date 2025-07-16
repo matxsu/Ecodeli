@@ -303,45 +303,65 @@ class HomeController extends AbstractController
 				error_log("🆕 [INSCRIPTION] ✅ Rôle particulier ajouté avec succès");
 			}
 
-			// 3. Connexion automatique après inscription
-			error_log("🆕 [INSCRIPTION] 3️⃣ Connexion automatique");
+			// 🎯 Auto-login après inscription réussie
+			error_log("🆕 [INSCRIPTION] 3️⃣ Auto-login automatique");
 
-			$loginPayload = [
+			$loginResponse = $this->apiClient->post('/api/auth/login', [
 				'email' => $email,
-				'password' => $password,
-			];
-
-			$loginResponse = $this->apiClient->post('/api/auth/login', $loginPayload);
+				'password' => $password
+			]);
 
 			error_log("🆕 [INSCRIPTION] Réponse API login: " . json_encode($loginResponse, JSON_UNESCAPED_UNICODE));
 
 			if ($loginResponse && $loginResponse['status'] === 'success') {
-				// Store user information in session
+				error_log("🆕 [INSCRIPTION] ✅ Auto-login réussi");
+
+				// Stocker les informations de session
 				$session = $request->getSession();
-				$userData = $loginResponse['data']['user'];
-				$session->set('user_id', $userData['id']);
-				$session->set('user_email', $userData['email']);
-				$session->set('user_name', $userData['prenom'] . ' ' . $userData['nom']);
-				$session->set('user_available_types', $userData['roles']);
+				$userData = $loginResponse['data']['user'] ?? [];
+				$session->set('user_id', $userData['id'] ?? null);
+				$session->set('user_email', $userData['email'] ?? null);
+				$session->set('user_name', ($userData['prenom'] ?? '') . ' ' . ($userData['nom'] ?? ''));
+				$session->set('user_available_types', $loginResponse['data']['available_types'] ?? []);
+				$session->set('user_data_json', json_encode($userData));
 
-				// Store user data as JSON for JavaScript access
-				$userDataJson = json_encode($userData);
-				$session->set('user_data_json', $userDataJson);
+				error_log("🆕 [INSCRIPTION] ✅ Session configurée pour utilisateur: " . $session->get('user_name'));
 
-				error_log("🆕 [INSCRIPTION] ✅ Connexion automatique réussie");
-				$this->addFlash('success', 'Inscription réussie ! Bienvenue ' . $prenom . ' !');
-				return $this->redirectToRoute('dashboard_selection');
+				// 🎉 Redirection vers page de succès avec message de bienvenue
+				$this->addFlash('success', "🎉 Bienvenue dans la communauté OMNIOWL, " . $prenom . " ! Votre compte a été créé avec succès.");
+				$this->addFlash('info', "🚀 Vous êtes maintenant connecté et pouvez commencer à utiliser nos services.");
+
+				return $this->redirectToRoute('inscription_success');
 			} else {
-				error_log("🆕 [INSCRIPTION] ⚠️ Échec connexion automatique, redirection vers login");
-				$this->addFlash('success', 'Inscription réussie ! Vous pouvez maintenant vous connecter.');
+				error_log("🆕 [INSCRIPTION] ❌ Auto-login échoué : " . ($loginResponse['message'] ?? 'erreur inconnue'));
+				$this->addFlash('warning', "✅ Compte créé avec succès ! Veuillez vous connecter manuellement.");
 				return $this->redirectToRoute('login_page');
 			}
 		} catch (\Exception $e) {
-			error_log("🆕 [INSCRIPTION] ❌ Exception attrapée: " . $e->getMessage());
-			error_log("🆕 [INSCRIPTION] ❌ Stack trace: " . $e->getTraceAsString());
-			$this->addFlash('error', 'Erreur lors de l\'inscription: ' . $e->getMessage());
+			error_log("🆕 [INSCRIPTION] ❌ ERREUR GÉNÉRALE : " . $e->getMessage());
+			error_log("🆕 [INSCRIPTION] Stack trace : " . $e->getTraceAsString());
+			$this->addFlash('error', 'Erreur technique lors de l\'inscription : ' . $e->getMessage());
 			return $this->redirectToRoute('inscription_page');
 		}
+	}
+
+	#[Route('/inscription/success', name: 'inscription_success')]
+	function inscriptionSuccess(Request $request): Response
+	{
+		// ✅ Vérifier que l'utilisateur est bien connecté (redirection de sécurité)
+		$session = $request->getSession();
+		if (!$session->has('user_id')) {
+			$this->addFlash('error', 'Session expirée. Veuillez vous reconnecter.');
+			return $this->redirectToRoute('login_page');
+		}
+
+		$userName = $session->get('user_name', 'Utilisateur');
+		$userEmail = $session->get('user_email', '');
+
+		return $this->render('auth/inscription_success.html.twig', [
+			'user_name' => $userName,
+			'user_email' => $userEmail
+		]);
 	}
 
 	#[Route('/test-connectivity', name: 'test_connectivity')]
