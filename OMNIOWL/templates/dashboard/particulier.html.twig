@@ -768,15 +768,89 @@
 
 				<script>
 					/**
-					 * ✅ NOUVELLE FONCTION : Recharger les données du profil depuis l'API
+					 * ✅ INITIALISATION PRINCIPALE
+					 */
+document.addEventListener('DOMContentLoaded', function () {
+console.log('🚀 DOM CHARGÉ - Initialisation...');
+initProfileForm();
+initPasswordValidation();
+console.log('✅ Initialisation terminée');
+});
+
+/**
+					 * ✅ FONCTION : Initialiser le formulaire de profil
+					 */
+function initProfileForm() {
+const profileForm = document.getElementById('profileForm');
+console.log('📋 Formulaire profileForm:', profileForm ? 'TROUVÉ' : 'NON TROUVÉ');
+
+if (profileForm) {
+profileForm.addEventListener('submit', async function (e) {
+e.preventDefault();
+console.log('📤 Soumission du formulaire de profil...');
+
+const form = e.target;
+const formData = new FormData(form);
+const saveButton = form.querySelector('button[type="submit"]');
+const spinner = document.getElementById('saveSpinner');
+
+// État de chargement
+saveButton.disabled = true;
+if (spinner) 
+spinner.style.display = 'inline-block';
+
+
+
+try {
+console.log('🔄 Envoi vers:', form.action);
+const response = await fetch(form.action, {
+method: 'POST',
+body: formData
+});
+
+console.log('📥 Statut:', response.status);
+const result = await response.json();
+console.log('📋 Résultat:', result);
+
+if (result.status === 'success') {
+showSuccess(result.message);
+
+// Mettre à jour le texte de bienvenue
+const newName = formData.get('prenom') + ' ' + formData.get('nom');
+const welcomeText = document.querySelector('.welcome-text');
+if (welcomeText) {
+welcomeText.textContent = 'Bienvenue ' + newName + ' !';
+}
+
+// Recharger les données
+await reloadProfileData();
+} else {
+showError(result.message);
+}
+
+} catch (error) {
+console.error('💥 Erreur:', error);
+showError('Erreur lors de la sauvegarde. Veuillez réessayer.');
+} finally {
+saveButton.disabled = false;
+if (spinner) 
+spinner.style.display = 'none';
+
+
+}
+});
+console.log('✅ Event listener ajouté au formulaire');
+}
+}
+
+/**
+					 * ✅ FONCTION : Recharger les données du profil depuis l'API
 					 */
 async function reloadProfileData() {
 try {
-console.log('🔄 Rechargement des données du profil...');
+console.log('🔄 Rechargement des données...');
 
-// Récupérer l'ID utilisateur depuis la session ou un élément de la page
 const userId = {{ app.session.get('user_id') }};
-
 const response = await fetch (`/api/users/${userId}`, {
 method: 'GET',
 headers: {
@@ -789,9 +863,9 @@ const result = await response.json();
 
 if (result.status === 'success') {
 const userData = result.data;
-console.log('✅ Données utilisateur rechargées:', userData);
+console.log('✅ Données rechargées:', userData);
 
-// Mettre à jour tous les champs du formulaire avec les nouvelles données
+// Mettre à jour les champs
 document.getElementById('email').value = userData.email || '';
 document.getElementById('nom').value = userData.nom || '';
 document.getElementById('prenom').value = userData.prenom || '';
@@ -801,39 +875,51 @@ const dateFormatted = new Date(userData.date_naissance).toISOString().split('T')
 document.getElementById('date_naissance').value = dateFormatted;
 }
 
-// Mettre à jour les champs spécifiques au particulier
 if (userData.particulier) {
 document.getElementById('ville_habituelle').value = userData.particulier.ville_habituelle || '';
 document.getElementById('code_postal').value = userData.particulier.code_postal || '';
 }
 
-console.log('✅ Formulaire mis à jour avec les nouvelles données');
-} else {
-console.error('❌ Erreur lors du rechargement:', result.message);
+console.log('✅ Champs mis à jour');
 }
-} else {
-console.error('❌ Erreur HTTP lors du rechargement:', response.status);
 }
 } catch (error) {
-console.error('💥 Erreur lors du rechargement des données:', error);
+console.error('💥 Erreur rechargement:', error);
+}
+}
+
+/**
+					 * ✅ FONCTION : Initialiser validation mot de passe
+					 */
+function initPasswordValidation() {
+const newPasswordInput = document.getElementById('new_password');
+const confirmPasswordInput = document.getElementById('confirm_password');
+
+if (newPasswordInput) {
+newPasswordInput.addEventListener('input', function () {
+updatePasswordStrength(this.value);
+checkPasswordMatch();
+});
+}
+
+if (confirmPasswordInput) {
+confirmPasswordInput.addEventListener('input', checkPasswordMatch);
 }
 }
 
 // ✅ NOUVELLES FONCTIONS POUR LE MODAL MODERNE (DOM READY CHECK)
+/**
+					 * ✅ FONCTION : Ouvrir le modal de mot de passe
+					 */
 function openPasswordModal() {
-console.log('🔓 Ouverture du modal de mot de passe moderne');
-
-// Attendre que le DOM soit complètement chargé
-if (document.readyState !== 'complete') {
-console.log('⏳ DOM pas encore prêt, attente...');
-setTimeout(openPasswordModal, 100);
-return;
-}
+console.log('🔓 Ouverture du modal de mot de passe...');
 
 const modal = document.getElementById('passwordModal');
 const form = document.getElementById('passwordForm');
 
-// Vérifier que les éléments existent
+console.log('🔍 Modal trouvé:', modal ? 'OUI' : 'NON');
+console.log('🔍 Formulaire trouvé:', form ? 'OUI' : 'NON');
+
 if (! modal) {
 console.error('❌ Modal passwordModal non trouvé');
 return;
@@ -844,7 +930,7 @@ console.error('❌ Formulaire passwordForm non trouvé');
 return;
 }
 
-console.log('✅ Éléments trouvés, ouverture du modal...');
+console.log('✅ Éléments trouvés, ouverture...');
 
 // Réinitialiser le formulaire
 form.reset();
@@ -855,12 +941,12 @@ resetPasswordIndicators();
 // Afficher le modal avec animation
 modal.style.display = 'flex';
 
-// Déclencher l'animation après un frame
+// Animation
 requestAnimationFrame(() => {
 modal.classList.add('show');
 });
 
-// Focus sur le premier champ après l'animation
+// Focus sur le premier champ
 setTimeout(() => {
 const firstField = document.getElementById('current_password');
 if (firstField) {
