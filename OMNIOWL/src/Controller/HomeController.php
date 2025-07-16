@@ -125,7 +125,7 @@ class HomeController extends AbstractController
 		return $this->redirectToRoute('home');
 	}
 
-	#[Route('/inscription', name: 'inscription_page')]
+	#[Route('/inscription', name: 'inscription_page', methods: ['GET'])]
 	function inscriptionPage(Request $request): Response
 	{
 		// ✅ Rediriger automatiquement vers dashboard si l'utilisateur est déjà connecté
