@@ -1197,14 +1197,14 @@
 							{# 🗺️ Construire les adresses complètes pour la carte #}
 							{% set adresse_depart = '' %}
 							{% if annonce.lieu_depart %}
-								{% set adresse_depart = (annonce.lieu_depart.num_rue ~ ' ' ~ annonce.lieu_depart.nom_rue ~ ', ' ~ annonce.lieu_depart.ville)|trim %}
+								{% set adresse_depart = (annonce.lieu_depart.numero_rue ~ ' ' ~ annonce.lieu_depart.nom_rue ~ ', ' ~ annonce.lieu_depart.ville)|trim %}
 							{% endif %}
 							
 							{% set adresse_arrivee = '' %}
 							{% if annonce.type == 'livraison' and annonce.lieu_arrivee %}
-								{% set adresse_arrivee = (annonce.lieu_arrivee.num_rue ~ ' ' ~ annonce.lieu_arrivee.nom_rue ~ ', ' ~ annonce.lieu_arrivee.ville)|trim %}
+								{% set adresse_arrivee = (annonce.lieu_arrivee.numero_rue ~ ' ' ~ annonce.lieu_arrivee.nom_rue ~ ', ' ~ annonce.lieu_arrivee.ville)|trim %}
 							{% elseif annonce.type == 'trajet' and annonce.details and annonce.details.lieu_destination %}
-								{% set adresse_arrivee = (annonce.details.lieu_destination.num_rue ~ ' ' ~ annonce.details.lieu_destination.nom_rue ~ ', ' ~ annonce.details.lieu_destination.ville)|trim %}
+								{% set adresse_arrivee = (annonce.details.lieu_destination.numero_rue ~ ' ' ~ annonce.details.lieu_destination.nom_rue ~ ', ' ~ annonce.details.lieu_destination.ville)|trim %}
 							{% endif %}
 							
 							<div class="livraison-card" 
