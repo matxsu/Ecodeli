@@ -1201,10 +1201,9 @@
 							{% endif %}
 							
 							{% set adresse_arrivee = '' %}
-							{% if annonce.type == 'livraison' and annonce.lieu_arrivee %}
+							{% if annonce.lieu_arrivee %}
+								{# Pour les livraisons ET les trajets, lieu_arrivee contient le lieu de destination #}
 								{% set adresse_arrivee = (annonce.lieu_arrivee.numero_rue ~ ' ' ~ annonce.lieu_arrivee.nom_rue ~ ', ' ~ annonce.lieu_arrivee.ville)|trim %}
-							{% elseif annonce.type == 'trajet' and annonce.details and annonce.details.lieu_destination %}
-								{% set adresse_arrivee = (annonce.details.lieu_destination.numero_rue ~ ' ' ~ annonce.details.lieu_destination.nom_rue ~ ', ' ~ annonce.details.lieu_destination.ville)|trim %}
 							{% endif %}
 							
 							<div class="livraison-card" 
