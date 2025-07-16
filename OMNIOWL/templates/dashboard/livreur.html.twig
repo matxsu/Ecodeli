@@ -1194,7 +1194,28 @@
 				{% if annonces|length > 0 %}
 					<div class="livraisons-grid" id="livraisons-container">
 						{% for annonce in annonces %}
-							<div class="livraison-card" data-id="{{ annonce.id }}" data-titre="{{ annonce.titre|lower }}" data-ville="{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}{{ annonce.lieu_arrivee.ville|lower }}{% else %}non-defini{% endif %}" data-type="{{ annonce.type|default('unknown') }}" {% if annonce.date_debut %} data-date-debut="{{ annonce.date_debut }}" {% endif %} {% if annonce.date_fin %} data-date-fin="{{ annonce.date_fin }}" {% endif %}>
+							{# 🗺️ Construire les adresses complètes pour la carte #}
+							{% set adresse_depart = '' %}
+							{% if annonce.lieu_depart %}
+								{% set adresse_depart = (annonce.lieu_depart.num_rue ~ ' ' ~ annonce.lieu_depart.nom_rue ~ ', ' ~ annonce.lieu_depart.ville)|trim %}
+							{% endif %}
+							
+							{% set adresse_arrivee = '' %}
+							{% if annonce.type == 'livraison' and annonce.lieu_arrivee %}
+								{% set adresse_arrivee = (annonce.lieu_arrivee.num_rue ~ ' ' ~ annonce.lieu_arrivee.nom_rue ~ ', ' ~ annonce.lieu_arrivee.ville)|trim %}
+							{% elseif annonce.type == 'trajet' and annonce.details and annonce.details.lieu_destination %}
+								{% set adresse_arrivee = (annonce.details.lieu_destination.num_rue ~ ' ' ~ annonce.details.lieu_destination.nom_rue ~ ', ' ~ annonce.details.lieu_destination.ville)|trim %}
+							{% endif %}
+							
+							<div class="livraison-card" 
+								data-id="{{ annonce.id }}" 
+								data-titre="{{ annonce.titre|lower }}" 
+								data-ville="{% if annonce.lieu_arrivee and annonce.lieu_arrivee.ville %}{{ annonce.lieu_arrivee.ville|lower }}{% else %}non-defini{% endif %}" 
+								data-type="{{ annonce.type|default('unknown') }}" 
+								data-adresse-depart="{{ adresse_depart }}"
+								data-adresse-arrivee="{{ adresse_arrivee }}"
+								{% if annonce.date_debut %} data-date-debut="{{ annonce.date_debut }}" {% endif %} 
+								{% if annonce.date_fin %} data-date-fin="{{ annonce.date_fin }}" {% endif %}>
 								<div class="livraison-header">
 									<div>
 										<h3 class="livraison-title">{{ annonce.titre }}</h3>
@@ -1943,52 +1964,66 @@
 					document.body.style.overflow = 'auto';
 					}
 					
-					function extractAnnonceData(card) { // Extraire les données selon la structure réelle des cartes
-					const detailRows = card.querySelectorAll('.detail-row');
-					let ville_depart = 'Non défini';
-					let ville_arrivee = 'Non défini';
-					let heure = 'Non défini';
-					let details_specifiques = null;
-					
-					// Parcourir les detail-row pour extraire les informations
-					detailRows.forEach(row => {
-					const label = row.querySelector('.detail-label') ?. textContent || '';
-					const value = row.querySelector('.detail-value') ?. textContent || '';
-					
-					if (label.includes('📍 Départ:')) {
-					ville_depart = value.trim();
-					} else if (label.includes('🏁 Arrivée:')) {
-					ville_arrivee = value.trim();
-					} else if (label.includes('⏰ Délai:')) {
-					heure = value.trim();
-					} else if (label.includes('📦 Colis:') || label.includes('👥 Places:')) {
-					details_specifiques = value.trim();
-					}
-					});
-					
-					// Extraire l'auteur (enlever l'emoji 👤)
-					const auteurElement = card.querySelector('.livraison-client');
-					const auteurText = auteurElement ? auteurElement.textContent.replace('👤', '').trim() : 'Non défini';
-					
-					// Extraire la date (enlever l'emoji 📅)
-					const dateElement = card.querySelector('.livraison-date');
-					const dateText = dateElement ? dateElement.textContent.replace('📅', '').trim() : 'Non défini';
-					
-					return {
-					id: card.dataset.id,
-					titre: card.querySelector('.livraison-title') ?. textContent || 'Titre non défini',
-					type: card.dataset.type,
-					prix: card.querySelector('.livraison-prix') ?. textContent || '0€',
-					description: card.querySelector('.livraison-description') ?. textContent || 'Description non disponible',
-					ville_depart: ville_depart,
-					ville_arrivee: ville_arrivee,
-					heure: heure,
-					auteur: auteurText,
-					date_creation: dateText,
-					details_livraison: card.dataset.type === 'livraison' ? details_specifiques : null,
-					details_trajet: card.dataset.type === 'trajet' ? details_specifiques : null
-					};
-					}
+									function extractAnnonceData(card) { 
+				console.log('🗺️ [EXTRACT DATA] Extraction des données pour carte modal avec adresses exactes');
+				
+				// 🗺️ NOUVEAU : Utiliser les adresses complètes depuis les data attributes
+				const adresse_depart = card.dataset.adresseDepart || 'Non défini';
+				const adresse_arrivee = card.dataset.adresseArrivee || 'Non défini';
+				
+				console.log('🗺️ [EXTRACT DATA] Adresse départ:', adresse_depart);
+				console.log('🗺️ [EXTRACT DATA] Adresse arrivée:', adresse_arrivee);
+				
+				// Extraire les données selon la structure réelle des cartes
+				const detailRows = card.querySelectorAll('.detail-row');
+				let ville_depart_display = 'Non défini';
+				let ville_arrivee_display = 'Non défini';
+				let heure = 'Non défini';
+				let details_specifiques = null;
+				
+				// Parcourir les detail-row pour extraire les informations d'affichage
+				detailRows.forEach(row => {
+				const label = row.querySelector('.detail-label') ?. textContent || '';
+				const value = row.querySelector('.detail-value') ?. textContent || '';
+				
+				if (label.includes('📍 Départ:')) {
+				ville_depart_display = value.trim();
+				} else if (label.includes('🏁 Arrivée:')) {
+				ville_arrivee_display = value.trim();
+				} else if (label.includes('⏰ Délai:')) {
+				heure = value.trim();
+				} else if (label.includes('📦 Colis:') || label.includes('👥 Places:')) {
+				details_specifiques = value.trim();
+				}
+				});
+				
+				// Extraire l'auteur (enlever l'emoji 👤)
+				const auteurElement = card.querySelector('.livraison-client');
+				const auteurText = auteurElement ? auteurElement.textContent.replace('👤', '').trim() : 'Non défini';
+				
+				// Extraire la date (enlever l'emoji 📅)
+				const dateElement = card.querySelector('.livraison-date');
+				const dateText = dateElement ? dateElement.textContent.replace('📅', '').trim() : 'Non défini';
+				
+				return {
+				id: card.dataset.id,
+				titre: card.querySelector('.livraison-title') ?. textContent || 'Titre non défini',
+				type: card.dataset.type,
+				prix: card.querySelector('.livraison-prix') ?. textContent || '0€',
+				description: card.querySelector('.livraison-description') ?. textContent || 'Description non disponible',
+				// 🗺️ NOUVEAU : Utiliser les adresses exactes pour la carte
+				adresse_depart: adresse_depart,
+				adresse_arrivee: adresse_arrivee,
+				// Garder les villes pour l'affichage dans la modal
+				ville_depart: ville_depart_display,
+				ville_arrivee: ville_arrivee_display,
+				heure: heure,
+				auteur: auteurText,
+				date_creation: dateText,
+				details_livraison: card.dataset.type === 'livraison' ? details_specifiques : null,
+				details_trajet: card.dataset.type === 'trajet' ? details_specifiques : null
+				};
+				}
 					
 					function buildModalContent(data, type) {
 					const modalTitle = document.getElementById('modal-title');
@@ -2031,22 +2066,22 @@
 																																					</div>
 																																				</div>
 																																				
-																																				<div class="detail-section">
-																																					<h3><i class="fas fa-route"></i> Itinéraire</h3>
-																																					<div class="detail-grid">
-																																						<div class="detail-item">
-																																							<strong>Départ</strong>
-																																							<span>${
-					data.ville_depart
-					}</span>
-																																						</div>
-																																						<div class="detail-item">
-																																							<strong>Arrivée</strong>
-																																							<span>${
-					data.ville_arrivee
-					}</span>
-																																						</div>
-																																					</div>
+																																																								<div class="detail-section">
+																					<h3><i class="fas fa-route"></i> Itinéraire</h3>
+																					<div class="detail-grid">
+																						<div class="detail-item">
+																							<strong>Départ</strong>
+																							<span>${
+				data.adresse_depart || data.ville_depart
+				}</span>
+																						</div>
+																						<div class="detail-item">
+																							<strong>Arrivée</strong>
+																							<span>${
+				data.adresse_arrivee || data.ville_arrivee
+				}</span>
+																						</div>
+																					</div>
 																																					<!-- Carte interactive avec itinéraire -->
 																																					<div id="modal-map-container" style="margin-top: 15px;">
 																																						<div id="modal-map" style="height: 300px; border-radius: 8px; border: 1px solid #ddd;"></div>
@@ -2098,17 +2133,18 @@
 																																				</button>
 																																			`;
 					
-					// Initialiser la carte après un court délai pour permettre le rendu du DOM
+					// 🗺️ NOUVEAU : Utiliser les adresses exactes pour la carte
 					setTimeout(() => {
-					initModalMap(data.ville_depart, data.ville_arrivee, type);
+					console.log('🗺️ [INIT MAP] Initialisation avec adresses exactes:', data.adresse_depart, '->', data.adresse_arrivee);
+					initModalMap(data.adresse_depart, data.adresse_arrivee, type);
 					}, 100);
 					}
 					
 					// === FONCTION D'INITIALISATION DE LA CARTE MODALE ===
 					let modalMap = null; // Variable globale pour stocker la carte
 					
-					function initModalMap(villeDepart, villeArrivee, type) {
-					console.log('🗺️ Initialisation carte modal:', villeDepart, '->', villeArrivee, 'Type:', type);
+									function initModalMap(adresseDepart, adresseArrivee, type) {
+				console.log('🗺️ [INIT MODAL MAP] Initialisation carte modal avec adresses exactes:', adresseDepart, '->', adresseArrivee, 'Type:', type);
 					
 					// Nettoyer la carte existante
 					if (modalMap) {
@@ -2127,28 +2163,32 @@
 					// Ajouter les tuiles OpenStreetMap
 					L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap contributors'}).addTo(modalMap);
 					
-					// Géocoder les adresses et tracer l'itinéraire
-					Promise.all([geocodeAddress(villeDepart), geocodeAddress(villeArrivee)]).then(([coordsDepart, coordsArrivee]) => {
-					if (coordsDepart && coordsArrivee) { // Ajouter les marqueurs
-					const departIcon = L.divIcon({
-					html: '<div style="background: #28a745; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">📍</div>',
-					iconSize: [
-					30, 30
-					],
-					className: 'custom-div-icon'
-					});
-					
-					const arriveeIcon = L.divIcon({
-					html: '<div style="background: #dc3545; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">🎯</div>',
-					iconSize: [
-					30, 30
-					],
-					className: 'custom-div-icon'
-					});
-					
-					L.marker(coordsDepart, {icon: departIcon}).addTo(modalMap).bindPopup (`<b>📍 Départ</b><br>${villeDepart}`);
-					
-					L.marker(coordsArrivee, {icon: arriveeIcon}).addTo(modalMap).bindPopup (`<b>🎯 Arrivée</b><br>${villeArrivee}`);
+									// 🗺️ NOUVEAU : Géocoder les adresses exactes et tracer l'itinéraire
+				console.log('🗺️ [GEOCODING] Géocodage des adresses exactes...');
+				Promise.all([geocodeAddress(adresseDepart), geocodeAddress(adresseArrivee)]).then(([coordsDepart, coordsArrivee]) => {
+				console.log('🗺️ [GEOCODING] Résultats - Départ:', coordsDepart, 'Arrivée:', coordsArrivee);
+				
+				if (coordsDepart && coordsArrivee) { 
+				// Ajouter les marqueurs avec les adresses exactes
+				const departIcon = L.divIcon({
+				html: '<div style="background: #28a745; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">📍</div>',
+				iconSize: [
+				30, 30
+				],
+				className: 'custom-div-icon'
+				});
+				
+				const arriveeIcon = L.divIcon({
+				html: '<div style="background: #dc3545; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">🎯</div>',
+				iconSize: [
+				30, 30
+				],
+				className: 'custom-div-icon'
+				});
+				
+				L.marker(coordsDepart, {icon: departIcon}).addTo(modalMap).bindPopup (`<b>📍 Départ</b><br>${adresseDepart}`);
+				
+				L.marker(coordsArrivee, {icon: arriveeIcon}).addTo(modalMap).bindPopup (`<b>🎯 Arrivée</b><br>${adresseArrivee}`);
 					
 					// Tracer une ligne indicative entre les points
 					const routeLine = L.polyline([
@@ -2164,13 +2204,15 @@
 					const group = new L.featureGroup([L.marker(coordsDepart), L.marker(coordsArrivee)]);
 					modalMap.fitBounds(group.getBounds().pad(0.1));
 					
-					console.log('✅ Carte modal initialisée avec itinéraire');
-					} else {
-					console.warn('⚠️ Impossible de géocoder les adresses pour la carte modal');
-					}
-					}).catch(error => {
-					console.error('❌ Erreur géocodage carte modal:', error);
-					});
+									console.log('✅ Carte modal initialisée avec itinéraire exact');
+				} else {
+				console.warn('⚠️ Impossible de géocoder les adresses exactes pour la carte modal');
+				console.warn('⚠️ Adresses tentées - Départ:', adresseDepart, 'Arrivée:', adresseArrivee);
+				}
+				}).catch(error => {
+				console.error('❌ Erreur géocodage carte modal:', error);
+				console.error('❌ Adresses problématiques - Départ:', adresseDepart, 'Arrivée:', adresseArrivee);
+				});
 					}
 					}
 					
