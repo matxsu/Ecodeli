@@ -1920,6 +1920,10 @@ class DashboardController extends AbstractController
 			error_log("🗺️ Erreur génération carte livraison: " . $e->getMessage());
 		}
 
+		// 🆕 Récupérer les lieux de l'utilisateur pour les propositions avec lieu différent
+		$lieuxData = $this->apiClient->get('/api/lieux/user/' . $userId);
+		$lieux = $lieuxData && $lieuxData['status'] === 'success' ? $lieuxData['data'] : [];
+
 		return $this->render('dashboard/livreur_annonce_livraison_details.html.twig', [
 			'user' => $user,
 			'livreur' => $user['livreur'] ?? null,
@@ -1927,6 +1931,7 @@ class DashboardController extends AbstractController
 			'ma_proposition' => $maProposition,
 			'peut_proposer' => $peutProposer,
 			'mapData' => $mapData, // 🗺️ Ajouter les données de carte
+			'lieux' => $lieux, // 🆕 Lieux pour propositions alternatives
 			'using_http_requests' => true
 		]);
 	}

@@ -550,10 +550,33 @@
 				</div>
 
 				<div class="form-group">
+					<label class="form-label" for="lieu_arrivee_propose">🏁 Lieu d'arrivée proposé (optionnel)</label>
+					<select id="lieu_arrivee_propose" name="lieu_arrivee_propose" class="form-input" onchange="gererChangementLieu()">
+						<option value="">📍 Même destination ({{ annonce.details.lieu_arrivee.ville }})</option>
+						{% for lieu in lieux %}
+							{% if lieu.id != annonce.details.lieu_arrivee.id %}
+								<option value="{{ lieu.id }}">
+									{% if lieu.numero_rue and lieu.nom_rue %}
+										{{ lieu.numero_rue }} {{ lieu.nom_rue }}, 
+									{% endif %}
+									{{ lieu.code_postal }} {{ lieu.ville }}
+									{% if lieu.description %}
+										- {{ lieu.description }}
+									{% endif %}
+								</option>
+							{% endif %}
+						{% endfor %}
+					</select>
+					<small class="form-help">
+						💡 Sélectionnez un de vos lieux si vous voulez livrer ailleurs. 
+						Une nouvelle annonce sera automatiquement créée pour le trajet final.
+					</small>
+				</div>
+
+				<div class="form-group">
 					<label class="form-label" for="prix_propose">💰 Prix proposé (€)</label>
 					<input type="number" id="prix_propose" name="prix_propose" class="form-input" step="0.01" min="0" placeholder="Votre prix...">
-					<small class="form-help">Prix original:
-						{{ annonce.prix }}€</small>
+					<small class="form-help" id="prix_help">Prix original: {{ annonce.prix }}€</small>
 				</div>
 
 				<div class="form-group">
@@ -584,12 +607,42 @@ modal.style.display = 'flex';
 const now = new Date();
 now.setHours(now.getHours() + 1); // +1 heure
 document.getElementById('date_heure_proposed').value = now.toISOString().slice(0, 16);
+
+// Initialiser l'état des champs
+gererChangementLieu();
 }
 
 function fermerModalProposition() {
 const modal = document.getElementById('modalProposition');
 modal.style.display = 'none';
 document.getElementById('propositionForm').reset();
+// Réinitialiser l'état du prix
+gererChangementLieu();
+}
+
+// Fonction pour gérer le changement de lieu et les validations
+function gererChangementLieu() {
+const lieuSelect = document.getElementById('lieu_arrivee_propose');
+const prixInput = document.getElementById('prix_propose');
+const prixLabel = prixInput.parentElement.querySelector('label');
+const prixHelp = document.getElementById('prix_help');
+const prixOriginal = {{ annonce.prix }};
+
+if (lieuSelect.value) {
+	// Lieu différent sélectionné
+	prixLabel.innerHTML = '💰 Prix proposé (€) <span style="color: red;">*</span>';
+	prixInput.required = true;
+	prixInput.max = prixOriginal - 0.01;
+	prixHelp.innerHTML = `<span style="color: #d63384;">⚠️ OBLIGATOIRE et inférieur à ${prixOriginal}€ pour un détour</span>`;
+	prixHelp.style.color = '#d63384';
+} else {
+	// Même destination
+	prixLabel.innerHTML = '💰 Prix proposé (€)';
+	prixInput.required = false;
+	prixInput.removeAttribute('max');
+	prixHelp.innerHTML = `Prix original: ${prixOriginal}€`;
+	prixHelp.style.color = '';
+}
 }
 
 // Fermer le modal en cliquant en dehors
@@ -621,8 +674,29 @@ const formData = {
 date_heure_proposed: document.getElementById('date_heure_proposed').value,
 date_heure_fin_proposed: document.getElementById('date_heure_fin_proposed').value || null,
 prix_propose: document.getElementById('prix_propose').value || null,
+lieu_arrivee_proposed_id: document.getElementById('lieu_arrivee_propose').value || null,
 description: document.getElementById('description').value || ''
 };
+
+// 🎯 VALIDATION SPÉCIALE : Si lieu différent, prix obligatoire et inférieur
+const lieuDifferent = formData.lieu_arrivee_proposed_id;
+const prixOriginal = {{ annonce.prix }};
+
+if (lieuDifferent) {
+	if (!formData.prix_propose || parseFloat(formData.prix_propose) <= 0) {
+		alert('❌ Un prix proposé est obligatoire quand vous modifiez le lieu de destination');
+		submitBtn.disabled = false;
+		submitBtn.innerHTML = '✅ Envoyer la proposition';
+		return;
+	}
+	
+	if (parseFloat(formData.prix_propose) >= prixOriginal) {
+		alert(`❌ Le prix proposé (${formData.prix_propose}€) doit être inférieur au prix original (${prixOriginal}€) lors d'un détour`);
+		submitBtn.disabled = false;
+		submitBtn.innerHTML = '✅ Envoyer la proposition';
+		return;
+	}
+}
 
 // Nettoyer les données nulles
 Object.keys(formData).forEach(key => {
