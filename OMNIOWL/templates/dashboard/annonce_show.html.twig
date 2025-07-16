@@ -1815,7 +1815,8 @@ console.groupEnd();
 }
 
 // 🔍 DEBUG: Au chargement de la page, tester l'API de récupération des propositions
-document.addEventListener('DOMContentLoaded', function (){{ % if annonce.type == 'prestation' and annonce.specialized_id %}
+document.addEventListener('DOMContentLoaded', function (){
+{ % if annonce.type == 'prestation' and annonce.specialized_id %}
 const testUrl = `/api/annonces/prestataires/{{ annonce.specialized_id }}/propositions?user_id={{ app.session.get('user_id') }}`;
 console.group('🔍 DEBUG: Test récupération propositions au chargement');
 console.log('🌐 URL testée:', testUrl);
