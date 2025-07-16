@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost:3306
--- Généré le : sam. 28 juin 2025 à 17:04
+-- Généré le : mer. 16 juil. 2025 à 20:58
 -- Version du serveur : 10.11.11-MariaDB-0+deb12u1
 -- Version de PHP : 8.2.28
 
@@ -64,11 +64,15 @@ CREATE TABLE `annonces` (
 --
 
 INSERT INTO `annonces` (`id`, `auteur_id`, `lieu_depart_connu_id`, `titre`, `description`, `prix`, `timestamp_upload`, `date_heure_debut_intervalle`, `date_heure_fin_intervalle`, `statut`) VALUES
-(2, 4, 1, 'Rendre la dignité de Pierre Chabrier !', 'Il est important de la lui rendre, car sans elle la RaceBox risque de s\'écrouler', 132, '2025-06-14 18:56:28', '2025-06-20 20:55:00', '2025-07-18 20:55:00', 'active'),
+(2, 4, 1, 'Rendre la dignité de Pierre Chabrier !', 'Il est important de la lui rendre, car sans elle la RaceBox risque de s\'écrouler', 132, '2025-06-14 18:56:28', '2025-06-20 20:55:00', '2025-07-18 20:55:00', 'acceptee'),
 (3, 4, 1, 'Trajet veto', 'avec un chien', 15.5, '2025-06-15 12:09:56', '2025-06-15 16:11:00', '2025-06-24 16:14:00', 'active'),
-(7, 4, 5, 'Changer mon ampoule', 'Elle est trop orange pour moi ! Venez me la changer :)', 25.99, '2025-06-15 20:44:23', '2024-01-25 10:00:00', '2025-06-29 22:44:00', 'active'),
-(8, 1, 1, 'Plomberie urgent !', 'J\'ai besoin qu\'on me vide le tuyau de toutes les saletés.', 25, '2025-06-16 20:08:52', '2025-06-22 22:08:00', '2025-06-29 22:08:00', 'acceptee'),
-(11, 1, 2, 'TEST', 'TEST', 125, '2025-06-27 15:21:03', '2025-11-11 16:00:00', '2025-06-27 15:21:03', 'active');
+(7, 4, 5, 'Changer mon ampoule', 'Elle est trop orange pour moi ! Venez me la changer :)', 25.99, '2025-06-15 20:44:23', '2024-01-25 10:00:00', '2025-06-29 22:44:00', 'acceptee'),
+(8, 1, 1, 'Plomberie urgent !', 'J\'ai besoin qu\'on me vide le tuyau de toutes les saletés.', 25, '2025-06-16 20:08:52', '2025-06-22 22:08:00', '2025-06-29 22:08:00', 'archivee'),
+(11, 1, 2, 'TEST', 'TEST', 125, '2025-06-27 15:21:03', '2025-11-11 16:00:00', '2025-06-27 15:21:03', 'supprimee'),
+(12, 1, 8, 'Réussir le PA', 'Je vous paye pour me faire le PA à ma place :)', 42, '2025-07-10 21:54:36', '2025-07-18 09:45:00', '2025-07-10 21:54:36', 'acceptee'),
+(13, 2, 11, 'ESGI', 'J\'aimerais que l\'on me dépose devant le site d\'Erard, j\'ai la flemme de marcher jusque là-bas', 15, '2025-07-14 11:50:58', '2025-07-18 09:00:00', '2025-07-18 09:30:00', 'active'),
+(14, 2, 11, 'Livraison Ordi', 'J\'aimerais que l\'on me livre mon ordi pour le PA, sans lequel je ne peux pas le passer avec notre très cher et bien aimé Frédo !', 2, '2025-07-14 17:50:34', '2025-07-18 09:00:00', '2025-07-18 09:44:00', 'active'),
+(15, 4, 1, 'Vidange', 'J\'aimerais que l\'on me fasse la vidange', 50, '2025-07-15 19:21:20', '2025-07-15 22:00:00', '2025-08-31 23:59:00', 'active');
 
 -- --------------------------------------------------------
 
@@ -88,7 +92,8 @@ CREATE TABLE `annonceslivraisons` (
 --
 
 INSERT INTO `annonceslivraisons` (`id`, `lieu_arrivee_id`, `colis_id`, `annonce_parent_id`) VALUES
-(2, 2, 1, 2);
+(2, 2, 3, 2),
+(4, 10, 6, 14);
 
 -- --------------------------------------------------------
 
@@ -109,7 +114,9 @@ CREATE TABLE `annoncesprestataire` (
 INSERT INTO `annoncesprestataire` (`id`, `type_presta_id`, `annonce_parent_id`) VALUES
 (1, 4, 7),
 (2, 2, 8),
-(4, 4, 11);
+(4, 4, 11),
+(5, 1, 12),
+(6, 4, 15);
 
 -- --------------------------------------------------------
 
@@ -129,7 +136,8 @@ CREATE TABLE `annoncestrajets` (
 --
 
 INSERT INTO `annoncestrajets` (`id`, `lieu_destination_id`, `annonce_parent_id`, `nombre_passager`) VALUES
-(1, 1, 3, 1);
+(1, 5, 3, 1),
+(5, 10, 13, 1);
 
 -- --------------------------------------------------------
 
@@ -203,7 +211,10 @@ CREATE TABLE `colis` (
 
 INSERT INTO `colis` (`id`, `compte_submit_id`, `nom`, `hauteur`, `longueur`, `largeur`, `poids`, `couleur_maj`, `materiau_maj`, `fragile`, `infos`) VALUES
 (1, 4, 'Chèque', 8, 17.5, 1, 0.1, 'Blanc', 'Papier', 1, NULL),
-(2, 4, 'Ordi', 16, 9, 2, 1, NULL, NULL, 0, 'Un ordi');
+(3, 4, 'Ordi', 1, 16, 9, 2, NULL, NULL, 0, NULL),
+(4, 1, 'Caillou', 5, 5, 5, 0.5, 'Gris', 'Caillou', 0, 'Caillou'),
+(5, 1, 'Boite', 10, 10, 10, 0.1, 'Blanc', 'Acier', 0, ''),
+(6, 2, 'Lenovo T14', 20, 15, 2, 2.5, 'Noir', '', 0, 'Mon ordi portable');
 
 -- --------------------------------------------------------
 
@@ -251,8 +262,8 @@ CREATE TABLE `compte` (
 
 INSERT INTO `compte` (`id`, `email`, `nom`, `prenom`, `date_naissance`, `passwd_hash`, `date_creation_compte`, `id_stripe`) VALUES
 (1, 'mr.elattar.hicham@gmail.com', 'El Attar', 'Ahmed', '2004-03-20', '$2y$10$MwvVVHei0E5ID1.XkiBszu82gBT.rGfkky9LhbhZszig5BP7/PAeK', '2025-05-01 13:21:18', NULL),
-(2, 'mathis.ngoo@gmail.com', 'Ngo', 'Mathis', '2004-12-29', '$2y$10$eW4HmcE2NT1W01aTLbpeiOVZX2/zcAkkhmY37mnCg3xfUW6vB.uZq', '2025-05-01 14:24:41', NULL),
-(3, 'arthur.pelcat@gmail.com', 'Pelcat', 'Arthur', '1998-09-24', '$2y$10$eW4HmcE2NT1W01aTLbpeiOVZX2/zcAkkhmY37mnCg3xfUW6vB.uZq', '2025-05-01 14:26:40', NULL),
+(2, 'mathis.ngoo@gmail.com', 'Ngo', 'Mathis', '2004-12-29', '$2y$10$MwvVVHei0E5ID1.XkiBszu82gBT.rGfkky9LhbhZszig5BP7/PAeK', '2025-05-01 14:24:41', NULL),
+(3, 'arthur.pelcat@gmail.com', 'Pelcat', 'Arthur', '1998-09-24', '$2y$10$MwvVVHei0E5ID1.XkiBszu82gBT.rGfkky9LhbhZszig5BP7/PAeK', '2025-05-01 14:26:40', NULL),
 (4, 'admin@test.com', 'Admin', 'Test', '2001-01-12', '$2y$12$ZFI9bUvIxAmMQqKZom1cJuSGEjdidqrxc8melVPc/lk58q8gurfEC', '2025-05-25 14:41:09', NULL);
 
 -- --------------------------------------------------------
@@ -291,7 +302,16 @@ INSERT INTO `doctrine_migration_versions` (`version`, `executed_at`, `execution_
 ('DoctrineMigrations\\Version20250615215612', '2025-06-15 21:56:24', 45),
 ('DoctrineMigrations\\Version20250617194454', '2025-06-17 19:45:07', 52),
 ('DoctrineMigrations\\Version20250626102802', '2025-06-26 10:28:17', 35),
-('DoctrineMigrations\\Version20250626105304', '2025-06-26 10:53:15', 10);
+('DoctrineMigrations\\Version20250626105304', '2025-06-26 10:53:15', 10),
+('DoctrineMigrations\\Version20250629165005', '2025-06-29 16:50:09', 67),
+('DoctrineMigrations\\Version20250629172624', '2025-06-29 17:35:09', 13),
+('DoctrineMigrations\\Version20250629173517', '2025-06-29 17:35:24', 98),
+('DoctrineMigrations\\Version20250629174214', '2025-06-29 17:42:22', 50),
+('DoctrineMigrations\\Version20250709140040', '2025-07-10 20:54:49', 24),
+('DoctrineMigrations\\Version20250711084447', '2025-07-11 08:44:57', 27),
+('DoctrineMigrations\\Version20250711173827', '2025-07-11 17:38:35', 54),
+('DoctrineMigrations\\Version20250714185749', '2025-07-14 18:57:58', 13),
+('DoctrineMigrations\\Version20250714195154', '2025-07-14 19:52:00', 19);
 
 -- --------------------------------------------------------
 
@@ -307,6 +327,15 @@ CREATE TABLE `evenement` (
   `duree` time NOT NULL,
   `type_evenement` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `evenement`
+--
+
+INSERT INTO `evenement` (`id`, `compte_id`, `annonce_id`, `timestamp_debut`, `duree`, `type_evenement`) VALUES
+(1, 4, 12, '2025-07-18 12:28:00', '01:00:00', 'prestation'),
+(2, 2, 7, '2025-07-13 18:09:00', '01:00:00', 'prestation'),
+(3, 2, 2, '2025-07-31 09:00:00', '03:00:00', 'livraison');
 
 -- --------------------------------------------------------
 
@@ -349,31 +378,10 @@ INSERT INTO `lieuxconnu` (`id`, `compte_submit_id`, `pays`, `region`, `ville`, `
 (1, 4, 'France', 'Île de France', 'Paris', 'Faubourg Saint Antoine', 242, '75012', 'ESGI NATION'),
 (2, 4, 'France', 'Île de France', 'Paris', 'Rue Charles V', 14, '75004', 'AMP Holding'),
 (5, 4, 'France', 'Île de France', 'Paris', 'Rue Erard', 21, '75012', 'ESGI - Erard'),
-(7, 4, 'HONGRIE', 'BUDAPEST', 'Budapest', 'Rozsa Utca', 51, '75000', '');
-
--- --------------------------------------------------------
-
---
--- Structure de la table `livraison`
---
-
-CREATE TABLE `livraison` (
-  `id` int(11) NOT NULL,
-  `nom` varchar(255) NOT NULL,
-  `prenom` varchar(255) NOT NULL,
-  `telephone` varchar(20) NOT NULL,
-  `adresse_livraison` varchar(255) DEFAULT NULL,
-  `point_relais` varchar(255) DEFAULT NULL,
-  `instructions_client` longtext DEFAULT NULL,
-  `type_colis` varchar(50) NOT NULL,
-  `poids_colis` double NOT NULL,
-  `nom_expediteur` varchar(255) NOT NULL,
-  `prenom_expediteur` varchar(255) NOT NULL,
-  `telephone_expediteur` varchar(20) NOT NULL,
-  `adresse_expediteur` varchar(255) NOT NULL,
-  `instructions_expediteur` longtext DEFAULT NULL,
-  `created_at` datetime NOT NULL COMMENT '(DC2Type:datetime_immutable)'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+(7, 4, 'HONGRIE', 'BUDAPEST', 'Budapest', 'Rozsa Utca', 51, '75000', ''),
+(8, 1, 'France', 'Île de France', 'Paris', 'Rue Erard', 21, '75012', 'Site Erard - ESGI'),
+(10, 2, 'France', 'Île de France', 'Paris', 'Rue Erard', 21, '75012', 'Site Erard ESGI'),
+(11, 2, 'France', 'Île de France', 'Fontenay-sous-Bois', 'Avenue de Stalingrad', 18, '94120', 'Ma maison');
 
 -- --------------------------------------------------------
 
@@ -391,6 +399,13 @@ CREATE TABLE `livraisons` (
   `note` double DEFAULT NULL,
   `commentaire` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `livraisons`
+--
+
+INSERT INTO `livraisons` (`id`, `livreur_id`, `annonce_livraison_id`, `heure_depart_reel`, `duree_prevu`, `duree_totale`, `note`, `commentaire`) VALUES
+(1, 6, 2, '2025-07-31 09:00:00', '03:00:00', '03:00:00', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -503,7 +518,35 @@ INSERT INTO `logs` (`id`, `compte_id`, `timestamp`, `description_action`, `actio
 (61, 4, '2025-06-26 17:49:30', 'Suppression de l\'enregistrement LIEUXCONNU (ID: 6)', 'DELETE', 'LIEUXCONNU', 6, '{\"pays\":\"Hongrie\",\"ville\":\"Budapest\",\"adresse\":\"1 Rozsa \\u00fatca\",\"code_postal\":\"01234\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
 (62, 4, '2025-06-26 17:51:43', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 7)', 'CREATE', 'LIEUXCONNU', 7, NULL, '{\"pays\":\"HONGRIE\",\"ville\":\"Budapest\",\"adresse\":\"51 Rozsa Utca\",\"code_postal\":\"75000\"}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'),
 (63, 1, '2025-06-27 15:20:29', 'Création d\'un nouvel enregistrement ANNONCES (ID: 10)', 'CREATE', 'ANNONCES', 10, NULL, '{\"type\":\"prestation\",\"titre\":\"TESt\",\"prix\":123.0}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
-(64, 1, '2025-06-27 15:21:03', 'Création d\'un nouvel enregistrement ANNONCES (ID: 11)', 'CREATE', 'ANNONCES', 11, NULL, '{\"type\":\"prestation\",\"titre\":\"TEST\",\"prix\":125.0}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36');
+(64, 1, '2025-06-27 15:21:03', 'Création d\'un nouvel enregistrement ANNONCES (ID: 11)', 'CREATE', 'ANNONCES', 11, NULL, '{\"type\":\"prestation\",\"titre\":\"TEST\",\"prix\":125.0}', '192.168.1.253', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(65, 4, '2025-06-29 15:53:58', 'Création d\'un nouvel enregistrement COLIS (ID: 3)', 'CREATE', 'COLIS', 3, NULL, '{\"nom\":\"Ordi\",\"poids\":2.0,\"dimensions\":\"16x9x1\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(66, 4, '2025-06-29 15:54:21', 'Suppression de l\'enregistrement COLIS (ID: 2)', 'DELETE', 'COLIS', 2, '{\"nom\":\"Ordi\",\"poids\":1.0,\"dimensions\":\"9x2x16\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(67, 1, '2025-07-10 21:54:25', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 8)', 'CREATE', 'LIEUXCONNU', 8, NULL, '{\"pays\":\"France\",\"ville\":\"Paris\",\"adresse\":\"21 Rue Erard\",\"code_postal\":\"75012\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(68, 1, '2025-07-10 21:54:36', 'Création d\'un nouvel enregistrement ANNONCES (ID: 12)', 'CREATE', 'ANNONCES', 12, NULL, '{\"type\":\"prestation\",\"titre\":\"R\\u00e9ussir le PA\",\"prix\":42.0}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(69, 4, '2025-07-11 17:31:08', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 1)', 'CREATE', 'STATUTANNONCEPRESTATION', 1, NULL, '{\"annonce_id\":12,\"annonce_prestataire_id\":5,\"prestataire_id\":1,\"statut\":\"propos\\u00e9\",\"date_heure_proposed\":\"2025-07-18 12:28:00\",\"date_heure_fin_proposed\":null,\"description\":\"J\'aimerais changer la date de rdv !\",\"prix_propose\":null}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(70, 1, '2025-07-11 18:58:52', 'Création d\'un nouvel enregistrement PRESTATIONS (ID: 2)', 'CREATE', 'PRESTATIONS', 2, NULL, '{\"annonce_id\":12,\"annonce_prestataire_id\":5,\"proposition_id\":1,\"prestataire_id\":1,\"date_heure_rdv\":\"2025-07-18 12:28:00\",\"duree_prevu\":\"01:00:00\",\"statut_annonce\":\"ACCEPTEE\",\"evenement_id\":1}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(71, 1, '2025-07-11 18:58:52', 'Création d\'un nouvel enregistrement EVENEMENT (ID: 1)', 'CREATE', 'EVENEMENT', 1, NULL, '{\"prestation_id\":2,\"annonce_id\":12,\"proposition_id\":1,\"prestataire_compte_id\":4,\"type_evenement\":\"prestation\",\"timestamp_debut\":\"2025-07-18 12:28:00\",\"duree\":\"01:00:00\"}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(72, 1, '2025-07-11 18:58:52', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 2)', 'CREATE', 'STATUTANNONCEPRESTATION', 2, NULL, '{\"proposition_originale_id\":1,\"annonce_id\":12,\"reponse\":\"accepter\",\"nouveau_statut\":\"accept\\u00e9\",\"prestation_creee\":true}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(73, 1, '2025-07-11 19:45:06', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 9)', 'CREATE', 'LIEUXCONNU', 9, NULL, '{\"pays\":\"TESt\",\"ville\":\"TEST\",\"adresse\":\"1 TEST\",\"code_postal\":\"11111\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(74, 1, '2025-07-11 19:45:09', 'Suppression de l\'enregistrement LIEUXCONNU (ID: 9)', 'DELETE', 'LIEUXCONNU', 9, '{\"pays\":\"TESt\",\"ville\":\"TEST\",\"adresse\":\"1 TEST\",\"code_postal\":\"11111\"}', NULL, '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(75, 1, '2025-07-11 20:01:06', 'Création d\'un nouvel enregistrement COLIS (ID: 4)', 'CREATE', 'COLIS', 4, NULL, '{\"nom\":\"Caillou\",\"poids\":0.5,\"dimensions\":\"5x5x5\",\"couleur_maj\":\"Gris\",\"materiau_maj\":\"Caillou\",\"fragile\":false}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(76, 1, '2025-07-11 20:33:21', 'Création d\'un nouvel enregistrement COLIS (ID: 5)', 'CREATE', 'COLIS', 5, NULL, '{\"nom\":\"Boite\",\"poids\":0.1,\"dimensions\":\"10x10x10\",\"couleur_maj\":\"Blanc\",\"materiau_maj\":\"Acier\",\"fragile\":false}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(77, 1, '2025-07-13 15:01:56', 'Modification de l\'enregistrement ANNONCES (ID: 11)', 'UPDATE', 'ANNONCES', 11, '{\"statut\":\"active\"}', '{\"statut\":\"supprimee\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(78, 1, '2025-07-13 16:52:40', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 3)', 'CREATE', 'STATUTANNONCEPRESTATION', 3, NULL, '{\"annonce_id\":7,\"annonce_prestataire_id\":1,\"prestataire_id\":3,\"statut\":\"propos\\u00e9\",\"date_heure_proposed\":\"2025-07-13 17:52:00\",\"date_heure_fin_proposed\":null,\"description\":\"C\'est tr\\u00e8s dur de changer une ampoule, j\'ai besoin de rendre la chose plus rentable pour moi !\",\"prix_propose\":35.0}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(79, 4, '2025-07-13 16:53:30', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 4)', 'CREATE', 'STATUTANNONCEPRESTATION', 4, NULL, '{\"proposition_originale_id\":3,\"annonce_id\":7,\"reponse\":\"refuser\",\"nouveau_statut\":\"refus\\u00e9\",\"prestation_creee\":false}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(80, 1, '2025-07-13 17:07:20', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 5)', 'CREATE', 'STATUTANNONCEPRESTATION', 5, NULL, '{\"annonce_id\":7,\"annonce_prestataire_id\":1,\"prestataire_id\":3,\"statut\":\"propos\\u00e9\",\"date_heure_proposed\":\"2025-07-13 18:07:00\",\"date_heure_fin_proposed\":null,\"description\":\"J\'accepte pour 30 \\u20ac\",\"prix_propose\":30.0}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(81, 2, '2025-07-13 17:09:27', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 6)', 'CREATE', 'STATUTANNONCEPRESTATION', 6, NULL, '{\"annonce_id\":7,\"annonce_prestataire_id\":1,\"prestataire_id\":4,\"statut\":\"propos\\u00e9\",\"date_heure_proposed\":\"2025-07-13 18:09:00\",\"date_heure_fin_proposed\":null,\"description\":\"Je propose un prix un peu moins important !\",\"prix_propose\":29.0}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(82, 4, '2025-07-14 10:38:35', 'Création d\'un nouvel enregistrement PRESTATIONS (ID: 3)', 'CREATE', 'PRESTATIONS', 3, NULL, '{\"annonce_id\":7,\"annonce_prestataire_id\":1,\"proposition_id\":6,\"prestataire_id\":4,\"date_heure_rdv\":\"2025-07-13 18:09:00\",\"duree_prevu\":\"01:00:00\",\"statut_annonce\":\"ACCEPTEE\",\"evenement_id\":2}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(83, 4, '2025-07-14 10:38:35', 'Création d\'un nouvel enregistrement EVENEMENT (ID: 2)', 'CREATE', 'EVENEMENT', 2, NULL, '{\"prestation_id\":3,\"annonce_id\":7,\"proposition_id\":6,\"prestataire_compte_id\":2,\"type_evenement\":\"prestation\",\"timestamp_debut\":\"2025-07-13 18:09:00\",\"duree\":\"01:00:00\"}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(84, 4, '2025-07-14 10:38:35', 'Création d\'un nouvel enregistrement STATUTANNONCEPRESTATION (ID: 7)', 'CREATE', 'STATUTANNONCEPRESTATION', 7, NULL, '{\"proposition_originale_id\":6,\"annonce_id\":7,\"reponse\":\"accepter\",\"nouveau_statut\":\"accept\\u00e9\",\"prestation_creee\":true}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(85, 1, '2025-07-14 11:29:34', 'Modification de l\'enregistrement ANNONCES (ID: 8)', 'UPDATE', 'ANNONCES', 8, '{\"statut\":\"ACCEPTEE\",\"prestation_active\":true}', '{\"statut\":\"ARCHIVEE\",\"prestation_active\":false,\"action\":\"ANNULATION_PRESTATION\",\"prestation_id\":1,\"prestataire_id\":1,\"raison\":\"Annulation demand\\u00e9e par le particulier depuis le dashboard\",\"statut_annulation_id\":8}', '127.0.0.1', 'OMNIOWL-App/1.0'),
+(86, 2, '2025-07-14 11:46:18', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 10)', 'CREATE', 'LIEUXCONNU', 10, NULL, '{\"pays\":\"France\",\"ville\":\"Paris\",\"adresse\":\"21 Rue Erard\",\"code_postal\":\"75012\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(87, 2, '2025-07-14 11:50:49', 'Création d\'un nouvel enregistrement LIEUXCONNU (ID: 11)', 'CREATE', 'LIEUXCONNU', 11, NULL, '{\"pays\":\"France\",\"ville\":\"Fontenay-sous-Bois\",\"adresse\":\"18 Avenue de Stalingrad\",\"code_postal\":\"94120\"}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(88, 2, '2025-07-14 11:50:58', 'Création d\'un nouvel enregistrement ANNONCES (ID: 13)', 'CREATE', 'ANNONCES', 13, NULL, '{\"type\":\"trajet\",\"titre\":\"ESGI\",\"prix\":15.0}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(89, 2, '2025-07-14 17:49:11', 'Création d\'un nouvel enregistrement COLIS (ID: 6)', 'CREATE', 'COLIS', 6, NULL, '{\"nom\":\"Lenovo T14\",\"poids\":2.5,\"dimensions\":\"15x2x20\",\"couleur_maj\":\"Noir\",\"materiau_maj\":\"\",\"fragile\":false}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(90, 2, '2025-07-14 17:50:34', 'Création d\'un nouvel enregistrement ANNONCES (ID: 14)', 'CREATE', 'ANNONCES', 14, NULL, '{\"type\":\"livraison\",\"titre\":\"Livraison Ordi\",\"prix\":2.0}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(91, 4, '2025-07-14 22:19:04', 'Création d\'un nouvel enregistrement LIVRAISONS (ID: 1)', 'CREATE', 'LIVRAISONS', 1, NULL, '{\"annonce_id\":2,\"annonce_livraison_id\":2,\"proposition_id\":1,\"livreur_id\":6,\"statut_annonce\":\"ACCEPTEE\",\"evenement_id\":3,\"propositions_refusees_auto\":0,\"nouvelle_annonce_creee\":null}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36'),
+(92, 4, '2025-07-15 19:21:20', 'Création d\'un nouvel enregistrement ANNONCES (ID: 15)', 'CREATE', 'ANNONCES', 15, NULL, '{\"type\":\"prestation\",\"titre\":\"Vidange\",\"prix\":50.0}', '192.168.1.253', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36');
 
 -- --------------------------------------------------------
 
@@ -531,30 +574,6 @@ CREATE TABLE `motifban` (
   `id` int(11) NOT NULL,
   `titre` varchar(255) NOT NULL,
   `ddescription` longtext NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Structure de la table `order`
---
-
-CREATE TABLE `order` (
-  `id` int(11) NOT NULL,
-  `nom` varchar(255) NOT NULL,
-  `prenom` varchar(255) NOT NULL,
-  `telephone` varchar(20) NOT NULL,
-  `adresse_livraison` varchar(255) DEFAULT NULL,
-  `point_relais` varchar(10) DEFAULT NULL,
-  `disponibilites` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '(DC2Type:json)' CHECK (json_valid(`disponibilites`)),
-  `instructions_client` longtext DEFAULT NULL,
-  `type_colis` varchar(3) NOT NULL,
-  `poids_colis` varchar(10) NOT NULL,
-  `nom_expediteur` varchar(255) NOT NULL,
-  `prenom_expediteur` varchar(255) NOT NULL,
-  `telephone_expediteur` varchar(20) NOT NULL,
-  `adresse_expediteur` varchar(255) NOT NULL,
-  `instructions_expediteur` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -630,7 +649,7 @@ CREATE TABLE `prestations` (
   `note` double DEFAULT NULL,
   `commentaire` longtext DEFAULT NULL,
   `date_heure_rdv` datetime NOT NULL,
-  `duree_prevu` time NOT NULL,
+  `duree_prevu` time DEFAULT NULL,
   `id_prestataire_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -639,7 +658,86 @@ CREATE TABLE `prestations` (
 --
 
 INSERT INTO `prestations` (`id`, `annonce_prestation_parent_id`, `note`, `commentaire`, `date_heure_rdv`, `duree_prevu`, `id_prestataire_id`) VALUES
-(1, 2, NULL, NULL, '2025-06-23 21:17:00', '01:00:00', 1);
+(1, 2, NULL, NULL, '2025-06-23 21:17:00', '01:00:00', 1),
+(2, 5, NULL, NULL, '2025-07-18 12:28:00', '01:00:00', 1),
+(3, 1, NULL, NULL, '2025-07-13 18:09:00', '01:00:00', 4);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `statutannoncelivraison`
+--
+
+CREATE TABLE `statutannoncelivraison` (
+  `id` int(11) NOT NULL,
+  `id_annonce_livraison_id` int(11) NOT NULL,
+  `id_livreur_id` int(11) NOT NULL,
+  `id_lieu_arrivee_proposed_id` int(11) DEFAULT NULL,
+  `statut` varchar(255) NOT NULL,
+  `description` longtext DEFAULT NULL,
+  `timestamp` datetime NOT NULL COMMENT '(DC2Type:datetime_immutable)',
+  `date_heure_proposed` datetime DEFAULT NULL,
+  `date_time_arrivee_proposed` datetime DEFAULT NULL,
+  `prix` double DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `statutannoncelivraison`
+--
+
+INSERT INTO `statutannoncelivraison` (`id`, `id_annonce_livraison_id`, `id_livreur_id`, `id_lieu_arrivee_proposed_id`, `statut`, `description`, `timestamp`, `date_heure_proposed`, `date_time_arrivee_proposed`, `prix`) VALUES
+(1, 2, 6, NULL, 'EN_ATTENTE', 'La dignité est quelque chose de très lourd à porter, je demande plus !', '2025-07-14 20:30:50', '2025-07-31 09:00:00', '2025-08-01 12:00:00', NULL),
+(2, 2, 6, NULL, 'ACCEPTE', 'La dignité est quelque chose de très lourd à porter, je demande plus !', '2025-07-14 22:19:04', '2025-07-31 09:00:00', '2025-08-01 12:00:00', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `statutannonceprestation`
+--
+
+CREATE TABLE `statutannonceprestation` (
+  `id` int(11) NOT NULL,
+  `id_annonce_prestation_id` int(11) NOT NULL,
+  `id_prestataire_id` int(11) NOT NULL,
+  `statut` varchar(255) NOT NULL,
+  `description` longtext DEFAULT NULL,
+  `timestamp` datetime NOT NULL COMMENT '(DC2Type:datetime_immutable)',
+  `date_heure_proposed` datetime DEFAULT NULL,
+  `date_heure_fin_proposed` datetime DEFAULT NULL,
+  `prix` double DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Déchargement des données de la table `statutannonceprestation`
+--
+
+INSERT INTO `statutannonceprestation` (`id`, `id_annonce_prestation_id`, `id_prestataire_id`, `statut`, `description`, `timestamp`, `date_heure_proposed`, `date_heure_fin_proposed`, `prix`) VALUES
+(1, 5, 1, 'proposé', 'J\'aimerais changer la date de rdv !', '2025-07-11 17:31:08', '2025-07-18 12:28:00', NULL, NULL),
+(2, 5, 1, 'accepté', 'J\'aimerais changer la date de rdv !', '2025-07-11 18:58:52', '2025-07-18 12:28:00', NULL, NULL),
+(3, 1, 3, 'proposé', 'C\'est très dur de changer une ampoule, j\'ai besoin de rendre la chose plus rentable pour moi !', '2025-07-13 16:52:40', '2025-07-13 17:52:00', NULL, 35),
+(4, 1, 3, 'refusé', 'REFUS: J\'ai un budget serré, je ne peux me permettre de l\'accepter. Au mieux je peux faire 30€ !', '2025-07-13 16:53:30', '2025-07-13 17:52:00', NULL, 35),
+(5, 1, 3, 'proposé', 'J\'accepte pour 30 €', '2025-07-13 17:07:20', '2025-07-13 18:07:00', NULL, 30),
+(6, 1, 4, 'proposé', 'Je propose un prix un peu moins important !', '2025-07-13 17:09:27', '2025-07-13 18:09:00', NULL, 29),
+(7, 1, 4, 'accepté', 'Je propose un prix un peu moins important !', '2025-07-14 10:38:35', '2025-07-13 18:09:00', NULL, 29),
+(8, 2, 1, 'annulé', 'ANNULATION: Annulation demandée par le particulier depuis le dashboard', '2025-07-14 11:29:34', '2025-06-23 21:17:00', NULL, 0);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `statutannoncetrajet`
+--
+
+CREATE TABLE `statutannoncetrajet` (
+  `id` int(11) NOT NULL,
+  `id_annonce_trajet_id` int(11) NOT NULL,
+  `id_livreur_id` int(11) NOT NULL,
+  `statut` varchar(255) NOT NULL,
+  `description` longtext DEFAULT NULL,
+  `timestamp` datetime NOT NULL COMMENT '(DC2Type:datetime_immutable)',
+  `date_heure_proposed` datetime DEFAULT NULL,
+  `date_heure_arrivee_proposed` datetime DEFAULT NULL,
+  `prix` decimal(10,2) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -733,25 +831,25 @@ ALTER TABLE `annonces`
 --
 ALTER TABLE `annonceslivraisons`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `UNIQ_45206F275D21E2` (`annonce_parent_id`),
   ADD KEY `IDX_45206F2BF9A3FF6` (`lieu_arrivee_id`),
-  ADD KEY `IDX_45206F24D268D70` (`colis_id`);
+  ADD KEY `IDX_45206F24D268D70` (`colis_id`),
+  ADD KEY `IDX_45206F275D21E2` (`annonce_parent_id`);
 
 --
 -- Index pour la table `annoncesprestataire`
 --
 ALTER TABLE `annoncesprestataire`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `UNIQ_93654B675D21E2` (`annonce_parent_id`),
-  ADD KEY `IDX_93654B6EE9D6E0` (`type_presta_id`);
+  ADD KEY `IDX_93654B6EE9D6E0` (`type_presta_id`),
+  ADD KEY `IDX_93654B675D21E2` (`annonce_parent_id`);
 
 --
 -- Index pour la table `annoncestrajets`
 --
 ALTER TABLE `annoncestrajets`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `UNIQ_AB9DB6D075D21E2` (`annonce_parent_id`),
-  ADD KEY `IDX_AB9DB6D0E637792C` (`lieu_destination_id`);
+  ADD KEY `IDX_AB9DB6D0E637792C` (`lieu_destination_id`),
+  ADD KEY `IDX_AB9DB6D075D21E2` (`annonce_parent_id`);
 
 --
 -- Index pour la table `bannissement`
@@ -833,12 +931,6 @@ ALTER TABLE `lieuxconnu`
   ADD KEY `IDX_3D34AAF0492535E5` (`compte_submit_id`);
 
 --
--- Index pour la table `livraison`
---
-ALTER TABLE `livraison`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Index pour la table `livraisons`
 --
 ALTER TABLE `livraisons`
@@ -876,12 +968,6 @@ ALTER TABLE `motifban`
   ADD PRIMARY KEY (`id`);
 
 --
--- Index pour la table `order`
---
-ALTER TABLE `order`
-  ADD PRIMARY KEY (`id`);
-
---
 -- Index pour la table `paiements`
 --
 ALTER TABLE `paiements`
@@ -910,6 +996,31 @@ ALTER TABLE `prestations`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `UNIQ_B338D8D1BA14559E` (`annonce_prestation_parent_id`),
   ADD KEY `IDX_B338D8D1835B0FB1` (`id_prestataire_id`);
+
+--
+-- Index pour la table `statutannoncelivraison`
+--
+ALTER TABLE `statutannoncelivraison`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `IDX_88977DEF64B3F926` (`id_annonce_livraison_id`),
+  ADD KEY `IDX_88977DEF5DEEE7D6` (`id_livreur_id`),
+  ADD KEY `IDX_88977DEFC8764EB2` (`id_lieu_arrivee_proposed_id`);
+
+--
+-- Index pour la table `statutannonceprestation`
+--
+ALTER TABLE `statutannonceprestation`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `IDX_EC5BE6537A673EC` (`id_annonce_prestation_id`),
+  ADD KEY `IDX_EC5BE653835B0FB1` (`id_prestataire_id`);
+
+--
+-- Index pour la table `statutannoncetrajet`
+--
+ALTER TABLE `statutannoncetrajet`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `IDX_43C65E1989022BA6` (`id_annonce_trajet_id`),
+  ADD KEY `IDX_43C65E195DEEE7D6` (`id_livreur_id`);
 
 --
 -- Index pour la table `statutlivraison`
@@ -956,25 +1067,25 @@ ALTER TABLE `admin`
 -- AUTO_INCREMENT pour la table `annonces`
 --
 ALTER TABLE `annonces`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT pour la table `annonceslivraisons`
 --
 ALTER TABLE `annonceslivraisons`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `annoncesprestataire`
 --
 ALTER TABLE `annoncesprestataire`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `annoncestrajets`
 --
 ALTER TABLE `annoncestrajets`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `bannissement`
@@ -998,7 +1109,7 @@ ALTER TABLE `codecasier`
 -- AUTO_INCREMENT pour la table `colis`
 --
 ALTER TABLE `colis`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `commercant`
@@ -1022,7 +1133,7 @@ ALTER TABLE `contrats`
 -- AUTO_INCREMENT pour la table `evenement`
 --
 ALTER TABLE `evenement`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `lieustockage`
@@ -1034,19 +1145,13 @@ ALTER TABLE `lieustockage`
 -- AUTO_INCREMENT pour la table `lieuxconnu`
 --
 ALTER TABLE `lieuxconnu`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT pour la table `livraison`
---
-ALTER TABLE `livraison`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT pour la table `livraisons`
 --
 ALTER TABLE `livraisons`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT pour la table `livreur`
@@ -1058,7 +1163,7 @@ ALTER TABLE `livreur`
 -- AUTO_INCREMENT pour la table `logs`
 --
 ALTER TABLE `logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=93;
 
 --
 -- AUTO_INCREMENT pour la table `messenger_messages`
@@ -1070,12 +1175,6 @@ ALTER TABLE `messenger_messages`
 -- AUTO_INCREMENT pour la table `motifban`
 --
 ALTER TABLE `motifban`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT pour la table `order`
---
-ALTER TABLE `order`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
@@ -1100,7 +1199,25 @@ ALTER TABLE `prestataire`
 -- AUTO_INCREMENT pour la table `prestations`
 --
 ALTER TABLE `prestations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT pour la table `statutannoncelivraison`
+--
+ALTER TABLE `statutannoncelivraison`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT pour la table `statutannonceprestation`
+--
+ALTER TABLE `statutannonceprestation`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT pour la table `statutannoncetrajet`
+--
+ALTER TABLE `statutannoncetrajet`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT pour la table `statutlivraison`
@@ -1267,6 +1384,28 @@ ALTER TABLE `prestataire`
 ALTER TABLE `prestations`
   ADD CONSTRAINT `FK_B338D8D1835B0FB1` FOREIGN KEY (`id_prestataire_id`) REFERENCES `prestataire` (`id`),
   ADD CONSTRAINT `FK_B338D8D1BA14559E` FOREIGN KEY (`annonce_prestation_parent_id`) REFERENCES `annoncesprestataire` (`id`);
+
+--
+-- Contraintes pour la table `statutannoncelivraison`
+--
+ALTER TABLE `statutannoncelivraison`
+  ADD CONSTRAINT `FK_88977DEF5DEEE7D6` FOREIGN KEY (`id_livreur_id`) REFERENCES `livreur` (`id`),
+  ADD CONSTRAINT `FK_88977DEF64B3F926` FOREIGN KEY (`id_annonce_livraison_id`) REFERENCES `annonceslivraisons` (`id`),
+  ADD CONSTRAINT `FK_88977DEFC8764EB2` FOREIGN KEY (`id_lieu_arrivee_proposed_id`) REFERENCES `lieuxconnu` (`id`);
+
+--
+-- Contraintes pour la table `statutannonceprestation`
+--
+ALTER TABLE `statutannonceprestation`
+  ADD CONSTRAINT `FK_EC5BE6537A673EC` FOREIGN KEY (`id_annonce_prestation_id`) REFERENCES `annoncesprestataire` (`id`),
+  ADD CONSTRAINT `FK_EC5BE653835B0FB1` FOREIGN KEY (`id_prestataire_id`) REFERENCES `prestataire` (`id`);
+
+--
+-- Contraintes pour la table `statutannoncetrajet`
+--
+ALTER TABLE `statutannoncetrajet`
+  ADD CONSTRAINT `FK_43C65E195DEEE7D6` FOREIGN KEY (`id_livreur_id`) REFERENCES `livreur` (`id`),
+  ADD CONSTRAINT `FK_43C65E1989022BA6` FOREIGN KEY (`id_annonce_trajet_id`) REFERENCES `annoncestrajets` (`id`);
 
 --
 -- Contraintes pour la table `statutlivraison`

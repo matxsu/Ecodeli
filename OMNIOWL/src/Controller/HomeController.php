@@ -125,6 +125,112 @@ class HomeController extends AbstractController
 		return $this->redirectToRoute('home');
 	}
 
+	#[Route('/inscription', name: 'inscription_page')]
+	function inscriptionPage(Request $request): Response
+	{
+		// ✅ Rediriger automatiquement vers dashboard si l'utilisateur est déjà connecté
+		$redirectResponse = $this->redirectIfAuthenticated($request);
+		if ($redirectResponse) {
+			return $redirectResponse;
+		}
+
+		return $this->render('auth/inscription.html.twig');
+	}
+
+	#[Route('/inscription', name: 'inscription_process', methods: ['POST'])]
+	function inscription(Request $request): Response
+	{
+		// Récupérer les données du formulaire
+		$email = $request->request->get('email');
+		$password = $request->request->get('password');
+		$confirmPassword = $request->request->get('confirm_password');
+		$nom = $request->request->get('nom');
+		$prenom = $request->request->get('prenom');
+		$dateNaissance = $request->request->get('date_naissance');
+		$villeHabituelle = $request->request->get('ville_habituelle');
+		$codePostal = $request->request->get('code_postal');
+
+		// Validation côté serveur
+		if (!$email || !$password || !$nom || !$prenom || !$dateNaissance) {
+			$this->addFlash('error', 'Tous les champs obligatoires doivent être remplis');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		if ($password !== $confirmPassword) {
+			$this->addFlash('error', 'Les mots de passe ne correspondent pas');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		if (strlen($password) < 6) {
+			$this->addFlash('error', 'Le mot de passe doit contenir au moins 6 caractères');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		// Validation du code postal si fourni
+		if ($codePostal && !preg_match('/^\d{5}$/', $codePostal)) {
+			$this->addFlash('error', 'Le code postal doit contenir exactement 5 chiffres');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		try {
+			// 1. Créer l'utilisateur via l'API
+			$userResponse = $this->apiClient->post('/api/users', [
+				'email' => $email,
+				'passwd' => $password,
+				'nom' => $nom,
+				'prenom' => $prenom,
+				'date_naissance' => $dateNaissance
+			]);
+
+			if ($userResponse['status'] !== 'success') {
+				$this->addFlash('error', $userResponse['message'] ?? 'Erreur lors de la création du compte');
+				return $this->redirectToRoute('inscription_page');
+			}
+
+			$userId = $userResponse['data']['id'];
+
+			// 2. Ajouter automatiquement le rôle PARTICULIER
+			$particulierResponse = $this->apiClient->post('/api/users/' . $userId . '/add-particulier', [
+				'ville_habituelle' => $villeHabituelle ?: '',
+				'code_postal' => $codePostal ?: ''
+			]);
+
+			if ($particulierResponse['status'] !== 'success') {
+				// Si l'ajout du rôle échoue, on continue quand même (l'utilisateur est créé)
+				error_log("Erreur lors de l'ajout du rôle particulier : " . ($particulierResponse['message'] ?? 'Erreur inconnue'));
+			}
+
+			// 3. Connexion automatique après inscription
+			$loginResponse = $this->apiClient->post('/api/auth/login', [
+				'email' => $email,
+				'password' => $password,
+			]);
+
+			if ($loginResponse['status'] === 'success') {
+				// Store user information in session
+				$session = $request->getSession();
+				$userData = $loginResponse['data']['user'];
+				$session->set('user_id', $userData['id']);
+				$session->set('user_email', $userData['email']);
+				$session->set('user_name', $userData['prenom'] . ' ' . $userData['nom']);
+				$session->set('user_available_types', $userData['roles']);
+
+				// Store user data as JSON for JavaScript access
+				$userDataJson = json_encode($userData);
+				$session->set('user_data_json', $userDataJson);
+
+				$this->addFlash('success', 'Inscription réussie ! Bienvenue ' . $prenom . ' !');
+				return $this->redirectToRoute('dashboard_selection');
+			} else {
+				$this->addFlash('success', 'Inscription réussie ! Vous pouvez maintenant vous connecter.');
+				return $this->redirectToRoute('login_page');
+			}
+		} catch (\Exception $e) {
+			$this->addFlash('error', 'Erreur lors de l\'inscription: ' . $e->getMessage());
+			return $this->redirectToRoute('inscription_page');
+		}
+	}
+
 	#[Route('/test-connectivity', name: 'test_connectivity')]
 	function testConnectivity(): Response
 	{
