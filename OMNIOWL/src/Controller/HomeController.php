@@ -143,6 +143,16 @@ class HomeController extends AbstractController
 		// 📝 DEBUG : Log de début d'inscription
 		error_log("🆕 [INSCRIPTION] Début du processus d'inscription");
 
+		// Vérification du token CSRF
+		$submittedToken = $request->request->get('_token');
+		if (!$this->isCsrfTokenValid('inscription', $submittedToken)) {
+			error_log("🆕 [INSCRIPTION] ❌ Token CSRF invalide");
+			$this->addFlash('error', 'Token de sécurité invalide. Veuillez réessayer.');
+			return $this->redirectToRoute('inscription_page');
+		}
+
+		error_log("🆕 [INSCRIPTION] ✅ Token CSRF valide");
+
 		// Récupérer les données du formulaire
 		$email = trim($request->request->get('email', ''));
 		$password = $request->request->get('password', '');
